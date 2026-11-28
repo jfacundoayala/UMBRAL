@@ -1,6 +1,6 @@
 # El contrato
 
-Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CBPXN2SA…V3TP`](https://stellar.expert/explorer/testnet/contract/CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP).
+Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM).
 
 ## Funciones y quién puede llamarlas
 
@@ -18,6 +18,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `invitar` | El museo de la sala | Invita a una cuenta. La invitación se usa una sola vez. |
 | `abrir_muestra` | El administrador | Abre la muestra de una sala: fechas (hasta 180 días; empieza como mucho 1 día antes y 365 días después de hoy) y parte de la sala (0% a 40%). Una sala no puede tener dos muestras a la vez. |
 | `cerrar_muestra` | El museo de la sala o el administrador | Cierra la muestra antes de su fecha. |
+| `salir_de_muestra` | El artista | Sale de una muestra que aceptó. Desde ese momento vuelve el reparto de siempre. |
 | `aceptar_muestra` | El artista | Acepta el reparto de esa muestra: firma las fechas y la parte de la sala que vio. Sin esta firma, su obra queda afuera. Si se abre otra muestra, aunque empiece el mismo día, tiene que firmar de nuevo. |
 | `fijar_precios` | El administrador | Precios por moneda. Valen hacia adelante. Sin plazo de aviso: quien paga está cubierto por `precio_max`. |
 | `quitar_moneda` | El administrador | Deja de aceptar una moneda para pagos nuevos. Los saldos y fondos ya guardados se siguen cobrando y retirando. |
@@ -49,8 +50,8 @@ El servidor usa `HuellaDejada` para confirmar que un comprobante es el de esa hu
 
 ## Pruebas
 
-56 pruebas automáticas (`cd contrato && cargo test`). Cubren repartos, piso del artista, muestras y firmas, invitaciones y fondos, montos absurdos, precios que suben, unidades que no se pierden y vigencia.
+100 pruebas automáticas (`cd contrato && cargo test`). Cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia.
 
 ## Compilar igual que lo desplegado
 
-`contrato/rust-toolchain.toml` fija Rust 1.100.0. Con esa versión, `stellar contract build` da el mismo código que está en la red desde el 28/11: `54c8d2b3…a105` (26.204 bytes). Antes del reparto 80/20 era `276f4d85…0fc7`. El contrato anterior, `CCFQDRBG…W4N66`, daba `ccc8f647…c8773` con esa misma versión.
+El código instalado en la red es `b20adb9a…afbd` (42.593 bytes). El flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml) lo compila de nuevo desde el código fuente con una imagen fija de stellar-cli y da el mismo resultado. Cualquiera puede repetirlo ([corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038)). `contrato/rust-toolchain.toml` fija Rust 1.100.0 para compilar en local.

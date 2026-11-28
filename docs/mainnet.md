@@ -4,8 +4,8 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 
 ## Qué hace `contrato/mainnet.sh`
 
-1. Comprueba que el wasm sea el mismo que corre en testnet (`276f4d85…0fc7`, 26.205 bytes). No recompila: si el archivo cambió, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro y parte del artista (80%).
+1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd`, 42.593 bytes, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
+2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (80%) y plazo de aviso para los cambios sensibles (3 días por defecto).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
 
@@ -40,6 +40,8 @@ stellar contract id asset --asset native \
 
 ## Cuánto cuesta (estimado)
 
+Las cifras se midieron con una versión anterior del código, de 26 KB. El código actual pesa 42,6 KB, así que la subida cuesta más que lo que dice la tabla. Antes de desplegar hay que volver a simular con `SIMULAR=1`, que da el número del momento.
+
 | Paso | Testnet (medido) | Mainnet (estimado) |
 |---|---|---|
 | Subir el wasm (26 KB) | 3,07 XLM | **30,75 XLM** (simulado en mainnet) |
@@ -54,16 +56,16 @@ stellar contract id asset --asset native \
 - La subida es el único paso que se pudo simular en mainnet antes de desplegar. Subir los mismos 26 KB cuesta 3,07 XLM en testnet y 30,75 XLM en mainnet, porque en mainnet guardar datos sale unas 10 veces más.
 - Los otros pasos se estimaron con lo medido en testnet multiplicado por 10, para quedar del lado seguro.
 - Los precios de la prueba (0,05 + 0,02 XLM) vuelven a la misma cuenta cuando admin, tesoro y artista son la misma.
-- **Conviene tener 40 XLM** en la cuenta, más la reserva mínima de la red (1 XLM por cuenta y 0,5 XLM por cada activo aceptado, como USDC).
+- **Conviene tener más de 60 XLM** en la cuenta, más la reserva mínima de la red (1 XLM por cuenta y 0,5 XLM por cada activo aceptado, como USDC).
 - Las comisiones cambian con el uso de la red: el script muestra el costo antes de cada paso, y la simulación da el número del momento.
 
 ## Pasos
 
-Todo se corre en WSL, desde la carpeta del repo.
+Todo se corre en Linux o WSL, desde la carpeta del repo.
 
 ```bash
-cd /mnt/c/Users/Usuario/Documents/umbral
 export ADMIN=G...   # la dirección PÚBLICA de umbral-main (se ve con: stellar keys address umbral-main)
+export WASM_ESPERADO=b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd
 ```
 
 1. **Simular** (no envía nada, no usa la clave):
@@ -94,13 +96,14 @@ export ADMIN=G...   # la dirección PÚBLICA de umbral-main (se ve con: stellar 
 
 Otras variables:
 - `TESORO=G...`: adónde va la parte de UMBRAL. Por defecto, la misma cuenta.
-- `PARTE_AUTOR_BPS=7000`: la parte del artista.
+- `PARTE_AUTOR_BPS=8000`: la parte del artista (80%, nunca menos de 3000).
+- `PLAZO_AVISO=259200`: segundos entre proponer y aplicar un cambio sensible (3 días).
 - `PRECIO_XLM_HUELLA` y los demás `PRECIO_…`: los precios de la prueba.
 - `RPC=https://...`: otro proveedor de RPC.
 
 ## Cómo se probó
 
-**En testnet**, con una cuenta descartable nueva, sin usar `umbral-main`. El recorrido entero salió bien, con contrato [`CCHCSYFT…FB5D`](https://stellar.expert/explorer/testnet/contract/CCHCSYFTVJMTIJGAZ3YNCPFRIKTZE2NCTP7N4IA7Q5QO4T42XCPIFB5D):
+**En testnet**, con una versión anterior del código (reparto 70/30) y una cuenta descartable nueva, sin usar `umbral-main`. El recorrido entero salió bien, con contrato [`CCHCSYFT…FB5D`](https://stellar.expert/explorer/testnet/contract/CCHCSYFTVJMTIJGAZ3YNCPFRIKTZE2NCTP7N4IA7Q5QO4T42XCPIFB5D):
 - precios en XLM y USDC;
 - exponer (0,05 XLM);
 - continuar (0,02 XLM: 0,014 para el artista);
@@ -122,4 +125,4 @@ La cuenta gastó 0,53 XLM en comisiones. La subida no se cobró porque ese códi
   - `VITE_CONTRATO_ID` y `VITE_MONEDA_ID` se cambian por variables de entorno.
 - `supabase/functions/publicar` y `supabase/functions/retirar` leen la red de pruebas para confirmar los comprobantes.
 - El aviso "Red de pruebas de Stellar" de la app.
-- Antes de producción, la llave de administrador, que puede usar `actualizar`, pasa a varias firmas con aviso de días, o la función se quita (ver `README.md`).
+- Antes de producción, la llave de administrador, que puede proponer y aplicar actualizaciones del código, pasa a varias firmas con un plazo de aviso de días, o esa función se quita (ver `README.md`).

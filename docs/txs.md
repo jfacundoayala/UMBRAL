@@ -44,7 +44,7 @@ Contrato: `CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP`
 
 Es el segundo contrato. El primero, `CCFQDRBGXVE4EIXZMBKA4GXXJV3BV6IZNSNXLPJHTDKEGN3SYYIW4N66`, sigue en la red con sus comprobantes, pero la app ya no lo usa. El segundo suma los arreglos de la auditoría: la firma del artista vale solo para la muestra exacta que vio, el museo puede retirar lo que no se usó del fondo y el administrador puede actualizar el código.
 
-**28/11/2026: reparto nuevo.** El mismo contrato se actualizó con `actualizar`, que conserva todas las obras, huellas y saldos. Ahora quien hizo la obra recibe el 80% y UMBRAL el 20%, también en los apoyos. En una muestra con una sala, UMBRAL se queda con el 30%, la sala con su parte (hasta 40%) y el artista con el resto, nunca menos del 30%. Las transacciones de abajo son anteriores y muestran el reparto 70/30 de ese momento.
+**28/11/2026: reparto nuevo.** El mismo contrato se actualizó con `actualizar`, que conserva todas las obras, huellas y saldos. Desde ese cambio, quien hizo la obra recibe el 80% y UMBRAL el 20%, también en los apoyos. En una muestra con una sala, UMBRAL se queda con el 30%, la sala con su parte (hasta 40%) y el artista con el resto, nunca menos del 30%. Las transacciones de abajo son anteriores y muestran el reparto 70/30 de ese momento.
 
 | Acción | Quién firma | Detalle | Comprobante |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Las cuentas (UMBRAL, tesoro, Ana, Beto, Caro y el museo) son de prueba. Compraro
 | El museo cobra su parte | Museo | 0,20 USDC | Pasan a su cuenta | [1addef95…](https://stellar.expert/explorer/testnet/tx/1addef95d1792c30aaaeea31d43224a0f83c94f7b44d9affddd5433ff54b202c) |
 | El museo retira lo que no se usó del fondo | Museo | 2 USDC | Pasan a la cuenta del museo; el fondo queda en 0 | [0c2cc774…](https://stellar.expert/explorer/testnet/tx/0c2cc7747443d5a9b45e20008a6545ef52992f820eef7afbf17b768a8850b5f5) |
 
-## Comprobación posterior
+#### Comprobación posterior
 
 Después de la última transacción consultamos el contrato y las cuentas:
 
@@ -97,7 +97,7 @@ Después de la última transacción consultamos el contrato y las cuentas:
 
 El dinero guardado en el contrato coincide exactamente con lo que se debe: saldos a cobrar más fondos de sala (que ahora es 0).
 
-## Hechas desde la web
+#### Hechas desde la web
 
 La tabla de arriba se hizo con la línea de comandos de Stellar. Estas cuatro se hicieron desde la app, con la prueba de punta a punta (`npm run e2e`, ver [pruebas-e2e.md](pruebas-e2e.md)), el 27/11/2026 a las 22:52 UTC. En cada una la app simula, pide la firma, manda la transacción y espera la respuesta de la red: recién con "salió bien" publica y muestra el comprobante.
 
@@ -110,9 +110,9 @@ Pagan en XLM, con dos cuentas de prueba nuevas: una artista y una persona del p�
 | Apoyar la obra | Público | "Gracias: tu apoyo llegó." | [a5323cea…](https://stellar.expert/explorer/testnet/tx/a5323cea9a0206c50a8027f07dfba116991974d7376fe8d6fa3c7dfcc219f2bb) |
 | La artista cobra | Artista | Saldo de 10,5 XLM a 0 | [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33) |
 
-## Encuentro en la puerta (28/11/2026)
+#### Encuentro en la puerta (28/11/2026)
 
-Un museo abre su sala, carga el fondo e invita en la puerta a una visitante, que expone "[Estuve en la puerta](https://umbralmuseo.vercel.app/#/obra/1b6a7197a9cd3f4d5f0d27d39cdfe37d042f3344650dd562b54939cac02a5bc6)" sin pagar: la paga el fondo y la obra lleva el sello "Estuve ahí". Se hizo desde la app con dos cuentas de prueba nuevas, pagando en XLM. Es la obra de "Ver una obra con sello" en la portada.
+Un museo abre su sala, carga el fondo e invita en la puerta a una visitante, que expone "[Estuve en la puerta](https://umbralmuseo.vercel.app/#/obra/1b6a7197a9cd3f4d5f0d27d39cdfe37d042f3344650dd562b54939cac02a5bc6)" sin pagar: la paga el fondo y la obra lleva el sello "Estuve ahí". Se hizo desde la app con dos cuentas de prueba nuevas, pagando en XLM.
 
 | Acción | Quién firma | Monto | Detalle | Comprobante |
 |---|---|---:|---|---|
@@ -121,7 +121,9 @@ Un museo abre su sala, carga el fondo e invita en la puerta a una visitante, que
 | El museo invita en la puerta | Museo | — | Escanea el código de la visitante | [e782c0ad…](https://stellar.expert/explorer/testnet/tx/e782c0ad6d3e8c7275d2318af91f37cb987d6c3276500c6b67743271c858b094) |
 | La visitante expone su obra | Visitante | 20 XLM | Los paga el fondo de la sala; la obra lleva el sello | [f81e8396…](https://stellar.expert/explorer/testnet/tx/f81e83968ac728b7e934e885878254428577076e9a663ee7cc3375800a8b1da4) |
 
-## Colección del 28/11/2026
+#### Primera carga de la colección (28/11/2026)
+
+Se hizo en el segundo contrato. Después la colección se volvió a exponer en el contrato final, que es el que usa la app (ver arriba). Estas obras siguen abiertas para leer.
 
 Dieciocho obras expuestas desde la web, cada una con su foto (y su audio cuando tiene) y 20 XLM. "La sopa paraguaya de Mirta" la expone Lucía P.
 
@@ -146,7 +148,7 @@ Dieciocho obras expuestas desde la web, cada una con su foto (y su audio cuando 
 | [Cianotipo del patio](https://umbralmuseo.vercel.app/#/obra/b763135027f7e38cc8df4d812f6eb1571e968b618e792b5cb8341978b6813710) | Nicolás Vera | [4fa9d904…](https://stellar.expert/explorer/testnet/tx/4fa9d904bff26ce7234f5873afdc1cdef5dcd0619d57e176e1ac00693f13b147) |
 | [Guarda del mediodía](https://umbralmuseo.vercel.app/#/obra/004c75547fd4f26a7525eccc1cdde7f809cfda2153fdea6616d2ec5be3b7e266) | Inés Cabrera | [f89c8954…](https://stellar.expert/explorer/testnet/tx/f89c8954dac8b3fde8a9c0d66b31bcf7abb3cb767285d6e543c8791800ab21ac) |
 
-### Huellas y apoyos
+##### Huellas y apoyos
 
 Pagados en la red de pruebas desde varias cuentas, a través de la app.
 
@@ -218,7 +220,7 @@ Pagados en la red de pruebas desde varias cuentas, a través de la app.
 | Guarda del mediodía | Huella de Camila | continúa la obra | [5f3fc709…](https://stellar.expert/explorer/testnet/tx/5f3fc7096f8dd49f9e569884c54d29d147d0c31bffabd8fdaa30dd69b8636e58) |
 | Guarda del mediodía | Huella de Héctor | continúa la obra | [8fa5719d…](https://stellar.expert/explorer/testnet/tx/8fa5719d0c348560897a7d41666c4338d175d0918ee6d29c588b5a8ecf9a657a) |
 
-### Versiones reemplazadas
+##### Versiones reemplazadas
 
 La descripción entra en el código firmado y no se puede editar: para cambiar un texto hay que volver a exponer la obra. Estas versiones anteriores quedan fuera de El cielo.
 
