@@ -42,3 +42,14 @@
   .placa { height: 180mm; }
   .placa-qr svg path { fill-opacity: 1; }
 }
+
+/* Nombres de quienes acompañaron la obra, como los que se graban al pie de una escultura. */
+.placa-acompanaron { font: 400 2.5cqw/1.35 var(--sans); color: var(--tenue); margin: 2cqw 0 0; max-width: 90%; }
+.placa-acompanaron span { display: block; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--petroleo); margin-bottom: .6cqw; }
+/* En papel la placa va clara, con tinta oscura: no se imprime un fondo grafito. */
+@media print {
+  .placa { background: #fff; color: #191919; border-color: #191919; }
+  .placa-iso, .placa-marca, .placa-lema, .placa-letra, .placa-acompanaron span { color: #191919; }
+  .placa-raya { border-top-color: #191919; }
+  .placa-autor, .placa-libre, .placa-pie, .placa-acompanaron { color: #444; }
+}

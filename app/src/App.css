@@ -257,8 +257,8 @@ textarea { min-height: 90px; resize: vertical; }
   header { gap: 6px 12px; padding: 12px var(--margen) 4px; }
   .marca { letter-spacing: .4em; margin-right: auto; }
   .hueco { display: none; }
-  nav { order: 5; width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 0 20px; font-size: 14.5px; letter-spacing: .12em; scrollbar-width: none; }
-  nav a { padding: 12px 0 10px; white-space: nowrap; }
+  nav { order: 5; width: 100%; flex-wrap: wrap; gap: 0 18px; font-size: 14.5px; letter-spacing: .12em; scrollbar-width: none; }
+  nav a { padding: 10px 0 8px; white-space: nowrap; }
   .moneda span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .moneda select { padding: 9px 8px; min-height: 40px; }
   .cuenta { gap: 8px; font-size: 15px; }
@@ -599,6 +599,7 @@ p, li, dd, label { max-width: 62ch; }
 .portada-c .bajada b { color: var(--tinta); }
 .portada-c .portada-elegir { margin-top: 22px; width: min(100%, 640px); }
 .portada-lema { margin: 16px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.7vw, 24px); color: var(--petroleo); }
+.portada-donde { margin: 6px 0 0; font-size: 14px; letter-spacing: .04em; color: var(--tinta); opacity: .8; }
 .muro { list-style: none; padding: 0; margin: clamp(28px, 4vw, 52px) 0 0; width: 100%; max-width: 1320px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 22px); text-align: left; align-items: stretch; }
 .muro li { display: flex; }
 /* "Lo tuyo va acá" ocupa la primera columna entera y las seis obras van en dos filas de tres. */
@@ -608,7 +609,7 @@ p, li, dd, label { max-width: 62ch; }
 .rec-foto { position: relative; display: block; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: var(--superficie); }
 .rec-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rec-tipo { position: absolute; left: 8px; top: 8px; background: var(--tinta); color: var(--marfil); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; border-radius: 99px; }
-.rec-audio { position: absolute; left: 8px; bottom: 8px; background: rgba(17, 17, 17, .82); color: var(--marfil); font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 99px; }
+.rec-audio { position: absolute; left: 8px; bottom: 8px; background: rgba(17, 17, 17, .82); color: var(--tinta); font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 99px; }
 .rec-titulo { display: block; font-family: var(--serif); font-weight: 600; font-size: clamp(21px, 1.7vw, 25px); line-height: 1.1; margin: 12px 4px 2px; }
 .rec-de { display: block; font-size: 14px; color: var(--tenue); margin: 0 4px 10px; font-weight: 600; }
 .rec-resp { display: block; background: var(--marfil); border-radius: 0; padding: 9px 12px; font-family: var(--serif); font-style: italic; font-size: 18.5px; line-height: 1.2; margin: 0; }
@@ -691,7 +692,7 @@ p, li, dd, label { max-width: 62ch; }
 .cv-obra { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 2; outline-offset: 2px; }
 .cv-obra:hover, .cv-obra:focus-visible { background: radial-gradient(circle, rgba(242, 242, 238, .22), transparent 70%); }
 .cv-rotulo { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s;
-  font-family: var(--serif, "Cormorant Garamond", serif); font-size: 18px; color: var(--marfil); text-align: left; background: rgba(17, 17, 17, .82); padding: 6px 12px; border-radius: 4px; }
+  font-family: var(--serif, "Cormorant Garamond", serif); font-size: 18px; color: var(--tinta); text-align: left; background: rgba(17, 17, 17, .82); padding: 6px 12px; border-radius: 4px; }
 .cv-rotulo small { display: block; font-family: var(--sans, inherit); font-size: 12px; letter-spacing: .04em; opacity: .75; }
 .cv-izq .cv-rotulo { left: auto; right: 30px; text-align: right; }
 .cv-obra:hover .cv-rotulo, .cv-obra:focus-visible .cv-rotulo { opacity: 1; }
@@ -721,3 +722,40 @@ p, li, dd, label { max-width: 62ch; }
 nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .gesto { font-size: .82em; line-height: 1.15; }
 .gesto { font-size: .6em; white-space: nowrap; display: inline-block; transform: rotate(-2deg); margin-left: .15em; }
+
+/* Acompañaron esta obra (ficha). */
+.acompanaron { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--mineral); }
+.acompanaron .rotulo { color: var(--petroleo); margin: 0 0 8px; }
+.acompanaron-nombres { font-family: var(--serif); font-size: clamp(20px, 1.8vw, 24px); line-height: 1.35; margin: 0 0 8px; color: var(--tinta); }
+.acompanaron-nota { font-size: 14px; color: var(--tenue); margin: 0; }
+
+/* Mi colección: el álbum de NFT "Estuve ahí" y las obras acompañadas. */
+.coleccion h2.h3 { margin: 36px 0 14px; color: var(--petroleo); }
+.album { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+.figurita a { display: grid; justify-items: center; gap: 6px; padding: 18px 14px 16px; background: var(--superficie); border: 1px solid var(--mineral); color: var(--tinta); text-decoration: none; text-align: center; transition: border-color .2s; }
+.figurita a:hover, .figurita a:focus-visible { border-color: var(--petroleo); }
+.moneda.figurita-sello { width: 96px; height: 96px; }
+.figurita-num { font: 700 12px var(--sans); letter-spacing: .2em; color: var(--petroleo); }
+.figurita-titulo { font-family: var(--serif); font-size: 24px; line-height: 1.1; }
+.figurita-dato { font-size: 13px; color: var(--tenue); }
+.acompane { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.acompane li { border-top: 1px solid var(--mineral); padding-top: 12px; }
+.acompane a { color: var(--tinta); }
+.acompane span { color: var(--tenue); }
+.acompane q { display: block; margin-top: 4px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--tenue); }
+.sello-pagina { text-align: center; display: grid; justify-items: center; gap: 10px; }
+.moneda.sello-pagina-medalla { width: min(300px, 72vw); height: auto; }
+
+/* Encuentros: cada uno con su moneda. */
+.lista-encuentros { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.encuentro-ficha { display: grid; grid-template-columns: 140px 1fr; gap: 24px; align-items: center; padding: 22px; background: var(--superficie); border: 1px solid var(--mineral); }
+.moneda.encuentro-moneda { width: 140px; height: 140px; }
+.encuentro-ficha h2.h3 { margin: 0 0 6px; font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); color: var(--tinta); }
+.encuentro-cifras { margin: 0 0 6px; color: var(--tenue); }
+.encuentro-cifras b { color: var(--petroleo); }
+.encuentro-nft, .encuentro-obras { margin: 0 0 4px; font-size: 14px; color: var(--tenue); }
+.encuentro-nft a { color: var(--petroleo); }
+@media (max-width: 640px) { .encuentro-ficha { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+@media (max-width: 560px) {
+  nav a { font-size: 13px; letter-spacing: .1em; }
+}

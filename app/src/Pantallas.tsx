@@ -13,6 +13,7 @@ import { nuevaSal, PagoSinConfirmar } from "./sin-red";
 import type { Derechos, Documento, Firmar } from "./umbral";
 import { Movible } from "./Movible";
 import { SelloVivo } from "./SelloVivo";
+import { Acompanaron } from "./Acompanaron";
 import { esObraFisica } from "./fisica";
 import { constelacionPrimero, obrasPrimero, ORDEN_INICIAL } from "./adelanto";
 
@@ -170,7 +171,8 @@ function BotonEntrar({ sesion, texto }: { sesion: Sesion; texto: string }) {
 // ---------------------------------------------------------------- Cielo
 
 export function Cielo() {
-  const [orden, setOrden] = useState<Orden>(ORDEN_INICIAL);
+  // Sin orden por cantidad de huellas: la cantidad no mide el valor de una obra.
+  const orden: Orden = ORDEN_INICIAL;
   const [lista, setLista] = useState<Huella[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -187,18 +189,10 @@ export function Cielo() {
     <section className="hoja">
       <p className="rotulo">El cielo</p>
       <h1 className="titulo">Obras expuestas</h1>
-      <p className="sub">Tocá una obra para verla y dejarle tu huella. Las que más huellas tienen brillan primero.</p>
+      <p className="sub">Tocá una obra para verla y dejarle tu huella. Primero aparecen las que llegaron hace poco.</p>
       <p>
         <button className="btn" onClick={() => ir("/abrir")}>Subí lo tuyo</button>
       </p>
-      <div className="orden" role="group" aria-label="Ordenar">
-        <button aria-pressed={orden === "huellas"} onClick={() => setOrden("huellas")}>
-          Más huellas
-        </button>
-        <button aria-pressed={orden === "nuevas"} onClick={() => setOrden("nuevas")}>
-          Más nuevas
-        </button>
-      </div>
       {error && <p className="error">{error}</p>}
       {!lista && !error && <p>Mirando el cielo…</p>}
       {lista?.length === 0 && (
@@ -361,6 +355,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             : `${huellas.length} ${huellas.length === 1 ? "huella" : "huellas"}. La obra está en el centro y cada huella sale de aquella a la que responde. Tocá cualquiera para leerla y dejarle tu huella.`}
         </p>
         <Constelacion obra={obra} huellas={huellas} elegida={actual.id} elegir={setElegida} invitada={sello?.obra === obra.id} />
+        {obra.estado !== "retirada" && <Acompanaron obra={obra} huellas={huellas} />}
       </div>
       <aside>
         {publicada !== null && (
@@ -397,7 +392,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
         <Favorito huella={h.id} sesion={sesion} />
       </div>
       {museo && (
-        <div className="sello" title="La sala la invitó y su fondo pagó la obra. Se puede ver en el comprobante.">
+        <div className="sello" title="La sala registró a quien la hizo y su fondo pagó la obra. Se puede ver en el comprobante.">
           <SelloVivo chico className="sello-marca" />
           <span className="sello-raya" aria-hidden="true" />
           <p>
@@ -405,7 +400,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
             <span className="sello-uno">Estuve ahí</span>
             <span className="sello-modo">Presencial</span>
             <span className="sello-dos">
-              invitada por la sala de{" "}
+              registrada por la sala de{" "}
               <a href={`${RED.explorador}/account/${museo}`} target="_blank" rel="noopener noreferrer">
                 {corta(museo)}
               </a>
@@ -986,13 +981,13 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       {sala && (
         <p className="invitacion">
           {!inv
-            ? "Leyendo la invitación…"
+            ? "Leyendo el registro de la sala…"
             : !inv.museo
               ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
-              : `Te invitó la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "Tu cuenta no tiene una invitación disponible de esta sala (o se le acabó el fondo). La obra la pagás vos." : "Entrá con tu billetera para ver si la sala te paga la obra."}`}
+              : `Llegaste desde la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá con tu billetera para ver si la sala te paga la obra."}`}
           {inv?.museo && sesion.cuenta && !pagaLaSala && (
             <>
-              {" "}Si estás en la sala, <a href={`#/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y te invitan en la puerta.
+              {" "}Si estás en la sala, <a href={`#/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
             </>
           )}
         </p>

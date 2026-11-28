@@ -30,8 +30,33 @@ Toda la colección que se ve en la web está en el contrato final, cada obra y c
 | Exponer "Entre raíces" | [9ccd61bd…](https://stellar.expert/explorer/testnet/tx/9ccd61bdfb2ca965202c59fe25570890a5e815f4a0f53abd0011a4d6925408bd) |
 | Dejar una huella sobre "Entre raíces" (80% a quien la hizo) | [3d5f7440…](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) |
 | Exponer "La sopa paraguaya de Mirta" | [dec14e22…](https://stellar.expert/explorer/testnet/tx/dec14e22f5892a078e569e91bc490d453ce087f07ea6508bdea6adcfd755353c) |
-| Una sala abre su fondo e invita | [d9856b0d…](https://stellar.expert/explorer/testnet/tx/d9856b0d51ed840e6a799c5d830a2977820f9b6d1a08eff634d57e63ecdde86d) |
-| Obra invitada por la sala, con el sello "Estuve ahí" | [8eaeda71…](https://stellar.expert/explorer/testnet/tx/8eaeda7130d705391cc0fa7241ae81b427231446d4dae947951a85f5e218a1f8) |
+| Una sala abre su fondo y registra a quien llega | [d9856b0d…](https://stellar.expert/explorer/testnet/tx/d9856b0d51ed840e6a799c5d830a2977820f9b6d1a08eff634d57e63ecdde86d) |
+| Obra de quien la sala registró, con el sello "Estuve ahí" | [8eaeda71…](https://stellar.expert/explorer/testnet/tx/8eaeda7130d705391cc0fa7241ae81b427231446d4dae947951a85f5e218a1f8) |
+
+## Contrato de los NFT "Estuve ahí" (28/11/2026)
+
+Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
+[Ver el contrato en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
+
+Es el segundo contrato. Emite una moneda única por persona y por encuentro presencial, que no se transfiere. Lee del contrato principal quién es el museo de cada sala y a quién registró. Cómo funciona en [contrato.md](contrato.md#contrato-de-los-nft-estuve-ahí).
+
+- Código instalado (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
+
+| Acción | Quién firma | Detalle | Comprobante |
+|---|---|---|---|
+| Instalar el código del contrato | UMBRAL | Código `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
+| Desplegar el contrato | UMBRAL | Unido al contrato principal `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
+
+Hay 4 encuentros de ejemplo con 15 monedas emitidas, que se ven en [Encuentros](https://umbralmuseo.vercel.app/#/encuentros). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
+
+| Encuentro | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
+|---|---|---|---|
+| Ejemplo: esculturas a cielo abierto | escultura | [201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | [ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e), la primera |
+| Ejemplo: noche de cámaras y radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
+| Ejemplo: fósiles y meteoritos | fosil | [2654fca8…](https://stellar.expert/explorer/testnet/tx/2654fca8556ba99f051e5dfec4e91a988e16a4c8140ac8d7884a6d03a814814c) | [ddca38a2…](https://stellar.expert/explorer/testnet/tx/ddca38a2ac707d3e040d9e28767c2e25497461b2dea16617ca4833c0abfa1b9d) |
+| Ejemplo: pintura chaqueña | pintura | [57b29514…](https://stellar.expert/explorer/testnet/tx/57b2951436f8690f2c2f87373ed6056d2a9be02c10bf066fef3a0b24b46efd16) | [7b41e1d0…](https://stellar.expert/explorer/testnet/tx/7b41e1d08922982d9d838d6afa8d157bd57ca039b8ff628cf5f200cb23b752a9) |
+
+Los encuentros, los museos y las personas son de ejemplo, en la red de pruebas. Ningún museo usa UMBRAL todavía.
 
 ## Contratos anteriores
 
@@ -110,15 +135,15 @@ Pagan en XLM, con dos cuentas de prueba nuevas: una artista y una persona del p�
 | Apoyar la obra | Público | "Gracias: tu apoyo llegó." | [a5323cea…](https://stellar.expert/explorer/testnet/tx/a5323cea9a0206c50a8027f07dfba116991974d7376fe8d6fa3c7dfcc219f2bb) |
 | La artista cobra | Artista | Saldo de 10,5 XLM a 0 | [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33) |
 
-#### Encuentro en la puerta (28/11/2026)
+#### Encuentro presencial (28/11/2026)
 
-Un museo abre su sala, carga el fondo e invita en la puerta a una visitante, que expone "[Estuve en la puerta](https://umbralmuseo.vercel.app/#/obra/1b6a7197a9cd3f4d5f0d27d39cdfe37d042f3344650dd562b54939cac02a5bc6)" sin pagar: la paga el fondo y la obra lleva el sello "Estuve ahí". Se hizo desde la app con dos cuentas de prueba nuevas, pagando en XLM.
+Un museo abre su sala, carga el fondo y registra a una visitante al llegar, que expone "[Estuve en la puerta](https://umbralmuseo.vercel.app/#/obra/1b6a7197a9cd3f4d5f0d27d39cdfe37d042f3344650dd562b54939cac02a5bc6)" sin pagar: la paga el fondo y la obra lleva el sello "Estuve ahí". Se hizo desde la app con dos cuentas de prueba nuevas, pagando en XLM.
 
 | Acción | Quién firma | Monto | Detalle | Comprobante |
 |---|---|---:|---|---|
 | El museo abre su sala | Museo | — | Sala creada | [e9352afa…](https://stellar.expert/explorer/testnet/tx/e9352afa7c9e4f939678c2d7067cd4389173ce09a018423c21def0af3743b50e) |
 | El museo carga el fondo | Museo | 20 XLM | Quedan en el fondo de la sala | [2512746a…](https://stellar.expert/explorer/testnet/tx/2512746a7223c514e085c60b06eae1d760ab615ed682df836e7db7f0afcf4063) |
-| El museo invita en la puerta | Museo | — | Escanea el código de la visitante | [e782c0ad…](https://stellar.expert/explorer/testnet/tx/e782c0ad6d3e8c7275d2318af91f37cb987d6c3276500c6b67743271c858b094) |
+| El museo registra a quien llega | Museo | — | Escanea el código de la visitante | [e782c0ad…](https://stellar.expert/explorer/testnet/tx/e782c0ad6d3e8c7275d2318af91f37cb987d6c3276500c6b67743271c858b094) |
 | La visitante expone su obra | Visitante | 20 XLM | Los paga el fondo de la sala; la obra lleva el sello | [f81e8396…](https://stellar.expert/explorer/testnet/tx/f81e83968ac728b7e934e885878254428577076e9a663ee7cc3375800a8b1da4) |
 
 #### Primera carga de la colección (28/11/2026)

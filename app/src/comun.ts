@@ -33,7 +33,10 @@ export type Ruta =
   | { pantalla: "privacidad" }
   | { pantalla: "opinion"; desde: "huella" | "pie" }
   | { pantalla: "codigo"; sala?: string }
-  | { pantalla: "puerta"; sala: string };
+  | { pantalla: "puerta"; sala: string }
+  | { pantalla: "coleccion" }
+  | { pantalla: "encuentros" }
+  | { pantalla: "sello"; id: number };
 
 /** Llegada desde la placa de una obra: #/obra/<id>?desde=placa&f=<firma>. */
 function placaDe(consulta: string) {
@@ -68,6 +71,9 @@ export function rutaDe(hash: string): Ruta {
     return { pantalla: "codigo", sala: sala && /^[0-9a-f]{64}$/.test(sala) ? sala : undefined };
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
+  if (partes[0] === "coleccion") return { pantalla: "coleccion" };
+  if (partes[0] === "encuentros") return { pantalla: "encuentros" };
+  if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
   if (partes[0] === "opinion") return { pantalla: "opinion", desde: new URLSearchParams(consulta).get("desde") === "huella" ? "huella" : "pie" };

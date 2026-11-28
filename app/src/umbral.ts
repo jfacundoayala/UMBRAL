@@ -3,7 +3,8 @@
 import { Buffer } from "buffer";
 import { Address, Keypair, rpc, scValToNative, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 import { Client } from "./contrato/cliente";
-import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD } from "./config";
+import { Client as ClienteSellos } from "./contrato/sellos";
+import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
 import { nuevaSal, otraCuenta, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
@@ -133,7 +134,7 @@ const ERRORES: Record<number, string> = {
   12: "Esa sala no existe.",
   15: "Esa muestra no es válida o ya cerró.",
   16: "El fondo de la sala no alcanza.",
-  20: "Esa sala no te invitó. Podés dejar tu obra sin nombrar la sala.",
+  20: "Esa sala todavía no registró tu llegada. Podés dejar tu obra sin nombrar la sala.",
   14: "El precio cambió mientras decidías. Volvé a intentar para ver el precio nuevo.",
 };
 
@@ -167,7 +168,7 @@ type Vigia = { onSubmitted?: (r?: { hash?: string }) => void };
  *  quien llama lo guarda ahí, así no se pierde si se cierra la pestaña durante la espera. */
 export type AlEnviar = (hash: string) => void;
 
-async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado> }>, alEnviar?: AlEnviar): Promise<Comprobante> {
+async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado> }>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
   let enviado: Enviado;
   // El comprobante se conoce apenas sale la acción, antes de saber si salió bien.
   let mandada = "";
@@ -185,7 +186,7 @@ async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia
     // Si ya se mandó, cualquier error en la espera (red cortada, "Load failed" en Safari, 503…)
     // no es un rechazo: puede haberse cobrado. Se anota para no perder la huella.
     if (mandada) throw new PagoSinConfirmar(mandada);
-    throw enPalabras(e);
+    throw traducir(e);
   }
   const hash = enviado.sendTransactionResponse?.hash;
   if (!hash) throw new Error("La red no devolvió un comprobante.");
@@ -270,13 +271,13 @@ export async function museoDe(salaHex: string): Promise<string | null> {
   return r.isOk() ? r.unwrap() : null;
 }
 
-/** La cuenta que abrió la sala invita a otra: su fondo le paga una huella, una vez. Firma la sala. */
+/** La cuenta que abrió la sala registra a otra: su fondo le paga una huella, una vez. Firma la sala. */
 export async function invitar(museo: string, firmar: Firmar, salaHex: string, invitada: string) {
   const c = cliente(museo, firmar);
   return enviar(() => c.invitar({ sala: Buffer.from(salaHex, "hex"), cuenta: invitada }));
 }
 
-/** Si la sala invitó a esta cuenta (y la invitación no se usó) y cuánto le queda al fondo. No pide firma. */
+/** Si la sala registró a esta cuenta (y el registro no se usó) y cuánto le queda al fondo. No pide firma. */
 export async function invitacion(salaHex: string, cuenta: string, moneda: string = MONEDA_ID) {
   const sala = Buffer.from(salaHex, "hex");
   const [inv, fondo] = await Promise.all([cliente().invitada({ sala, cuenta }), cliente().fondo({ sala, moneda })]);
@@ -301,4 +302,99 @@ export async function repartoVigente(): Promise<{ autor: number; tesoro: string 
   const c = cliente();
   const [parte, tesoro] = await Promise.all([c.parte_autor(), c.tesoro()]);
   return { autor: Number(parte.result) / 100, tesoro: String(tesoro.result) };
+}
+
+// ---------- Sellos NFT "Estuve ahí" ----------
+
+function sellos(cuenta?: string, firmar?: Firmar) {
+  return new ClienteSellos({
+    contractId: SELLOS_ID,
+    rpcUrl: RED.rpcUrl,
+    networkPassphrase: RED.frase,
+    publicKey: cuenta,
+    signTransaction: cuenta && firmar ? firmarComo(cuenta, firmar) : undefined,
+  });
+}
+
+export const haySellos = () => SELLOS_ID !== "";
+
+export type SelloNft = { id: number; sala: string; museo: string; momento: number };
+
+/** El número de NFT que tiene una cuenta en un encuentro, o null. No pide firma. */
+export async function selloEn(salaHex: string, cuenta: string): Promise<number | null> {
+  const r = (await sellos().sello_en({ sala: Buffer.from(salaHex, "hex"), cuenta })).result;
+  return r === undefined || r === null ? null : Number(r);
+}
+
+/** La sala emite el NFT de quien llegó. Firma la cuenta que abrió la sala. Si ya lo tenía, devuelve el que tiene. */
+export async function emitirSello(museo: string, firmar: Firmar, salaHex: string, cuenta: string): Promise<{ id: number; enlace: string | null; yaLoTenia: boolean }> {
+  const ya = await selloEn(salaHex, cuenta);
+  if (ya !== null) return { id: ya, enlace: null, yaLoTenia: true };
+  const c = sellos(museo, firmar);
+  const recibo = await enviarSello(() => c.emitir({ sala: Buffer.from(salaHex, "hex"), cuenta }));
+  // El número se lee de la red después de emitir: otra sala pudo emitir en el medio.
+  const id = await selloEn(salaHex, cuenta);
+  if (id === null) throw new Error("La red no muestra el NFT todavía. Revisá el comprobante en un minuto.");
+  return { id, enlace: recibo.enlace, yaLoTenia: false };
+}
+
+/** Los errores del contrato de sellos, en palabras. Tienen sus propios números, distintos de los del contrato principal. */
+const ERRORES_SELLOS: Record<number, string> = {
+  1: "Esa cuenta ya tiene el NFT de este encuentro.",
+  4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no emite NFT. El registro sí quedó hecho.",
+  5: "Esa sala no existe.",
+  6: "La sala todavía no registró a esa persona.",
+};
+
+async function enviarSello(armar: Parameters<typeof enviar>[0]) {
+  // Los números de error de este contrato no son los del principal: se traducen con su propia lista.
+  return enviar(armar, undefined, (e) => {
+    const m = (e instanceof Error ? e.message : String(e)).match(/Error\(Contract, #(\d+)\)/);
+    return m && ERRORES_SELLOS[Number(m[1])] ? new Error(ERRORES_SELLOS[Number(m[1])]) : enPalabras(e);
+  });
+}
+
+export type DatosEncuentro = { sala: string; nombre: string; tema: string; asistentes: number };
+
+/** Nombre, tema de la moneda y asistentes de un encuentro, si UMBRAL habilitó la sala. No pide firma. */
+export async function encuentro(salaHex: string): Promise<DatosEncuentro | null> {
+  const c = sellos();
+  const sala = Buffer.from(salaHex, "hex");
+  const [e, a] = await Promise.all([c.encuentro({ sala }), c.asistentes({ sala })]);
+  if (!e.result) return null;
+  return { sala: salaHex, nombre: String(e.result.nombre), tema: String(e.result.tema), asistentes: Number(a.result) };
+}
+
+/** Todos los encuentros habilitados, del más nuevo al más viejo. No pide firma. */
+export async function encuentros(): Promise<DatosEncuentro[]> {
+  const salas = ((await sellos().encuentros()).result ?? []).map((b: Buffer) => Buffer.from(b).toString("hex"));
+  const todos = await Promise.all(salas.map((s: string) => encuentro(s)));
+  return todos.filter((e): e is DatosEncuentro => e !== null).reverse();
+}
+
+/** Todos los NFT emitidos, del primero al último (hasta 300). Sirve para el historial de encuentros. No pide firma. */
+export async function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
+  const total = Math.min(Number((await sellos().total()).result), 300);
+  const todos = await Promise.all(Array.from({ length: total }, (_, i) => selloNft(i + 1)));
+  return todos.filter((s): s is SelloNft & { cuenta: string } => s !== null);
+}
+
+/** Los NFT de una cuenta, del primero al último. No pide firma. */
+export async function sellosDe(cuenta: string): Promise<SelloNft[]> {
+  const c = sellos();
+  const ids = ((await c.sellos_de({ cuenta })).result ?? []).map(Number);
+  return Promise.all(
+    ids.map(async (id) => {
+      const s = (await c.sello({ id })).result.unwrap();
+      return { id, sala: Buffer.from(s.sala).toString("hex"), museo: String(s.museo), momento: Number(s.momento) };
+    }),
+  );
+}
+
+/** Un NFT por su número, o null si no existe. No pide firma. */
+export async function selloNft(id: number): Promise<(SelloNft & { cuenta: string }) | null> {
+  const r = (await sellos().sello({ id })).result;
+  if (!r.isOk()) return null;
+  const s = r.unwrap();
+  return { id, cuenta: String(s.cuenta), sala: Buffer.from(s.sala).toString("hex"), museo: String(s.museo), momento: Number(s.momento) };
 }

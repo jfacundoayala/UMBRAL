@@ -23,6 +23,9 @@ const Legal = lazy(() => import("./Legal").then((m) => ({ default: m.Legal })));
 const Opinion = lazy(() => import("./Opinion").then((m) => ({ default: m.Opinion })));
 const MiCodigo = lazy(() => import("./Encuentro").then((m) => ({ default: m.MiCodigo })));
 const Puerta = lazy(() => import("./Encuentro").then((m) => ({ default: m.Puerta })));
+const Coleccion = lazy(() => import("./Coleccion").then((m) => ({ default: m.Coleccion })));
+const SelloPagina = lazy(() => import("./Coleccion").then((m) => ({ default: m.SelloPagina })));
+const Encuentros = lazy(() => import("./Coleccion").then((m) => ({ default: m.Encuentros })));
 
 // Con ?prueba (solo en desarrollo) entra el firmante de prueba: no hay billetera que elegir.
 const EN_PRUEBA = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
@@ -129,7 +132,9 @@ export default function App() {
         </a>
         <nav>
           <a href="#/cielo" aria-current={activa("cielo")}>El cielo</a>
+          <a href="#/encuentros" aria-current={activa("encuentros")}>Encuentros</a>
           <a href="#/abrir" aria-current={activa("abrir")}>Subí lo tuyo</a>
+          <a href="#/coleccion" aria-current={activa("coleccion")}>Mi colección</a>
           <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>
         </nav>
         <span className="hueco" />
@@ -158,6 +163,9 @@ export default function App() {
         {ruta.pantalla === "opinion" && <Opinion key={ruta.desde} desde={ruta.desde} />}
         {ruta.pantalla === "codigo" && <MiCodigo sesion={sesion} sala={ruta.sala} />}
         {ruta.pantalla === "puerta" && <Puerta key={ruta.sala} sesion={sesion} sala={ruta.sala} />}
+        {ruta.pantalla === "coleccion" && <Coleccion sesion={sesion} />}
+        {ruta.pantalla === "encuentros" && <Encuentros />}
+        {ruta.pantalla === "sello" && <SelloPagina key={ruta.id} id={ruta.id} />}
         </Suspense>
       </main>
       <footer className="pie">
