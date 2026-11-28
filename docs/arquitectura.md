@@ -6,7 +6,6 @@
 |---|---|---|---|
 | Contrato | `contrato/` | Cobra, reparte y registra cada huella en Stellar | Hecho, 56 pruebas, desplegado en la red de pruebas |
 | App | `app/` | Las pantallas reales: entrar, ver la constelación, abrir, continuar, apoyar, cobrar | Hecha, 103 pruebas y 17 recorridos en el navegador, publicada |
-| Maqueta | `docs/diseno/prototipo/` | Portada y app simulada con la identidad anterior, para decidir pantallas sin gastar nada | Hecha, como registro |
 | Base de datos | `supabase/esquema.sql` | Guarda textos, fotos, audios y favoritos. A la red solo va un código | Hecha y probada |
 | Servidor | `supabase/functions/` | `publicar` comprueba el pago en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma | Hecho y probado |
 | Documentos | `README.md`, `docs/` | Presentación, especificación, evidencia, cuidado | Al día |
@@ -24,7 +23,6 @@ app/               App en React + Vite + TypeScript.
 supabase/          Esquema de la base y funciones del servidor.
 docs/              Especificación, transacciones, cuidado de las personas, arquitectura e identidad.
   spec.md            Qué es, qué se decidió y qué funciona hoy. Manda sobre los demás documentos.
-  diseno/prototipo/  Portada y maqueta navegable con la identidad anterior.
 .github/workflows/ Pruebas automáticas de la app y el contrato.
 ```
 

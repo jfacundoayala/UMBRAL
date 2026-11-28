@@ -38,9 +38,9 @@ La presentación del proyecto está en el [README principal](../README.md). Acá
 
 | Documento | Qué tiene |
 |---|---|
-| [diseno/bitacora-2026-11-27.md](diseno/bitacora-2026-11-27.md) | Bitácora de diseño: alternativas, decisiones y aprendizajes. |
-| [diseno/evidencias/](diseno/evidencias/) | Los bocetos del proceso, numerados. |
-| [diseno/prototipo/](diseno/prototipo/) | La maqueta navegable con la identidad anterior, para comparar con la app real. |
+| [diseno/bitacora.md](diseno/bitacora.md) | Bitácora de diseño del 26 al 28/11, en orden: nombre, tipografía, color, logo, portada y cada versión que probamos. |
+| [diseno/evidencias/](diseno/evidencias/) | Los bocetos y versiones del proceso, numerados. |
+| [diseno/prototipo/](diseno/prototipo/) | La maqueta navegable con la identidad anterior. |
 | [identidad/identidad.jpg](identidad/identidad.jpg) | La identidad visual vigente. |
 
 ## Camino a producción
