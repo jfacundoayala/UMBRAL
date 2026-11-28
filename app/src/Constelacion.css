@@ -37,7 +37,7 @@
 .rotulo-huella rect { fill: var(--marfil); stroke: var(--mineral); stroke-width: .8; filter: drop-shadow(0 2px 6px rgb(25 25 25 / .08)); }
 .rotulo-huella .filete { stroke: var(--petroleo); stroke-width: 1.6; }
 .rotulo-huella .titulo { font-family: var(--serif); font-weight: 500; fill: var(--tinta); }
-.rotulo-huella .frase { font-family: var(--sans); fill: #4a4a4a; }
+.rotulo-huella .frase { font-family: var(--sans); fill: var(--tenue); }
 
 .mapa-3d .pista { font-family: var(--sans); letter-spacing: .2em; text-transform: uppercase; fill: var(--tenue); text-anchor: middle; pointer-events: none; }
 

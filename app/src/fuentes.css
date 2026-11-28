@@ -21,3 +21,10 @@
   font-display: swap;
   src: url("/fuentes/manrope.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Nothing You Could Do";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fuentes/nothing-you-could-do.woff2") format("woff2");
+}

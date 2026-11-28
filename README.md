@@ -113,7 +113,7 @@ UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada part
 | Continuar durante la muestra de una sala | 1 USDC | de 30% a 70% | 30% | de 0% a 40%, según la muestra |
 
 - **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 10 por continuar), que se ajusta a mano.
-- **Quien recibe al público pone el fondo.** Como un museo que cubre la conservación de una pieza a cambio de exponerla, la sala o un padrino ponen el fondo de los encuentros: quien va en persona deja su obra sin pagar y se lleva el sello "Estuve ahí". El arte no paga por mostrarse; paga quien quiere estar cerca de él.
+- **La sala trae a la gente.** En un encuentro en persona, la sala invita en la puerta a quien va y su obra lleva el sello "Estuve ahí". La sala gana público y presencia, y quien fue se lleva una marca que no se consigue desde la casa.
 - **El público paga por ser parte y no cobra.** En toda la cadena de respuestas, cobra el artista que expuso la obra.
 - **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje; sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), el reparto sigue siendo 80% y 20%.
 
@@ -276,7 +276,7 @@ Detalle en los [términos de uso](docs/terminos.md) y la [política de privacida
 
 - Entrar con correo: UMBRAL guía a quien nunca usó cripto a crear su billetera de Stellar. Suma usuarios nuevos a la red.
 - Panel para museos con los números de su muestra.
-- Encuentros presenciales con el sello "Estuve ahí". Una sala, una galería o una juntada invita, quien va en persona deja su huella gratis y su obra queda sellada. Ya funciona en el contrato y hay una obra con el sello en la colección. Falta llevarlo a salas reales.
+- Encuentros presenciales con el sello "Estuve ahí". Una sala, una galería o una juntada invita en la puerta a quien va en persona, y su obra queda sellada. Ya funciona en el contrato y hay una obra con el sello en la colección. Falta llevarlo a salas reales.
 - Encuentros virtuales: un código que cambia cada pocos segundos, mostrado en vivo durante la charla o la recorrida por videollamada, para que el sello pruebe que la persona estuvo en vivo.
 - Un museo piloto, empezando por las esculturas de Resistencia.
 - Pasar a la red principal de Stellar con USDC real, después de una revisión externa del contrato.

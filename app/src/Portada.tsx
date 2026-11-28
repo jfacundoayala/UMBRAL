@@ -83,8 +83,8 @@ export default function Portada() {
           Subí algo que <em>no querés perder.</em>
         </h1>
         <p className="bajada">
-          <b>Una foto, una receta, una carta, un sonido.</b> Queda guardado en el museo y la gente le deja su huella, unas
-          palabras con lo que sintió.
+          <b>Una foto, una receta, una carta, un sonido.</b> Compartí aquello que tiene significado para vos y descubrí la
+          huella que puede dejar en los demás.
         </p>
         <div className="portada-elegir">
           <button className="elegir elegir-mirar" onClick={() => ir("/cielo")}>
