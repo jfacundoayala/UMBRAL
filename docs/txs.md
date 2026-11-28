@@ -47,14 +47,23 @@ Es el segundo contrato. Emite una moneda única por persona y por encuentro pres
 | Instalar el código del contrato | UMBRAL | Código `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
 | Desplegar el contrato | UMBRAL | Unido al contrato principal `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
 
-Hay 4 encuentros de ejemplo con 15 monedas emitidas, que se ven en [Encuentros](https://umbralmuseo.vercel.app/#/encuentros). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
+Hay 4 encuentros de ejemplo con 15 monedas emitidas, que se ven en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
 
-| Encuentro | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
+| Encuentro (primer nombre) | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
 |---|---|---|---|
 | Ejemplo: esculturas a cielo abierto | escultura | [201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | [ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e), la primera |
 | Ejemplo: noche de cámaras y radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
 | Ejemplo: fósiles y meteoritos | fosil | [2654fca8…](https://stellar.expert/explorer/testnet/tx/2654fca8556ba99f051e5dfec4e91a988e16a4c8140ac8d7884a6d03a814814c) | [ddca38a2…](https://stellar.expert/explorer/testnet/tx/ddca38a2ac707d3e040d9e28767c2e25497461b2dea16617ca4833c0abfa1b9d) |
 | Ejemplo: pintura chaqueña | pintura | [57b29514…](https://stellar.expert/explorer/testnet/tx/57b2951436f8690f2c2f87373ed6056d2a9be02c10bf066fef3a0b24b46efd16) | [7b41e1d0…](https://stellar.expert/explorer/testnet/tx/7b41e1d08922982d9d838d6afa8d157bd57ca039b8ff628cf5f200cb23b752a9) |
+
+Después se renombraron los 4 encuentros para mostrar a qué museo de Resistencia apunta cada uno. Siguen siendo ejemplos pensados para ese museo, que no usa UMBRAL.
+
+| Nombre nuevo | Tema | Renombre (UMBRAL) |
+|---|---|---|
+| Ejemplo pensado para el MUSEUM: esculturas a cielo abierto | escultura | [833cfbad…](https://stellar.expert/explorer/testnet/tx/833cfbade19070900e57d833262207cb192deac052cc8458653a34d52ccc79b8) |
+| Ejemplo pensado para el Museo de Medios: cámaras y radio | camara | [2067b173…](https://stellar.expert/explorer/testnet/tx/2067b1730b374dd82e14f291b7851c1b72439e58a93ae082b84fb68025fd9ce7) |
+| Ejemplo pensado para el Museo de Ciencias Naturales: fósiles | fosil | [68926e30…](https://stellar.expert/explorer/testnet/tx/68926e306b8d3109c7fa4442f18f92ffed9e294f85c6d1dbfde061e42484a668) |
+| Ejemplo pensado para el MUBA: pintura chaqueña | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
 
 Los encuentros, los museos y las personas son de ejemplo, en la red de pruebas. Ningún museo usa UMBRAL todavía.
 

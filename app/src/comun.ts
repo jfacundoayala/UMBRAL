@@ -72,7 +72,7 @@ export function rutaDe(hash: string): Ruta {
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
   if (partes[0] === "coleccion") return { pantalla: "coleccion" };
-  if (partes[0] === "encuentros") return { pantalla: "encuentros" };
+  if (partes[0] === "encuentros" || partes[0] === "exposiciones") return { pantalla: "encuentros" };
   if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
