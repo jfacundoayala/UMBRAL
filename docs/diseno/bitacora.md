@@ -750,3 +750,7 @@ Las miniaturas enlazan a sus imágenes. Los nombres son identificadores document
 ---
 
 **Cierre de la jornada:** la identidad no termina con un logotipo. UMBRAL debe hacer visible la humanidad de lo intangible, sin que la estética, el dinero o la tecnología borren el propósito de conectar experiencias.
+
+## 24. Continuación: 28/11
+
+La revisión visual del 28/11 (paleta Graphite & Acid, tipografías, logo C, cursor, fondo) y el cambio de rumbo hacia los museos de Resistencia siguen en [bitacora-2026-11-28.md](bitacora-2026-11-28.md).

@@ -494,7 +494,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
         data-id={p.id}
         tabIndex={p.id === activo ? 0 : -1}
         role="button"
-        aria-label={p.nivel ? `Huella de ${nombre}` : invitada ? "La obra, invitada por una sala" : "La obra"}
+        aria-label={p.nivel ? `Huella de ${nombre}` : invitada ? "La obra, con el sello Estuve ahí" : "La obra"}
         aria-pressed={sel}
         onClick={() => {
           if (arrastro.current) return;

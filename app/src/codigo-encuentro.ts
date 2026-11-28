@@ -1,4 +1,4 @@
-// El encuentro en persona: quien va muestra un QR con su cuenta y la sala lo escanea en la puerta.
+// El encuentro en persona: quien va muestra un QR con su cuenta y la sala lo escanea al llegar.
 
 const CUENTA = /G[A-Z2-7]{55}/;
 

@@ -68,7 +68,7 @@ No decimos que hay ni que no hay acuerdo con ninguna institución.
 Nombre provisorio: convocatoria, apertura o temporada.
 
 - Una sala convoca a dejar huellas alrededor de una muestra, con una consigna y fechas de inicio y de fin.
-- La sala no paga por abrir: carga un fondo (mínimo 20 USDC) que son huellas invitadas para sus artistas y visitantes.
+- La sala no paga por abrir: carga un fondo (mínimo 20 USDC) que paga las huellas de quienes la sala registra en sus encuentros.
 - Cualquiera puede sumar al fondo: un comercio, un vecino, una marca. Es un padrino: gana visibilidad (su nombre aparece en la muestra), no dinero.
 - Mientras dura, la sala recibe una parte de cada continuación hecha ahí. Esa parte se acuerda para cada muestra, entre 0% y 40%, según el peso del museo, su público y su alcance. Sale de la parte del artista, que nunca baja del 30%. Ejemplos: muestra común, 50% artista, 20% sala, 30% UMBRAL; museo de mucho peso, 30% artista, 40% sala, 30% UMBRAL.
 - Al cerrar, la constelación queda sellada como la obra colectiva de esa muestra, con su comprobante público.
@@ -133,7 +133,7 @@ Los precios son una hipótesis: no están validados con gente real.
 - Un precio no puede ser cero.
 - El aviso de una huella retirada dice si la retiró su autor o la moderación.
 - Cada vez que el fondo de una sala paga una huella, queda un aviso público.
-- El fondo de una sala solo paga la huella de las cuentas que el museo de esa sala invitó, una vez por cuenta.
+- El fondo de una sala solo paga la huella de las cuentas que el museo de esa sala registró, una vez por cuenta.
 - El administrador puede reemplazar el código del contrato sin perder huellas, saldos ni fondos, en dos pasos (`proponer_actualizacion` y `aplicar_actualizacion`): el cambio queda publicado y recién se puede aplicar cuando pasa el plazo de aviso (1 día en la red de pruebas). Lo mismo vale para la parte del artista, el tesoro y el administrador. En la red principal esa llave pasa a varias firmas.
 
 ## 10. Próximas decisiones
@@ -144,4 +144,4 @@ Los precios son una hipótesis: no están validados con gente real.
 
 ## 11. Lo que no hacemos en esta entrega
 
-Mainnet, dinero real, NFT, reventa, app de celular, menores de 18.
+Mainnet, dinero real, NFT que se vendan o se transfieran, reventa, app de celular, menores de 18.

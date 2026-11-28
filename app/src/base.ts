@@ -67,6 +67,21 @@ export async function obras(orden: Orden): Promise<Huella[]> {
   return sinRepetidas(todas.filter(enElCielo));
 }
 
+/** Las huellas que dejó una cuenta sobre obras de otros, de la más nueva a la más vieja, con el título de su obra. */
+export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; obra: Huella | null }[]> {
+  if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
+  const mias = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&autor=eq.${cuenta}&padre=not.is.null&order=recibido.desc&limit=100`);
+  const raices = [...new Set(mias.map((h) => h.raiz).filter((r): r is string => !!r))];
+  const obras = raices.length ? await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&id=in.(${raices.join(",")})`) : [];
+  return mias.map((huella) => ({ huella, obra: obras.find((o) => o.id === huella.raiz) ?? null }));
+}
+
+/** Las obras expuestas en una sala (un encuentro). */
+export async function obrasDeSala(sala: string): Promise<Huella[]> {
+  if (!/^[0-9a-f]{64}$/.test(sala)) return [];
+  return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
+}
+
 /** Una obra y todas las huellas que nacieron de ella (la cadena entera, por `raiz`). */
 export async function constelacion(idObra: string): Promise<{ obra: Huella | null; huellas: Huella[] }> {
   if (!/^[0-9a-f]{64}$/.test(idObra)) return { obra: null, huellas: [] };

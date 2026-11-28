@@ -8,12 +8,14 @@ import { corta, ir, mensajeError } from "./comun";
 import type { Sesion } from "./Pantallas";
 import { codigoCorto, firmaEnHex, mensajePlaca } from "./placa-firma";
 import { Isotipo } from "./Isotipo";
+import { listaCorta, quienesAcompanaron } from "./Acompanaron";
 import "./Placa.css";
 
 const enlacePlaca = (id: string, firma: string) => `${location.origin}/#/obra/${id}?desde=placa&f=${firma}`;
 
 export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
   const [obra, setObra] = useState<Huella | null | undefined>(undefined);
+  const [huellas, setHuellas] = useState<Huella[]>([]);
   const [qr, setQr] = useState("");
   const [firma, setFirma] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +24,11 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
   useEffect(() => {
     let vivo = true;
     constelacion(id)
-      .then((d) => vivo && setObra(d.obra))
+      .then((d) => {
+        if (!vivo) return;
+        setObra(d.obra);
+        setHuellas(d.huellas);
+      })
       .catch(() => vivo && setObra(null));
     return () => {
       vivo = false;
@@ -110,6 +116,11 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
         <p className="placa-letra">Escaneá y explorá sus huellas</p>
         <hr className="placa-raya corta" />
         <p className="placa-libre">Mirar es libre. No necesitás una cuenta.</p>
+        {quienesAcompanaron(huellas, obra.autor).length > 0 && (
+          <p className="placa-acompanaron">
+            <span>Acompañaron esta obra</span> {listaCorta(quienesAcompanaron(huellas, obra.autor), 10)}
+          </p>
+        )}
         <p className="placa-pie">
           Código {codigoCorto(id)} · firmada por {corta(obra.autor)} · {location.host}
         </p>

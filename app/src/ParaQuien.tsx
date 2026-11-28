@@ -5,8 +5,19 @@ import "./ParaQuien.css";
 
 export const PARA = [
   {
-    quien: "Artistas",
-    texto: "Mostrá tu obra, mirá qué siente la gente y cobrá cada vez que alguien deja su huella. Una escultura, un mural o un cuadro, en la calle o en una sala, también la recibe con un QR al lado.",
+    quien: "Museos y la Bienal",
+    texto: "Organizá encuentros presenciales y abiertos, va quien quiera. El museo paga la participación de quien va, gana público, y cada huella de ese día lleva el sello \"ESTUVE AHÍ\".",
+    accion: "Ver una obra con sello",
+    destino: `/obra/${OBRA_CON_SELLO}`,
+    obra: "",
+    rotulo: "Una noche en el museo",
+    foto: "/para-quien/salas.webp",
+    encuadre: "50% 60%",
+    credito: { autor: "Secretaría de Cultura de la Nación", licencia: "CC BY-SA 2.0", fuente: "https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(37859118806).jpg" },
+  },
+  {
+    quien: "Escultores y artistas",
+    texto: "Mostrá tu obra, mirá qué siente la gente y financiala con cada huella que te dejan. Una escultura en la calle, un mural o un cuadro en una sala también la recibe, con un QR al lado.",
     accion: "Exponer una obra",
     destino: "/abrir",
     // Las fotos no son obras de la colección: no hay obra que sacar de "destacadas".
@@ -17,19 +28,8 @@ export const PARA = [
     credito: { autor: "Sergio Andrés Segovia", licencia: "CC BY-SA 3.0", fuente: "https://commons.wikimedia.org/wiki/File:Bienal_2012_01.jpg" },
   },
   {
-    quien: "Salas, galerías y encuentros",
-    texto: "Abrí tu espacio y organizá encuentros. La sala invita en la puerta a quien va en persona, y su obra lleva el sello \"ESTUVE AHÍ\".",
-    accion: "Ver una obra con sello",
-    destino: `/obra/${OBRA_CON_SELLO}`,
-    obra: "",
-    rotulo: "Una noche en el museo",
-    foto: "/para-quien/salas.webp",
-    encuadre: "50% 60%",
-    credito: { autor: "Secretaría de Cultura de la Nación", licencia: "CC BY-SA 2.0", fuente: "https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(37859118806).jpg" },
-  },
-  {
     quien: "Público",
-    texto: "Mirá todo gratis y sin cuenta. Si una obra te toca, dejale tu huella o un aporte. Lo que ponés es para quien la hizo.",
+    texto: "Mirá todo gratis y sin cuenta. Si una obra te toca, dejale tu huella y sé parte de ella. Tu nombre queda junto a la obra y lo que ponés es para quien la hizo.",
     accion: "Ver las obras",
     destino: "/cielo",
     obra: "",

@@ -18,8 +18,8 @@ function usar<T>(clave: string, pedir: () => Promise<T>): Promise<T> {
   return p ?? pedir();
 }
 
-/** El orden con el que abre el cielo. */
-export const ORDEN_INICIAL: Orden = "huellas";
+/** El orden del cielo: las que llegaron último, primero. Nunca por cantidad de huellas. */
+export const ORDEN_INICIAL: Orden = "nuevas";
 
 export const obrasPrimero = (orden: Orden) => usar(`obras:${orden}`, () => obras(orden));
 export const constelacionPrimero = (id: string) => usar(`constelacion:${id}`, () => constelacion(id));

@@ -25,6 +25,7 @@ test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("no querés perder");
   await expect(page.getByText("El museo donde el arte no termina en la obra.")).toBeVisible();
+  await expect(page.getByText("Empezamos en Resistencia, Chaco, la ciudad de las esculturas.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Vengo a mirar/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Quiero exponer mi obra/ })).toBeVisible();
   await sinDesborde(page);
@@ -35,7 +36,7 @@ test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page 
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  await expect(page.getByText("Cada obra es una estrella.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Entrar al cielo/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -141,7 +142,7 @@ test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ p
   await page.goto(`/#/obra/${CON_SELLO}`);
   await expect(page.getByRole("heading", { name: "Estuve en la puerta" }).first()).toBeVisible();
   await expect(page.getByText("Estuve ahí").first()).toBeVisible();
-  await expect(page.getByText(/invitada por la sala/)).toBeVisible();
+  await expect(page.getByText(/registrada por la sala/)).toBeVisible();
   expect(errores).toEqual([]);
 });
 
@@ -158,7 +159,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
 
 test("se puede recorrer con teclado: todos los botones y enlaces tienen nombre", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Cada obra es una estrella.").scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /Entrar al cielo/ }).scrollIntoViewIfNeeded();
   const sinNombre = await page.evaluate(() =>
     [...document.querySelectorAll("a[href], button")]
       .filter((e) => (e as HTMLElement).offsetParent !== null)

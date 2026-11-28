@@ -6,7 +6,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 
 | Función | Quién firma | Qué hace |
 |---|---|---|
-| `dejar_huella` | Quien expone la obra | Expone una obra. El precio va entero a umbral. Si es una visita invitada por una sala, paga el fondo de la sala. |
+| `dejar_huella` | Quien expone la obra | Expone una obra. El precio va entero a umbral. Si es de alguien que la sala registró al llegar a un encuentro, paga el fondo de la sala. |
 | `comentar` | Quien continúa | Continúa una huella. El 80% queda a nombre del artista que expuso la obra y el 20% va a umbral. Durante una muestra aceptada por el artista, umbral recibe el 30%, la sala su parte y el artista el resto, nunca menos del 30%. |
 | `apoyar` | Quien apoya | Apoyo de monto libre: 80% para el artista, 20% para umbral. |
 | `cobrar` | El artista | Retira todo su saldo en una moneda. |
@@ -15,7 +15,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `abrir_sala` | El museo | Registra una sala a su nombre. El identificador lo calcula el contrato con la cuenta del museo y una semilla (`id_sala`), así nadie puede ocupar el de otro. Lo devuelve. |
 | `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. |
 | `retirar_fondo` | El museo de la sala | Retira lo que no se usó del fondo. Va al museo. |
-| `invitar` | El museo de la sala | Invita a una cuenta. La invitación se usa una sola vez. |
+| `invitar` | El museo de la sala | Registra a quien llegó al encuentro. El registro se usa una sola vez. |
 | `abrir_muestra` | El administrador | Abre la muestra de una sala: fechas (hasta 180 días; empieza como mucho 1 día antes y 365 días después de hoy) y parte de la sala (0% a 40%). Una sala no puede tener dos muestras a la vez. |
 | `cerrar_muestra` | El museo de la sala o el administrador | Cierra la muestra antes de su fecha. |
 | `salir_de_muestra` | El artista | Sale de una muestra que aceptó. Desde ese momento vuelve el reparto de siempre. |
@@ -50,7 +50,25 @@ El servidor usa `HuellaDejada` para confirmar que un comprobante es el de esa hu
 
 ## Pruebas
 
-100 pruebas automáticas (`cd contrato && cargo test`). Cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia.
+110 pruebas automáticas (`cd contrato && cargo test`), 100 del contrato principal y 10 del de los NFT. Las del contrato principal cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia. Las del contrato de los NFT corren contra el contrato principal real y cubren que solo se emite en encuentros habilitados, solo lo firma el museo, solo a quien la sala registró, una por persona y encuentro, y que no se transfiere.
+
+## Contrato de los NFT "Estuve ahí"
+
+Segundo contrato en Soroban, en `contrato/contracts/sellos/src/lib.rs`. Desplegado en la red de pruebas: [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4). Nombre "UMBRAL Estuve ahí", símbolo `ESTUVE`.
+
+Emite una moneda única por persona y por encuentro presencial. Prueba que esa persona estuvo, por eso no se transfiere. No guarda salas ni registros propios: los lee del contrato principal.
+
+| Función | Quién firma | Qué hace |
+|---|---|---|
+| `habilitar(sala, nombre, tema)` | El administrador de UMBRAL | Convierte una sala del contrato principal en un encuentro, con su nombre y el tema de su moneda (por ejemplo escultura, camara, fosil o pintura). La sala tiene que existir. |
+| `emitir(sala, cuenta)` | El museo de la sala | Emite la moneda de quien llegó. Solo si el encuentro está habilitado y la sala registró a esa cuenta en el contrato principal (`invitada`). Una por persona y por encuentro. Devuelve el número de la moneda. |
+| `renovar(id)` | Cualquiera | Extiende la vigencia de una moneda y de los datos que la acompañan. |
+| `transfer` | Nadie | Siempre falla. |
+| `encuentro`, `asistentes`, `encuentros`, `sellos_de`, `sello`, `sello_en`, `total`, `owner_of`, `balance`, `token_uri`, `name`, `symbol`, `umbral`, `admin` | Nadie (lectura) | Consultas. |
+
+**Por qué firman dos.** UMBRAL decide qué encuentros existen, así nadie abre una sala por su cuenta y se emite monedas. El museo es quien está en el encuentro y ve llegar a la persona, así la moneda prueba algo que pasó cara a cara y no solo que UMBRAL lo dijo. En un piloto, UMBRAL puede abrir la sala en nombre del museo y estar en la puerta.
+
+**Qué guarda cada moneda:** la cuenta, la sala, el museo que la emitió y el momento.
 
 ## Compilar igual que lo desplegado
 

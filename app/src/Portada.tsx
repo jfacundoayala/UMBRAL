@@ -99,6 +99,7 @@ export default function Portada() {
           </button>
         </div>
         <p className="portada-lema">El museo donde el arte no termina en la obra.</p>
+        <p className="portada-donde">Empezamos en Resistencia, Chaco, la ciudad de las esculturas.</p>
         <ul className="muro" aria-label="Obras de la colección">
           <li>
             <a className="rec rec-tuyo" href="#/abrir">
