@@ -23,7 +23,7 @@ Cinco personas que no son del equipo prueban la app. Queremos saber qué entiend
 1. La forma más simple es **Albedo**: no se instala nada. Al tocar **Entrar con billetera** → **Albedo**, se abre una ventana donde se crea la cuenta con una contraseña.
 2. Otra opción es **xBull** (se usa desde el navegador del celular). Las apps de celular de LOBSTR y Freighter todavía no las probamos con UMBRAL.
 3. Después, los mismos pasos 5 y 6 de la compu: **Cargar fondos de prueba** y pagar en **XLM**.
-4. Antes de las pruebas con gente, el equipo tiene que hacer el recorrido entero en un celular de verdad con Albedo, porque la prueba automática no usa billeteras reales.
+4. Antes de cada ronda, quien acompaña hace el recorrido entero en un celular con Albedo, porque las pruebas automáticas no usan billeteras reales.
 
 **Si algo falla:**
 
@@ -54,6 +54,6 @@ Al final, una sola pregunta: "¿Para qué usarías esto?"
 
 ## Después de las cinco
 
-- Lo que trabó a 2 o más personas se arregla antes de entregar.
+- Lo que trabó a 2 o más personas se arregla antes de la próxima versión.
 - Lo que trabó a una sola se anota y se decide en equipo.
 - Las citas textuales sirven para el video y la presentación, siempre con permiso de quien las dijo.
