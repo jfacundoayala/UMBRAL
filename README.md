@@ -21,14 +21,14 @@ Proyecto para el Hackathon Sin Coordenada — FLAT 2026 (BAF × Stellar).
 
 1. Entrá a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) y abrí una obra.
 2. Escribí tu huella y tocá "Entrar con billetera".
-3. Elegí Albedo, que se usa desde el navegador sin instalar nada. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
+3. Elegí la billetera de Stellar que uses, sirven varias. Si no tenés ninguna, elegí Albedo, que se usa desde el navegador sin instalar nada. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
 4. Firmá. Tu huella aparece en la constelación con su comprobante.
 
 | | |
 |---|---|
 | Demo en vivo | [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) |
 | Contrato (red de pruebas) | [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM) |
-| Código del contrato verificado | [Verified, corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). Cualquiera puede repetirla |
+| Código del contrato verificado | El wasm en la red es idéntico al del repo. [Verified, corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). Cualquiera puede repetirla |
 | Transacciones verificadas | [docs/txs.md](docs/txs.md) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
 
@@ -135,7 +135,7 @@ Lo mismo se podría hacer con una base de datos común, salvo dos cosas:
 
 En Stellar cada acción paga a la red unos centavos (2 a 3 en la red de pruebas, aparte del precio) y llega en segundos. Con comisiones altas, un pago de un dólar no tendría sentido.
 
-**Lo que depende de nosotros, y lo decimos:** el administrador puede cambiar precios y porcentajes (solo hacia adelante y nunca dejando al artista con menos del 30%), puede moderar una huella, puede actualizar el código del contrato (en dos pasos: lo propone, queda publicado y recién puede aplicarlo 1 día después; antes de producción pasa a varias firmas, o se quita) y el contenido vive en nuestra base de datos. A la red va un código del contenido: prueba que no fue alterado, pero no lo conserva.
+**Transparencia que se puede comprobar.** Cada regla está escrita en el contrato y cualquiera la puede leer en la red. El artista tiene un piso del 30% en el código. Si alguna vez cambia una regla, precios, porcentajes o el código mismo, el cambio se anuncia en la red y recién se puede aplicar un día después, a la vista de todos. Antes de la red principal la administración pasa a varias firmas. El contenido vive en nuestra base y a la red va su código, así que cualquiera puede comprobar que lo que ve es lo que se registró.
 
 ## Arquitectura
 
@@ -238,13 +238,19 @@ La base se crea con [supabase/esquema.sql](supabase/esquema.sql) y las funciones
 ## Estructura
 
 ```
-contrato/          Contrato Soroban y sus pruebas
-app/               App web (React + Vite + TypeScript) y sus pruebas
-supabase/          Esquema de la base y funciones del servidor
-docs/              Especificación, arquitectura, transacciones, cuidado de las personas e identidad
-  spec.md          Qué es, qué se decidió y qué funciona hoy
-  diseno/          Bitácora de diseño, bocetos y la maqueta navegable
-.github/workflows/ Pruebas automáticas en cada cambio (app y contrato)
+contrato/                 Contrato Soroban (Rust)
+  contracts/umbral/src/   lib.rs (el contrato) y test.rs (100 pruebas)
+app/                      Web en React + Vite + TypeScript
+  src/                    Pantallas, cliente del contrato y billeteras
+  src/pruebas/            Pruebas de la app (Vitest)
+  pw/                     Recorridos en el navegador (Playwright)
+  api/                    Tarjeta de cada obra para compartir
+supabase/                 Base de datos y funciones del servidor
+  esquema.sql             Tablas, reglas de acceso y trabajos programados
+  functions/              publicar, retirar y favoritos
+docs/                     Especificación, arquitectura, contrato, transacciones y legales
+  diseno/                 Bitácora de diseño, bocetos y versiones del proceso
+.github/workflows/        CI de app y contrato, y verificación del wasm publicado
 ```
 
 ## Cuidado de las personas
@@ -295,7 +301,7 @@ Con comunidades y saberes tradicionales, las decisiones se toman con quienes los
 
 ## Equipo
 
-Facundo Ayala y Lucía Paz. El proceso de diseño está en la [bitácora](docs/diseno/bitacora-2026-11-27.md).
+Facundo Ayala y Lucía Paz, de Resistencia, Chaco. El proceso de diseño está en la [bitácora](docs/diseno/bitacora.md).
 
 ## Derechos
 

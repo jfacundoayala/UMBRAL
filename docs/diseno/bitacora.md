@@ -3,8 +3,8 @@
 **Más allá de lo tangible**  
 **Responsable de dirección creativa y experiencia:** Lucía Paz · Cofundadora  
 **Equipo:** Lucía Paz y Facundo Ayala · Hackathon Sin Coordenada / FLAT 2026 · BAF × Stellar  
-**Jornada documentada:** viernes 27 de noviembre de 2026, hora argentina. Incluye antecedentes inmediatos del 26/11 y la consolidación nocturna.  
-**Versión:** 1.0 — registro retrospectivo de diseño.
+**Período documentado:** del 26 al 28 de noviembre de 2026, hora argentina. Primera parte, la jornada del 27/11 y sus antecedentes. Segunda parte, la segunda vuelta del 28/11, día de la entrega.  
+**Versión:** 2.0 — registro de diseño completo, en orden de fechas.
 
 > No solo diseñamos una interfaz: buscamos una forma de hacer visible lo que una experiencia despierta en otras personas.
 
@@ -458,7 +458,71 @@ El público que responde no cobra por hacerlo; el reparto corresponde al exposit
 - Comprobar QR firmado, invitación presencial y sello. Dejar el flujo virtual y efectos complejos para después si el tiempo no alcanza.
 - Conseguir pruebas externas, comentarios y evidencia auténtica; actualizar README y demo solo con lo que funcione. No se han registrado aquí entrevistas o pruebas externas realizadas por Lucía.
 
-## 24. Fuentes y evidencias
+# Segunda parte · 28/11/2026, la segunda vuelta
+
+## 24. Por qué una segunda vuelta
+
+Mostramos la primera versión a otras personas y la respuesta se repitió. Funcionaba, pero no transmitía, se veía sobria para un proyecto de arte y en partes parecía generada. Decidimos que todo lo que se ve tenía que acercarse a la gente y a lo que trae, y que la estética tenía que animarse más.
+
+## 25. La portada, antes y después
+
+**Antes (27/11).** Una portada prolija, con la foto de un museo arriba y bloques explicativos.
+
+[![Primera versión de la portada](evidencias/40-portada-primera-version.png)](evidencias/40-portada-primera-version.png)
+
+**Después (28/11).**
+- Título "Subí algo que no querés perder.", con dos caminos, "Vengo a mirar" y "Quiero exponer mi obra".
+- La tira muestra seis obras distintas y de la vida de la gente, una escultura, la calle, una receta de familia, un perro, una carta y la lluvia. Salió la foto del museo, porque el museo somos nosotros y lo que tiene que verse es lo que trae la gente.
+- Ninguna obra se repite entre la tira, "Obras que ya tienen huellas" y el resto de la página.
+- La sección "Estuve ahí" salió de la portada. Funciona en el contrato y la medalla se ve en la obra que la tiene, pero como sección distraía de la idea central.
+
+## 26. El logo, de las primeras opciones al final
+
+Se partió de los tres trazos de la identidad del 27/11 y se probaron diez caminos, después mezclas entre los mejores y por último seis variantes finas.
+
+[![Primeras opciones del logo](evidencias/41-logo-primeras-opciones.png)](evidencias/41-logo-primeras-opciones.png)
+[![Mezclas entre opciones](evidencias/42-logo-mezclas.png)](evidencias/42-logo-mezclas.png)
+[![Opciones finales del logo](evidencias/36-logo-opciones-finales.png)](evidencias/36-logo-opciones-finales.png)
+
+**Final (A).** Los tres trazos quedan abiertos abajo a la izquierda y una constelación entra por esa abertura hasta una estrella. Se usa en el encabezado, la pestaña, los íconos del celular, la imagen para compartir y la medalla "Estuve ahí".
+
+## 27. Para quién es, cinco versiones
+
+1. **Tarjetas ilustradas en pastel (D).** Desentonaban con la identidad nueva.
+2. **Opción B, solo texto (D).** Clara pero fría.
+3. **Opción C, fondo petróleo (E).** Tenía fuerza, pero sumaba otra franja oscura antes del cierre.
+4. **Opción A2, obras de la colección (E).** Gustaba mucho, pero dos de las tres eran ilustraciones y podían leerse como generadas.
+5. **Final, fotos reales sobre crema (A).** Tres fotos de archivos públicos con licencia libre y su crédito debajo. Un escultor tallando en una Bienal, gente frente a un cuadro en un museo y dos personas saliendo a sacar fotos. Tarjetas iguales y una constelación punteada que las une.
+
+[![Opción B](evidencias/43-para-quien-b.png)](evidencias/43-para-quien-b.png)
+[![Opción C](evidencias/44-para-quien-c.png)](evidencias/44-para-quien-c.png)
+[![Opción A](evidencias/45-para-quien-a.png)](evidencias/45-para-quien-a.png)
+[![Opción A2 con obras de la colección](evidencias/37-para-quien-obras.png)](evidencias/37-para-quien-obras.png)
+[![Fotos reales sobre fondo oscuro](evidencias/46-para-quien-d-oscura.png)](evidencias/46-para-quien-d-oscura.png)
+[![Versión final con fotos reales](evidencias/38-para-quien-fotos-reales.png)](evidencias/38-para-quien-fotos-reales.png)
+
+## 28. El cierre, de una frase al cielo en vivo
+
+Antes cerraba una franja oscura con la frase "Cada obra es una estrella. Cada huella, una línea." y un botón terracota. Salieron la frase y el terracota. Ahora el cierre es el cielo en vivo. Cada estrella es una obra real, más grande cuanto más huellas tiene, y cada línea es una huella. En el centro, cuántas obras y huellas hay en ese momento y un solo botón claro, "Entrar al cielo".
+
+[![Cierre con el cielo en vivo](evidencias/39-cierre-cielo-vivo.png)](evidencias/39-cierre-cielo-vivo.png)
+
+## 29. Piezas del sistema que se cerraron
+
+Iconografía propia, el sello de presencia y la placa con QR para poner al lado de una obra en la calle o en una sala.
+
+[![Iconografía](evidencias/47-iconografia.png)](evidencias/47-iconografia.png)
+[![Sello de presencia](evidencias/48-sello-firma-de-presencia.png)](evidencias/48-sello-firma-de-presencia.png)
+[![Placa con QR](evidencias/49-placa-qr.png)](evidencias/49-placa-qr.png)
+
+## 30. Lo que aprendimos en la segunda vuelta
+
+- Una foto real convence más que una ilustración perfecta.
+- La página tiene que mostrar lo que pasa de verdad, obras, huellas y números en vivo, antes que explicarlo con frases.
+- El color de acento se usa poco. Cuando aparece en todos lados deja de guiar.
+- Cada sección de la portada tiene que ganarse su lugar. Lo que distrae de la idea central pasa al plan de lo que sigue.
+
+## 31. Fuentes y evidencias
 
 - Documento Maestro 4.0 de UMBRAL (27/11/2026): antecedentes, nombre, propósito, direcciones artísticas y paletas exploratorias.
 - Notas de trabajo del equipo: contexto, funcionamiento técnico y pendientes de revisión.
@@ -469,7 +533,7 @@ El público que responde no cobra por hacerlo; el reparto corresponde al exposit
 
 **Alcance del archivo visual:** se reúnen 35 bocetos del proceso, comprimidos para documentación. Algunos muestran componentes descartados o cifras/alianzas ilustrativas. No son entregables vectoriales finales, ni prueba de implementación, ni recursos de contenido autorizados. Se organizan por familia visual y las decisiones confirmadas quedan en el texto. Las imágenes de referencia externas quedan fuera.
 
-## 25. Archivo visual — índice de bocetos
+## 32. Archivo visual — índice de bocetos
 
 Las miniaturas enlazan a sus imágenes. Los nombres son identificadores documentales, no números de opción originales. Leer los cambios de criterio en las secciones anteriores antes de utilizar cualquier imagen.
 
