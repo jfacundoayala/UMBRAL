@@ -1,7 +1,6 @@
 // "Para quién es" de la portada. Archivo propio para que el diseño se cambie sin tocar el resto.
 // Las fotos son reales, de Wikimedia Commons con licencia CC BY-SA, y llevan su crédito debajo.
 import { OBRA_CON_SELLO } from "./base";
-import { Isotipo } from "./Isotipo";
 import "./ParaQuien.css";
 
 export const PARA = [
@@ -19,7 +18,7 @@ export const PARA = [
   },
   {
     quien: "Salas, galerías y encuentros",
-    texto: "Abrí tu espacio y organizá encuentros. Quien va en persona deja su huella gratis y se lleva el sello \"ESTUVE AHÍ\".",
+    texto: "Abrí tu espacio y organizá encuentros. La sala invita en la puerta a quien va en persona, y su obra lleva el sello \"ESTUVE AHÍ\".",
     accion: "Ver una obra con sello",
     destino: `/obra/${OBRA_CON_SELLO}`,
     obra: "",
@@ -41,23 +40,10 @@ export const PARA = [
   },
 ] as const;
 
-/** "Para quién es": tres tarjetas iguales sobre el fondo crema, cada una con una foto real grande. */
+/** "Para quién es": tres tarjetas iguales sobre el fondo grafito, cada una con una foto real grande. */
 export function ParaQuien() {
   return (
     <div className="para-quien">
-      {/* El símbolo de UMBRAL, grande y suave, detrás del título. */}
-      <Isotipo className="para-marca" grosor={1.2} />
-      {/* Una constelación une las tres tarjetas: punto, aro y estrella, como en el logo. */}
-      <div className="para-constelacion" aria-hidden="true">
-        <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
-          <path d="M200 26 C 420 6 520 34 600 22 S 860 6 1000 20" />
-        </svg>
-        <i className="para-astro punto" />
-        <i className="para-astro aro" />
-        <svg className="para-astro estrella" viewBox="-16 -16 32 32">
-          <path d="M0 -16Q1.6 -1.6 16 0Q1.6 1.6 0 16Q-1.6 1.6 -16 0Q-1.6 -1.6 0 -16Z" />
-        </svg>
-      </div>
       <ul className="para-fotos">
         {PARA.map((p) => (
           <li key={p.quien}>

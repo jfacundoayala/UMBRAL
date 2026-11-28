@@ -101,7 +101,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
       <section className="como" aria-labelledby="pmas-como">
         <div>
           <p className="rotulo">Cómo funciona</p>
-          <h2 id="pmas-como">Lo subís vos. Lo sigue la gente.</h2>
+          <h2 id="pmas-como">Lo subís vos. <span className="gesto">Lo sigue la gente.</span></h2>
           <ol className="como-pasos">
             {pasos(precios).map(([etiqueta, titulo, texto], i) => (
               <li key={titulo}>
@@ -123,7 +123,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
         <div className="pmas-cabeza">
           <div>
             <p className="rotulo">En el cielo ahora</p>
-            <h2 id="pmas-cielo">Obras que ya tienen huellas</h2>
+            <h2 id="pmas-cielo">Obras que ya tienen <span className="gesto">huellas</span></h2>
           </div>
           {lista && nObras > 0 && (
             <dl className="pmas-numeros" aria-live="polite">
