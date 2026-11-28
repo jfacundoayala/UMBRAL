@@ -50,7 +50,7 @@ function useCielo() {
   const [lista, setLista] = useState<Huella[] | null>(null);
   useEffect(() => {
     let vivo = true;
-    obras("huellas")
+    obras("nuevas")
       .then((l) => vivo && setLista(l))
       .catch(() => vivo && setLista([]));
     return () => {
@@ -66,7 +66,7 @@ function Regla({ precios }: { precios: PreciosVivos }) {
   const compromisos = [
     ["Mirar, gratis y sin cuenta", "Recorrés todo el museo sin registrarte."],
     [`El ${parte.toLocaleString("es-AR")}% para quien lo subió`, "Cada huella que le dejan le paga a su autor, en el momento."],
-    ["Tu huella queda unida a la obra", "A la vista de todos, con su comprobante público."],
+    ["Tu nombre queda junto a la obra", "Como al pie de una escultura, a la vista de todos y con su comprobante público."],
   ];
   return (
     <section className="regla" aria-labelledby="pmas-regla">
@@ -123,7 +123,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
         <div className="pmas-cabeza">
           <div>
             <p className="rotulo">En el cielo ahora</p>
-            <h2 id="pmas-cielo">Obras que ya tienen <span className="gesto">huellas</span></h2>
+            <h2 id="pmas-cielo">Lo último que llegó <span className="gesto">al museo</span></h2>
           </div>
           {lista && nObras > 0 && (
             <dl className="pmas-numeros" aria-live="polite">
@@ -172,6 +172,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
       <section className="pmas-bloque" aria-labelledby="pmas-para">
         <p className="rotulo">Para quién es</p>
         <h2 id="pmas-para">Un museo que se arma entre todos</h2>
+        <p className="sub">Pensado para museos que quieren más público y para artistas que necesitan financiamiento. Quien participa es parte de la obra.</p>
         <ParaQuien />
       </section>
 

@@ -1,7 +1,7 @@
 // Encuentros en persona: el sello "Estuve ahí" prueba que la persona estuvo en la sala.
 // 1. Quien va muestra "Mi código para el encuentro" (un QR con su cuenta pública).
-// 2. La sala lo escanea en la puerta y lo invita (firma la cuenta que abrió la sala).
-// 3. Quien fue invitado expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
+// 2. La sala lo escanea al llegar y lo registra (firma la cuenta que abrió la sala). Con una segunda firma le emite su NFT del encuentro.
+// 3. Quien la sala registró expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
 import { useEffect, useRef, useState } from "react";
 import { corta, mensajeError } from "./comun";
 import { cuentaDeCodigo, enlaceMiCodigo } from "./codigo-encuentro";
@@ -45,11 +45,11 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Mi código para el encuentro</h1>
-        <p className="sub">Mostráselo a la sala en la puerta. Lo escanean y te invitan: tu obra la paga la sala y queda con el sello "Estuve ahí".</p>
+        <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean, tu huella la paga la sala y queda con el sello "Estuve ahí".</p>
       </div>
       {!sesion.cuenta ? (
         <div className="entrar-para">
-          <p className="sub">Tu código identifica tu cuenta. Entrá con tu billetera para mostrarlo en la puerta.</p>
+          <p className="sub">Tu código identifica tu cuenta. Entrá con tu billetera para mostrarlo al llegar.</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar con billetera</button>
         </div>
       ) : (
@@ -59,7 +59,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           <p className="sub">Es tu cuenta pública: no permite mover nada de tu billetera.</p>
           {sala && (
             <p>
-              <a className="btn lleno" href={`#/abrir?sala=${sala}`}>Ya me invitaron: dejar mi obra</a>
+              <a className="btn lleno" href={`#/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
             </p>
           )}
         </>
@@ -107,13 +107,13 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
   return error ? <p className="error">{error}</p> : <video ref={video} className="encuentro-video" muted playsInline />;
 }
 
-/** #/puerta/{sala}: la sala escanea el código de quien está ahí y lo invita. */
+/** #/puerta/{sala}: la sala escanea el código de quien está ahí y lo registra. */
 export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const [museo, setMuseo] = useState<string | null | undefined>(undefined);
   const [texto, setTexto] = useState("");
   const [camara, setCamara] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const [hecho, setHecho] = useState<{ cuenta: string; enlace: string } | null>(null);
+  const [hecho, setHecho] = useState<{ cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean } | null>(null);
   const [error, setError] = useState("");
   const qrSala = useQr(enlaceMiCodigo(sala));
 
@@ -145,8 +145,16 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     setHecho(null);
     setOcupado(true);
     try {
-      const r = await (await red()).invitar(sesion.cuenta, firmar, sala, leido);
-      setHecho({ cuenta: leido, enlace: r.enlace });
+      const umbral = await red();
+      // Si ya estaba registrada (y no usó el registro), no se registra de nuevo: solo falta su NFT.
+      const ya = (await umbral.invitacion(sala, leido)).invitada;
+      const enlace = ya ? null : (await umbral.invitar(sesion.cuenta, firmar, sala, leido)).enlace;
+      setHecho({ cuenta: leido, enlace, nft: null });
+      // Segunda firma: el NFT único de este encuentro, a nombre de quien llegó.
+      if (umbral.haySellos() && (await umbral.encuentro(sala))) {
+        const n = await umbral.emitirSello(sesion.cuenta, firmar, sala, leido);
+        setHecho({ cuenta: leido, enlace, nft: n.id, yaLoTenia: n.yaLoTenia });
+      }
       setTexto("");
     } catch (e) {
       setError(mensajeError(e));
@@ -158,15 +166,15 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   return (
     <section className="hoja encuentro">
       <div className="form-cabeza">
-        <h1 className="titulo">Invitar en la puerta</h1>
-        <p className="sub">Escaneá el código de quien está en la sala. Queda invitada: su obra la paga el fondo de la sala y lleva el sello "Estuve ahí".</p>
+        <h1 className="titulo">Registrar a quien llega</h1>
+        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe el NFT único de este encuentro.</p>
       </div>
       {museo === undefined ? (
         <p>Cargando…</p>
       ) : museo === null ? (
         <p className="error">Esa sala no existe.</p>
       ) : !sesion.cuenta ? (
-        <Entrar sesion={sesion} para="invitar con la cuenta que abrió la sala." />
+        <Entrar sesion={sesion} para="registrar con la cuenta que abrió la sala." />
       ) : !esLaSala ? (
         <p className="error">Esta pantalla es para la cuenta que abrió la sala ({corta(museo)}). Entraste con {corta(sesion.cuenta)}.</p>
       ) : (
@@ -174,20 +182,21 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
           <div className="form-pasos opinion-form">
             {camara ? <Camara alLeer={alLeer} /> : conDetector() && <button className="btn" onClick={() => setCamara(true)}>Escanear con la cámara</button>}
             <label className="campo">
-              <span>Cuenta de quien está en la puerta</span>
+              <span>Cuenta de quien llegó</span>
               <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pegala acá (empieza con G)" autoComplete="off" spellCheck={false} />
             </label>
             {texto && !leido && <p className="error">Eso no parece una cuenta de Stellar.</p>}
             <p>
               <button className="btn lleno" disabled={!leido || ocupado} onClick={invitar}>
-                {ocupado ? "Invitando…" : leido ? `Invitar a ${corta(leido)}` : "Invitar"}
+                {ocupado ? "Firmá en tu billetera…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
               </button>
             </p>
             <div role="status" aria-live="polite">
               {hecho && (
                 <p className="estado publicada">
-                  Invitada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
-                  <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>
+                  Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
+                  {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
+                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su NFT de este encuentro," : "Recibió el NFT"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}
               {error && <p className="error">{error}</p>}
