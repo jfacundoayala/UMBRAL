@@ -5,6 +5,7 @@ import Fondos from "./Fondos";
 import Portada from "./Portada";
 import { XLM_ID } from "./config";
 import "./App.css";
+import "./Celular.css";
 import { Isotipo } from "./Isotipo";
 import { Estela } from "./Estela";
 
@@ -132,7 +133,7 @@ export default function App() {
         </a>
         <nav>
           <a href="#/cielo" aria-current={activa("cielo")}>El cielo</a>
-          <a href="#/encuentros" aria-current={activa("encuentros")}>Encuentros</a>
+          <a href="#/exposiciones" aria-current={activa("encuentros")}>Exposiciones</a>
           <a href="#/abrir" aria-current={activa("abrir")}>Subí lo tuyo</a>
           <a href="#/coleccion" aria-current={activa("coleccion")}>Mi colección</a>
           <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>

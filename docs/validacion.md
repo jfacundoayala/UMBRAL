@@ -19,7 +19,7 @@ De 3 a 5 personas que no conozcan el proyecto. Que haya de los tres grupos.
 3. Le pedimos, de a una:
    - **Que nos cuente qué es**, después de mirar la portada un minuto.
    - **Que deje su huella en una obra** que le guste.
-   - **Que encuentre la página Encuentros y vea una moneda.**
+   - **Que encuentre la página Exposiciones y vea una moneda.**
 4. Quien acompaña no explica, no señala y no toca la pantalla. Anota dónde duda, qué toca y qué dice.
 5. Si se traba más de un minuto en un paso, lo anotamos y la ayudamos a seguir.
 
@@ -37,11 +37,13 @@ No anotamos nombres ni datos personales, solo el rol. La frase va tal cual la di
 
 | # | Persona (rol) | Qué hizo | Dónde se trabó | Frase textual | Qué cambiamos por eso |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | Falta anotar el rol | Una entrevista con Facundo (28/11). La respuesta fue muy buena | En el celular, las imágenes se ven poco y se nota la diferencia con la compu | Falta la frase textual | En el celular, las obras pasan a un carrusel con fotos grandes arriba de todo, y se acorta el texto de apoyo (citas y bajadas). La versión de la compu no cambia |
 | 2 | | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
 | 5 | | | | | |
+
+Fila 1: lo anotó el equipo a partir de lo que contó Facundo. Faltan el rol y una frase textual.
 
 ## Qué aprendimos
 

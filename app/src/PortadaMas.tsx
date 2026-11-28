@@ -11,9 +11,9 @@ import type { PreciosVivos } from "./preciosVivos";
 
 const pasos = (p: PreciosVivos) =>
   [
-    ["Subís", "Subís tu recuerdo", `Una foto, un texto o un audio, con un título. Lleva un minuto y cuesta ${p.exponer} de prueba.`],
-    ["Queda guardado", "Queda guardado en el museo", "Con tu nombre, a la vista de todos, para que no se pierda."],
-    ["La gente le deja su huella", "La gente le deja su huella", `Unas palabras con lo que sintió. El ${p.parte.toLocaleString("es-AR")}% de lo que se paga por cada huella es para vos. Solo cambia si firmás una muestra con una sala, y nunca te queda menos del 30%.`],
+    ["El museo", "El museo arma su exposición", "Sube las obras de sus artistas y abre un encuentro presencial y abierto, en la sala y en el celular."],
+    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del encuentro y su nombre junto a la obra."],
+    ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer} de prueba.`],
   ] as const;
 
 /** El ejemplo de "Cómo funciona": una obra real con las primeras huellas que le dejaron. */
@@ -38,7 +38,7 @@ function Ejemplo({ vivo }: { vivo: EnVivo | undefined }) {
       ))}
       <div className="hilo-pie">
         <span>
-          {obra.respuestas_publicadas} {obra.respuestas_publicadas === 1 ? "huella" : "huellas"} · el 80% para quien la subió
+          {obra.respuestas_publicadas} {obra.respuestas_publicadas === 1 ? "huella" : "huellas"} · el 80% para quien la hizo
         </span>
         <a className="hilo-boton" href={`#/obra/${obra.id}?dejar`}>Dejar mi huella</a>
       </div>
@@ -65,7 +65,7 @@ function Regla({ precios }: { precios: PreciosVivos }) {
   const parte = precios.parte;
   const compromisos = [
     ["Mirar, gratis y sin cuenta", "Recorrés todo el museo sin registrarte."],
-    [`El ${parte.toLocaleString("es-AR")}% para quien lo subió`, "Cada huella que le dejan le paga a su autor, en el momento."],
+    [`El ${parte.toLocaleString("es-AR")}% para quien hizo la obra`, "Cada huella que le dejan le paga al artista, en el momento."],
     ["Tu nombre queda junto a la obra", "Como al pie de una escultura, a la vista de todos y con su comprobante público."],
   ];
   return (
@@ -73,7 +73,7 @@ function Regla({ precios }: { precios: PreciosVivos }) {
       <p className="rotulo">La regla</p>
       <h2 id="pmas-regla">Mirar es gratis. Lo que se paga es para quien lo hizo.</h2>
       <p className="regla-frase">
-        Dejar una huella cuesta {precios.huella} de prueba, y el {parte.toLocaleString("es-AR")}% va a quien lo subió.
+        Dejar una huella cuesta {precios.huella} de prueba, y el {parte.toLocaleString("es-AR")}% va a quien hizo la obra.
       </p>
       <ul className="regla-lista">
         {compromisos.map(([titulo, texto]) => (
@@ -101,7 +101,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
       <section className="como" aria-labelledby="pmas-como">
         <div>
           <p className="rotulo">Cómo funciona</p>
-          <h2 id="pmas-como">Lo subís vos. <span className="gesto">Lo sigue la gente.</span></h2>
+          <h2 id="pmas-como">El museo la arma. <span className="gesto">La gente la vive.</span></h2>
           <ol className="como-pasos">
             {pasos(precios).map(([etiqueta, titulo, texto], i) => (
               <li key={titulo}>
@@ -172,7 +172,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
       <section className="pmas-bloque" aria-labelledby="pmas-para">
         <p className="rotulo">Para quién es</p>
         <h2 id="pmas-para">Un museo que se arma entre todos</h2>
-        <p className="sub">Pensado para museos que quieren más público y para artistas que necesitan financiamiento. Quien participa es parte de la obra.</p>
+        <p className="sub">Pensado para los museos de Resistencia, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal, y para galerías de arte. El artista cobra, y quien participa es parte de la obra.</p>
         <ParaQuien />
       </section>
 

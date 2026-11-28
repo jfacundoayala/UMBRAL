@@ -748,8 +748,17 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 
 /* Encuentros: cada uno con su moneda. */
 .lista-encuentros { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
-.encuentro-ficha { display: grid; grid-template-columns: 140px 1fr; gap: 24px; align-items: center; padding: 22px; background: var(--superficie); border: 1px solid var(--mineral); }
-.moneda.encuentro-moneda { width: 140px; height: 140px; }
+.lista-encuentros { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+.moneda.encuentro-moneda { width: 120px; height: 120px; }
+.encuentro-ficha { display: grid; gap: 18px; align-content: start; padding: 22px; background: var(--superficie); border: 1px solid var(--mineral); }
+.encuentro-cabeza { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+.encuentro-galeria { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.encuentro-galeria a { display: grid; gap: 4px; text-decoration: none; color: var(--tinta); }
+.encuentro-galeria img, .encuentro-sinfoto { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--mineral); }
+.encuentro-galeria a:hover img { outline: 1px solid var(--petroleo); }
+.encuentro-obra-titulo { font-family: var(--serif); font-size: 16px; line-height: 1.2; }
+.encuentro-obra-de { font-size: 12.5px; color: var(--tenue); }
+
 .encuentro-ficha h2.h3 { margin: 0 0 6px; font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); color: var(--tinta); }
 .encuentro-cifras { margin: 0 0 6px; color: var(--tenue); }
 .encuentro-cifras b { color: var(--petroleo); }
@@ -758,4 +767,18 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 @media (max-width: 640px) { .encuentro-ficha { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
 @media (max-width: 560px) {
   nav a { font-size: 13px; letter-spacing: .1em; }
+}
+.encuentro-trato { margin: 0; color: var(--tinta); line-height: 1.5; }
+.encuentro-dato-titulo { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.encuentro-quienes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.encuentro-quienes a { display: inline-block; padding: 4px 10px; border: 1px solid var(--mineral); font-size: 13px; color: var(--tinta); text-decoration: none; }
+.encuentro-quienes a b { color: var(--petroleo); font-weight: 600; }
+.encuentro-quienes a:hover { border-color: var(--petroleo); }
+.encuentro-recaudado { margin: 0; padding: 10px 12px; border-left: 2px solid var(--petroleo); background: rgba(212, 245, 27, .05); font-size: 14px; color: var(--tenue); }
+.encuentro-recaudado b { color: var(--tinta); }
+@media (max-width: 760px) {
+  .encuentro-cabeza { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; }
+  .moneda.encuentro-moneda { width: 120px; height: 120px; }
+  .encuentro-galeria { gap: 6px; }
+  .encuentro-quienes a { padding: 9px 12px; }
 }
