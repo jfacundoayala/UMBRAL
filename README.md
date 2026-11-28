@@ -15,7 +15,7 @@ Proyecto para el Hackathon Sin Coordenada — FLAT 2026 (BAF × Stellar).
 - **Problema real.** Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)). En Resistencia, Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm), hay más de 600 esculturas en la calle y sus autores cobraron una sola vez.
 - **Arte, memoria y territorio.** La [Colección 001](#la-solución) junta seis obras de seis disciplinas, de la escultura a la receta de una abuela, y lo que la gente siente queda unido a cada obra.
 - **Producto y validación.** La [web](https://umbralmuseo.vercel.app) funciona hoy, se mira gratis y sin cuenta, y la prueban personas de afuera del equipo ([validación](#validación-con-personas-de-afuera)).
-- **Ejecución técnica.** Un contrato en Soroban cobra, reparte y registra en una sola transacción, con 99 pruebas del contrato, 136 de la app y [cada comprobante público](docs/txs.md).
+- **Ejecución técnica.** Un contrato en Soroban cobra, reparte y registra en una sola transacción, con 100 pruebas del contrato, 136 de la app y [cada comprobante público](docs/txs.md).
 
 **Probalo en 1 minuto**
 
@@ -135,7 +135,7 @@ Lo mismo se podría hacer con una base de datos común, salvo dos cosas:
 
 En Stellar cada acción paga a la red unos centavos (2 a 3 en la red de pruebas, aparte del precio) y llega en segundos. Con comisiones altas, un pago de un dólar no tendría sentido.
 
-**Transparencia que se puede comprobar.** Cada regla está escrita en el contrato y cualquiera la puede leer en la red. El artista tiene un piso del 30% en el código. Si alguna vez cambia una regla, precios, porcentajes o el código mismo, el cambio se anuncia en la red y recién se puede aplicar un día después, a la vista de todos. Antes de la red principal la administración pasa a varias firmas. El contenido vive en nuestra base y a la red va su código, así que cualquiera puede comprobar que lo que ve es lo que se registró.
+**Transparencia que se puede comprobar.** Cada regla está escrita en el contrato y cualquiera la puede leer en la red. El artista tiene un piso del 30% en el código. Si alguna vez cambia el reparto, el administrador o el código mismo, el cambio se anuncia en la red y recién se puede aplicar un día después, a la vista de todos. Los precios se publican en la red y cada pago fija el máximo que acepta pagar, así que nadie paga más de lo que vio. Antes de la red principal la administración pasa a varias firmas. El contenido vive en nuestra base y a la red va su código, así que cualquiera puede comprobar que lo que ve es lo que se registró.
 
 ## Arquitectura
 
@@ -196,7 +196,7 @@ Cinco personas de afuera del equipo prueban la web solas, sin explicación, con 
 
 | Qué | Cómo |
 |---|---|
-| Contrato | 99 pruebas automáticas: repartos, piso del artista, muestras, firmas, montos absurdos, precios que suben, unidades que no se pierden. |
+| Contrato | 100 pruebas automáticas: repartos, piso del artista, muestras, firmas, montos absurdos, precios que suben, unidades que no se pierden. |
 | Base de datos | 30 pruebas de las reglas de acceso: el navegador no publica sin pago, no cambia ni borra, no ve borradores ajenos, no sube archivos fuera de lugar. |
 | App | 136 pruebas automáticas (firma de la placa, qué obras llevan placa, fotos que se achican antes de firmarse, avisos), 17 recorridos en el navegador en celular y escritorio, y una prueba de punta a punta en la red de pruebas: exponer, continuar, apoyar y cobrar. Los recorridos se corren con `cd app && npm run e2e:web` (Playwright). |
 | Web publicada | Lighthouse 12 el 28/11, antes de los arreglos (rendimiento / accesibilidad / buenas prácticas / SEO), en celular: portada 98/96/100/100, cielo 90/100/100/100, ficha 90/100/100/100, cuentas 93/100/100/100. En escritorio, rendimiento de 97 a 99. Después de los arreglos, axe-core da 0 problemas en 7 pantallas, en celular y en escritorio (la portada bajaba a 96 por el contraste de un botón, ya corregido). El detalle y lo que se arregló después están en la [auditoría web](docs/auditorias/2026-11-28-web.md). |

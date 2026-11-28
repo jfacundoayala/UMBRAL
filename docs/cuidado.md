@@ -1,22 +1,20 @@
 # Cómo cuidamos los recuerdos
 
-Versión 2 — borrador. Lo marcado **[completar]** falta definir. Tiene que revisarlo un abogado antes de publicarse.
+Versión de prueba, 28/11/2026. Antes de operar con dinero real la revisa un abogado. Completa los [términos de uso](terminos.md) y la [política de privacidad](privacidad.md).
 
 ## Quién responde
 
-- Responsable de la base de datos: **[completar: nombre y apellido o razón social]**.
-- Domicilio: **[completar]**. Contacto: **[completar: correo]**.
+- Responsables: Facundo Ayala y Lucía Paz, equipo UMBRAL.
 - Finalidad: mostrar públicamente las huellas que las personas deciden dejar, y registrar quién las dejó para repartir los pagos.
 
 ## Antes de dejar una huella
 
-Te pedimos tres confirmaciones, con casillas que tenés que marcar vos:
+Antes de firmar, la app te pide que lo confirmes vos:
 
-1. Que tenés 18 años o más.
-2. Que lo que subís es tuyo o tenés permiso para mostrarlo, y que si aparece otra persona en una foto o en un audio, esa persona te dio permiso.
-3. Que entendés que lo que dejes se puede leer sin cuenta desde cualquier lugar, y que el registro en la red no se puede borrar.
+1. Al exponer una obra, elegís de quién son los derechos (es tuya, es de dominio público o tenés autorización de su autor) y aceptás que cualquiera la vea y le deje su huella.
+2. Al dejar una huella, das permiso para publicarla, sabiendo que cualquiera la puede leer y que no incluye datos sensibles tuyos ni de otras personas.
 
-Dejar una huella es voluntario. Si no aceptás, podés seguir leyendo todo gratis.
+En esta versión solo participan mayores de 18 años. Dejar una huella es voluntario. Si no aceptás, podés seguir leyendo todo gratis.
 
 No cuentes datos sensibles tuyos ni de otras personas: salud, documentos, direcciones, teléfonos, opiniones políticas o religiosas.
 
@@ -29,14 +27,14 @@ No cuentes datos sensibles tuyos ni de otras personas: salud, documentos, direcc
 
 - El código se calcula mezclando tu contenido con un texto al azar. Si borramos tu contenido, el código que queda en la red ya no se puede relacionar con lo que escribiste.
 - Tu cuenta de Stellar queda visible en la red. Una cuenta no dice tu nombre, pero puede asociarse a vos si la usás en otros lugares. Por eso la tratamos como un dato personal.
-- Nuestra base de datos y nuestra web están en servidores de empresas del exterior **[completar: proveedor y país]**. Al aceptar, consentís que tus datos se guarden ahí.
+- La base de datos está en los servidores de Supabase, en San Pablo, Brasil, y la web se sirve desde Vercel. Al usar UMBRAL aceptás que tus datos se guarden ahí.
 
 ## Si te arrepentís
 
 - Podés retirar tu huella cuando quieras. Borramos el contenido de nuestra base.
 - Lo que quedó en la red (código, cuenta y fecha) no se puede borrar. Te lo avisamos antes de que publiques.
 - El dinero que hayas juntado sigue siendo tuyo: retirar o moderar una huella no bloquea el cobro.
-- Lo que pagaste por dejar o continuar una huella se reparte en el momento, dentro de la red, y no lo podemos devolver desde ahí. **[completar: política de devolución, ver nota legal 4]**
+- Lo que pagaste por dejar o continuar una huella se reparte en el momento, dentro de la red, y no lo podemos devolver desde ahí. Antes de operar con dinero real vamos a definir cómo se aplica el derecho de arrepentimiento (ver abajo).
 
 ## Tus derechos sobre tus datos
 
@@ -44,7 +42,7 @@ Según la Ley 25.326 de Protección de Datos Personales:
 
 - **Acceso:** podés pedir ver qué datos tuyos tenemos. Respondemos dentro de los 10 días corridos (art. 14).
 - **Corrección o borrado:** lo hacemos dentro de los 5 días hábiles de tu pedido (art. 16).
-- Escribinos a **[completar: correo]**.
+- Para pedirlo, escribinos. Para borrar una huella también podés retirarla vos desde la app.
 
 El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto, conforme lo establecido en el artículo 14, inciso 3 de la Ley Nº 25.326. La Agencia de Acceso a la Información Pública, órgano de control de la Ley Nº 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan con relación al incumplimiento de las normas sobre protección de datos personales.
 
@@ -60,7 +58,7 @@ Un administrador puede ocultar una huella. Queda registro público de que lo hiz
 
 ## El filtro de palabras
 
-- Antes de pagar, las respuestas del público pasan por un filtro automático de palabras. El filtro ya está en la base; la lista se carga antes de abrir umbral al público.
+- Antes de pagar, las respuestas del público pasan por un filtro automático de palabras. Ya está activo en la base, con una lista de 45 palabras.
 - La lista es corta y apunta a dos cosas: racismo y violencia contra personas.
 - No censura temas, ideas ni formas de expresión.
 - Las obras de los artistas no pasan por el filtro. Si una obra trae un problema, la revisa una persona y puede retirarla después.
@@ -86,14 +84,15 @@ Un administrador puede ocultar una huella. Queda registro público de que lo hiz
 
 ---
 
-## Notas legales para revisar (no se publican)
+## Antes de pasar a dinero real
 
-1. **Registro de la base** ante la Agencia de Acceso a la Información Pública (Ley 25.326, art. 21): pendiente antes de operar con datos reales.
-2. **Servidores en el exterior** (art. 12): la ley restringe enviar datos a países sin protección adecuada. Hay que elegir proveedor y región, y ver si alcanza el consentimiento o hacen falta cláusulas contractuales.
-3. **Fotos de esculturas en la calle:** en la Ley 11.723 no encontramos una excepción que permita reproducir libremente obras ubicadas en la vía pública. Para la demo conviene usar fotos propias con permiso del autor o de quien administre las obras.
-4. **Arrepentimiento del consumidor** (Ley 24.240, art. 34, y Resolución 424/2020): en ventas a distancia hay 10 días corridos para revocar y la web debe tener un botón de arrepentimiento. Hay que definir cómo se cumple si el pago ya se repartió.
-5. **Proveedor de servicios de activos virtuales** (Ley 27.739 y normas de la CNV): hay que confirmar que UMBRAL queda fuera por no custodiar ni transferir fondos de terceros. A favor: el administrador no puede tocar los saldos de nadie. En contra: puede actualizar el código del contrato, por eso en la red principal esa llave pasa a varias firmas. En contra: el administrador fija precios y modera.
-6. **Que no parezca un esquema de inversión:** quien paga para participar no cobra nunca, ni aunque otros lo continúen. Ningún texto debe presentarlo como forma de ganar dinero.
-7. **Impuestos:** lo que cobra UMBRAL es un ingreso que hay que facturar y declarar. Sin definir.
-8. **Faltan los Términos y Condiciones:** quiénes somos, ley aplicable, límites de responsabilidad, reglas de moderación.
-9. **Obras abiertas por una institución en nombre de un artista:** hace falta la autorización del artista (derechos de paternidad e integridad de la obra).
+Esto se resuelve con asesoramiento legal antes de salir de la red de pruebas:
+
+1. **Registro de la base** ante la Agencia de Acceso a la Información Pública (Ley 25.326, art. 21).
+2. **Datos en servidores del exterior** (art. 12): confirmar que el consentimiento alcanza o sumar cláusulas contractuales con el proveedor.
+3. **Fotos de obras en la vía pública:** la Ley 11.723 no tiene una excepción general para reproducirlas. Se publican con permiso del autor o de quien administra la obra.
+4. **Arrepentimiento del consumidor** (Ley 24.240, art. 34, y Resolución 424/2020): definir cómo se cumple cuando el pago ya se repartió en la red, con el botón de arrepentimiento que pide la norma.
+5. **Proveedor de servicios de activos virtuales** (Ley 27.739 y normas de la CNV): confirmar que UMBRAL queda afuera porque no custodia ni transfiere fondos de terceros. El administrador no puede tocar los saldos de nadie. Puede actualizar el código del contrato, fijar precios y moderar, por eso en la red principal esa llave pasa a varias firmas.
+6. **Que no parezca una inversión:** quien paga para participar no cobra nunca, ni aunque otros lo continúen. Ningún texto lo presenta como forma de ganar dinero.
+7. **Impuestos:** lo que cobra UMBRAL se factura y se declara como ingreso.
+8. **Obras expuestas por una institución en nombre de un artista:** hace falta la autorización del artista (derechos de paternidad e integridad de la obra).

@@ -2241,3 +2241,39 @@ fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
     assert!(!m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 111))).presencial);
     custodia_cierra(&m, &[&m.ana, &m.caro], &[&sala]);
 }
+
+#[test]
+fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
+    use soroban_sdk::testutils::{IssuerFlags, StellarAssetIssuer as _};
+    let m = mundo();
+    // Una moneda cuyo emisor puede bloquear cuentas, como USDC.
+    let sac = m.env.register_stellar_asset_contract_v2(Address::generate(&m.env));
+    sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let moneda = sac.address();
+    let emisor = token::StellarAssetClient::new(&m.env, &moneda);
+    let tk = token::TokenClient::new(&m.env, &moneda);
+    emisor.mint(&m.ana, &(1_000 * XLM));
+    emisor.mint(&m.beto, &(1_000 * XLM));
+    m.c.fijar_precios(&moneda, &Precios { huella: P_HUELLA, comentario: P_COMENTARIO });
+
+    m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &moneda, &MAX, &None);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &m.c.id_de(&m.ana, &h(&m.env, 101)), &true, &moneda, &MAX);
+    let saldo = m.c.saldo(&m.ana, &moneda);
+    assert!(saldo > 0);
+    let en_el_contrato = tk.balance(&m.c.address);
+    let antes = tk.balance(&m.ana);
+
+    // El emisor bloquea a Ana: la transferencia del cobro se rechaza.
+    emisor.set_authorized(&m.ana, &false);
+    assert!(m.c.try_cobrar(&m.ana, &moneda).is_err());
+    assert_eq!(m.c.saldo(&m.ana, &moneda), saldo);
+    assert_eq!(tk.balance(&m.c.address), en_el_contrato);
+    assert_eq!(tk.balance(&m.ana), antes);
+
+    // Se levanta el bloqueo: cobra una vez y el segundo intento no paga.
+    emisor.set_authorized(&m.ana, &true);
+    assert_eq!(m.c.cobrar(&m.ana, &moneda), saldo);
+    assert_eq!(tk.balance(&m.ana), antes + saldo);
+    assert_eq!(m.c.saldo(&m.ana, &moneda), 0);
+    assert_eq!(m.c.try_cobrar(&m.ana, &moneda), Err(Ok(Error::NadaParaCobrar)));
+}
