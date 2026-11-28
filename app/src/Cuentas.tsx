@@ -67,7 +67,7 @@ export function Cuentas() {
       <h2 className="h3">Quién paga qué</h2>
       <ul>
         <li><b>El público</b> mira gratis. Si una obra lo toca, deja su huella o le da un aporte.</li>
-        <li><b>Las salas y los padrinos</b> ponen un fondo para los encuentros en persona: quien va deja su obra sin pagar y se lleva el sello Estuve ahí.</li>
+        <li><b>Las salas</b> organizan encuentros en persona. La sala invita en la puerta a quien va, y su obra lleva el sello Estuve ahí.</li>
         <li><b>Cada obra</b> puede tener su placa con QR, firmada por quien la expuso, para poner al lado de la pieza: conecta el objeto con su registro en la red.</li>
       </ul>
 
