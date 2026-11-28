@@ -80,11 +80,11 @@ export default function Portada() {
       <section className="portada portada-centrada portada-c">
         <p className="rotulo portada-rotulo">Más allá de lo tangible</p>
         <h1>
-          Subí algo que <em>no querés perder.</em>
+          Andá al museo. <em>Dejá tu huella en el arte.</em>
         </h1>
         <p className="bajada">
-          <b>Una foto, una receta, una carta, un sonido.</b> Compartí aquello que tiene significado para vos y descubrí la
-          huella que puede dejar en los demás.
+          <b>Exposiciones de museos, la Bienal y galerías, en la sala y en tu celular.</b> Si vas en persona te llevás una moneda única y
+          tu nombre queda junto a la obra. Si sos artista, el {precios.parte.toLocaleString("es-AR")}% de cada huella que recibe tu obra es tuyo.
         </p>
         <div className="portada-elegir">
           <button className="elegir elegir-mirar" onClick={() => ir("/cielo")}>
@@ -105,8 +105,8 @@ export default function Portada() {
             <a className="rec rec-tuyo" href="#/abrir">
               <span className="rec-mas" aria-hidden="true">+</span>
               <span>
-                <span className="rec-titulo">Lo tuyo va acá</span>
-                <span className="rec-de">Sacale una foto a lo que quieras, una obra, tu perro, la lluvia. La subís y queda firmada a tu nombre, a la vista de todos.</span>
+                <span className="rec-titulo">Tu obra va acá</span>
+                <span className="rec-de">Subís la foto de tu obra, queda firmada a tu nombre y cobrás el {precios.parte.toLocaleString("es-AR")}% de cada huella que reciba.</span>
               </span>
             </a>
           </li>
@@ -116,8 +116,8 @@ export default function Portada() {
           ))}
         </ul>
         <p className="libre">
-          ¿Tenés una sala o un museo?{" "}
-          <a href={`#/obra/${OBRA_CON_SELLO}`}>Ver una obra con el sello Estuve ahí</a>.
+          <a href="#/exposiciones">Ver las exposiciones y sus monedas</a> o <a href={`#/obra/${OBRA_CON_SELLO}`}>una obra con el sello Estuve ahí</a>.
+          ¿Tenés un museo o una galería? Sos el anfitrión, armás la exposición y el encuentro.
         </p>
       </section>
       <PortadaMas vivas={vivas} precios={precios} />

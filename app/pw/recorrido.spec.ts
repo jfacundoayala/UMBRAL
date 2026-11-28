@@ -23,7 +23,7 @@ async function sinDesborde(page: Page) {
 test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("no querés perder");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella en el arte");
   await expect(page.getByText("El museo donde el arte no termina en la obra.")).toBeVisible();
   await expect(page.getByText("Empezamos en Resistencia, Chaco, la ciudad de las esculturas.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Vengo a mirar/ })).toBeVisible();
@@ -153,7 +153,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("no querés perder");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella en el arte");
   expect(errores).toEqual([]);
 });
 

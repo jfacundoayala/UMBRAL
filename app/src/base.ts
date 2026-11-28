@@ -67,6 +67,18 @@ export async function obras(orden: Orden): Promise<Huella[]> {
   return sinRepetidas(todas.filter(enElCielo));
 }
 
+/** El nombre con el que firmó cada cuenta alguna vez (si firmó con nombre). Para mostrar quiénes fueron a un encuentro. */
+export async function nombresDe(cuentas: string[]): Promise<Record<string, string>> {
+  const validas = [...new Set(cuentas)].filter((c) => /^G[A-Z2-7]{55}$/.test(c)).slice(0, 100);
+  if (validas.length === 0) return {};
+  const filas = await leer<{ autor: string; nombre: string | null }[]>(
+    `huellas_publicas?select=autor,nombre&autor=in.(${validas.join(",")})&nombre=not.is.null&order=recibido.desc&limit=500`,
+  );
+  const r: Record<string, string> = {};
+  for (const f of filas) if (f.nombre && f.nombre !== "—" && !r[f.autor]) r[f.autor] = f.nombre;
+  return r;
+}
+
 /** Las huellas que dejó una cuenta sobre obras de otros, de la más nueva a la más vieja, con el título de su obra. */
 export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; obra: Huella | null }[]> {
   if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];

@@ -1,0 +1,65 @@
+/* El celular: más imágenes y menos texto. Solo pantallas angostas, en la compu no cambia nada.
+   Las obras pasan a un carrusel con fotos grandes, y se esconde solo texto de apoyo (citas y bajadas), nunca el nombre de un enlace. */
+@media (max-width: 760px) {
+  /* Arriba: el título, los botones y enseguida las obras en carrusel, que ya asoman en la primera pantalla. */
+  .portada-centrada.portada-c { min-height: 0; padding-top: 22px; }
+  .portada-c > .portada-rotulo { order: 1; }
+  .portada-c > h1 { order: 2; }
+  .portada-c > .bajada { order: 3; }
+  .portada-c > .portada-elegir { order: 4; }
+  .portada-c > .muro { order: 5; }
+  .portada-c > .portada-lema { order: 6; }
+  .portada-c > .portada-donde { order: 7; }
+  .portada-c > .libre { order: 8; }
+  /* Los dos botones lado a lado, así las obras asoman en la primera pantalla. */
+  .portada-c > .portada-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .portada-c > .portada-elegir .elegir { padding: 12px 12px 14px; }
+  .portada-c > .portada-elegir .elegir-titulo { font-size: 15px; letter-spacing: .06em; }
+  .portada-c > .portada-elegir .elegir-sub { font-size: 13px; line-height: 1.3; }
+
+  /* Carrusel de obras: se desliza con el dedo. */
+  .portada-c .muro,
+  .pmas .pmas-obras {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    margin: 14px calc(-1 * var(--margen, 16px)) 14px;
+    padding: 0 var(--margen, 16px) 10px;
+    width: calc(100% + 2 * var(--margen, 16px));
+    max-width: none;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .portada-c .muro::-webkit-scrollbar,
+  .pmas .pmas-obras::-webkit-scrollbar { display: none; }
+  .portada-c .muro > li { flex: 0 0 44%; grid-row: auto; scroll-snap-align: start; }
+  .portada-c .muro > li:first-child { flex-basis: 34%; }
+  .pmas .pmas-obras > li { flex: 0 0 66%; scroll-snap-align: start; }
+
+  .portada-c .muro .rec { padding: 8px 8px 12px; }
+  .portada-c .muro .rec-foto { aspect-ratio: 1; }
+  .portada-c .muro .rec-resp { display: none; }
+  .portada-c .muro .rec-tuyo { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; }
+  .portada-c .muro .rec-tuyo .rec-de { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 13px; }
+  .pmas .pmas-obras .tarjeta img,
+  .pmas .pmas-obras .sin-foto { aspect-ratio: 4 / 5; }
+
+  /* Cómo funciona: cada paso con su título y una línea corta. */
+  .como .como-pasos { gap: 14px; }
+  .como .como-pasos p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 2px 0 0; }
+  .como .hilo .rec-resp ~ .rec-resp { display: none; }
+
+  /* La regla: la frase grande y los tres puntos, sin bajadas. */
+  .regla .regla-lista span:not(.regla-tilde) { display: none; }
+
+  /* Para quién es: foto más alta y texto corto. */
+  .para-quien .para-foto { aspect-ratio: 1; }
+  .para-quien .para-texto p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+  /* Ficha de una obra: la foto arriba, grande, antes de la constelación. Toca y lleva a la obra ampliada como antes. */
+  .ficha-obra .obra-cabeza { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ficha-obra .obra-mini { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; }
+  .ficha-obra .obra-mini img { width: 100%; height: 100%; object-fit: cover; }
+}

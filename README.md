@@ -1,10 +1,10 @@
 # UMBRAL
 
-> Más allá de lo tangible. Un museo vivo sobre Stellar, pensado para los museos de Resistencia y la Bienal de Escultura. Los escultores y artistas locales se financian con cada huella que deja la gente, y quien participa queda nombrado junto a la obra.
+> Más gente en los museos. Más arte que se sostiene. Un museo vivo sobre Stellar, pensado para museos, la Bienal y galerías de arte. Arman su exposición en la sala y en el celular, el 80% de cada huella va al artista, y quien participa queda nombrado junto a la obra.
 
 **El problema tiene dos caras.** A los artistas locales les falta financiamiento. Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)). En Resistencia, Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm), hay más de 600 esculturas en la calle ([Bienal del Chaco](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)) y sus autores cobraron una sola vez. Y el público mira pero no se acerca. Los museos necesitan concurrencia, y la Bienal [reunió a más de 800 mil personas](https://turismo.chaco.gob.ar/destinations/resistencia) en su última edición, que se fueron sin dejar rastro.
 
-**La solución.** El museo organiza encuentros presenciales y abiertos, y paga la participación de quien va. Cada persona deja su huella, unas palabras sobre la obra, y su nombre queda junto a ella. El 80% de cada huella va al artista en el mismo pago, y todo queda registrado en Stellar.
+**La solución.** UMBRAL se ofrece a las instituciones, no a cada persona. El museo, la Bienal o la galería organiza encuentros presenciales y abiertos, y paga la participación de quien va. Lo presencial es el centro. Lo virtual es la vidriera: quien no puede ir apoya desde el celular. Cada persona deja su huella, unas palabras sobre la obra, y su nombre queda junto a ella. El 80% de cada huella va al artista en el mismo pago, y todo queda registrado en Stellar.
 
 **Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio
 
@@ -22,12 +22,13 @@
 
 ## Para quién es
 
-El cliente que paga es la institución. El público entra gratis.
+El cliente que paga es la institución. El público entra gratis. Empezamos en Resistencia, Chaco, la ciudad de las esculturas.
 
 | Quién | Qué gana |
 |---|---|
-| **Museos de Resistencia** (primera pata) | Concurrencia. Arman encuentros, pagan la participación de quien va y ven cuántas personas fueron y qué sintieron frente a cada obra |
-| **Fundación Urunday y la Bienal** (el cliente grande) | Que el público de la Bienal y del [MUSEUM](https://www.argentina.gob.ar/jefatura/turismo/viaja-por-argentina/visitar-la-capital-de-las-esculturas) deje rastro y vuelva |
+| **Museos de Resistencia** (primera pata) | Concurrencia. Arman su exposición, organizan encuentros, pagan la participación de quien va y ven cuántas personas fueron y qué sintieron frente a cada obra |
+| **El [Museo de las Esculturas Urbanas del Mundo (MUSEUM)](https://www.argentina.gob.ar/jefatura/turismo/viaja-por-argentina/visitar-la-capital-de-las-esculturas) y la Bienal**, de la Fundación Urunday (el cliente grande) | Que el público de la Bienal y de las esculturas del Parque 2 de Febrero deje rastro y vuelva |
+| **Galerías de arte** | Suman público a su muestra y cargan el fondo de un encuentro para que más gente participe. Lo que se aporta sostiene a los artistas |
 | **Escultores y artistas** | Financiamiento. Cobran el 80% de cada huella, mientras la obra sigue en la calle o en la sala |
 | **Público** | Ser parte. Su nombre queda junto a la obra, como al pie de una escultura, y en cada encuentro presencial se lleva un NFT único a su nombre, una moneda con el diseño del lugar que no se transfiere y arma su colección |
 
@@ -45,13 +46,13 @@ Está pensado para ellos. Hoy no trabajamos con ninguno. Los museos provinciales
 
 ## Qué hace
 
-1. **El museo abre su fondo** en el contrato y organiza un encuentro presencial, abierto a quien quiera ir.
+1. **El museo arma su exposición y abre su fondo** en el contrato. Organiza un encuentro presencial, abierto a quien quiera ir. También puede cargar el fondo una galería.
 2. **Quien llega muestra su código** y la sala registra la llegada, cara a cara. Con esa firma le emite su **NFT "Estuve ahí"**, una moneda con el diseño del lugar, única para esa persona y ese encuentro, que no se transfiere y queda en "Mi colección". UMBRAL habilita cada encuentro.
 3. **Deja su huella** frente a la obra. La paga el fondo del museo y lleva el sello "ESTUVE AHÍ", que no se consigue desde la casa.
 4. **Su nombre queda junto a la obra**, en la ficha y en la placa, en "Acompañaron esta obra".
 5. **El artista cobra** el 80% cuando quiere, directo a su billetera, sin pedir permiso.
 
-Fuera de los encuentros, cualquiera mira gratis y puede dejar su huella por 1 USDC. Una escultura en la calle también la recibe con una placa con QR, firmada por quien expuso la obra.
+Cada exposición se ve en la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones), con su moneda, cuánta gente fue y sus obras. Fuera de los encuentros, la web es la vidriera: cualquiera mira gratis y quien no puede ir apoya desde el celular, dejando su huella por 1 USDC. Una escultura en la calle también la recibe con una placa con QR, firmada por quien expuso la obra.
 
 **Probalo en 1 minuto**
 
@@ -77,7 +78,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 | USDC y XLM | Los pagos |
 | Stellar Wallets Kit | Cada persona elige su billetera |
 | Firma de mensajes (SEP-53) | Entrar sin contraseña y firmar gratis la placa con QR |
-| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por encuentro presencial, con el diseño del lugar (escultura, cámara, fósil, pintura). UMBRAL habilita cada encuentro, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 4 encuentros de ejemplo con 15 monedas en [Encuentros](https://umbralmuseo.vercel.app/#/encuentros). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por encuentro presencial, con el diseño del lugar (escultura, cámara, fósil, pintura). UMBRAL habilita cada encuentro, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 4 encuentros de ejemplo con 15 monedas en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
 
 ## Real y simulado
 
@@ -109,18 +110,19 @@ Cinco personas de afuera del equipo prueban la web solas, sin explicación, con 
 
 ## Lo que sigue
 
-- Un piloto con un museo de Resistencia, y después la Bienal.
-- Museos de todo el país y, más adelante, de afuera.
+- Un piloto con un museo de Resistencia, y después el MUSEUM y la Bienal.
+- Galerías de arte que organicen sus propios encuentros.
 - Financiar entre todos una obra nueva, con los nombres de quienes aportaron en la placa.
 - El museo paga también la comisión de la red, así quien participa no necesita saldo.
 - Cuenta con la huella digital del celular, sin palabras secretas.
 - Beneficios en comercios para quien tiene el sello de un encuentro.
 - La red principal de Stellar con USDC real, después de una revisión externa del contrato.
+- Museos y galerías de todo el país y, más adelante, de afuera.
 
 ## Límites
 
 - Funciona en la red de pruebas. Nada se cobra con dinero real.
-- Ningún museo ni la Fundación Urunday usan UMBRAL hoy. Es el cliente para el que está pensado.
+- Ningún museo, galería ni la Fundación Urunday usan UMBRAL hoy. Es el cliente para el que está pensado. Los nombres de museos en las exposiciones de ejemplo dicen "pensado para".
 - El administrador puede cambiar precios hacia adelante y proponer cambios al código, con aviso público antes de aplicarlos. Antes de la red principal, esa llave pasa a varias firmas.
 - El contenido vive en nuestra base de datos. A la red va su código SHA-256, que prueba que no se alteró.
 
