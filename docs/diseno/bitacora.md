@@ -70,7 +70,7 @@ Evidencias: [raíces y materialidad](evidencias/14-moodboard.jpg), [luz ritual](
 
 ## 4. Revisión de la base recibida de Facundo
 
-Al retomar el proyecto el 27/11, Facundo tenía documentada la portada opción 19, con huella de anillos, los verbos Explorá, Creá, Conservá y Conectá, nodos de distintos tipos de obra, Bodoni Moda e Inter, marfil/tinta/cobalto y una aplicación de prueba publicada. En la etapa previa se había quitado una estrella de cuatro puntas por su parecido con el símbolo de Gemini. Su lista de tareas me pedía decidir portada, capitalización, logo, lema, muestra, aviso de reparto y forma de mostrar las obras, además de revisar pantallas, sello y accesibilidad.
+Al retomar el proyecto el 27/11, Facundo tenía documentada la portada opción 19, con huella de anillos, los verbos Explorá, Creá, Conservá y Conectá, nodos de distintos tipos de obra, Bodoni Moda e Inter, marfil/tinta/cobalto y una aplicación de prueba publicada. En la etapa previa se había quitado una estrella de cuatro puntas por parecerse demasiado a un logo conocido. Su lista de tareas me pedía decidir portada, capitalización, logo, lema, muestra, aviso de reparto y forma de mostrar las obras, además de revisar pantallas, sello y accesibilidad.
 
 La revisión mantuvo los requisitos de obra al centro, lectura libre, textos simples, reparto visible y uso móvil. Se acordó trabajar pantalla por pantalla y no volver a abrir decisiones aprobadas sin una razón. No se cambian precios, permisos o contratos por razones de estética.
 

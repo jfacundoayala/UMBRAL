@@ -38,12 +38,11 @@ No anotamos nombres ni datos personales, solo el rol. La frase va tal cual la di
 | # | Persona (rol) | Qué hizo | Dónde se trabó | Frase textual | Qué cambiamos por eso |
 |---|---|---|---|---|---|
 | 1 | Trabajador del Centro Cultural Leopoldo Marechal, del Instituto de Cultura del Chaco. Acompaña la Noche de los Museos | Una entrevista con Facundo (28/11). La respuesta fue muy buena. Nos pasó el contacto de quienes coordinan el Museo del Hombre Chaqueño y el Museo Indígena Chelaalapi para seguir la conversación | En el celular, las imágenes se ven poco y se nota la diferencia con la compu | "Todas estas instituciones pertenecen al Instituto de Cultura de la provincia del Chaco" | En el celular, las obras pasan a un carrusel con fotos grandes arriba de todo, y se acorta el texto de apoyo (citas y bajadas). La versión de la compu no cambia |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 2 | Escultor, amigo del equipo, ganador de concursos | Una entrevista con Facundo (28/11) sobre el problema y la idea | No probó la web en esta charla | No es textual, lo contó Facundo. Le ayudaría mucho conseguir inversión. Hay muchos escultores que ganaron concursos y la están pasando mal, él incluido. Serviría para juntar recursos económicos y ganar visibilidad | Confirma el problema de financiamiento. Refuerza dos puntos de la hoja de ruta, financiar entre todos una obra nueva y las donaciones a cada escultor en la Bienal |
 
-Fila 1: lo anotó el equipo a partir de lo que contó Facundo y de los mensajes que mandó la persona ese mismo día. Lo que aprendimos para el modelo es que los museos de la colección dependen del Instituto de Cultura, así que un acuerdo con el Instituto puede abrir varias salas a la vez.
+Fila 1: lo anotó el equipo a partir de lo que contó Facundo y de los mensajes que mandó la persona ese mismo día. El Instituto de Cultura acompaña a varios museos y nos abrió el contacto con dos. Cada museo tiene su nombre y su identidad propia, y el acuerdo se hace con cada uno.
+
+Fila 2: anotada a partir de lo que contó Facundo, sin nombre. La frase no es textual y por eso no va entre comillas.
 
 ## Versión corta para quien trabaja en un museo o una galería
 
@@ -71,4 +70,6 @@ Igual que arriba: sin nombres y sin respuestas supuestas. Si dice que no, va tal
 
 Se completa solo con lo que pase de verdad en las pruebas. Si algo no salió, también va. No se escriben respuestas supuestas ni resultados esperados.
 
--
+- Quien trabaja en la cultura del Chaco respondió bien y nos abrió dos contactos de museos. El paso siguiente es una charla con cada museo.
+- En el celular las imágenes se veían poco. Agrandamos las fotos.
+- Un escultor premiado confirma que a los artistas les falta financiamiento, también a los que ganan concursos.

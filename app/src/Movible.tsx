@@ -20,12 +20,14 @@ type Props = {
   forma?: "cuadro" | "moneda";
   /** Grosor del canto, en píxeles. */
   grosor?: number;
+  /** Cuántos discos forman el canto de una moneda. Más discos, canto más macizo de costado. */
+  capas?: number;
 };
 
 /** Capas del canto de una moneda: discos apilados que, de costado, se ven como un cilindro. */
 const CAPAS = 12;
 
-export function Movible({ children, className = "", zoom = false, dorso, forma = "cuadro", grosor = 14 }: Props) {
+export function Movible({ children, className = "", zoom = false, dorso, forma = "cuadro", grosor = 14, capas = CAPAS }: Props) {
   const vuelta = dorso !== undefined;
   const caja = useRef<HTMLSpanElement>(null);
   const movio = useRef(false);
@@ -50,8 +52,9 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
       el.style.setProperty("--sombra-x", `${(-s.ry / 4).toFixed(1)}px`);
       el.style.setProperty("--sombra-y", `${(8 + s.rx / 4).toFixed(1)}px`);
       el.style.setProperty("--sombra-b", `${sombra.toFixed(1)}px`);
-      el.style.setProperty("--brillo-x", `${(50 + s.ry).toFixed(1)}%`);
-      el.style.setProperty("--brillo-y", `${(50 - s.rx).toFixed(1)}%`);
+      // El brillo sigue el giro. Con el seno, una pieza que da la vuelta entera lo vuelve a tener cerca del centro.
+      el.style.setProperty("--brillo-x", `${(50 + Math.sin((s.ry * Math.PI) / 180) * 70).toFixed(1)}%`);
+      el.style.setProperty("--brillo-y", `${(50 - s.rx * 1.2).toFixed(1)}%`);
       el.style.setProperty("--z", s.z.toFixed(3));
       el.style.setProperty("--px", `${s.px.toFixed(1)}px`);
       el.style.setProperty("--py", `${s.py.toFixed(1)}px`);
@@ -258,8 +261,8 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
           <span className="cara cara-frente">{children}</span>
           {forma === "cuadro"
             ? ["izq", "der", "arr", "aba"].map((l) => <span key={l} className={`canto canto-${l}`} aria-hidden="true" />)
-            : Array.from({ length: CAPAS }, (_, i) => (
-                <span key={i} className="capa" aria-hidden="true" style={{ transform: `translateZ(${(((i + 0.5) / CAPAS - 0.5) * grosor).toFixed(2)}px)` }} />
+            : Array.from({ length: capas }, (_, i) => (
+                <span key={i} className="capa" aria-hidden="true" style={{ transform: `translateZ(${(((i + 0.5) / capas - 0.5) * grosor).toFixed(2)}px)` }} />
               ))}
           <span className="cara cara-dorso">{dorso}</span>
         </>

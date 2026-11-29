@@ -25,7 +25,6 @@ Thumbs.db
 .vercel/
 
 # Configuración local de herramientas
-.claude/
 
 # Playwright
 pw-informe/
