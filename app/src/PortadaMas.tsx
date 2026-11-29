@@ -1,12 +1,11 @@
-// Lo que sigue a la portada: cómo funciona, las obras con números en vivo, para quién es y la pared de la sala.
+// Lo que sigue a la portada: cómo funciona, la franja de la Bienal y la regla.
+// La portada quedó en 5 bloques (28/11, noche). "Lo último que llegó", "Para quién es" y la pared salieron:
+// las obras están en Obras y lo que le ofrecemos al museo, en Qué es.
 // Solo lee la base con fetch: no baja billetera ni stellar-sdk.
-import { useEffect, useState } from "react";
-import { obras, urlFoto, urlTarjeta, type Huella } from "./base";
+import { urlTarjeta } from "./base";
 import { ir } from "./comun";
 import { citables, OBRA_DE_EJEMPLO, OBRAS_DE_PORTADA, type EnVivo } from "./portadaObras";
 import { FranjaBienal } from "./FranjaBienal";
-import { Pared } from "./Pared";
-import { PARA, ParaQuien } from "./ParaQuien";
 import type { PreciosVivos } from "./preciosVivos";
 
 const pasos = (p: PreciosVivos) =>
@@ -46,20 +45,6 @@ function Ejemplo({ vivo }: { vivo: EnVivo | undefined }) {
   );
 }
 
-function useObras() {
-  const [lista, setLista] = useState<Huella[] | null>(null);
-  useEffect(() => {
-    let vivo = true;
-    obras("nuevas")
-      .then((l) => vivo && setLista(l))
-      .catch(() => vivo && setLista([]));
-    return () => {
-      vivo = false;
-    };
-  }, []);
-  return lista;
-}
-
 /** "La regla": una frase y tres compromisos que el contrato cumple. */
 function Regla({ precios }: { precios: PreciosVivos }) {
   const parte = precios.parte;
@@ -84,18 +69,17 @@ function Regla({ precios }: { precios: PreciosVivos }) {
           </li>
         ))}
       </ul>
+      {/* El cierre de la portada: después de la regla, a mirar las obras. */}
+      <p className="regla-pie">
+        <button className="btn lleno" onClick={() => ir("/obras")}>
+          Ver todas las obras <span aria-hidden="true">→</span>
+        </button>
+      </p>
     </section>
   );
 }
 
 export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | null; precios: PreciosVivos }) {
-  const lista = useObras();
-  // Las de la tira de arriba no se repiten acá.
-  const enLaTira = new Set([...OBRAS_DE_PORTADA.flatMap((o) => [o.id, o.titulo]), ...PARA.flatMap((p) => [p.obra, p.rotulo])].filter(Boolean));
-  const destacadas = (lista ?? []).filter((o) => o.foto_ruta && !enLaTira.has(o.id) && !enLaTira.has(o.titulo ?? "")).slice(0, 6);
-  const nObras = lista?.length ?? 0;
-  const nHuellas = (lista ?? []).reduce((s, o) => s + o.respuestas_publicadas, 0);
-
   return (
     <div className="pmas">
       <section className="como" aria-labelledby="pmas-como">
@@ -120,65 +104,6 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
       <FranjaBienal />
 
       <Regla precios={precios} />
-
-      <section className="pmas-bloque" aria-labelledby="pmas-obras">
-        <div className="pmas-cabeza">
-          <div>
-            <p className="rotulo">Las obras, ahora</p>
-            <h2 id="pmas-obras">Lo último que llegó <span className="gesto">al museo</span></h2>
-          </div>
-          {lista && nObras > 0 && (
-            <dl className="pmas-numeros" aria-live="polite">
-              <div>
-                <dt>obras</dt>
-                <dd>{nObras}</dd>
-              </div>
-              <div>
-                <dt>huellas</dt>
-                <dd>{nHuellas}</dd>
-              </div>
-            </dl>
-          )}
-        </div>
-        {lista === null ? (
-          <p className="sub">Buscando las obras…</p>
-        ) : (
-          <ul className="obras pmas-obras">
-            {destacadas.map((o) => (
-              <li key={o.id}>
-                <a href={`#/obra/${o.id}`} className="tarjeta">
-                  <img
-                    src={urlTarjeta(o.id, o.foto_ruta ?? "")}
-                    alt=""
-                    loading="lazy"
-                    onError={(e) => {
-                      const firmada = urlFoto(o.foto_ruta ?? "");
-                      if (e.currentTarget.src !== firmada) e.currentTarget.src = firmada;
-                    }}
-                  />
-                  <span className="titulo">{o.titulo}</span>
-                  <span className="autor">{o.nombre}</span>
-                  <span className="huellas">
-                    {o.respuestas_publicadas} {o.respuestas_publicadas === 1 ? "huella" : "huellas"}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p>
-          <button className="btn" onClick={() => ir("/obras")}>Ver más obras</button>
-        </p>
-      </section>
-
-      <section className="pmas-bloque" aria-labelledby="pmas-para">
-        <p className="rotulo">Para quién es</p>
-        <h2 id="pmas-para">Un museo que se arma entre todos</h2>
-        <p className="sub">Pensado para los museos de Resistencia, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal, y para galerías de arte. El artista cobra, y quien participa es parte de la obra.</p>
-        <ParaQuien />
-      </section>
-
-      <Pared obras={(lista ?? []).filter((o) => !destacadas.includes(o))} nObras={nObras} nHuellas={nHuellas} />
     </div>
   );
 }
