@@ -34,7 +34,7 @@ No cuentes datos sensibles tuyos ni de otras personas: salud, documentos, direcc
 - Podés retirar tu huella cuando quieras. Borramos el contenido de nuestra base.
 - Lo que quedó en la red (código, cuenta y fecha) no se puede borrar. Te lo avisamos antes de que publiques.
 - El dinero que hayas juntado sigue siendo tuyo: retirar o moderar una huella no bloquea el cobro.
-- Lo que pagaste por dejar o continuar una huella se reparte en el momento, dentro de la red, y no lo podemos devolver desde ahí. Antes de operar con dinero real vamos a definir cómo se aplica el derecho de arrepentimiento (ver abajo).
+- Lo que pagaste por exponer una obra o dejar una huella se reparte en el momento, dentro de la red, y no lo podemos devolver desde ahí. Antes de operar con dinero real vamos a definir cómo se aplica el derecho de arrepentimiento (ver abajo).
 
 ## Tus derechos sobre tus datos
 
@@ -58,7 +58,7 @@ Un administrador puede ocultar una huella. Queda registro público de que lo hiz
 
 ## El filtro de palabras
 
-- Antes de pagar, las respuestas del público pasan por un filtro automático de palabras. Ya está activo en la base, con una lista de 45 palabras.
+- Antes de pagar, las huellas del público pasan por un filtro automático de palabras. Ya está activo en la base, con una lista de 45 palabras.
 - La lista es corta y apunta a dos cosas: racismo y violencia contra personas.
 - No censura temas, ideas ni formas de expresión.
 - Las obras de los artistas no pasan por el filtro. Si una obra trae un problema, la revisa una persona y puede retirarla después.
@@ -67,18 +67,18 @@ Un administrador puede ocultar una huella. Queda registro público de que lo hiz
 ## De quién es lo que subís
 
 - Lo que subís sigue siendo tuyo.
-- Nos das permiso, sin exclusividad y gratis, para mostrarlo dentro de UMBRAL junto a las huellas que lo continúan. Ese permiso termina cuando retirás tu huella.
-- Continuar una huella es responder con algo propio: no autoriza a modificar ni a copiar la obra original.
+- Nos das permiso, sin exclusividad y gratis, para mostrarlo dentro de UMBRAL junto a las huellas que recibe. Ese permiso termina cuando retirás tu huella.
+- Dejar una huella sobre una obra es responder con algo propio. No autoriza a modificar ni a copiar la obra.
 
 ## Sobre el dinero
 
 - En esta versión todo funciona en la red de pruebas: las monedas no tienen valor real.
 - UMBRAL no guarda tu dinero. Lo que te corresponde queda anotado a tu nombre en un contrato público y lo retirás vos con tu cuenta. Nosotros no podemos moverlo.
-- UMBRAL no es una inversión ni promete ganancias. Quien continúa o apoya una obra paga por participar y no recibe dinero. Lo que recibe el artista es el reconocimiento de quienes continúan o apoyan su obra, y puede ser cero.
+- UMBRAL no es una inversión ni promete ganancias. Quien deja una huella o apoya una obra paga por participar y no recibe dinero. Cada persona paga su propia huella. Lo que recibe el artista es el apoyo de quienes le dejan su huella o lo apoyan, y puede ser cero.
 
 ## Si UMBRAL deja de existir
 
-- El registro en la red sigue ahí: qué cuenta dejó cada huella, de cuál nació y cuándo.
+- El registro en la red sigue ahí: qué cuenta dejó cada huella, a qué obra corresponde y cuándo.
 - El contenido se perdería con nuestra base. El plan es ofrecer una descarga de tus huellas.
 - Los saldos a cobrar se pueden retirar directo del contrato, sin pasar por nuestra página.
 
