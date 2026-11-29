@@ -181,7 +181,7 @@ export function SalasAbiertas() {
         <article key={a.tema} id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
           <div className="sala-datos">
             {/* Grande y sin el modo chico: al darla vuelta se lee ESTUVE AHÍ en el dorso. */}
-            <span className="sala-moneda" aria-hidden="true">
+            <span className="sala-moneda">
               <Moneda tema={a.tema} {...identidad(a.tema)} />
             </span>
             <p className="rotulo">{a.suenio ? "El sueño · UMBRAL × Bienal" : `UMBRAL ABIERTO · ${a.lugar}`}</p>
