@@ -23,6 +23,16 @@
 
 **Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio
 
+## La Noche de los Museos, hoy
+
+El 28 de noviembre de 2026 fue la Noche de los Museos en Resistencia. Estas fotos son de esa noche, en distintos museos de la ciudad. La gente ya va. Salas llenas, familias y talleres. Con UMBRAL, cada visita podría dejar una moneda para quien fue, una huella que le paga al artista y la lista de quiénes vinieron para el museo.
+
+<p align="center">
+  <img src="app/public/noche/noche-1.webp" alt="Familias y chicos frente a una impresora 3D" width="32%" />
+  <img src="app/public/noche/noche-2.webp" alt="Una sala de ciencias naturales, llena" width="32%" />
+  <img src="app/public/noche/noche-3.webp" alt="Un taller abierto, con las mesas completas" width="32%" />
+</p>
+
 ## En una mirada
 
 | Criterio | Dónde está |
