@@ -640,6 +640,23 @@ p, li, dd, label { max-width: 62ch; }
 .portada-c h1 { font-size: clamp(40px, 5.8vw, 88px); line-height: .98; max-width: 12em; }
 .portada-c .portada-elegir { width: min(100%, 740px); }
 @media (min-width: 761px) { .portada-c .elegir-titulo { letter-spacing: .08em; font-size: 18px; white-space: nowrap; } }
+/* Portada (28/11, noche): la invitación y la vitrina de UMBRAL ABIERTO, lado a lado, en la primera pantalla.
+   En el celular la vitrina va entre el título y la bajada, así lo primero que se ve también tiene obras y monedas. */
+.portada-abierta { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto auto auto auto 1fr; grid-template-areas: ". v" "r v" "t v" "b v" "e v" ". v"; column-gap: clamp(32px, 4.5vw, 72px); padding: clamp(24px, 4vh, 44px) var(--margen) clamp(28px, 4vh, 44px); max-width: 1440px; margin: 0 auto; }
+.portada-abierta .pa-rotulo { grid-area: r; margin: 0 0 12px; }
+.pa-titulo { grid-area: t; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.7vw, 72px); line-height: 1; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+.pa-titulo em { font-style: italic; color: var(--petroleo); }
+.portada-abierta .pa-bajada { grid-area: b; margin: 18px 0 0; font-size: clamp(17px, 1.3vw, 19px); max-width: 32em; }
+.portada-abierta .pa-bajada b { color: var(--tinta); }
+.portada-abierta .pa-elegir { grid-area: e; margin-top: 22px; width: 100%; }
+.portada-abierta .elegir { padding: 16px 18px; }
+.portada-abierta .elegir-titulo { font-size: 15.5px; letter-spacing: .1em; }
+.portada-abierta .elegir-sub { font-size: 15px; }
+.portada-abierta .vitrina { grid-area: v; align-self: center; }
+@media (max-width: 1000px) {
+  .portada-abierta { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "r" "t" "v" "b" "e"; }
+  .portada-abierta .vitrina { margin-top: 20px; }
+}
 /* "Cómo funciona": pasos con etiqueta "01 / SUBÍS". */
 .como-pasos li { display: block; border-top: 1px solid rgba(201, 221, 214, .35); padding-top: 14px; }
 .como-pasos .como-etiqueta { display: block; width: auto; height: auto; border: 0; border-radius: 0; padding: 0; margin-bottom: 6px; font: 700 14px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--bronce); }
@@ -653,6 +670,7 @@ p, li, dd, label { max-width: 62ch; }
 .regla-lista li > span:last-child { color: var(--tenue); font-size: 17px; }
 @media (max-width: 860px) { .regla-lista { grid-template-columns: 1fr; } }
 .regla-lista li { align-content: start; } .regla h2 { text-align: center; }
+.regla-pie { margin: clamp(32px, 4vw, 52px) 0 0; text-align: center; max-width: none; }
 
 /* Paso propio antes de elegir billetera (28/11). */
 .paso-billetera { position: fixed; inset: 0; margin: auto; width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--petroleo); background: var(--marfil); color: var(--tinta); padding: 28px 26px 22px; }

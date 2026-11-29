@@ -1,9 +1,10 @@
-// Portada (maqueta C, 28/11): una invitación a subir algo propio y, a la vista, obras reales de la
-// colección con una huella real de cada una. Mirar es libre y no pide cuenta.
+// Portada (28/11, noche): primero los UMBRAL ABIERTO con sus obras y sus monedas, al lado de la invitación.
+// Después, obras reales de la colección con una huella real de cada una. Mirar es libre y no pide cuenta.
 import { useEffect, useState } from "react";
 import { OBRA_CON_SELLO, urlFoto, urlTarjeta } from "./base";
 import { ir } from "./comun";
 import { PortadaMas } from "./PortadaMas";
+import { VitrinaAbierto } from "./VitrinaAbierto";
 import { usePreciosVivos } from "./preciosVivos";
 import { citables, OBRAS_DE_PORTADA, obrasDePortadaEnVivo, type EnVivo, type ObraDePortada } from "./portadaObras";
 
@@ -77,16 +78,18 @@ export default function Portada() {
   const precios = usePreciosVivos();
   return (
     <>
-      <section className="portada portada-centrada portada-c">
-        <p className="rotulo portada-rotulo">Más allá de lo tangible</p>
-        <h1>
+      {/* Lo primero que se ve: la invitación a la izquierda y los UMBRAL ABIERTO, con sus obras y sus monedas, a la derecha. */}
+      <section className="portada-abierta">
+        <p className="rotulo portada-rotulo pa-rotulo">Más allá de lo tangible</p>
+        <h1 className="pa-titulo">
           Andá al museo. <em>Dejá tu huella en el arte.</em>
         </h1>
-        <p className="bajada">
-          <b>Exposiciones de museos, la Bienal y galerías, en la sala y en tu celular.</b> Si vas en persona te llevás una moneda única y
-          tu nombre queda junto a la obra. Si sos artista, el {precios.parte.toLocaleString("es-AR")}% de cada huella que recibe tu obra es tuyo.
+        <p className="bajada pa-bajada">
+          <b>UMBRAL ABIERTO son exposiciones en los museos de Resistencia, en la sala y en tu celular.</b> Si vas te llevás una moneda única
+          del museo y tu nombre queda junto a la obra. Si sos artista, el {precios.parte.toLocaleString("es-AR")}% de cada huella que recibe tu obra
+          es tuyo. Y soñamos con llevarlo a la Bienal.
         </p>
-        <div className="portada-elegir">
+        <div className="portada-elegir pa-elegir">
           <button className="elegir elegir-mirar" onClick={() => ir("/obras")}>
             <span className="elegir-titulo">Vengo a mirar <span aria-hidden="true">→</span></span>
             <span className="elegir-sub">Gratis, sin crear una cuenta.</span>
@@ -98,6 +101,9 @@ export default function Portada() {
             </span>
           </button>
         </div>
+        <VitrinaAbierto />
+      </section>
+      <section className="portada portada-centrada portada-c">
         <p className="portada-lema">El museo donde el arte no termina en la obra.</p>
         <p className="portada-donde">Empezamos en Resistencia, Chaco, la ciudad de las esculturas.</p>
         <ul className="muro" aria-label="Obras de la colección">
@@ -116,8 +122,8 @@ export default function Portada() {
           ))}
         </ul>
         <p className="libre">
-          <a className="enlace-tocable" href="#/exposiciones">Ver las exposiciones y sus monedas</a> o <a className="enlace-tocable" href={`#/obra/${OBRA_CON_SELLO}`}>una obra con el sello Estuve ahí</a>.
-          ¿Tenés un museo o una galería? Sos el anfitrión, armás la exposición y el encuentro. <a className="enlace-tocable" href="#/que-es">Mirá lo que le ofrecemos a la Bienal y a los museos</a>.
+          <a className="enlace-tocable" href="#/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a> o <a className="enlace-tocable" href={`#/obra/${OBRA_CON_SELLO}`}>una obra con el sello Estuve ahí</a>.
+          ¿Tenés un museo? Sos el anfitrión y armás tu UMBRAL ABIERTO. <a className="enlace-tocable" href="#/que-es">Mirá lo que le ofrecemos a los museos y a la Bienal</a>.
         </p>
       </section>
       <PortadaMas vivas={vivas} precios={precios} />
