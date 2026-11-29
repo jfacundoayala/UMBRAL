@@ -18,7 +18,7 @@ Cada cambio se anota al final, con fecha y motivo.
 
 ## 1. Qué somos
 
-UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celular. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. La gente deja su huella en las obras con lo que sintió al verlas, y todo queda unido en un hilo de huellas. Quien fue en persona se lleva una moneda única y su nombre queda junto a la obra. Cada huella mueve dinero hacia quien creó.
+UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celular. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. La gente deja su huella en las obras con lo que sintió al verlas, y todo queda unido en un hilo de huellas. Quien fue en persona entra gratis y se lleva una moneda única. Cada huella la paga quien la deja, su nombre queda junto a la obra y el 80% va a quien creó.
 
 ## 2. Qué problema resolvemos
 
@@ -69,7 +69,7 @@ Los 7 ejemplos de la web (6 UMBRAL ABIERTO y la Bienal) son de la red de pruebas
 Nombre provisorio: convocatoria, apertura o temporada.
 
 - Una sala convoca a dejar huellas alrededor de una muestra, con una consigna y fechas de inicio y de fin.
-- La sala no paga por abrir: carga un fondo (mínimo 20 USDC) que paga las huellas de quienes la sala registra en su UMBRAL ABIERTO.
+- La sala no paga por abrir. El contrato le permite cargar un fondo que pague las huellas de quienes registra, pero en el modelo actual no lo usamos: cada persona paga su huella y el museo, a lo sumo, pagará la comisión de la red (hoja de ruta).
 - Cualquiera puede sumar al fondo: un comercio, un vecino, una marca. Es un padrino: gana visibilidad (su nombre aparece en la muestra), no dinero.
 - Mientras dura, la sala recibe una parte de cada continuación hecha ahí. Esa parte se acuerda para cada muestra, entre 0% y 40%, según el peso del museo, su público y su alcance. Sale de la parte del artista, que nunca baja del 30%. Ejemplos: muestra común, 50% artista, 20% sala, 30% UMBRAL; museo de mucho peso, 30% artista, 40% sala, 30% UMBRAL.
 - Al cerrar, el hilo de huellas queda sellado como la obra colectiva de esa muestra, con su comprobante público.
@@ -168,6 +168,7 @@ Mainnet, dinero real, NFT que se vendan o se transfieran, reventa, app de celula
 
 ## Cambios
 
+- 28/11/2026, 23:00: cada persona paga su huella (1 USDC, el 80% para el artista). El museo ya no paga la huella de quien va: a lo sumo pagará la comisión de la red, que queda en la hoja de ruta. Entrar y llevarse la moneda sigue siendo gratis. Motivo: decisión de Facundo.
 - 28/11/2026, 22:00 a 23:00: el cliente es la institución (museo, galería o la Bienal), no la persona suelta. La portada muestra los UMBRAL ABIERTO con su moneda y sus obras adentro, y la gente que fue a cada uno está simulada para la demo, con aviso. Las monedas pasan a los diseños de Lucía. El Instituto de Cultura del Chaco sale de los ejemplos porque no es un museo, acompaña a los museos, y su lugar lo toma el Archivo Histórico. Motivo: la entrevista de validación y el pedido de Facundo. El recorrido completo está en [evolucion-de-la-idea.md](evolucion-de-la-idea.md).
 - 28/11/2026, noche: cada moneda pasa a ser única. Forma, borde, metal y color por anfitrión, con su nombre en el borde, y un guilloché que sale del número de cada NFT. Se suman los ejemplos de la Bienal, el Museo del Hombre Chaqueño y una galería (7 en total). Motivo: pedido de Facundo, que cada token tenga identidad propia.
 - 28/11/2026: el foco pasa a los museos, la Bienal y las galerías como anfitriones, con lo presencial como centro. Se suman el contrato de los NFT "Estuve ahí", la página Exposiciones y Mi colección. Se corrigen el contrato desplegado, las pruebas y los colores. Motivo: lo que nos dijeron en las charlas de soporte del jurado sobre el incentivo de quien participa y el modelo de negocio.
