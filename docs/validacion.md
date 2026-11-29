@@ -37,13 +37,13 @@ No anotamos nombres ni datos personales, solo el rol. La frase va tal cual la di
 
 | # | Persona (rol) | Qué hizo | Dónde se trabó | Frase textual | Qué cambiamos por eso |
 |---|---|---|---|---|---|
-| 1 | Falta anotar el rol | Una entrevista con Facundo (28/11). La respuesta fue muy buena | En el celular, las imágenes se ven poco y se nota la diferencia con la compu | Falta la frase textual | En el celular, las obras pasan a un carrusel con fotos grandes arriba de todo, y se acorta el texto de apoyo (citas y bajadas). La versión de la compu no cambia |
+| 1 | Trabajador del Centro Cultural Leopoldo Marechal, del Instituto de Cultura del Chaco. Acompaña la Noche de los Museos | Una entrevista con Facundo (28/11). La respuesta fue muy buena. Nos pasó el contacto de quienes coordinan el Museo del Hombre Chaqueño y el Museo Indígena Chelaalapi para seguir la conversación | En el celular, las imágenes se ven poco y se nota la diferencia con la compu | "Todas estas instituciones pertenecen al Instituto de Cultura de la provincia del Chaco" | En el celular, las obras pasan a un carrusel con fotos grandes arriba de todo, y se acorta el texto de apoyo (citas y bajadas). La versión de la compu no cambia |
 | 2 | | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
 | 5 | | | | | |
 
-Fila 1: lo anotó el equipo a partir de lo que contó Facundo. Faltan el rol y una frase textual.
+Fila 1: lo anotó el equipo a partir de lo que contó Facundo y de los mensajes que mandó la persona ese mismo día. Lo que aprendimos para el modelo es que los museos de la colección dependen del Instituto de Cultura, así que un acuerdo con el Instituto puede abrir varias salas a la vez.
 
 ## Versión corta para quien trabaja en un museo o una galería
 
