@@ -1,10 +1,10 @@
 # UMBRAL
 
-> Más gente en los museos. Más arte que se sostiene. Un museo vivo sobre Stellar, pensado para los museos de Resistencia y la Bienal. Los museos arman su UMBRAL ABIERTO en la sala y en el celular, el 80% de cada huella va al artista, y quien participa queda nombrado junto a la obra.
+> Más gente en los museos. Más arte que se sostiene. Un museo vivo sobre Stellar, pensado para museos, galerías y la Bienal. Los museos arman su UMBRAL ABIERTO en la sala y en el celular, el 80% de cada huella va al artista, y quien participa queda nombrado junto a la obra.
 
 **El problema tiene dos caras.** A los artistas locales les falta financiamiento. Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)). En Resistencia, Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm), hay más de 600 esculturas en la calle ([Bienal del Chaco](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)) y sus autores cobraron una sola vez. Y el público mira pero no se acerca. Los museos necesitan concurrencia, y la Bienal [reunió a más de 1,6 millones de personas en 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/), que se fueron sin dejar rastro.
 
-**La solución.** UMBRAL se ofrece a las instituciones, no a cada persona. El museo organiza su UMBRAL ABIERTO y paga la participación de quien va. Con la Bienal soñamos algo más grande, donde la gente deja donaciones para los escultores. Lo presencial es el centro. Lo virtual es la vidriera: quien no puede ir apoya desde el celular. Cada persona deja su huella, unas palabras sobre la obra, y su nombre queda junto a ella. El 80% de cada huella va al artista en el mismo pago, y todo queda registrado en Stellar.
+**La solución.** UMBRAL se ofrece a las instituciones, no a cada persona. El museo o la galería organiza su UMBRAL ABIERTO y paga la participación de quien va. Con la Bienal soñamos algo más grande, donde la gente deja donaciones para los escultores. Lo presencial es el centro. Lo virtual es la vidriera: quien no puede ir apoya desde el celular. Cada persona deja su huella, unas palabras sobre la obra, y su nombre queda junto a ella. El 80% de cada huella va al artista en el mismo pago, y todo queda registrado en Stellar.
 
 **UMBRAL ABIERTO.** Así se llama la colaboración de UMBRAL con un museo de Resistencia, como el Museo de Medios o el MUBA. Es una exposición presencial y corta, de una noche o pocos días, abierta a quien quiera ir y que también se vive desde el celular. Tiene sus obras, su moneda propia con el nombre del museo, la lista de quienes fueron, lo que la gente dejó frente a cada obra y lo que juntaron sus artistas.
 
@@ -48,6 +48,7 @@ El cliente que paga es la institución. El público entra gratis. Empezamos en R
 | Quién | Qué gana |
 |---|---|
 | **Museos de Resistencia** (primera pata). Pensado para el Museo de Medios, el MUBA René Brusau, el Museo Histórico Ichoalay, el Archivo Histórico Monseñor José Alumni, el Museo del Hombre Chaqueño Ertivio Acosta y el Museo de Ciencias Naturales Augusto Schulz | Concurrencia. Arman su UMBRAL ABIERTO, pagan la participación de quien va y ven cuántas personas fueron y qué sintieron frente a cada obra |
+| **Galerías de arte** | Suman público con su propio UMBRAL ABIERTO y cargan su fondo para que más gente participe. Lo que se aporta sostiene a los artistas |
 | **La Bienal**, de la Fundación Urunday (el cliente grande) | El sueño. Que el público de la Bienal deje su huella y una donación a cada escultor |
 | **Escultores y artistas** | Financiamiento. Cobran el 80% de cada huella, mientras la obra sigue en la calle o en la sala |
 | **Público** | Ser parte. Su nombre queda junto a la obra, como al pie de una escultura, y en cada UMBRAL ABIERTO al que va se lleva un NFT único a su nombre, una moneda con el diseño del lugar que no se transfiere y arma su colección |
@@ -89,11 +90,11 @@ Cada UMBRAL ABIERTO se ve en la página [Exposiciones](https://umbralmuseo.verce
 
 ## Modelo de negocio
 
-El cliente que paga es la institución. El público entra gratis.
+El cliente que paga es la institución, un museo, una galería o la Bienal. El público entra gratis.
 
 | Quién | Qué paga | Qué recibe |
 |---|---|---|
-| El museo | Carga el fondo de su UMBRAL ABIERTO, que paga la huella de cada persona que va (1 USD cada una) | Gente nueva en la sala, la lista de quiénes fueron y qué dijeron frente a cada obra |
+| El museo o la galería | Carga el fondo de su UMBRAL ABIERTO, que paga la huella de cada persona que va (1 USD cada una) | Gente nueva en la sala, la lista de quiénes fueron y qué dijeron frente a cada obra |
 | Quien expone | 2 USD por obra | Su obra en la colección y el 80% de cada huella |
 | Quien no puede ir | Su huella desde el celular (1 USD) o un apoyo libre | Su nombre junto a la obra |
 | UMBRAL | | El 20% de cada pago, en la misma transacción |
@@ -146,7 +147,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 ### Límites
 
 - Funciona en la red de pruebas. Nada se cobra con dinero real.
-- Los museos de Resistencia y la Fundación Urunday son el cliente para el que está pensado UMBRAL. Los ejemplos son de la red de pruebas, pensados para esos lugares, y por eso sus nombres dicen "pensado para".
+- Los museos, las galerías y la Fundación Urunday son el cliente para el que está pensado UMBRAL. Los ejemplos son de la red de pruebas, pensados para esos lugares, y por eso sus nombres dicen "pensado para".
 - El administrador puede cambiar precios hacia adelante y proponer cambios al código, con aviso público antes de aplicarlos. Antes de la red principal, esa llave pasa a varias firmas.
 - El contenido vive en nuestra base de datos. A la red va su código SHA-256, que prueba que no se alteró.
 
