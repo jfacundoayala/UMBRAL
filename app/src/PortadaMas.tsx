@@ -11,7 +11,7 @@ import type { PreciosVivos } from "./preciosVivos";
 const pasos = (p: PreciosVivos) =>
   [
     ["El museo", "El museo arma su UMBRAL ABIERTO", "Una exposición presencial y abierta con las obras de sus artistas, en la sala y en el celular."],
-    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del UMBRAL ABIERTO y su nombre junto a la obra."],
+    ["La gente", "La gente va y deja su huella", "Entra gratis y se lleva la moneda del UMBRAL ABIERTO. Si deja unas palabras sobre una obra, paga su huella, el 80% llega al artista y su nombre queda junto a la obra."],
     ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular.`],
   ] as const;
 
