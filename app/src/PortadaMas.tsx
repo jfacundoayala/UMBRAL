@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { obras, urlFoto, urlTarjeta, type Huella } from "./base";
 import { ir } from "./comun";
 import { citables, OBRA_DE_EJEMPLO, OBRAS_DE_PORTADA, type EnVivo } from "./portadaObras";
+import { FranjaBienal } from "./FranjaBienal";
 import { Pared } from "./Pared";
 import { PARA, ParaQuien } from "./ParaQuien";
 import type { PreciosVivos } from "./preciosVivos";
 
 const pasos = (p: PreciosVivos) =>
   [
-    ["El museo", "El museo arma su exposición", "Sube las obras de sus artistas y la abre al público, presencial y abierta, en la sala y en el celular."],
-    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda de la exposición y su nombre junto a la obra."],
+    ["El museo", "El museo arma su UMBRAL ABIERTO", "Una exposición presencial y abierta con las obras de sus artistas, en la sala y en el celular."],
+    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del UMBRAL ABIERTO y su nombre junto a la obra."],
     ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer} de prueba.`],
   ] as const;
 
@@ -115,6 +116,8 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
         </div>
         <Ejemplo vivo={vivas?.get(OBRA_DE_EJEMPLO)} />
       </section>
+
+      <FranjaBienal />
 
       <Regla precios={precios} />
 

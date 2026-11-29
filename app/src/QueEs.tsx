@@ -1,6 +1,6 @@
-// #/que-es: lo que UMBRAL le ofrece a la Bienal, a los museos y a las galerías, contado para convencer.
-// Orden: qué somos, el problema, la Bienal y su magnitud, qué le ofrecemos, cómo funciona, por qué blockchain,
-// las exposiciones en museos, qué hay de nuevo, cómo se sostiene y qué escuchamos. Pocas palabras y muchas imágenes.
+// #/que-es: lo que UMBRAL le ofrece a los museos, a las galerías y a la Bienal, contado para convencer.
+// Orden: qué somos, el problema, UMBRAL ABIERTO en los museos, cómo funciona, el sueño con la Bienal, por qué confiar,
+// qué hay de nuevo, cómo se sostiene y qué escuchamos. Sin palabras técnicas: la tecnología no se nota.
 import { identidad } from "./anfitriones";
 import { ir } from "./comun";
 import { urlTarjeta } from "./base";
@@ -27,8 +27,8 @@ const MAGNITUD = [
 const PROBLEMA = [
   {
     cifra: "58%",
-    texto: "de los artistas visuales de Argentina no vive de lo que gana con su arte.",
-    fuente: "AVAA",
+    texto: "de los artistas visuales de Argentina dice que lo que gana con su arte no le alcanza para vivir.",
+    fuente: "AVAA, 2021",
     url: "https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021",
   },
   {
@@ -38,55 +38,56 @@ const PROBLEMA = [
     url: "https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/",
   },
   {
-    cifra: "0",
-    texto: "rastros quedan de lo que cada persona sintió frente a una obra cuando se va.",
+    cifra: "+1,6 millones",
+    texto: "de personas fueron a la Bienal 2026. Lo que sintieron frente a cada obra se fue con ellas.",
+    fuente: "Prensa Bienal",
+    url: PRENSA_BIENAL,
   },
 ];
 
 const PASOS = [
-  ["01", "El anfitrión arma la exposición", "Sube las obras de sus artistas y la abre al público en la sala o en el predio."],
-  ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda de la exposición y su nombre queda junto a la obra."],
+  ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público por una noche o pocos días."],
+  ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del lugar y su nombre queda junto a la obra."],
   ["03", "El artista cobra en el momento", "El 80% de cada huella es suyo. Quien no puede ir apoya desde el celular."],
 ] as const;
 
 const ENCUENTROS_MUSEOS = [
-  { tema: "pintura", lugar: "MUBA", idea: "Una noche de pintura chaqueña con artistas mostrando su proceso." },
-  { tema: "camara", lugar: "Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
-  { tema: "vasija", lugar: "Museo del Hombre Chaqueño", idea: "Cestería, tejido y telar, con las manos que los hacen." },
-  { tema: "fosil", lugar: "Ciencias Naturales", idea: "El monte, el río y sus sonidos junto a la colección." },
-  { tema: "grabado", lugar: "Galerías de arte", idea: "Una tarde de grabado impreso a mano frente al público." },
+  { tema: "pintura", numero: 13, lugar: "MUBA", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
+  { tema: "camara", numero: 6, lugar: "Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
+  { tema: "vasija", numero: 22, lugar: "Museo del Hombre Chaqueño", idea: "Cestería, tejido y telar, con las manos que los hacen." },
+  { tema: "fosil", numero: 10, lugar: "Ciencias Naturales", idea: "El monte, el río y sus sonidos junto a la colección." },
+  { tema: "grabado", numero: 26, lugar: "Galerías de arte", idea: "Grabado impreso a mano frente al público." },
 ];
 
 export function QueEs() {
   const precios = usePreciosVivos();
   const parte = precios.parte;
   const p = parte.toLocaleString("es-AR");
-  // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola huella.
+  // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola donación.
   const porHuella = Number.parseFloat(precios.huella) || 1;
-  const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USDC";
-  const huellas = 16_000;
-  const juntado = huellas * porHuella;
+  const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USD";
+  const donaciones = 16_000;
+  const juntado = donaciones * porHuella;
   const n = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
+  const bajar = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <article className="que-es">
       <header className="qe-portada">
-        <p className="rotulo">Para la Bienal, los museos y las galerías</p>
+        <p className="rotulo">Para los museos, las galerías y la Bienal</p>
         <h1 className="titulo">Que cada visita deje una huella, y que esa huella le pague al artista.</h1>
         <p className="qe-bajada">
-          UMBRAL convierte una exposición en algo que se vive. La gente va, dice algo sobre la obra, se lleva una moneda única y el {p}% va a quien la hizo. Más allá
-          de lo tangible.
+          UMBRAL convierte una visita al museo en algo que se vive. La gente va, dice algo sobre la obra, se lleva una moneda única y el {p}% va a quien la hizo.
+          Más allá de lo tangible.
         </p>
         <div className="qe-monedas" aria-hidden="true">
-          {["escultura", "bienal", "vasija"].map((t) => (
+          {["camara", "pintura", "vasija"].map((t) => (
             <Moneda key={t} tema={t} {...identidad(t)} chico />
           ))}
         </div>
         <p className="qe-botones qe-botones-arriba">
-          <button className="btn lleno" onClick={() => document.getElementById("qe-bienal")?.scrollIntoView({ behavior: "smooth" })}>
-            Lo que le ofrecemos a la Bienal
-          </button>
-          <button className="btn" onClick={() => ir("/exposiciones")}>Ver las exposiciones</button>
+          <button className="btn lleno" onClick={() => bajar("qe-museos")}>Qué es UMBRAL ABIERTO</button>
+          <button className="btn" onClick={() => ir("/umbral-abierto")}>Ver los UMBRAL ABIERTO</button>
         </p>
       </header>
 
@@ -108,66 +109,25 @@ export function QueEs() {
         </ul>
       </section>
 
-      <section className="qe-bloque qe-bienal" id="qe-bienal" aria-labelledby="qe-bienal-t">
-        <div className="qe-bienal-cabeza">
-          <div>
-            <p className="rotulo">Nuestro primer cliente ideal</p>
-            <h2 id="qe-bienal-t">La Bienal Internacional de Escultura del Chaco</h2>
-            <p className="qe-texto">
-              Cada dos años el Parque 2 de Febrero se vuelve un taller a cielo abierto. Escultores de todo el mundo tallan frente al público y la ciudad entera
-              va a verlos. Es uno de los eventos de arte más grandes del país.
-            </p>
-          </div>
-          <figure className="qe-bienal-foto">
-            <img src={foto(ENTRE_RAICES)} alt="Entre raíces, una talla en algarrobo" loading="lazy" />
-            <figcaption>Entre raíces, de la exposición de ejemplo pensada para la Bienal</figcaption>
-          </figure>
-        </div>
-        <ul className="qe-cifras qe-cifras-4">
-          {MAGNITUD.map((x) => (
-            <li key={x.cifra}>
-              <b>{x.cifra}</b>
-              <span>{x.texto}</span>
-              <a href={x.url} target="_blank" rel="noopener noreferrer">
-                {x.fuente} ↗
-              </a>
+      <section className="qe-bloque" aria-labelledby="qe-museos">
+        <p className="rotulo">UMBRAL ABIERTO</p>
+        <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
+        <p className="qe-texto">
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia o una galería. Una exposición presencial y corta, de una noche o pocos días. El
+          museo pone la sala y paga la huella de quien va. A cambio recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
+          que no se compra.
+        </p>
+        <ul className="qe-museos">
+          {ENCUENTROS_MUSEOS.map((x) => (
+            <li key={x.tema}>
+              <Moneda tema={x.tema} {...identidad(x.tema)} numero={x.numero} chico />
+              <b>Pensado para {x.lugar}</b>
+              <span>{x.idea}</span>
             </li>
           ))}
         </ul>
-        <p className="qe-gancho">Hoy ese millón y medio de personas mira, aplaude y se va. Con UMBRAL, cada una puede dejar su huella.</p>
-
-        <h3 className="qe-sub">Lo que le ofrecemos</h3>
-        <ol className="qe-oferta">
-          <li>
-            <b>Una moneda por cada día.</b> Cada jornada tiene su moneda propia, con el nombre de la Bienal en el borde. Quien va todos los días
-            junta la colección completa.
-          </li>
-          <li>
-            <b>Cada escultor cobra por su obra.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y el {p}% le llega en el
-            momento, también después de que la obra queda en la calle.
-          </li>
-          <li>
-            <b>El mundo participa desde el celular.</b> Los 147 países que la siguen por redes pueden apoyar a cada escultor sin viajar.
-          </li>
-          <li>
-            <b>La Bienal ve todo en vivo.</b> Cuántas personas fueron, qué sintieron frente a cada obra y cuánto juntó cada escultor.
-          </li>
-          <li>
-            <b>Propuesta.</b> Que el voto del público quede firmado en Stellar, uno por persona que estuvo, y que nadie lo pueda discutir.
-          </li>
-        </ol>
-        <div className="qe-cuenta">
-          <p className="rotulo">Una cuenta de ejemplo</p>
-          <p>
-            Si solo el 1% de quienes fueron en 2026 dejara una huella de {precios.huella}, serían <b>{n(huellas)} huellas</b> y{" "}
-            <b>
-              {n(juntado)} {unidad}
-            </b>
-            . De eso, <b>{n((juntado * parte) / 100)} {unidad}</b> irían directo a los escultores.
-          </p>
-        </div>
         <p className="qe-botones">
-          <button className="btn lleno" onClick={() => ir("/exposiciones")}>Ver la exposición de ejemplo de la Bienal</button>
+          <button className="btn lleno" onClick={() => ir("/umbral-abierto")}>Ver los UMBRAL ABIERTO de ejemplo</button>
         </p>
       </section>
 
@@ -185,54 +145,111 @@ export function QueEs() {
         </ol>
       </section>
 
-      <section className="qe-bloque qe-cadena" aria-labelledby="qe-cadena">
-        <p className="rotulo">Por qué blockchain</p>
-        <h2 id="qe-cadena">Necesaria, no decorativa.</h2>
-        <ul className="qe-funciones">
-          <li>
-            <div className="qe-func-moneda">
-              <Moneda tema="bienal" {...identidad("bienal")} />
-            </div>
-            <b>Una moneda única por exposición</b>
-            <span>Un NFT que solo emite el anfitrión y solo a quien estuvo. No se vende ni se transfiere, por eso prueba que fuiste.</span>
-          </li>
-          <li>
-            <span className="qe-icono" aria-hidden="true">✍</span>
-            <b>Atribución que nadie borra</b>
-            <span>Cada obra queda firmada por quien la hizo y cada huella por quien la dejó. Tu nombre queda junto a la obra, con comprobante público.</span>
-          </li>
-          <li>
-            <span className="qe-icono" aria-hidden="true">{p}%</span>
-            <b>El reparto lo hace el contrato</b>
-            <span>El {p}% llega al artista en el mismo pago. Nadie retiene ni liquida a mano.</span>
-          </li>
-          <li>
-            <span className="qe-icono" aria-hidden="true">◎</span>
-            <b>Cuentas a la vista</b>
-            <span>
-              Cualquiera ve cuánto juntó cada exposición y a dónde fue. <a href="#/cuentas">Ver las cuentas claras</a>
-            </span>
-          </li>
-        </ul>
-        <p className="qe-nota">En Stellar cada acción cuesta centavos y llega en segundos. Por eso un pago de {precios.huella} tiene sentido.</p>
-      </section>
-
-      <section className="qe-bloque" aria-labelledby="qe-museos">
-        <p className="rotulo">Exposiciones en los museos</p>
-        <h2 id="qe-museos">Una noche, una exposición, una moneda.</h2>
-        <p className="qe-texto">
-          Entre Bienal y Bienal, cada museo de Resistencia puede armar su propia exposición de una noche. Pone la sala y paga la huella de quien va. A cambio recibe gente nueva,
-          la puede medir y le deja a cada visitante un recuerdo que no se compra.
-        </p>
-        <ul className="qe-museos">
-          {ENCUENTROS_MUSEOS.map((x) => (
-            <li key={x.tema}>
-              <Moneda tema={x.tema} {...identidad(x.tema)} chico />
-              <b>Pensado para {x.lugar}</b>
-              <span>{x.idea}</span>
+      <section className="qe-bloque qe-bienal" id="qe-bienal" aria-labelledby="qe-bienal-t">
+        <div className="qe-bienal-cabeza">
+          <div>
+            <p className="rotulo">El sueño · UMBRAL × Bienal</p>
+            <h2 id="qe-bienal-t">La Bienal Internacional de Escultura del Chaco</h2>
+            <p className="qe-texto">
+              Cada dos años el Parque 2 de Febrero se vuelve un taller a cielo abierto. Escultores de todo el mundo tallan frente al público y la ciudad entera va a
+              verlos. Soñamos con que, en esos días, cada persona pueda dejarle a cada escultor su huella y una donación.
+            </p>
+          </div>
+          <figure className="qe-bienal-foto">
+            <img src={foto(ENTRE_RAICES)} alt="Entre raíces, una talla en algarrobo" loading="lazy" />
+            <figcaption>Entre raíces, del ejemplo que soñamos para la Bienal</figcaption>
+          </figure>
+        </div>
+        <ul className="qe-cifras qe-cifras-4">
+          {MAGNITUD.map((x) => (
+            <li key={x.cifra}>
+              <b>{x.cifra}</b>
+              <span>{x.texto}</span>
+              <a href={x.url} target="_blank" rel="noopener noreferrer">
+                {x.fuente} ↗
+              </a>
             </li>
           ))}
         </ul>
+        <p className="qe-gancho">Hoy todas esas personas miran, aplauden y se van. Con UMBRAL, cada una puede dejar su huella y apoyar a quien talla.</p>
+
+        <h3 className="qe-sub">Lo que le ofrecemos</h3>
+        <ol className="qe-oferta">
+          <li>
+            <b>Cada escultor recibe donaciones.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y una donación, y el {p}% le
+            llega en el momento, también después de que la obra queda en la calle.
+          </li>
+          <li>
+            <b>Una moneda por cada día.</b> Cada jornada tiene su moneda propia, con el nombre de la Bienal en el borde. Quien va todos los días junta la colección
+            completa.
+          </li>
+          <li>
+            <b>El mundo dona desde el celular.</b> Los 147 países que la siguen por redes pueden apoyar a cada escultor sin viajar.
+          </li>
+          <li>
+            <b>La Bienal ve todo en vivo.</b> Cuántas personas fueron, qué sintieron frente a cada obra y cuánto recibió cada escultor.
+          </li>
+          <li>
+            <b>Un voto del público que nadie discute.</b> Uno por persona que estuvo, con comprobante público.
+          </li>
+        </ol>
+        <div className="qe-cuenta">
+          <p className="rotulo">Una cuenta de ejemplo</p>
+          <p>
+            Si solo el 1% de quienes fueron en 2026 donara {precios.huella}, serían <b>{n(donaciones)} donaciones</b>. Juntarían{" "}
+            <b>
+              {n(juntado)} {unidad}
+            </b>{" "}
+            y <b>{n((juntado * parte) / 100)} {unidad}</b> llegarían directo a los escultores.
+          </p>
+        </div>
+        <p className="qe-botones">
+          <button className="btn lleno" onClick={() => ir("/umbral-abierto")}>Ver el ejemplo de la Bienal</button>
+        </p>
+      </section>
+
+      <section className="qe-bloque qe-cadena" aria-labelledby="qe-cadena">
+        <p className="rotulo">Por qué confiar</p>
+        <h2 id="qe-cadena">Lo que pasa en UMBRAL, nadie lo puede borrar.</h2>
+        <ul className="qe-funciones">
+          <li>
+            <div className="qe-func-moneda">
+              <Moneda tema="camara" {...identidad("camara")} numero={6} />
+              <Moneda tema="camara" {...identidad("camara")} numero={7} />
+            </div>
+            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Cada una con su número y su dibujo, no hay dos iguales.</small>
+            <b>Una moneda única por lugar</b>
+            <span>Solo la da el museo y solo a quien estuvo. No se vende ni se pasa a otro, por eso prueba que fuiste.</span>
+          </li>
+          <li>
+            <span className="qe-icono" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 24c4-1 6-8 9-8s1 7 4 7 4-5 6-5 2 3 5 3" />
+                <path d="M21 4l5 5-9 9-6 1 1-6z" />
+              </svg>
+            </span>
+            <b>Tu nombre queda para siempre</b>
+            <span>Cada obra queda a nombre de quien la hizo y cada huella a nombre de quien la dejó, como al pie de una escultura.</span>
+          </li>
+          <li>
+            <span className="qe-icono" aria-hidden="true">{p}%</span>
+            <b>El reparto es automático</b>
+            <span>El {p}% llega al artista en el mismo momento. Nadie retiene ni liquida a mano.</span>
+          </li>
+          <li>
+            <span className="qe-icono" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 16s5-8 13-8 13 8 13 8-5 8-13 8S3 16 3 16z" />
+                <circle cx="16" cy="16" r="4" />
+              </svg>
+            </span>
+            <b>Cuentas a la vista</b>
+            <span>
+              Cualquiera ve cuánto juntó cada lugar y a dónde fue. <a href="#/cuentas">Ver las cuentas claras</a>
+            </span>
+          </li>
+        </ul>
+        <p className="qe-nota">Todo pasa en segundos y casi sin costo. Quien deja su huella no tiene que entender cómo funciona por dentro.</p>
       </section>
 
       <section className="qe-bloque" aria-labelledby="qe-nuevo">
@@ -240,10 +257,10 @@ export function QueEs() {
         <h2 id="qe-nuevo">No vendemos obras. Vendemos participación.</h2>
         <ul className="qe-lista">
           <li>
-            <b>El arte de la calle empieza a cobrar.</b> Una escultura en la plaza lleva una placa con QR firmada por su autor. Una trucha se nota.
+            <b>El arte de la calle empieza a cobrar.</b> Una escultura en la plaza lleva una placa con QR de su autor. Si alguien pega una falsa, la ficha avisa.
           </li>
           <li>
-            <b>Cada moneda tiene la identidad de su anfitrión.</b> Su nombre en el borde y el tema de la exposición al centro.
+            <b>Cada moneda tiene la identidad de su anfitrión.</b> Su nombre en el borde y el tema de la noche al centro.
           </li>
           <li>
             <b>La obra muestra lo que hizo sentir.</b> Las huellas forman un hilo alrededor de cada obra, no un número de me gusta.
@@ -253,22 +270,26 @@ export function QueEs() {
 
       <section className="qe-bloque" aria-labelledby="qe-modelo">
         <p className="rotulo">Cómo se sostiene</p>
-        <h2 id="qe-modelo">Paga la institución. El público entra gratis. El artista cobra.</h2>
-        <ul className="qe-cifras qe-cifras-chicas">
+        <h2 id="qe-modelo">Paga el museo. El público entra gratis. El artista cobra.</h2>
+        <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
             <b>{precios.huella}</b>
             <span>cada huella. El {p}% al artista y el resto a UMBRAL</span>
           </li>
           <li>
-            <b>El anfitrión</b>
-            <span>paga la huella de quien va a su exposición. Invierte en su propia concurrencia</span>
+            <b>El museo</b>
+            <span>paga la huella de quien va a su UMBRAL ABIERTO. Invierte en su propia concurrencia</span>
+          </li>
+          <li>
+            <b>En la Bienal</b>
+            <span>la gente dona a cada escultor. El {p}% es para quien talla</span>
           </li>
           <li>
             <b>{precios.exponer}</b>
             <span>exponer una obra suelta</span>
           </li>
         </ul>
-        <p className="qe-camino">Resistencia → la Bienal y el MUSEUM → los museos → las galerías → todo el país → afuera</p>
+        <p className="qe-camino">Resistencia → los museos y el MUSEUM → las galerías → la Bienal → todo el país → afuera</p>
       </section>
 
       <section className="qe-bloque" aria-labelledby="qe-validacion">
@@ -276,7 +297,8 @@ export function QueEs() {
         <h2 id="qe-validacion">Validación</h2>
         <ul className="qe-lista">
           <li>
-            <b>El jurado de BAF</b> nos recomendó ofrecerlo a museos, la Bienal y galerías, no a cada persona. Cambiamos el modelo por eso.
+            <b>El jurado de BAF</b> nos recomendó ofrecerlo a museos, galerías y la Bienal, no a cada persona, y que la tecnología no se note. Cambiamos el modelo por
+            eso.
           </li>
           <li>
             <b>Una entrevista del 28/11</b> tuvo muy buena respuesta, pero en el celular se veían pocas imágenes. Agrandamos las fotos y acortamos el texto.
@@ -288,10 +310,10 @@ export function QueEs() {
       </section>
 
       <p className="qe-botones">
-        <button className="btn lleno" onClick={() => ir("/exposiciones")}>Ver las exposiciones</button>
+        <button className="btn lleno" onClick={() => ir("/umbral-abierto")}>Ver los UMBRAL ABIERTO</button>
         <button className="btn" onClick={() => ir("/obras")}>Ver las obras</button>
       </p>
-      <p className="qe-pie">Empezamos en Resistencia, Chaco, la ciudad de las esculturas. Los ejemplos son de la red de pruebas, pensados para estos lugares.</p>
+      <p className="qe-pie">Empezamos en Resistencia, Chaco, la ciudad de las esculturas. Los ejemplos son una demostración, pensada para estos lugares.</p>
     </article>
   );
 }

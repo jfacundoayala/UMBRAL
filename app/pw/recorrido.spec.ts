@@ -146,10 +146,10 @@ test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ p
   expect(errores).toEqual([]);
 });
 
-test("Exposiciones muestra las monedas y desde un NFT se ve la colección de quien fue", async ({ page }) => {
+test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección de quien fue", async ({ page }) => {
   const errores = vigilar(page);
-  await page.goto("/#/exposiciones");
-  await expect(page.getByRole("heading", { name: /Cada exposición/ })).toBeVisible();
+  await page.goto("/#/umbral-abierto");
+  await expect(page.getByRole("heading", { name: /Una noche en el museo/ })).toBeVisible();
   await expect(page.locator(".encuentro-ficha").first()).toBeVisible({ timeout: 20_000 });
   // Cada exposición muestra lo que dejó la gente y cuánto juntó.
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
@@ -164,15 +164,17 @@ test("Exposiciones muestra las monedas y desde un NFT se ve la colección de qui
   expect(errores).toEqual([]);
 });
 
-test("Qué es UMBRAL le ofrece el modelo a la Bienal y a los museos, y dice por qué blockchain", async ({ page }) => {
+test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabras técnicas", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/que-es");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Que cada visita deje una huella");
-  for (const t of ["El arte se mira", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "Necesaria, no decorativa", "Una noche, una exposición", "No vendemos obras", "Paga la institución", "Validación"]) {
+  for (const t of ["El arte se mira", "Una noche en el museo", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "nadie lo puede borrar", "No vendemos obras", "Paga el museo", "Validación"]) {
     await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
   }
-  await page.getByRole("button", { name: "Ver las exposiciones" }).first().click();
-  await expect(page).toHaveURL(/#\/exposiciones/);
+  // El jurado pidió que la tecnología no se note: ninguna palabra técnica a la vista.
+  await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|usdc(?!a)|billetera/i);
+  await page.getByRole("button", { name: "Ver los UMBRAL ABIERTO" }).first().click();
+  await expect(page).toHaveURL(/#\/umbral-abierto/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });

@@ -12,7 +12,8 @@ export const monedaDe = (id: string) => MONEDAS.find((m) => m.id === id) ?? MONE
 /** Un monto en unidades mínimas, para leer: "1" o "2,50". */
 export function plata(minimas: bigint, codigo: string) {
   const n = Number(minimas) / Number(UNIDAD);
-  return `${n.toLocaleString("es-AR", { maximumFractionDigits: 2 })} ${codigo}`;
+  // En pantalla se dice "USD", sin siglas técnicas: el USDC vale un dólar.
+  return `${n.toLocaleString("es-AR", { maximumFractionDigits: 2 })} ${codigo === "USDC" ? "USD" : codigo}`;
 }
 
 // Las uniones invisibles (U+2060) evitan que la cuenta se parta en dos renglones en el "…".
@@ -74,7 +75,7 @@ export function rutaDe(hash: string): Ruta {
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
   if (partes[0] === "coleccion") return { pantalla: "coleccion", cuenta: /^G[A-Z2-7]{55}$/.test(partes[1] ?? "") ? partes[1] : undefined };
-  if (partes[0] === "encuentros" || partes[0] === "exposiciones") return { pantalla: "encuentros" };
+  if (partes[0] === "encuentros" || partes[0] === "exposiciones" || partes[0] === "umbral-abierto") return { pantalla: "encuentros" };
   if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
