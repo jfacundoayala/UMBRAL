@@ -4,7 +4,7 @@ El detalle que el [README](../README.md) resume.
 
 ## Modelo de negocio
 
-UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Ninguna lo usa todavía. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
+UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Los ejemplos son de la red de pruebas, pensados para esos lugares. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
 
 | Acción | Precio | Artista | UMBRAL | Sala |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Lo que paga el museo es concurrencia, y la tiene que poder medir. La página [Ex
 | Cuánto recaudaron las obras de la exposición y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
 | Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
 
-En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron al encuentro · 4 monedas emitidas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo. Ningún museo usa UMBRAL todavía.
+En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron al encuentro · 4 monedas emitidas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
 
 ## El incentivo de quien participa
 
