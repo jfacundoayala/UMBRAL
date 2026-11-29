@@ -35,34 +35,6 @@ function ObrasEnEncuentros() {
   );
 }
 
-/** La Noche de los Museos del 28/11/2026 en Resistencia: la gente ya va. Fotos de ese día. */
-const NOCHE = [
-  ["/noche/noche-1.webp", "Familias y chicos frente a una impresora 3D"],
-  ["/noche/noche-2.webp", "Una sala de ciencias naturales, llena"],
-  ["/noche/noche-3.webp", "Un taller abierto, con las mesas completas"],
-] as const;
-
-function NocheDeLosMuseos() {
-  return (
-    <section className="noche" aria-labelledby="pmas-noche">
-      <p className="rotulo">Resistencia, 28 de noviembre de 2026 · La Noche de los Museos</p>
-      <h2 id="pmas-noche">La gente ya va a los museos. <span className="gesto">Con UMBRAL, cada visita sostiene a un artista.</span></h2>
-      <p className="noche-texto">
-        Estas fotos son de esta noche, en distintos museos de la ciudad. Salas llenas, familias y talleres. Si cada persona se llevara su moneda y
-        dejara su huella, el museo sabría quién vino y qué sintió, el artista cobraría por cada una y la gente tendría un motivo para volver.
-      </p>
-      <ul className="noche-fotos">
-        {NOCHE.map(([src, pie]) => (
-          <li key={src}>
-            <img src={src} alt={pie} width="1200" height="900" loading="lazy" />
-            <span>{pie}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** "La regla": una frase y tres compromisos que el contrato cumple. */
 function Regla({ precios }: { precios: PreciosVivos }) {
   const parte = precios.parte;
@@ -119,8 +91,6 @@ export function PortadaMas({ precios }: { vivas: Map<string, EnVivo> | null; pre
         </div>
         <ObrasEnEncuentros />
       </section>
-
-      <NocheDeLosMuseos />
 
       <FranjaBienal />
 

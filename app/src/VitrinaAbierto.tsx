@@ -12,10 +12,27 @@ import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 
 type Obra = { id: string; titulo: string; de: string; sinFoto?: boolean };
-type Abierto = { tema: string; lugar: string; titulo: string; trato: string; horario: string; fecha?: string; obras: Obra[]; fueron?: number; suenio?: boolean };
+/** Fotos reales de la noche: [archivo, pie]. Las lleva un UMBRAL ABIERTO que muestra la sala en vez de obras. */
+type Foto = readonly [string, string];
+type Abierto = { tema: string; lugar: string; titulo: string; trato: string; horario: string; fecha?: string; obras: Obra[]; fotos?: readonly Foto[]; fueron?: number; suenio?: boolean };
 
 /** Cada UMBRAL ABIERTO con sus obras. La primera obra es la que va grande en la vitrina. */
 export const ABIERTOS: Abierto[] = [
+  {
+    // La Noche de los Museos del 28/11/2026 en Resistencia. Las fotos son reales, de esa noche (uso público).
+    tema: "cultura",
+    horario: "Toda la noche, en varios museos de la ciudad a la vez",
+    fecha: "Sábado 28 de noviembre de 2026",
+    lugar: "Museos de Resistencia",
+    titulo: "La Noche de los Museos",
+    trato: "Los museos de la ciudad abrieron sus puertas toda la noche. Hubo salas llenas, familias y talleres. Así se vio ese UMBRAL ABIERTO, con una sola moneda para toda la ciudad.",
+    obras: [],
+    fotos: [
+      ["/noche/noche-1.webp", "Familias y chicos frente a una impresora 3D"],
+      ["/noche/noche-2.webp", "Una sala de ciencias naturales, llena"],
+      ["/noche/noche-3.webp", "Un taller abierto, con las mesas completas"],
+    ],
+  },
   {
     tema: "camara",
     horario: "de 18 a 24 hs (6 horas)",
@@ -122,8 +139,11 @@ export const ABIERTOS: Abierto[] = [
   },
 ];
 
-/** La vitrina de arriba muestra seis, en dos filas de tres. El Archivo Histórico (cartas) va solo en la lista de abajo. */
-const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo");
+/** La vitrina de arriba muestra seis, en dos filas de tres. El Archivo Histórico y Ciencias Naturales van solo en la lista de abajo. */
+const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo" && a.tema !== "fosil");
+
+/** Las fotos de la ficha: las de la noche si las tiene, si no las de sus obras. */
+const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.map((o) => `/muestra/${o.id}.webp`));
 
 /** "4 obras de 4 artistas", "3 obras de un artista". */
 function cuantas(obras: Obra[]) {
@@ -160,8 +180,8 @@ export function VitrinaAbierto() {
               <span className="vitrina-arriba">
                 {/* Varias obras de la exposición: una grande y dos chicas. */}
                 <span className="vitrina-fotos">
-                  {a.obras.slice(0, 3).map((o) => (
-                    <img key={o.id} src={`/muestra/${o.id}.webp`} alt="" width="480" height="360" />
+                  {fotosDe(a).slice(0, 3).map((src) => (
+                    <img key={src} src={src} alt="" width="480" height="360" />
                   ))}
                 </span>
                 <span className="vitrina-moneda" aria-hidden="true">
@@ -172,7 +192,7 @@ export function VitrinaAbierto() {
               <span className="vitrina-titulo">{a.titulo}</span>
               <span className="vitrina-cuantas">
                 {a.fueron ? `${fueronTexto(a.fueron)} · ` : ""}
-                {cuantas(a.obras)}
+                {a.fotos ? "Fotos reales de esa noche" : cuantas(a.obras)}
               </span>
             </a>
           </li>
@@ -212,11 +232,25 @@ export function SalasAbiertas() {
                 <b>{a.fueron.toLocaleString("es-AR")}</b> personas fueron y cada una se llevó su moneda, la constancia de que estuvo ahí.
               </p>
             )}
-            <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>
-            <a className="enlace-tocable" href="#/umbral-abierto">
-              Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
-            </a>
+            {!a.fotos && <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>}
+            {!a.fotos && (
+              <a className="enlace-tocable" href="#/umbral-abierto">
+                Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
+          {a.fotos ? (
+            <ul className="sala-obras sala-fotos" aria-label={`Fotos de ${a.titulo}`}>
+              {a.fotos.map(([src, pie]) => (
+                <li key={src}>
+                  <img src={src} alt={pie} width="480" height="480" loading="lazy" />
+                  <span className="sala-cartela">
+                    <span>{pie}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
           <ul className="sala-obras" aria-label={`Obras de ${a.titulo}`}>
             {a.obras.map((o) => (
               <li key={o.id}>
@@ -234,6 +268,7 @@ export function SalasAbiertas() {
               </li>
             ))}
           </ul>
+          )}
         </article>
       ))}
     </section>
