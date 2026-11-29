@@ -92,8 +92,8 @@ Los precios son una hipótesis: no están validados con gente real.
 
 ### La moneda de cada UMBRAL ABIERTO
 
-- Cada UMBRAL ABIERTO tiene su moneda, con un diseño de su tema (escultura, cámara, radio, fósil, pintura, talla, vasija, grabado) y el nombre del anfitrión en el borde.
-- Cada moneda es única. Cada anfitrión tiene su forma, su borde, su metal y su color, con su nombre grabado en el borde. Y cada NFT lleva su número y un guilloché propio, unas ondas entrelazadas como las de un billete que salen de ese número, así no hay dos iguales.
+- Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (app/public/monedas) y el nombre del anfitrión. Un tema sin diseño propio se dibuja con su forma, su borde, su metal y su color (app/src/Moneda.tsx).
+- Cada NFT lleva su número. La moneda se agarra y se gira en 3D, y su dorso dice "Estuve ahí, constancia de presencia".
 - Una por persona y por UMBRAL ABIERTO. La firma el museo, que vio llegar a la persona. UMBRAL habilita antes cada UMBRAL ABIERTO.
 - No se vende ni se transfiere, porque prueba que esa persona estuvo ahí. No es una inversión.
 - Más adelante, una segunda capa para quien no puede ir, "Acompañé", que financia una obra nueva. Es una propuesta y no está programada. El detalle está en [modelo-de-negocio.md](modelo-de-negocio.md).
@@ -124,10 +124,10 @@ Los precios son una hipótesis: no están validados con gente real.
 
 ## 8. Identidad
 
-- Identidad propia. Paleta "marfil y petróleo", elegida el 28/11.
-- Colores: fondo marfil #F2EDE3, texto tinta #1E1B18, acento petróleo #2F5D5A, tarjetas #FBF8F2, superficie #E8E1D3, líneas #D6CCBA, texto secundario #5E5850.
-- Letras: Manrope para todo lo funcional; Cormorant Garamond solo en títulos, nombres de obras y frases destacadas (en prueba).
-- Logo: "resonancia orgánica", tres trazos curvos y un punto en el centro (app/src/Isotipo.tsx). El nombre va en mayúsculas espaciadas.
+- Identidad de Lucía, con el ajuste de paleta del 28/11 a la noche. Los colores viven en app/src/App.css.
+- Colores: fondo marfil #F2EDE1, texto tinta #211E19, oliva profundo #3B3D28 (secciones oscuras, botones y acento), oliva mineral #7A7A60 (acentos secundarios), piedra cálida #D6CDB9, bronce envejecido #A38B65 y texto secundario #5E5850.
+- Letras: Manrope para todo lo funcional e Instrument Serif, normal y cursiva, en títulos, nombres de obras y frases destacadas.
+- Logo nuevo de UMBRAL (app/src/logo.ts e Isotipo.tsx), en el encabezado, el ícono, la imagen para compartir y el dorso de la moneda. El nombre va en mayúsculas espaciadas.
 - Hilo de huellas: las huellas alrededor de la obra, cada una unida a la que continúa. Muestra el nombre o la frase de cada huella al tocarla.
 - Sin temática espacial (decisión del 28/11): nada de cielo, constelaciones ni estrellas. El lenguaje es el del mundo del arte (sala, muestra, obra, cartela).
 
@@ -168,5 +168,6 @@ Mainnet, dinero real, NFT que se vendan o se transfieran, reventa, app de celula
 
 ## Cambios
 
+- 28/11/2026, 22:00 a 23:00: el cliente es la institución (museo, galería o la Bienal), no la persona suelta. La portada muestra los UMBRAL ABIERTO con su moneda y sus obras adentro, y la gente que fue a cada uno está simulada para la demo, con aviso. Las monedas pasan a los diseños de Lucía. El Instituto de Cultura del Chaco sale de los ejemplos porque no es un museo, acompaña a los museos, y su lugar lo toma el Archivo Histórico. Motivo: la entrevista de validación y el pedido de Facundo. El recorrido completo está en [evolucion-de-la-idea.md](evolucion-de-la-idea.md).
 - 28/11/2026, noche: cada moneda pasa a ser única. Forma, borde, metal y color por anfitrión, con su nombre en el borde, y un guilloché que sale del número de cada NFT. Se suman los ejemplos de la Bienal, el Museo del Hombre Chaqueño y una galería (7 en total). Motivo: pedido de Facundo, que cada token tenga identidad propia.
 - 28/11/2026: el foco pasa a los museos, la Bienal y las galerías como anfitriones, con lo presencial como centro. Se suman el contrato de los NFT "Estuve ahí", la página Exposiciones y Mi colección. Se corrigen el contrato desplegado, las pruebas y los colores. Motivo: lo que nos dijeron en las charlas de soporte del jurado sobre el incentivo de quien participa y el modelo de negocio.

@@ -15,7 +15,7 @@ UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerí
 | Continuar durante la muestra de una sala | 1 USDC | de 30% a 70% | 30% | de 0% a 40%, según la muestra |
 
 - **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 10 por continuar), que se ajusta a mano.
-- **El museo paga para que la gente participe.** Su colaboración con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y su fondo paga la huella de quien fue, que lleva el sello "Estuve ahí". Además recibe un NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Cada UMBRAL ABIERTO tiene su moneda temática, con el dibujo del lugar (una escultura, una cámara, un fósil, una pintura, una talla, una vasija, un grabado), el nombre del anfitrión en el borde y su forma, su borde y su color propios. Además, cada NFT lleva su número y un guilloché que sale de ese número, así no hay dos iguales. El museo invierte en su propia concurrencia y el público no pone nada.
+- **El museo paga para que la gente participe.** Su colaboración con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y su fondo paga la huella de quien fue, que lleva el sello "Estuve ahí". Además recibe un NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (una cámara, una vasija, un rostro tallado, una rama, unas cartas, una hoja, arcos de piedra) y el nombre del anfitrión. Cada NFT lleva su número, y al darlo vuelta dice "Estuve ahí". El museo invierte en su propia concurrencia y el público no pone nada.
 - **El público paga por ser parte y no cobra.** En toda la cadena de respuestas, cobra el artista que expuso la obra.
 - **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje. Sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), el reparto sigue siendo 80% y 20%.
 
@@ -38,7 +38,7 @@ En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron ·
 
 El público no cobra. Participa por ser parte, y eso tiene que valer algo concreto. Lo pensamos en dos capas.
 
-**"Estuve ahí", para quien va.** Es la moneda de cada UMBRAL ABIERTO. Es gratis, única por persona y por UMBRAL ABIERTO, y no se vende ni se transfiere. Su valor no está en un precio, está en lo que da. Por ejemplo:
+**"Estuve ahí", para quien va.** Es la moneda de cada UMBRAL ABIERTO. Es gratis, única por persona y por UMBRAL ABIERTO, y no se vende ni se transfiere. Su valor no está en un precio, está en lo que da. Hoy es la constancia de que fuiste. Lo que puede dar todavía no está hecho y va en la [hoja de ruta](#lo-que-sigue), por ejemplo:
 
 - el nombre de la persona en la placa de la obra,
 - prioridad para el próximo UMBRAL ABIERTO,
@@ -53,6 +53,7 @@ El público no cobra. Participa por ser parte, y eso tiene que valer algo concre
 - El caso de museo más conocido salió mal. El Belvedere de Viena puso a la venta 10.000 fragmentos de "El beso" de Klimt a 1.850 € cada uno. Vendió unos 2.415 y juntó cerca de 4,8 millones de €. Hoy se revenden a unos 89 € ([musermeku](https://musermeku.org/museums-nft/)).
 - Los programas de NFT apoyados solo en coleccionar cerraron. Starbucks Odyssey cerró en 2024 por complejo y con poco valor percibido ([Econsultancy](https://econsultancy.com/starbucks-nft-loyalty-lessons)). Nike cerró RTFKT en 2025 y los dueños se quedaron sin lo prometido ([Crypton](https://www.cryptonnft.com/case-studies/nike-rtfkt-shutdown-case-study/)).
 - Las insignias de asistencia que funcionan, como POAP, son un recuerdo y no una inversión.
+- Por eso la moneda de quien fue nunca se vende. Una edición para coleccionistas, aparte y con regalía para el artista, queda para más adelante, con revisión legal antes.
 
 **Por qué no tokenizar obras, por ahora.** Vender fracciones de una obra con expectativa de ganancia probablemente sea un valor negociable. En Argentina la CNV regula a quienes prestan servicios con activos virtuales, y a los activos solo si son valores negociables ([CNV](https://www.argentina.gob.ar/cnv/advertencia-al-publico-sobre-inversiones-en-activos-virtuales)). El régimen de tokenización es un entorno de prueba de un año ([CNV, nuevo régimen](https://www.argentina.gob.ar/noticias/nuevo-regimen-de-tokenizacion)). Haría falta un intermediario registrado y asesoría legal. Queda como etapa futura.
 
@@ -72,7 +73,7 @@ UMBRAL no es un marketplace ni un museo virtual para mirar. **No vende obras: ve
 3. **La obra muestra lo que hace sentir.** Cada huella sale de la que continúa y alrededor de la obra se arma un hilo de huellas. El artista ve qué generó su obra, no un número de "me gusta".
 4. **Presencia real.** Cada UMBRAL ABIERTO es abierto, va quien quiera. Para el sello, la sala escanea al llegar el código de quien está ahí: quien llega abre "Mi código para el UMBRAL ABIERTO" (un QR con su cuenta) y la sala, desde "Registrar a quien llega", lo escanea y firma. El fondo de la sala le paga la obra que deja y esa obra lleva el sello "Estuve ahí", comprobable en la red. Con ese registro, la persona recibe también su NFT "Estuve ahí". Cada UMBRAL ABIERTO es una sala que UMBRAL habilita con su nombre, y el NFT solo se emite si la sala registró a esa persona, uno por persona y por UMBRAL ABIERTO. Como el registro se hace cara a cara, ni el sello ni el NFT se consiguen desde la casa. La página "Exposiciones" muestra el historial de cada uno: cuántas personas fueron, qué monedas se emitieron y qué obras quedaron.
 5. **Cuentas claras.** La página "Cuentas claras" y cada ficha muestran el reparto leído en vivo del contrato, no escrito a mano: qué % va a quien hizo la obra, cuánto queda para UMBRAL, los precios, los enlaces al contrato y a la cuenta de UMBRAL, y lo que todavía puede cambiar. Lo contamos antes de que alguien lo encuentre en el código.
-6. **Se entiende sin explicar.** La portada abre con una frase, "Andá al museo. Dejá tu huella en el arte.", los dos caminos (mirar o exponer) y las obras. No hace falta saber qué es una blockchain.
+6. **Se entiende sin explicar.** La portada abre con una frase, "Andá al museo. Dejá tu huella en el arte.", los dos caminos (vengo a mirar o tengo un museo o una galería) y los UMBRAL ABIERTO, cada uno con su moneda y sus obras adentro. No hace falta saber qué es una blockchain.
 
 ## UMBRAL ABIERTO y la Bienal
 
@@ -84,16 +85,24 @@ La Bienal es el sueño: una colaboración de UMBRAL con la Bienal, donde en los 
 
 Cada obra física lleva su placa con QR, y quien la escanea ve su hilo de huellas sin cuenta y puede dejar su huella. Cuando la muestra se desmonta, la colección y sus huellas siguen en el museo digital.
 
-Esta es la hoja de ruta: cada etapa abre la siguiente.
+## Hoja de ruta
 
-| Etapa | Objetivo |
+Qué funciona hoy en la red de pruebas y qué es de ejemplo está en el [README](../README.md#mvp-y-hoja-de-ruta). En la portada, además, la gente que fue a cada UMBRAL ABIERTO está simulada (120, 86, 143…) para mostrar cómo se vería con concurrencia real, y la web lo aclara. En la red quedan solo las monedas que emitimos de verdad. Cómo llegamos hasta acá está en la [evolución de la idea](evolucion-de-la-idea.md).
+
+### Lo que sigue
+
+Cada etapa abre la siguiente.
+
+| Etapa | Qué es |
 |---|---|
-| Hackathon | Mostrar la plataforma y la visión, con la Colección 001. |
-| Piloto propio | Un UMBRAL ABIERTO chico, con personas reales y obras autorizadas. |
-| Primera colaboración | Proponer una colección a un museo de Resistencia. Nos gustaría trabajar con el MUBA, el Museo de Medios de Comunicación y el Museo del Hombre Chaqueño, que conservan la autoridad sobre sus piezas. |
-| MUSEUM y Bienal | Ofrecerle UMBRAL a la Fundación Urunday para el MUSEUM y la próxima Bienal Internacional de Escultura del Chaco. Es el sueño: en los días de la Bienal, la gente deja donaciones para los escultores. |
-| Galerías de arte | Galerías que suman público a sus muestras y arman su propio UMBRAL ABIERTO. |
-| Todo el país | Llevarlo a museos y galerías de otras provincias, con la identidad de cada lugar. |
-| Afuera | Museos y bienales de otros países. |
+| 1. Piloto con un museo real | Un UMBRAL ABIERTO chico, con personas reales y obras autorizadas, en un museo de Resistencia. Nos ayuda el Instituto de Cultura del Chaco, que acompaña a varios museos de la provincia. El acuerdo se hace con cada museo, que tiene su nombre, su identidad y la autoridad sobre sus piezas. Nos gustaría empezar con el MUBA, el Museo de Medios de Comunicación o el Museo del Hombre Chaqueño. |
+| 2. Beneficios de la moneda | Que la moneda "Estuve ahí" dé algo concreto, como prioridad en el próximo UMBRAL ABIERTO, beneficios en comercios de la zona o votar qué obra se financia. Sigue siendo gratis y sin precio. |
+| 3. Edición para coleccionistas | Una pieza aparte de la moneda de quien fue, que sí se puede vender y que le deja una regalía al artista en cada reventa. Antes, revisión legal, porque en Argentina la CNV regula a quienes prestan servicios con activos virtuales. |
+| 4. Financiar entre todos una obra | "Acompañé". Quien está lejos aporta para una obra nueva y su nombre queda en la placa. Es mecenazgo, no inversión. |
+| 5. El sueño, la Bienal | Ofrecerle UMBRAL a la Fundación Urunday para el MUSEUM y la próxima Bienal Internacional de Escultura del Chaco. En los días de la Bienal, la gente deja donaciones para los escultores. |
+| 6. Dinero real | Pasar a la red principal de Stellar recién después de una auditoría externa de los contratos y con la llave del administrador en varias firmas. Ver [mainnet.md](mainnet.md). |
+| Más lugares | Más museos y galerías de Resistencia, después de otras provincias, con la identidad de cada lugar, y más adelante museos y bienales de otros países. |
+
+No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
 Con comunidades y saberes tradicionales, las decisiones se toman con quienes los portan: autoría, consentimiento y qué se publica se acuerdan antes.
