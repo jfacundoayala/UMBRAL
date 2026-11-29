@@ -1,76 +1,92 @@
-// La vitrina de la portada: los UMBRAL ABIERTO de ejemplo. Cada uno expone varias obras, de uno o de varios
-// artistas (lo decide el museo), y tiene una sola moneda, la del museo.
+// La portada muestra los UMBRAL ABIERTO, no obras sueltas: el cliente es la institución (museo, galería o la Bienal).
+// Arriba, la vitrina con cada uno y su moneda. Abajo, cada UMBRAL ABIERTO con sus obras adentro, con su cartela.
+// Tocar una ficha de la vitrina baja hasta su UMBRAL ABIERTO.
 // Es lo primero que se ve, así que no espera a la red: los datos están escritos acá (son las obras de cada
 // ficha en #/umbral-abierto al 28/11) y las fotos son las miniaturas livianas de app/public/muestra.
-// Son ejemplos pensados para estos museos, no exposiciones confirmadas.
+// Son ejemplos pensados para estos lugares, no exposiciones confirmadas, y la gente que fue a cada uno está
+// simulada para mostrar cómo se vería con concurrencia real (lo dice la web). El Instituto de Cultura no va:
+// no es un museo, acompaña a los museos, que tienen su nombre y su identidad.
+import type { MouseEvent } from "react";
 import { identidad } from "./anfitriones";
-import { Moneda } from "./Moneda";
+import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 
-type Obra = { id: string; de: string };
-type Abierto = { tema: string; museo: string; titulo: string; obras: Obra[] };
+type Obra = { id: string; titulo: string; de: string };
+type Abierto = { tema: string; lugar: string; titulo: string; trato: string; obras: Obra[]; fueron?: number; suenio?: boolean };
 
-/** Un UMBRAL ABIERTO por museo con sus obras. La primera es la que va grande en la vitrina. */
-const ABIERTOS: Abierto[] = [
+/** Cada UMBRAL ABIERTO con sus obras. La primera obra es la que va grande en la vitrina. */
+export const ABIERTOS: Abierto[] = [
   {
     tema: "camara",
-    museo: "Museo de Medios",
+    fueron: 120,
+    lugar: "Museo de Medios",
     titulo: "Cámaras y radio",
+    trato: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
     obras: [
-      { id: "8a17e13813e5605d81210217329ba4ec2df0d725adba22b4826db38b65541bad", de: "Hernán" },
-      { id: "bbc4c0e86ca4c92640d8f391f4da4e8cec8d1f9faeeb93384d31bfd682dc72cd", de: "Marcela" },
-      { id: "b613936c43920f627ca1ab8cc6fc632da475f6726f6005504222f545a5947e28", de: "Estela" },
-      { id: "2338f11428e071452678cb81425a97e0f1038677a6f59edf1ae7be59f74d69bb", de: "Martín Ojeda" },
-    ],
-  },
-  {
-    tema: "cultura",
-    museo: "Instituto de Cultura",
-    titulo: "Puertas abiertas",
-    obras: [
-      { id: "a4b90b637d00f19b1a7cfc4d74285cba9dc61b595c3d587aaad5efd80c3c7e95", de: "Carla Méndez" },
-      { id: "0efbeadfaca0492159f11b7b7a877070fe3d0eb3a45cc1af212cff6a75b179cd", de: "Marta Ríos" },
-      { id: "55e4a1423a6e61f967359d880b941ebe79031d054b85421fe07ca29124c68b0d", de: "Victoria Acosta" },
+      { id: "8a17e13813e5605d81210217329ba4ec2df0d725adba22b4826db38b65541bad", titulo: "Quietos para la foto", de: "Hernán" },
+      { id: "bbc4c0e86ca4c92640d8f391f4da4e8cec8d1f9faeeb93384d31bfd682dc72cd", titulo: "Los chicos y los tambores, 1908", de: "Marcela" },
+      { id: "b613936c43920f627ca1ab8cc6fc632da475f6726f6005504222f545a5947e28", titulo: "Almuerzo al aire libre", de: "Estela" },
+      { id: "2338f11428e071452678cb81425a97e0f1038677a6f59edf1ae7be59f74d69bb", titulo: "Las voces del Impenetrable", de: "Martín Ojeda" },
     ],
   },
   {
     tema: "vasija",
-    museo: "Museo del Hombre Chaqueño",
+    fueron: 86,
+    lugar: "Museo del Hombre Chaqueño",
     titulo: "Manos del monte",
+    trato: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
     obras: [
-      { id: "673b6d8c445b20ac939ce10ad44a54e4fdac619876cd9c73930c8f61ef79d371", de: "Ana Galarza" },
-      { id: "cdc454c10ad3be0d2568e4ec62ae8d11cfffa85354da1b6c9c97a605c01f9a89", de: "Inés Cabrera" },
-      { id: "b4c66b59ec56fbeba57eecd4d7af28e17cb23c85c77c3ac8112343c4ab25fcd8", de: "Rosa Benítez" },
+      { id: "673b6d8c445b20ac939ce10ad44a54e4fdac619876cd9c73930c8f61ef79d371", titulo: "Cestería de palma", de: "Ana Galarza" },
+      { id: "cdc454c10ad3be0d2568e4ec62ae8d11cfffa85354da1b6c9c97a605c01f9a89", titulo: "Guarda del mediodía", de: "Inés Cabrera" },
+      { id: "b4c66b59ec56fbeba57eecd4d7af28e17cb23c85c77c3ac8112343c4ab25fcd8", titulo: "Trama de algodón", de: "Rosa Benítez" },
     ],
   },
   {
     tema: "pintura",
-    museo: "MUBA",
+    fueron: 143,
+    lugar: "MUBA",
     titulo: "Pintura chaqueña",
+    trato: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
     obras: [
-      { id: "18b0dd405826c5306e4e58c1dcaf49b4db361d885d4d79efcdec2e5223e8649e", de: "Pablo Gómez" },
-      { id: "b7cc29fa73577c9674b0bcce8d086ac0f28e32b853c388b7bccab331ddc0626e", de: "Nicolás Vera" },
-      { id: "97b8a4626f1687acd8d9a065505bc6eb663498865228df4c93543f29d5512f64", de: "Ramona" },
+      { id: "18b0dd405826c5306e4e58c1dcaf49b4db361d885d4d79efcdec2e5223e8649e", titulo: "Siesta", de: "Pablo Gómez" },
+      { id: "b7cc29fa73577c9674b0bcce8d086ac0f28e32b853c388b7bccab331ddc0626e", titulo: "Cianotipo del patio", de: "Nicolás Vera" },
+      { id: "97b8a4626f1687acd8d9a065505bc6eb663498865228df4c93543f29d5512f64", titulo: "Atardecer en el estero", de: "Ramona" },
     ],
   },
   {
     tema: "historia",
-    museo: "Museo Histórico Ichoalay",
+    fueron: 97,
+    lugar: "Museo Histórico Ichoalay",
     titulo: "Postales del Chaco",
+    trato: "La historia del Chaco en grabados, del quebracho a las postales. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
     obras: [
-      { id: "3abac9c4ea6dd175b70f64abbd220de05e11cf89448859e10e5125219dc67a3b", de: "Aldo" },
-      { id: "64feb53715b24ceef5dd9b72b43e4653b783ddb02931cb924a6ce7551587dc11", de: "Graciela Ferreyra" },
-      { id: "5f87ba7f0a4d2d43675ed60214cafd5afd4ded768abc605204f90d46e43f6acc", de: "Sofía Ledesma" },
+      { id: "3abac9c4ea6dd175b70f64abbd220de05e11cf89448859e10e5125219dc67a3b", titulo: "El dorso de la postal", de: "Aldo" },
+      { id: "64feb53715b24ceef5dd9b72b43e4653b783ddb02931cb924a6ce7551587dc11", titulo: "Quebracho al atardecer", de: "Graciela Ferreyra" },
+      { id: "5f87ba7f0a4d2d43675ed60214cafd5afd4ded768abc605204f90d46e43f6acc", titulo: "Vereda de lapacho", de: "Sofía Ledesma" },
     ],
   },
   {
     tema: "fosil",
-    museo: "Museo de Ciencias Naturales",
+    fueron: 64,
+    lugar: "Museo de Ciencias Naturales",
     titulo: "El monte y sus sonidos",
+    trato: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
     obras: [
-      { id: "091c0f2605a9d491d9a24f5f1cb267db6d8d2f908b2e7bea6a26cd29873892d7", de: "Delia" },
-      { id: "ebeaba2900afd9a6b772d87dd5810d43d2e08d98a19ef8d24af53a8e39a2bd14", de: "Valentina Sosa" },
-      { id: "15aa392532c75debc079c073fe4e0bae7d54079bf6b848e08e975a276555f300", de: "Hugo Maidana" },
+      { id: "091c0f2605a9d491d9a24f5f1cb267db6d8d2f908b2e7bea6a26cd29873892d7", titulo: "Los cerros desde el pueblo", de: "Delia" },
+      { id: "ebeaba2900afd9a6b772d87dd5810d43d2e08d98a19ef8d24af53a8e39a2bd14", titulo: "La costanera del Paraná", de: "Valentina Sosa" },
+      { id: "15aa392532c75debc079c073fe4e0bae7d54079bf6b848e08e975a276555f300", titulo: "Noche de verano en el barrio", de: "Hugo Maidana" },
+    ],
+  },
+  {
+    tema: "bienal",
+    lugar: "Bienal",
+    titulo: "Tallar en vivo",
+    trato: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público, y la gente dejándole a cada uno su huella y una donación.",
+    suenio: true,
+    obras: [
+      { id: "f23f895aa98d356b2870ec370e2b17d47ef7558592d2d7bc7a1ba13d9958b420", titulo: "Entre raíces", de: "Julián Romero" },
+      { id: "282c20d7ec9c9791f8b9dae715b68bbfa41dfa8adb3df23b5a6c78590e6635f9", titulo: "El río que se mueve", de: "Tomás Aguirre" },
+      { id: "dc55359be40369bbbe5ef5f9acdb8760abce17a37d9465df7b4f5382f1f4fea8", titulo: "La escalinata del museo", de: "Graciela" },
     ],
   },
 ];
@@ -81,16 +97,32 @@ function cuantas(obras: Obra[]) {
   return `${obras.length} ${obras.length === 1 ? "obra" : "obras"} de ${artistas === 1 ? "un artista" : `${artistas} artistas`}`;
 }
 
+/** "120 personas fueron". */
+const fueronTexto = (n: number) => `${n.toLocaleString("es-AR")} ${n === 1 ? "persona fue" : "personas fueron"}`;
+
+const anclaDe = (tema: string) => `abierto-${tema}`;
+
+/** Baja hasta el UMBRAL ABIERTO de esa ficha, sin cambiar la ruta. */
+function bajarA(tema: string) {
+  return (e: MouseEvent<HTMLAnchorElement>) => {
+    const destino = document.getElementById(anclaDe(tema));
+    if (!destino) return;
+    e.preventDefault();
+    destino.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+}
+
+/** La vitrina de la primera pantalla: cada UMBRAL ABIERTO con tres de sus obras y su moneda. */
 export function VitrinaAbierto() {
   return (
     <div className="vitrina" aria-labelledby="vitrina-titulo">
       <p className="vitrina-rotulo" id="vitrina-titulo">
-        UMBRAL ABIERTO <span>Ejemplos pensados para los museos de Resistencia</span>
+        UMBRAL ABIERTO <span>Ejemplos pensados para estos lugares</span>
       </p>
       <ul className="vitrina-grilla">
         {ABIERTOS.map((a) => (
           <li key={a.tema}>
-            <a className="vitrina-ficha" href="#/umbral-abierto">
+            <a className={`vitrina-ficha${a.suenio ? " vitrina-ficha-suenio" : ""}`} href="#/umbral-abierto" onClick={bajarA(a.tema)}>
               <span className="vitrina-arriba">
                 {/* Varias obras de la exposición: una grande y dos chicas. */}
                 <span className="vitrina-fotos">
@@ -102,22 +134,69 @@ export function VitrinaAbierto() {
                   <Moneda tema={a.tema} {...identidad(a.tema)} chico />
                 </span>
               </span>
-              <span className="vitrina-museo">{a.museo}</span>
+              <span className="vitrina-museo">{a.suenio ? "El sueño · la Bienal" : a.lugar}</span>
               <span className="vitrina-titulo">{a.titulo}</span>
-              <span className="vitrina-cuantas">{cuantas(a.obras)}</span>
+              <span className="vitrina-cuantas">
+                {a.fueron ? `${fueronTexto(a.fueron)} · ` : ""}
+                {cuantas(a.obras)}
+              </span>
             </a>
           </li>
         ))}
       </ul>
-      <a className="vitrina-suenio" href="#/umbral-abierto">
-        <span className="vitrina-suenio-moneda" aria-hidden="true">
-          <Moneda tema="bienal" {...identidad("bienal")} chico />
-        </span>
-        <span>
-          <b>El sueño es la Bienal.</b> Escultores tallando en vivo y la gente dejándoles su huella y una donación.
-        </span>
-        <span className="vitrina-flecha" aria-hidden="true">→</span>
-      </a>
     </div>
+  );
+}
+
+/** Cada UMBRAL ABIERTO con su moneda, de qué se trata y sus obras adentro, cada una con su cartela. */
+export function SalasAbiertas() {
+  return (
+    <section className="salas" aria-labelledby="salas-titulo">
+      <div className="salas-cabeza">
+        <p className="rotulo">Los UMBRAL ABIERTO</p>
+        <h2 id="salas-titulo">
+          Cada museo arma el suyo. <span className="gesto">Adentro, sus obras.</span>
+        </h2>
+        <p className="sub">
+          Una exposición presencial y corta con UMBRAL. El museo o la galería elige las obras, de uno o de varios artistas, y quien va se lleva su moneda.
+        </p>
+        <p className="salas-ejemplo">Son ejemplos. La gente que fue está simulada para mostrar cómo se vería.</p>
+      </div>
+      {ABIERTOS.map((a) => (
+        <article key={a.tema} id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
+          <div className="sala-datos">
+            {/* Grande y sin el modo chico: al darla vuelta se lee ESTUVE AHÍ en el dorso. */}
+            <span className="sala-moneda" aria-hidden="true">
+              <Moneda tema={a.tema} {...identidad(a.tema)} />
+            </span>
+            <p className="rotulo">{a.suenio ? "El sueño · UMBRAL × Bienal" : `UMBRAL ABIERTO · ${a.lugar}`}</p>
+            <h3 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h3>
+            <p className="sala-trato">{a.trato}</p>
+            {a.fueron && (
+              <p className="sala-fueron">
+                <b>{a.fueron.toLocaleString("es-AR")}</b> personas fueron y cada una se llevó su moneda, la constancia de que estuvo ahí.
+              </p>
+            )}
+            <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>
+            <a className="enlace-tocable" href="#/umbral-abierto">
+              Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul className="sala-obras" aria-label={`Obras de ${a.titulo}`}>
+            {a.obras.map((o) => (
+              <li key={o.id}>
+                <a href={`#/obra/${o.id}`}>
+                  <img src={`/muestra/${o.id}.webp`} alt="" width="480" height="480" loading="lazy" />
+                  <span className="sala-cartela">
+                    <b>{o.titulo}</b>
+                    <span>{o.de}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </section>
   );
 }

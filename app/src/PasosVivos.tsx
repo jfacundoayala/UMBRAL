@@ -9,7 +9,7 @@ function Mirar() {
     <svg viewBox="-100 -70 200 140" aria-hidden="true">
       <rect x="-30" y="-58" width="84" height="66" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
       <rect x="-22" y="-50" width="68" height="50" fill="none" stroke="currentColor" strokeWidth=".8" opacity=".45" />
-      <path d="M-14 -8 C0 -30 14 -14 22 -30 S38 -20 38 -12" fill="none" stroke="#242719" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M-14 -8 C0 -30 14 -14 22 -30 S38 -20 38 -12" fill="none" stroke="#3B3D28" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M-90 30 C-72 10 -48 10 -30 30 C-48 50 -72 50 -90 30Z" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
       <circle cx="-60" cy="30" r="9" className="pv-iris" />
       <circle cx="-60" cy="30" r="4" fill="#1E1B18" className="pv-pupila" />
@@ -23,13 +23,13 @@ function Huella() {
   return (
     <svg viewBox="-100 -70 200 140" aria-hidden="true">
       <rect x="-80" y="-58" width="70" height="88" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="-72" y="-50" width="54" height="72" fill="#242719" opacity=".18" />
+      <rect x="-72" y="-50" width="54" height="72" fill="#3B3D28" opacity=".18" />
       <g stroke="currentColor" strokeWidth="1.2" opacity=".45">
         <rect x="4" y="-50" width="76" height="22" fill="none" />
         <rect x="4" y="-20" width="76" height="22" fill="none" />
       </g>
-      <rect x="4" y="10" width="76" height="34" fill="#F7F2E8" stroke="#242719" strokeWidth="1.6" />
-      <path className="pv-trazo-nuevo" d="M12 22 H70 M12 32 H52" fill="none" stroke="#242719" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="4" y="10" width="76" height="34" fill="#F7F2E8" stroke="#3B3D28" strokeWidth="1.6" />
+      <path className="pv-trazo-nuevo" d="M12 22 H70 M12 32 H52" fill="none" stroke="#3B3D28" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }

@@ -7,14 +7,14 @@
      Las variables conservan sus nombres de siempre: --petroleo ahora es el oliva profundo. */
   --marfil: #F2EDE1;   /* marfil antiguo: fondo principal */
   --tinta: #211E19;    /* tinta: texto principal */
-  --petroleo: #242719; /* oliva profundo: secciones oscuras, botones y acento */
+  --petroleo: #3B3D28; /* oliva profundo (ajuste de Lucía, 28/11): secciones oscuras, botones y acento */
   --musgo: #5E5850;
   --gris: #5E5850;
   --grafito: #E8E2D4;  /* superficie secundaria */
-  --noche: #242719;
+  --noche: #3B3D28;
   --niebla: #8A8378;
   --mineral: #D6CDB9;  /* piedra cálida: superficies, bordes y divisiones */
-  --oliva-mineral: #77765B; /* acentos secundarios (no en textos chicos: no llega al contraste) */
+  --oliva-mineral: #7A7A60; /* acentos secundarios (no en textos chicos: no llega al contraste) */
   --bronce: #A38B65;   /* bronce envejecido: detalles ornamentales discretos */
   --tenue: #5E5850;    /* texto secundario */
   --superficie: #FBF8F2;
@@ -653,6 +653,7 @@ p, li, dd, label { max-width: 62ch; }
 .portada-abierta .elegir-titulo { font-size: 15.5px; letter-spacing: .1em; }
 .portada-abierta .elegir-sub { font-size: 15px; }
 .portada-abierta .vitrina { grid-area: v; align-self: center; }
+.portada-lemas { padding-top: clamp(12px, 2vw, 24px); padding-bottom: 0; }
 @media (max-width: 1000px) {
   .portada-abierta { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "r" "t" "v" "b" "e"; }
   .portada-abierta .vitrina { margin-top: 20px; }
