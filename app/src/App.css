@@ -1,7 +1,7 @@
-/* Las letras (Manrope y Cormorant Garamond) se cargan en index.html, con conexión anticipada. */
+/* Las letras (Manrope e Instrument Serif) se declaran en fuentes.css y se precargan en index.html. */
 
 /* Identidad de Lucía (manual del 27/11): no inventar colores ni letras nuevas.
-   Manrope para todo lo funcional; Cormorant Garamond solo en títulos, nombres de obras y frases destacadas. */
+   Manrope para todo lo funcional; Instrument Serif solo en títulos, nombres de obras y frases destacadas (la cursiva para las palabras que se destacan). */
 :root {
   /* Identidad de Lucía (28/11, noche): marfil antiguo y oliva profundo. El petróleo se descarta.
      Las variables conservan sus nombres de siempre: --petroleo ahora es el oliva profundo. */
@@ -19,9 +19,9 @@
   --tenue: #5E5850;    /* texto secundario */
   --superficie: #FBF8F2;
   --sobre-acento: #FFFFFF;
-  --serif: "Cormorant Garamond", "Garamond", Georgia, serif;
+  --serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gesto: "Nothing You Could Do", "Cormorant Garamond", cursive;
+  --gesto: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
   --margen: clamp(16px, 3vw, 40px);
   --error: #B3261E;
 }
@@ -674,7 +674,7 @@ p, li, dd, label { max-width: 62ch; }
 
 
 /* Palabras con gesto: manuscrita solo en frases breves. */
-.gesto { font-family: var(--gesto); font-style: normal; font-weight: 400; color: var(--petroleo); letter-spacing: 0; }
+.gesto { font-family: var(--gesto); font-style: italic; font-weight: 400; color: var(--petroleo); letter-spacing: 0; }
 
 /* Museo contemporáneo: esquinas rectas y sin marcos gruesos. */
 .rec, .tarjeta img, .obras img, .portada-obra, .hilo-cab img, .btn, .entrar, .elegir-mirar, .elegir-exponer, .hilo-boton { border-radius: 0; }

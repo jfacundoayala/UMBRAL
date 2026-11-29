@@ -3,3 +3,5 @@ SIL Open Font License, versión 1.1: https://openfontlicense.org
 Archivos tomados de Google Fonts, juego de caracteres latino.
 
 Nothing You Could Do, de Kimberly Geswein. SIL Open Font License 1.1. https://fonts.google.com/specimen/Nothing+You+Could+Do
+
+Instrument Serif (Rodrigo Fuenzalida y Jordan Egstad), normal y cursiva. SIL Open Font License 1.1. https://fonts.google.com/specimen/Instrument+Serif
