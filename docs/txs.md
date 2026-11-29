@@ -69,6 +69,8 @@ Después se renombraron los 4 primeros UMBRAL ABIERTO para mostrar a qué museo 
 | Ejemplo pensado para el MUBA: pintura chaqueña | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
 | Ejemplo pensado para el Museo de Ciencias Naturales: el monte y sus sonidos (segundo cambio de nombre) | fosil | [eb63e639…](https://stellar.expert/explorer/testnet/tx/eb63e639ef3de70c99d19a679811cc21ab955a8dbe2df82c6afc1713b431ac88) |
 
+Después hubo dos cambios más. El 28/11 a las 22:32, la sala del primer ejemplo pasó a ser "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", con tema archivo (tx 60a5370a…), porque el Instituto de Cultura del Chaco no es un museo. Y el ejemplo de la galería pasó a ser el del Museo Histórico Ichoalay. Cada moneda guarda el nombre que tenía su UMBRAL ABIERTO cuando se emitió. Por eso, en Stellar Expert, los Nº 1 a 5 dicen "pensado para el MUSEUM: esculturas a cielo abierto" y los Nº 26 a 29 dicen "una galería: grabado", y la web los muestra con el nombre actual de su sala.
+
 Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su UMBRAL ABIERTO, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
 
 | Ejemplo | Monedas |
