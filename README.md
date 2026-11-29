@@ -23,9 +23,9 @@
 
 **Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio
 
-## La Noche de los Museos, hoy
+## La Noche de los Museos, un UMBRAL ABIERTO de toda la ciudad
 
-El 28 de noviembre de 2026 fue la Noche de los Museos en Resistencia. Estas fotos son de esa noche, en distintos museos de la ciudad. La gente ya va. Salas llenas, familias y talleres. Con UMBRAL, cada visita podría dejar una moneda para quien fue, una huella que le paga al artista y la lista de quiénes vinieron para el museo.
+El sábado 28 de noviembre de 2026 los museos de Resistencia abrieron toda la noche. Hubo salas llenas, familias y talleres. En la web la mostramos como un UMBRAL ABIERTO más, con una sola moneda para toda la ciudad. Las fotos son reales, de esa noche. La gente ya va a los museos, y con UMBRAL cada visita deja una moneda para quien fue, una huella que le paga al artista y la lista de quiénes vinieron para el museo.
 
 <p align="center">
   <img src="app/public/noche/noche-1.webp" alt="Familias y chicos frente a una impresora 3D" width="32%" />
