@@ -44,7 +44,7 @@ UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celula
 | Artistas | Exponen su obra | Cobran el 80% de cada huella y ven el mapa de lo que su obra provoca |
 | El público | Mira, va al UMBRAL ABIERTO y deja su huella | Lee gratis. Si va, se lleva la moneda y su nombre queda junto a la obra |
 
-Empezamos en Resistencia, Chaco, la ciudad de las esculturas, pensado para sus museos, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después, Corrientes, otras provincias, toda la Argentina y, por qué no, el mundo.
+Empezamos en Resistencia, Chaco, la ciudad de las esculturas, pensado para sus museos, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después, Corrientes, Mendoza (donde se hace el hackathon), otras provincias, toda la Argentina y, por qué no, el mundo.
 Los 7 ejemplos de la web (6 UMBRAL ABIERTO y la Bienal) son de la red de pruebas, pensados para esos lugares.
 
 ## 5. Por qué blockchain y por qué Stellar

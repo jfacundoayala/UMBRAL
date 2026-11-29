@@ -88,4 +88,4 @@ Un escultor que ganó concursos nos confirmó el problema de fondo. Hay muchos e
 - Beneficios concretos para quien tiene la moneda, como prioridad en el próximo UMBRAL ABIERTO o ventajas en comercios de la zona.
 - Una edición para coleccionistas, con revisión legal antes.
 - Dinero real recién después de una auditoría externa de los contratos. Ver [mainnet.md](mainnet.md).
-- UMBRAL ABIERTO en más ciudades. Primero Corrientes, después otras provincias y toda la Argentina, y por qué no, el mundo.
+- UMBRAL ABIERTO en más ciudades. Primero Corrientes y Mendoza, donde se hace el hackathon. Después otras provincias y toda la Argentina, y por qué no, el mundo.

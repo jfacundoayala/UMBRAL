@@ -102,7 +102,7 @@ Cada etapa abre la siguiente.
 | 5. Financiar entre todos una obra | "Acompañé". Quien está lejos aporta para una obra nueva y su nombre queda en la placa. Es mecenazgo, no inversión. |
 | 6. El sueño, la Bienal | Ofrecerle UMBRAL a la Fundación Urunday para el MUSEUM y la próxima Bienal Internacional de Escultura del Chaco. En los días de la Bienal, la gente deja donaciones para los escultores. |
 | 7. Dinero real | Pasar a la red principal de Stellar recién después de una auditoría externa de los contratos y con la llave del administrador en varias firmas. Ver [mainnet.md](mainnet.md). |
-| Más ciudades, el país y el mundo | Más museos y galerías de Resistencia. Después Corrientes, al otro lado del puente, otras provincias y toda la Argentina, cada UMBRAL ABIERTO con la identidad de su lugar. Y por qué no, más adelante, museos, galerías y bienales de todo el mundo. |
+| Más ciudades, el país y el mundo | Más museos y galerías de Resistencia. Después Corrientes, al otro lado del puente, y Mendoza, donde se hace el hackathon en el que nació UMBRAL. Más adelante otras provincias y toda la Argentina, cada UMBRAL ABIERTO con la identidad de su lugar. Y por qué no, más adelante, museos, galerías y bienales de todo el mundo. |
 
 No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
