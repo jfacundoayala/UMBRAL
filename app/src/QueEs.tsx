@@ -117,7 +117,7 @@ export function QueEs() {
         <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
         <p className="qe-texto">
           UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de una noche o pocos días. El
-          museo pone la sala y paga la huella de quien va. A cambio recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
+          museo pone la sala y la gente entra gratis. Cada uno paga su huella y el 80% va al artista. El museo recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>
         <ul className="qe-museos">
@@ -273,7 +273,7 @@ export function QueEs() {
 
       <section className="qe-bloque" aria-labelledby="qe-modelo">
         <p className="rotulo">Cómo se sostiene</p>
-        <h2 id="qe-modelo">Paga el museo. El público entra gratis. El artista cobra.</h2>
+        <h2 id="qe-modelo">El público entra gratis. Su huella le paga al artista.</h2>
         <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
             <b>{precios.huella}</b>
@@ -281,7 +281,7 @@ export function QueEs() {
           </li>
           <li>
             <b>El museo</b>
-            <span>paga la huella de quien va a su UMBRAL ABIERTO. Invierte en su propia concurrencia</span>
+            <span>trae la gente y, si quiere, paga la comisión de la red de cada huella. Invierte en su propia concurrencia</span>
           </li>
           <li>
             <b>En la Bienal</b>
