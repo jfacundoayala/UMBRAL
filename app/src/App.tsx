@@ -133,7 +133,6 @@ export default function App() {
         <nav>
           <a href="#/obras" aria-current={activa("cielo")}>Obras</a>
           <a href="#/umbral-abierto" aria-current={activa("encuentros")}>UMBRAL ABIERTO</a>
-          <a href="#/abrir" aria-current={activa("abrir")}>Subí lo tuyo</a>
           <a href="#/coleccion" aria-current={ruta.pantalla === "coleccion" && !ruta.cuenta ? "page" : undefined}>Mi colección</a>
           <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>
         </nav>
