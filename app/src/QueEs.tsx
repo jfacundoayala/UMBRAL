@@ -47,7 +47,7 @@ const PROBLEMA = [
 ];
 
 const PASOS = [
-  ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público por una noche o pocos días."],
+  ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público al menos 5 o 6 horas, una noche o pocos días."],
   ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del lugar y su nombre queda junto a la obra."],
   ["03", "El artista cobra en el momento", "El 80% de cada huella es suyo. Quien no puede ir apoya desde el celular."],
 ] as const;
@@ -116,7 +116,7 @@ export function QueEs() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
         <p className="qe-texto">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de una noche o pocos días. El
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. El
           museo pone la sala y la gente entra gratis. Cada uno paga su huella y el 80% va al artista. El museo recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>

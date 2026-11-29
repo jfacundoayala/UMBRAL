@@ -2,46 +2,36 @@
 // La portada quedó en 5 bloques (28/11, noche). "Lo último que llegó", "Para quién es" y la pared salieron:
 // las obras están en Obras y lo que le ofrecemos al museo, en Qué es.
 // Solo lee la base con fetch: no baja billetera ni stellar-sdk.
-import { urlTarjeta } from "./base";
 import { ir } from "./comun";
-import { citables, OBRA_DE_EJEMPLO, OBRAS_DE_PORTADA, type EnVivo } from "./portadaObras";
+import { type EnVivo } from "./portadaObras";
+import { ABIERTOS } from "./VitrinaAbierto";
 import { FranjaBienal } from "./FranjaBienal";
 import type { PreciosVivos } from "./preciosVivos";
 
 const pasos = (p: PreciosVivos) =>
   [
-    ["El museo", "El museo arma su UMBRAL ABIERTO", "Una exposición presencial y abierta con las obras de sus artistas, en la sala y en el celular."],
-    ["La gente", "La gente va y deja su huella", "Entra gratis y se lleva la moneda del UMBRAL ABIERTO. Si deja unas palabras sobre una obra, paga su huella, el 80% llega al artista y su nombre queda junto a la obra."],
+    ["El museo", "El museo arma su UMBRAL ABIERTO", "Un museo, una galería o una exposición elige obras de uno o de varios artistas y abre la sala al público al menos 5 o 6 horas. UMBRAL le da la puerta con QR, la moneda del lugar y la página de su UMBRAL ABIERTO."],
+    ["La gente", "La gente va gratis y se lleva la moneda", "En la puerta muestra su código y recibe la moneda Estuve ahí, numerada. Frente a la obra deja su huella, unas palabras sobre lo que sintió, y la paga ella."],
     ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular.`],
+    ["La institución", "El museo gana público", "Gente nueva en la sala, la lista de quiénes fueron y qué dijeron frente a cada obra, y un motivo para volver. Sin pagar la huella de nadie."],
   ] as const;
 
-/** El ejemplo de "Cómo funciona": una obra real con las primeras huellas que le dejaron. */
-function Ejemplo({ vivo }: { vivo: EnVivo | undefined }) {
-  if (!vivo) return <div className="hilo hilo-vacio" aria-hidden="true" />;
-  const { obra } = vivo;
-  const local = OBRAS_DE_PORTADA.find((o) => o.titulo === OBRA_DE_EJEMPLO)?.imagen;
-  const foto = local ?? (obra.foto_ruta ? urlTarjeta(obra.id, obra.foto_ruta) : undefined);
+/** Varias obras y el UMBRAL ABIERTO en el que estuvieron, con su fecha. */
+function ObrasEnEncuentros() {
+  const obras = ABIERTOS.filter((a) => a.fecha).flatMap((a) => a.obras.filter((o) => !o.sinFoto).slice(0, 1).map((o) => ({ o, a })));
   return (
-    <div className="hilo">
-      <div className="hilo-cab">
-        {foto && <img src={foto} alt="" width="232" height="232" loading="lazy" />}
-        <div>
-          <h3>{obra.titulo}</h3>
-          <p>Subida por {obra.nombre}</p>
-        </div>
-      </div>
-      {citables(vivo).slice(0, 3).map((h) => (
-        <p className="rec-resp" key={h.id}>
-          “{h.texto}”<small>{h.nombre}</small>
-        </p>
+    <ul className="como-obras" aria-label="Obras y el UMBRAL ABIERTO en el que estuvieron">
+      {obras.map(({ o, a }) => (
+        <li key={o.id}>
+          <a href={`#/obra/${o.id}`}>
+            <img src={`/muestra/${o.id}.webp`} alt="" width="240" height="240" loading="lazy" />
+            <b>{o.titulo}</b>
+            <span>{o.de}</span>
+            <small>{a.lugar} · {a.fecha}</small>
+          </a>
+        </li>
       ))}
-      <div className="hilo-pie">
-        <span>
-          {obra.respuestas_publicadas} {obra.respuestas_publicadas === 1 ? "huella" : "huellas"} · el 80% para quien la hizo
-        </span>
-        <a className="hilo-boton" href={`#/obra/${obra.id}?dejar`}>Dejar mi huella</a>
-      </div>
-    </div>
+    </ul>
   );
 }
 
@@ -79,13 +69,14 @@ function Regla({ precios }: { precios: PreciosVivos }) {
   );
 }
 
-export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | null; precios: PreciosVivos }) {
+export function PortadaMas({ precios }: { vivas: Map<string, EnVivo> | null; precios: PreciosVivos }) {
   return (
     <div className="pmas">
       <section className="como" aria-labelledby="pmas-como">
         <div>
           <p className="rotulo">Cómo funciona</p>
           <h2 id="pmas-como">El museo la arma. <span className="gesto">La gente la vive.</span></h2>
+          <p className="como-que-es">Un UMBRAL ABIERTO es una exposición presencial y corta que arma un museo, una galería o la Bienal con UMBRAL. Tiene fecha, horario, sus obras y su moneda. Gana el artista, que cobra, y gana la institución, que suma público.</p>
           <ol className="como-pasos">
             {pasos(precios).map(([etiqueta, titulo, texto], i) => (
               <li key={titulo}>
@@ -98,7 +89,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
             ))}
           </ol>
         </div>
-        <Ejemplo vivo={vivas?.get(OBRA_DE_EJEMPLO)} />
+        <ObrasEnEncuentros />
       </section>
 
       <FranjaBienal />

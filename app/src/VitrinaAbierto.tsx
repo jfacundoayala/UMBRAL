@@ -11,13 +11,15 @@ import { identidad } from "./anfitriones";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 
-type Obra = { id: string; titulo: string; de: string };
-type Abierto = { tema: string; lugar: string; titulo: string; trato: string; obras: Obra[]; fueron?: number; suenio?: boolean };
+type Obra = { id: string; titulo: string; de: string; sinFoto?: boolean };
+type Abierto = { tema: string; lugar: string; titulo: string; trato: string; horario: string; fecha?: string; obras: Obra[]; fueron?: number; suenio?: boolean };
 
 /** Cada UMBRAL ABIERTO con sus obras. La primera obra es la que va grande en la vitrina. */
 export const ABIERTOS: Abierto[] = [
   {
     tema: "camara",
+    horario: "de 18 a 24 hs (6 horas)",
+    fecha: "Sábado 21 de noviembre de 2026",
     fueron: 120,
     lugar: "Museo de Medios",
     titulo: "Cámaras y radio",
@@ -31,6 +33,8 @@ export const ABIERTOS: Abierto[] = [
   },
   {
     tema: "vasija",
+    horario: "de 17 a 23 hs (6 horas)",
+    fecha: "Sábado 14 de noviembre de 2026",
     fueron: 86,
     lugar: "Museo del Hombre Chaqueño",
     titulo: "Manos del monte",
@@ -39,10 +43,13 @@ export const ABIERTOS: Abierto[] = [
       { id: "673b6d8c445b20ac939ce10ad44a54e4fdac619876cd9c73930c8f61ef79d371", titulo: "Cestería de palma", de: "Ana Galarza" },
       { id: "cdc454c10ad3be0d2568e4ec62ae8d11cfffa85354da1b6c9c97a605c01f9a89", titulo: "Guarda del mediodía", de: "Inés Cabrera" },
       { id: "b4c66b59ec56fbeba57eecd4d7af28e17cb23c85c77c3ac8112343c4ab25fcd8", titulo: "Trama de algodón", de: "Rosa Benítez" },
+      { id: "728ede139ed0b4310bf1f80758422b25312be7c1ee99a4a33a87665918652024", titulo: "La sopa paraguaya de Mirta", de: "Lucía P." },
     ],
   },
   {
     tema: "pintura",
+    horario: "de 18 a 24 hs (6 horas)",
+    fecha: "Sábado 7 de noviembre de 2026",
     fueron: 143,
     lugar: "MUBA",
     titulo: "Pintura chaqueña",
@@ -55,6 +62,8 @@ export const ABIERTOS: Abierto[] = [
   },
   {
     tema: "historia",
+    horario: "de 17 a 22 hs (5 horas)",
+    fecha: "Sábado 31 de octubre de 2026",
     fueron: 97,
     lugar: "Museo Histórico Ichoalay",
     titulo: "Postales del Chaco",
@@ -63,10 +72,14 @@ export const ABIERTOS: Abierto[] = [
       { id: "3abac9c4ea6dd175b70f64abbd220de05e11cf89448859e10e5125219dc67a3b", titulo: "El dorso de la postal", de: "Aldo" },
       { id: "64feb53715b24ceef5dd9b72b43e4653b783ddb02931cb924a6ce7551587dc11", titulo: "Quebracho al atardecer", de: "Graciela Ferreyra" },
       { id: "5f87ba7f0a4d2d43675ed60214cafd5afd4ded768abc605204f90d46e43f6acc", titulo: "Vereda de lapacho", de: "Sofía Ledesma" },
+      { id: "d0ab2b7ffaabb1474ce4e75d7fda57abe54cecd3fc2516520f21f3fae9141b11", titulo: "La pava de la mañana", de: "Ernesto Duarte" },
+      { id: "25209c8402b42e0fb4121663619d43ba69e55e1d31a0473142e1eeed767e6179", titulo: "El museo color ladrillo", de: "Tomás" },
     ],
   },
   {
     tema: "archivo",
+    horario: "de 18 a 23 hs (5 horas)",
+    fecha: "Sábado 24 de octubre de 2026",
     fueron: 72,
     lugar: "Archivo Histórico",
     titulo: "Cartas de puertas abiertas",
@@ -75,10 +88,13 @@ export const ABIERTOS: Abierto[] = [
       { id: "0efbeadfaca0492159f11b7b7a877070fe3d0eb3a45cc1af212cff6a75b179cd", titulo: "Cuando las puertas quedaban abiertas", de: "Marta Ríos" },
       { id: "55e4a1423a6e61f967359d880b941ebe79031d054b85421fe07ca29124c68b0d", titulo: "Carta a quienes todavía no llegaron", de: "Victoria Acosta" },
       { id: "a4b90b637d00f19b1a7cfc4d74285cba9dc61b595c3d587aaad5efd80c3c7e95", titulo: "Frida", de: "Carla Méndez" },
+      { id: "bd8d882f1fc3826cfdba82c3adc983be0bcd622085b5133adf6bd51acb591ce4", titulo: "Estuve en la puerta", de: "Lorena Acuña" },
     ],
   },
   {
     tema: "fosil",
+    horario: "de 17 a 23 hs (6 horas)",
+    fecha: "Sábado 17 de octubre de 2026",
     fueron: 64,
     lugar: "Museo de Ciencias Naturales",
     titulo: "El monte y sus sonidos",
@@ -87,10 +103,13 @@ export const ABIERTOS: Abierto[] = [
       { id: "091c0f2605a9d491d9a24f5f1cb267db6d8d2f908b2e7bea6a26cd29873892d7", titulo: "Los cerros desde el pueblo", de: "Delia" },
       { id: "ebeaba2900afd9a6b772d87dd5810d43d2e08d98a19ef8d24af53a8e39a2bd14", titulo: "La costanera del Paraná", de: "Valentina Sosa" },
       { id: "15aa392532c75debc079c073fe4e0bae7d54079bf6b848e08e975a276555f300", titulo: "Noche de verano en el barrio", de: "Hugo Maidana" },
+      { id: "18a0cb534fc26730a976616bbb2ab71ef1c96b25c88a8552bf9199d64160c972", titulo: "Lluvia en el techo de chapa", de: "Beatriz Leiva" },
+      { id: "7bca60cefba3b9a5fb2a87411fcebd1108ca7fbe1cc830a94735d8b2c818ec11", titulo: "El hornero en el patio", de: "Chiqui", sinFoto: true },
     ],
   },
   {
     tema: "bienal",
+    horario: "Todos los días de la Bienal · de 10 a 22",
     lugar: "Bienal",
     titulo: "Tallar en vivo",
     trato: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público, y la gente dejándole a cada uno su huella y una donación.",
@@ -168,7 +187,7 @@ export function SalasAbiertas() {
   return (
     <section className="salas" aria-labelledby="salas-titulo">
       <div className="salas-cabeza">
-        <p className="rotulo">Los UMBRAL ABIERTO</p>
+        <p className="rotulo">Los UMBRAL ABIERTO de 2026</p>
         <h2 id="salas-titulo">
           Cada museo arma el suyo. <span className="gesto">Adentro, sus obras.</span>
         </h2>
@@ -186,6 +205,7 @@ export function SalasAbiertas() {
             </span>
             <p className="rotulo">{a.suenio ? "El sueño · UMBRAL × Bienal" : `UMBRAL ABIERTO · ${a.lugar}`}</p>
             <h3 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h3>
+            <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
             <p className="sala-trato">{a.trato}</p>
             {a.fueron && (
               <p className="sala-fueron">
@@ -201,7 +221,11 @@ export function SalasAbiertas() {
             {a.obras.map((o) => (
               <li key={o.id}>
                 <a href={`#/obra/${o.id}`}>
-                  <img src={`/muestra/${o.id}.webp`} alt="" width="480" height="480" loading="lazy" />
+                  {o.sinFoto ? (
+                    <span className="sala-sin-foto" aria-hidden="true">{o.titulo}</span>
+                  ) : (
+                    <img src={`/muestra/${o.id}.webp`} alt="" width="480" height="480" loading="lazy" />
+                  )}
                   <span className="sala-cartela">
                     <b>{o.titulo}</b>
                     <span>{o.de}</span>
@@ -214,4 +238,9 @@ export function SalasAbiertas() {
       ))}
     </section>
   );
+}
+
+/** El UMBRAL ABIERTO en el que está una obra, para mostrarlo en su ficha. */
+export function abiertoDe(id: string): Abierto | undefined {
+  return ABIERTOS.find((a) => a.obras.some((o) => o.id === id));
 }

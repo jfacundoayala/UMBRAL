@@ -204,7 +204,7 @@ export function Encuentros() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 className="titulo">Una noche en el museo que sigue en tu celular</h1>
         <p className="sub">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de una noche o pocos días. Si vas te
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. Si vas te
           llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. El
           80% va al artista. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
         </p>
