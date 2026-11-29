@@ -30,7 +30,7 @@ describe("aviso de la placa en la ficha", () => {
     const html = await avisoAlEscanear(obra, await firmar(artista, mensajePlaca(obra, SITIO)));
     expect(html).toContain('role="status"');
     expect(html).not.toContain("falsa");
-    expect(html).toContain("✓ Placa firmada por la cuenta que expuso esta obra");
+    expect(html).toContain("✓ Placa auténtica, creada por la cuenta que expuso esta obra");
     expect(html).toContain(corta(artista.publicKey()));
     expect(html).toContain("<b>D387-C073</b>");
   });

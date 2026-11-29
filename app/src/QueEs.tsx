@@ -1,4 +1,4 @@
-// #/que-es: lo que UMBRAL le ofrece a los museos, a las galerías y a la Bienal, contado para convencer.
+// #/que-es: lo que UMBRAL le ofrece a los museos y a la Bienal, contado para convencer.
 // Orden: qué somos, el problema, UMBRAL ABIERTO en los museos, cómo funciona, el sueño con la Bienal, por qué confiar,
 // qué hay de nuevo, cómo se sostiene y qué escuchamos. Sin palabras técnicas: la tecnología no se nota.
 import { identidad } from "./anfitriones";
@@ -51,12 +51,15 @@ const PASOS = [
   ["03", "El artista cobra en el momento", "El 80% de cada huella es suyo. Quien no puede ir apoya desde el celular."],
 ] as const;
 
-const ENCUENTROS_MUSEOS = [
-  { tema: "pintura", numero: 13, lugar: "MUBA", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
-  { tema: "camara", numero: 6, lugar: "Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
-  { tema: "vasija", numero: 22, lugar: "Museo del Hombre Chaqueño", idea: "Cestería, tejido y telar, con las manos que los hacen." },
-  { tema: "fosil", numero: 10, lugar: "Ciencias Naturales", idea: "El monte, el río y sus sonidos junto a la colección." },
-  { tema: "grabado", numero: 26, lugar: "Galerías de arte", idea: "Grabado impreso a mano frente al público." },
+// Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
+const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: string }[] = [
+  { tema: "camara", numero: 6, lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
+  { tema: "cultura", numero: 1, lugar: "el Instituto de Cultura del Chaco", idea: "Una noche de puertas abiertas con artistas de toda la provincia." },
+  { tema: "pintura", numero: 13, lugar: "el MUBA René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
+  { tema: "historia", numero: 26, lugar: "el Museo Histórico Ichoalay", idea: "Postales, quebracho y lapacho, la historia del Chaco en grabados." },
+  { tema: "archivo", lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
+  { tema: "vasija", numero: 22, lugar: "el Museo del Hombre Chaqueño Ertivio Acosta", idea: "Cestería, tejido y telar, con las manos que los hacen." },
+  { tema: "fosil", numero: 10, lugar: "el Museo de Ciencias Naturales Augusto Schulz", idea: "El monte, el río y sus sonidos junto a la colección." },
 ];
 
 export function QueEs() {
@@ -74,7 +77,7 @@ export function QueEs() {
   return (
     <article className="que-es">
       <header className="qe-portada">
-        <p className="rotulo">Para los museos, las galerías y la Bienal</p>
+        <p className="rotulo">Para los museos de Resistencia y la Bienal</p>
         <h1 className="titulo">Que cada visita deje una huella, y que esa huella le pague al artista.</h1>
         <p className="qe-bajada">
           UMBRAL convierte una visita al museo en algo que se vive. La gente va, dice algo sobre la obra, se lleva una moneda única y el {p}% va a quien la hizo.
@@ -113,7 +116,7 @@ export function QueEs() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
         <p className="qe-texto">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia o una galería. Una exposición presencial y corta, de una noche o pocos días. El
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de una noche o pocos días. El
           museo pone la sala y paga la huella de quien va. A cambio recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>
@@ -289,7 +292,7 @@ export function QueEs() {
             <span>exponer una obra suelta</span>
           </li>
         </ul>
-        <p className="qe-camino">Resistencia → los museos y el MUSEUM → las galerías → la Bienal → todo el país → afuera</p>
+        <p className="qe-camino">Resistencia → sus museos → la Bienal → los museos de todo el país → afuera</p>
       </section>
 
       <section className="qe-bloque" aria-labelledby="qe-validacion">
@@ -297,7 +300,7 @@ export function QueEs() {
         <h2 id="qe-validacion">Validación</h2>
         <ul className="qe-lista">
           <li>
-            <b>El jurado de BAF</b> nos recomendó ofrecerlo a museos, galerías y la Bienal, no a cada persona, y que la tecnología no se note. Cambiamos el modelo por
+            <b>El jurado de BAF</b> nos recomendó ofrecerlo a los museos y a la Bienal, no a cada persona, y que la tecnología no se note. Cambiamos el modelo por
             eso.
           </li>
           <li>

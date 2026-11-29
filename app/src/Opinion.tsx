@@ -45,7 +45,7 @@ export function Opinion({ desde }: { desde: Desde }) {
       <div className="form-cabeza">
         <h1 className="titulo">Contanos qué te pareció</h1>
         <p className="sub">
-          Es opcional y toma un minuto. No pide tu billetera ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcás la casilla del final, para citarte en la entrega del hackatón. No escribas tu correo, teléfono ni documento.
+          Es opcional y toma un minuto. No pide que entres ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcás la casilla del final, para citarte en la entrega del hackatón. No escribas tu correo, teléfono ni documento.
         </p>
       </div>
       <form className="form-pasos opinion-form" onSubmit={enviar}>
@@ -69,7 +69,7 @@ export function Opinion({ desde }: { desde: Desde }) {
         </fieldset>
         <label className="campo">
           <span>3. ¿Qué te costó o te confundió?</span>
-          <textarea value={costo} onChange={(e) => setCosto(e.target.value)} maxLength={LARGO_TEXTO} placeholder="Por ejemplo: no entendí qué era la billetera." />
+          <textarea value={costo} onChange={(e) => setCosto(e.target.value)} maxLength={LARGO_TEXTO} placeholder="Por ejemplo: no entendí cómo entrar." />
         </label>
         <label className="campo">
           <span>4. ¿Qué cambiarías?</span>

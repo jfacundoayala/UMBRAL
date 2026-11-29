@@ -103,7 +103,7 @@ test("Cuentas claras lee el 80/20 del contrato", async ({ page }) => {
   await expect(page.getByText("80%", { exact: true })).toBeVisible();
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
   await expect(page.getByText(/UMBRAL se queda con el 30%/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Ver el contrato/ })).toHaveAttribute("href", /stellar\.expert/);
+  await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });

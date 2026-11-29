@@ -49,7 +49,7 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
     try {
       const r = await fetch(`${RED.friendbot}/?addr=${cuenta}`);
       if (!r.ok && r.status !== 400) throw new Error();
-      setMensaje("Listo: tu cuenta ya tiene XLM de prueba.");
+      setMensaje("Listo, tu cuenta ya tiene saldo para probar.");
       setVuelta((v) => v + 1);
     } catch {
       setMensaje("No se pudieron cargar los fondos ahora. Probá de nuevo en un rato.");
@@ -63,9 +63,9 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
   if (!estado.existe) {
     return (
       <div className="ayuda-fondos" role="status">
-        <p>Tu cuenta es nueva. Te cargamos saldo de prueba gratis. No vale dinero real y sirve para probar UMBRAL.</p>
+        <p>Tu cuenta es nueva. Te cargamos saldo gratis para probar UMBRAL. No es dinero real.</p>
         <button className="btn lleno" onClick={cargar} disabled={cargando}>
-          {cargando ? "Cargando…" : "Cargar fondos de prueba"}
+          {cargando ? "Cargando…" : "Cargar saldo gratis"}
         </button>
       </div>
     );
@@ -76,8 +76,8 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
       <div className="ayuda-fondos" role="status">
         <p>
           {estado.usdc === null
-            ? "Elegiste pagar en USDC, pero tu cuenta no tiene USDC habilitado."
-            : "Elegiste pagar en USDC, pero tu cuenta no tiene USDC de prueba."}{" "}
+            ? "Elegiste pagar en dólares, pero tu cuenta todavía no los tiene habilitados."
+            : "Elegiste pagar en dólares, pero tu cuenta no tiene saldo en dólares."}{" "}
           Para probar, lo más fácil es pagar en XLM.
         </p>
         <button className="btn lleno" onClick={() => cambiarMoneda(monedaDe(XLM_ID))}>

@@ -8,7 +8,7 @@ export const PARA = [
     quien: "Museos y la Bienal",
     texto: "Arman su UMBRAL ABIERTO, presencial y abierto, en la sala y en el celular. Pagan la participación de quien va y ven cuánta gente fue y qué sintió frente a cada obra.",
     accion: "Ver los UMBRAL ABIERTO",
-    destino: "/exposiciones",
+    destino: "/umbral-abierto",
     obra: "",
     rotulo: "Bienal de Escultura",
     foto: "/para-quien/artistas.webp",
@@ -28,7 +28,7 @@ export const PARA = [
   },
   {
     quien: "Artistas y público",
-    texto: "El artista cobra el 80% de cada huella, directo a su billetera. Quien no puede ir apoya desde el celular, deja su huella y su nombre queda junto a la obra.",
+    texto: "El artista cobra el 80% de cada huella, directo a su cuenta. Quien no puede ir apoya desde el celular, deja su huella y su nombre queda junto a la obra.",
     accion: "Ver las obras",
     destino: "/obras",
     // Las fotos no son obras de la colección: no hay obra que sacar de "destacadas".
