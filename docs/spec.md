@@ -8,8 +8,8 @@ Cada cambio se anota al final, con fecha y motivo.
 ## Núcleo: lo que no se contradice
 
 1. Leer es gratis y sin cuenta, siempre.
-2. Participar se paga: dejar una huella y continuarla.
-3. El artista que expuso la obra cobra en cada continuación de toda la cadena, nunca menos del 30%. El público paga por ser parte y no cobra: el dinero va a quien creó la obra, a la sala y a UMBRAL.
+2. Entrar al UMBRAL ABIERTO y llevarse la moneda es gratis. Dejar una huella se paga, 1 USD, y la paga cada persona.
+3. El artista que expuso la obra cobra el 80% de cada huella en el mismo pago. El público no cobra. El museo no paga la huella de cada persona, a lo sumo pagará la comisión de la red (hoja de ruta).
 4. El dinero de cada artista queda anotado a su nombre en el contrato y lo retira él, sin pedirnos permiso.
 5. A la red va un código del contenido, nunca el contenido.
 6. Pensado para museos, la Bienal y galerías de arte como anfitriones, y para artistas y público como quienes usan la interfaz. Sirve para obras, objetos, esculturas y artesanías, de artistas conocidos, locales, artesanos o under. Empezamos en Resistencia, Chaco, la ciudad de las esculturas.
@@ -18,7 +18,7 @@ Cada cambio se anota al final, con fecha y motivo.
 
 ## 1. Qué somos
 
-UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celular. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. La gente deja su huella en las obras con lo que sintió al verlas, y todo queda unido en un hilo de huellas. Quien fue en persona entra gratis y se lleva una moneda única. Cada huella la paga quien la deja, su nombre queda junto a la obra y el 80% va a quien creó.
+UMBRAL — "Más allá de lo tangible". Más gente en los museos y más arte que se sostiene. Un museo o una galería arma con UMBRAL su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o pocos días. En la Bienal, el sueño, la gente deja donaciones para los escultores. El público entra gratis y en la puerta se lleva gratis la moneda "Estuve ahí" del lugar, única y numerada. Frente a la obra deja su huella, unas palabras sobre lo que sintió. Cada huella la paga quien la deja, su nombre queda junto a la obra y el 80% va a quien creó.
 
 ## 2. Qué problema resolvemos
 
@@ -29,11 +29,11 @@ UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celula
 ## 3. Cómo lo resolvemos
 
 1. Leer es gratis y sin cuenta.
-2. Dejar una obra (una "huella") cuesta 2 USDC. Quien paga con XLM paga hoy 20 XLM.
-3. Continuar una huella cuesta 1 USDC (hoy 10 XLM si se paga con XLM). Una parte va al artista que expuso la obra, siempre.
+2. Exponer una obra cuesta 2 USDC. Quien paga con XLM paga hoy 20 XLM.
+3. Dejar una huella frente a una obra cuesta 1 USDC (hoy 10 XLM si se paga con XLM). El 80% va al artista que expuso la obra.
 4. Quien quiera apoya con el monto que elija.
-5. El contrato anota a nombre del artista lo que le toca; el artista lo retira cuando quiere.
-6. El hilo de huellas muestra todo lo que una obra provocó.
+5. El contrato anota a nombre del artista lo que le toca y el artista lo retira cuando quiere.
+6. La ficha de cada obra muestra quiénes la acompañaron y qué dijeron.
 7. En cada UMBRAL ABIERTO, el museo registra a quien llegó y le da una moneda "Estuve ahí": un NFT en Stellar que no se vende ni se transfiere. Las monedas de cada persona quedan en Mi colección.
 
 ## 4. Para quién
@@ -59,9 +59,10 @@ Los 7 ejemplos de la web (6 UMBRAL ABIERTO y la Bienal) son de la red de pruebas
 | Acción | Precio | UMBRAL | Autores |
 |---|---|---|---|
 | Leer | Gratis | — | — |
-| Dejar una huella | 2 USDC | 100% | — |
-| Continuar la obra original | 1 USDC | 20% | 80% al artista |
-| Continuar una respuesta | 1 USDC | 20% | 80% al artista original. Quien respondió no cobra |
+| Llevarse la moneda "Estuve ahí" en la puerta | Gratis | — | — |
+| Exponer una obra | 2 USDC | 100% | — |
+| Dejar una huella frente a una obra | 1 USDC | 20% | 80% al artista |
+| Responder una huella (el contrato lo permite, no es el centro) | 1 USDC | 20% | 80% al artista original. Quien respondió no cobra |
 | Apoyar cualquier huella | Libre | 20% | 80% al artista de esa obra |
 
 ### La muestra con fecha de una sala (programada en el contrato; nombre a confirmar)
