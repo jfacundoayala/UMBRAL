@@ -54,9 +54,10 @@ function Dorso({ tema, chico, numero, tono }: { tema: string; chico: boolean; nu
       </g>
       {!chico && (
         <g fill={tinta} textAnchor="middle" fontFamily="var(--sans)">
-          <text y="66" fontSize="15" fontWeight="600" letterSpacing="3.5">ESTUVE AHÍ</text>
+          <text y="64" fontSize="15" fontWeight="600" letterSpacing="3.5">ESTUVE AHÍ</text>
+          <text y="82" fontSize="8.6" letterSpacing="1.6" fillOpacity=".8">CONSTANCIA DE PRESENCIA</text>
           {numero !== undefined && (
-            <text y="92" fontSize="13" letterSpacing="2.5" fillOpacity=".75">
+            <text y="104" fontSize="12" letterSpacing="2.5" fillOpacity=".75">
               Nº {numero}
             </text>
           )}
