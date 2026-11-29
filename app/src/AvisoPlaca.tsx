@@ -14,7 +14,7 @@ export default function AvisoPlaca({ firmada, obra }: { firmada: boolean | null;
   }
   return (
     <p className="aviso-placa" role="status">
-      ✓ Placa firmada por la cuenta que expuso esta obra ({corta(obra.autor)}). Fijate que el código <b>{codigoCorto(obra.id)}</b> y el título sean los de la placa y la obra que tenés enfrente. Contá qué te despierta.
+      ✓ Placa auténtica, creada por la cuenta que expuso esta obra ({corta(obra.autor)}). Fijate que el código <b>{codigoCorto(obra.id)}</b> y el título sean los de la placa y la obra que tenés enfrente. Contá qué te hace sentir.
     </p>
   );
 }

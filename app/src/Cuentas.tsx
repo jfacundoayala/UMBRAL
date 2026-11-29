@@ -10,7 +10,7 @@ type Precio = { codigo: string; huella: bigint; continuar: bigint };
 const AVISOS: { fecha: string; texto: string }[] = [
   { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001: objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
   { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
-  { fecha: "Pendiente", texto: "Pasar de la red de pruebas a la red real de Stellar. Antes vamos a fijar el % de cada obra y sumar firma de varias personas." },
+  { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el % de cada obra y sumar firma de varias personas." },
 ];
 
 export function Cuentas() {
@@ -36,7 +36,7 @@ export function Cuentas() {
     <section className="hoja angosta cuentas">
       <p className="rotulo">Cuentas claras</p>
       <h1 className="titulo">A dónde va cada huella</h1>
-      <p className="sub">Todo lo que se paga en UMBRAL queda escrito en la red. Esto no lo escribimos a mano: se lee ahora del contrato.</p>
+      <p className="sub">Todo lo que se paga en UMBRAL queda escrito en un registro público. Esto no lo escribimos a mano, se lee en vivo de ese registro.</p>
       {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Probá de nuevo en un rato.</p>}
 
       <div className="cuentas-reparto">
@@ -49,7 +49,7 @@ export function Cuentas() {
         <ul className="cuentas-lista">
           {precios.map((p) => (
             <li key={p.codigo}>
-              {p.codigo === "USDC" ? "Precio, en USDC" : `Si pagás con ${p.codigo}`}: exponer una obra, <b>{plata(p.huella, p.codigo)}</b> · dejar una huella, <b>{plata(p.continuar, p.codigo)}</b>
+              {p.codigo === "USDC" ? "Precio, en dólares" : `Si pagás con ${p.codigo}`}: exponer una obra, <b>{plata(p.huella, p.codigo)}</b> · dejar una huella, <b>{plata(p.continuar, p.codigo)}</b>
             </li>
           ))}
         </ul>
@@ -58,7 +58,7 @@ export function Cuentas() {
         <p>Hoy hay <b>{numeros.obras}</b> obras en la colección y <b>{numeros.huellas}</b> huellas publicadas.</p>
       )}
       <p className="cuentas-enlaces">
-        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el contrato ({corta(CONTRATO_ID)}) ↗</a>
+        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ({corta(CONTRATO_ID)}) ↗</a>
         {reparto && (
           <a href={`${RED.explorador}/account/${reparto.tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ({corta(reparto.tesoro)}) ↗</a>
         )}
@@ -68,10 +68,10 @@ export function Cuentas() {
       <ul>
         <li><b>El público</b> mira gratis. Si una obra lo toca, deja su huella o le da un aporte.</li>
         <li><b>Las salas</b> organizan encuentros en persona, abiertos a quien quiera ir. Al llegar, la sala registra tu visita y tu huella lleva el sello Estuve ahí.</li>
-        <li><b>Cada obra</b> puede tener su placa con QR, firmada por quien la expuso, para poner al lado de la pieza: conecta el objeto con su registro en la red.</li>
+        <li><b>Cada obra</b> puede tener su placa con QR, con el sello de quien la expuso, para poner al lado de la pieza. Conecta el objeto con su registro público.</li>
       </ul>
 
-      <h2 className="h3">Reglas que el contrato cumple</h2>
+      <h2 className="h3">Reglas que se cumplen solas</h2>
       <ul>
         <li>Lo que junta un artista solo lo retira el artista, con su firma.</li>
         <li>El fondo de una sala solo lo retira su museo.</li>
@@ -80,7 +80,7 @@ export function Cuentas() {
       </ul>
 
       <h2 className="h3">Lo que todavía puede cambiar (y cómo lo vamos a cerrar)</h2>
-      <p>Hoy UMBRAL puede cambiar el % general, siempre entre 30% y 100%, y actualizar el código del contrato. Cada uno de esos cambios se publica antes y recién se puede aplicar 1 día después. Los precios y la moderación no tienen plazo. Lo contamos acá para que no haya sorpresas. Todavía firma una sola cuenta: antes de la red real va a hacer falta la firma de varias personas, y el % va a quedar fijo en cada obra desde que se expone.</p>
+      <p>Hoy UMBRAL puede cambiar el % general, siempre entre 30% y 100%, y actualizar el código del sistema. Cada uno de esos cambios se publica antes y recién se puede aplicar 1 día después. Los precios y la moderación no tienen plazo. Lo contamos acá para que no haya sorpresas. Todavía firma una sola cuenta: antes de la red real va a hacer falta la firma de varias personas, y el % va a quedar fijo en cada obra desde que se expone.</p>
 
       <h2 className="h3">Avisos</h2>
       <ul className="cuentas-avisos">

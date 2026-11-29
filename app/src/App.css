@@ -3,16 +3,19 @@
 /* Identidad de Lucía (manual del 27/11): no inventar colores ni letras nuevas.
    Manrope para todo lo funcional; Cormorant Garamond solo en títulos, nombres de obras y frases destacadas. */
 :root {
-  /* Paleta A, marfil y petróleo (28/11, elegida por Facundo y Lucía). Los nombres de siempre. */
-  --marfil: #F2EDE3;   /* fondo principal */
-  --tinta: #1E1B18;    /* texto principal */
-  --petroleo: #2F5D5A; /* acento */
+  /* Identidad de Lucía (28/11, noche): marfil antiguo y oliva profundo. El petróleo se descarta.
+     Las variables conservan sus nombres de siempre: --petroleo ahora es el oliva profundo. */
+  --marfil: #F2EDE1;   /* marfil antiguo: fondo principal */
+  --tinta: #211E19;    /* tinta: texto principal */
+  --petroleo: #242719; /* oliva profundo: secciones oscuras, botones y acento */
   --musgo: #5E5850;
   --gris: #5E5850;
-  --grafito: #E8E1D3;  /* superficie secundaria */
-  --noche: #1F2E2C;
+  --grafito: #E8E2D4;  /* superficie secundaria */
+  --noche: #242719;
   --niebla: #8A8378;
-  --mineral: #D6CCBA;  /* bordes y líneas finas */
+  --mineral: #D6CDB9;  /* piedra cálida: superficies, bordes y divisiones */
+  --oliva-mineral: #77765B; /* acentos secundarios (no en textos chicos: no llega al contraste) */
+  --bronce: #A38B65;   /* bronce envejecido: detalles ornamentales discretos */
   --tenue: #5E5850;    /* texto secundario */
   --superficie: #FBF8F2;
   --sobre-acento: #FFFFFF;
@@ -639,7 +642,7 @@ p, li, dd, label { max-width: 62ch; }
 @media (min-width: 761px) { .portada-c .elegir-titulo { letter-spacing: .08em; font-size: 18px; white-space: nowrap; } }
 /* "Cómo funciona": pasos con etiqueta "01 / SUBÍS". */
 .como-pasos li { display: block; border-top: 1px solid rgba(201, 221, 214, .35); padding-top: 14px; }
-.como-pasos .como-etiqueta { display: block; width: auto; height: auto; border: 0; border-radius: 0; padding: 0; margin-bottom: 6px; font: 700 14px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #C9DDD6; }
+.como-pasos .como-etiqueta { display: block; width: auto; height: auto; border: 0; border-radius: 0; padding: 0; margin-bottom: 6px; font: 700 14px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--bronce); }
 /* "La regla": una frase en un recuadro y tres compromisos con tilde. */
 .regla { padding: clamp(48px, 7vw, 96px) var(--margen); max-width: 1280px; margin: 0 auto; }
 .regla h2 { margin: 10px 0 clamp(24px, 3vw, 40px); padding: clamp(24px, 4vw, 52px); border: 1.5px solid var(--petroleo); border-radius: 16px; font-family: var(--serif); font-weight: 500; font-size: clamp(32px, 4.6vw, 68px); line-height: 1.02; letter-spacing: -.02em; color: var(--petroleo); text-wrap: balance; max-width: none; }

@@ -6,7 +6,7 @@
 
 **La solución.** UMBRAL se ofrece a las instituciones, no a cada persona. El museo o la galería organiza su UMBRAL ABIERTO y paga la participación de quien va. Con la Bienal soñamos algo más grande, donde la gente deja donaciones para los escultores. Lo presencial es el centro. Lo virtual es la vidriera: quien no puede ir apoya desde el celular. Cada persona deja su huella, unas palabras sobre la obra, y su nombre queda junto a ella. El 80% de cada huella va al artista en el mismo pago, y todo queda registrado en Stellar.
 
-**UMBRAL ABIERTO.** Así se llama la colaboración de UMBRAL con un museo, como el Museo de Medios o el MUBA, o con una galería. Es una exposición presencial y corta, de una noche o pocos días, abierta a quien quiera ir y que también se vive desde el celular. Tiene sus obras, su moneda propia con el nombre del museo, la lista de quienes fueron, lo que la gente dejó frente a cada obra y lo que juntaron sus artistas.
+**UMBRAL ABIERTO.** Así se llama la colaboración de UMBRAL con un museo de Resistencia, como el Museo de Medios o el MUBA. Es una exposición presencial y corta, de una noche o pocos días, abierta a quien quiera ir y que también se vive desde el celular. Tiene sus obras, su moneda propia con el nombre del museo, la lista de quienes fueron, lo que la gente dejó frente a cada obra y lo que juntaron sus artistas.
 
 **UMBRAL × Bienal, el sueño.** La Bienal es otra cosa, más grande. Durante sus días, cada persona que pasa frente a una escultura puede dejar su huella y una donación para quien la talla, desde el predio o desde cualquier país. El 80% llega directo al escultor.
 
@@ -20,7 +20,7 @@
 | Contrato | [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM) en la red de pruebas de Stellar |
 | Código verificado | El wasm en la red es idéntico al del repo. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
 | NFT "Estuve ahí" | [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), segundo contrato, con [el primer NFT emitido](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
-| Una moneda, sin billetera | [El NFT Nº 1](https://umbralmuseo.vercel.app/#/sello/1), del UMBRAL ABIERTO de ejemplo del MUSEUM. Desde ahí, "Ver su colección" abre [las monedas de esa cuenta](https://umbralmuseo.vercel.app/#/coleccion/GA3QGQSDTCTZCZHVV3KHSHX2KLLOPSGDJHGV4MWVXQQKP7X35EFG44QC) y las obras que acompañó |
+| Una moneda, sin billetera | [El NFT Nº 1](https://umbralmuseo.vercel.app/#/sello/1), del UMBRAL ABIERTO de ejemplo pensado para el Instituto de Cultura del Chaco. Desde ahí, "Ver su colección" abre [las monedas de esa cuenta](https://umbralmuseo.vercel.app/#/coleccion/GA3QGQSDTCTZCZHVV3KHSHX2KLLOPSGDJHGV4MWVXQQKP7X35EFG44QC) y las obras que acompañó |
 | Transacciones | Cada pago y cada reparto con su comprobante en [docs/txs.md](docs/txs.md) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
 | Modelo de negocio | Precios, repartos, diferencias y hoja de ruta en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
@@ -32,8 +32,8 @@ El cliente que paga es la institución. El público entra gratis. Empezamos en R
 
 | Quién | Qué gana |
 |---|---|
-| **Museos de Resistencia** (primera pata) | Concurrencia. Arman su UMBRAL ABIERTO, pagan la participación de quien va y ven cuántas personas fueron y qué sintieron frente a cada obra |
-| **El [Museo de las Esculturas Urbanas del Mundo (MUSEUM)](https://www.argentina.gob.ar/jefatura/turismo/viaja-por-argentina/visitar-la-capital-de-las-esculturas) y la Bienal**, de la Fundación Urunday (el cliente grande) | El sueño. Que el público de la Bienal deje su huella y una donación a cada escultor, y que el de las esculturas del Parque 2 de Febrero vuelva |
+| **Museos de Resistencia** (primera pata). Pensado para el Museo de Medios, el Instituto de Cultura del Chaco, el MUBA René Brusau, el Museo Histórico Ichoalay, el Archivo Histórico Monseñor José Alumni, el Museo del Hombre Chaqueño Ertivio Acosta y el Museo de Ciencias Naturales Augusto Schulz | Concurrencia. Arman su UMBRAL ABIERTO, pagan la participación de quien va y ven cuántas personas fueron y qué sintieron frente a cada obra |
+| **La Bienal**, de la Fundación Urunday (el cliente grande) | El sueño. Que el público de la Bienal deje su huella y una donación a cada escultor |
 | **Galerías de arte** | Suman público con su propio UMBRAL ABIERTO y cargan su fondo para que más gente participe. Lo que se aporta sostiene a los artistas |
 | **Escultores y artistas** | Financiamiento. Cobran el 80% de cada huella, mientras la obra sigue en la calle o en la sala |
 | **Público** | Ser parte. Su nombre queda junto a la obra, como al pie de una escultura, y en cada UMBRAL ABIERTO al que va se lleva un NFT único a su nombre, una moneda con el diseño del lugar que no se transfiere y arma su colección |
@@ -90,7 +90,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 | USDC y XLM | Los pagos |
 | Stellar Wallets Kit | Cada persona elige su billetera |
 | Firma de mensajes (SEP-53) | Entrar sin contraseña y firmar gratis la placa con QR |
-| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por UMBRAL ABIERTO, con el diseño y el nombre de cada anfitrión (escultura, cámara, fósil, pintura, talla, vasija, grabado). Cada anfitrión tiene su forma, su borde y su color, y cada NFT lleva su número y un guilloché propio que sale de ese número, así no hay dos iguales. UMBRAL habilita cada uno, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 exposiciones de ejemplo, 6 UMBRAL ABIERTO de museos y galerías y una pensada para la Bienal, con 22 obras y 29 monedas, en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por UMBRAL ABIERTO, con el diseño y el nombre de cada anfitrión. Cada anfitrión tiene su material, su borde y su color, y cada NFT lleva su número y un guilloché propio que sale de ese número, así no hay dos iguales. UMBRAL habilita cada uno, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 exposiciones de ejemplo, 6 UMBRAL ABIERTO pensados para el Museo de Medios, el Instituto de Cultura del Chaco, el MUBA, el Museo Histórico Ichoalay, el Museo del Hombre Chaqueño y el de Ciencias Naturales, y una pensada para la Bienal, con 22 obras y 29 monedas, en [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/#/umbral-abierto). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
 
 ## Real y simulado
 
@@ -125,7 +125,7 @@ Cinco personas de afuera del equipo prueban la web solas, sin explicación, con 
 
 ## Lo que sigue
 
-- Un piloto con un museo de Resistencia, y después el MUSEUM y la Bienal.
+- Un piloto con un museo de Resistencia, y después la Bienal.
 - Galerías de arte que organicen su propio UMBRAL ABIERTO.
 - Financiar entre todos una obra nueva, con los nombres de quienes aportaron en la placa.
 - El museo paga también la comisión de la red, así quien participa no necesita saldo.

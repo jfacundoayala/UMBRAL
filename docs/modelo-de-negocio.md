@@ -32,7 +32,7 @@ Lo que paga el museo es concurrencia, y la tiene que poder medir. La página [Ex
 | Cuánto recaudaron sus obras y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
 | Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
 
-En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron al UMBRAL ABIERTO · 4 monedas emitidas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
+En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
 
 ## El incentivo de quien participa
 
