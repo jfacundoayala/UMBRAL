@@ -3,8 +3,8 @@
 // ondas que salen del centro y un latido al tocarlo. Se puede arrastrar y girar; el brillo sigue el giro.
 import { useId, useState } from "react";
 import { Movible } from "./Movible";
-// Los contornos y el centro salen del isotipo (Isotipo.tsx), así el sello sigue siempre al logo.
-import { CONTORNOS as TRAZOS, ESTRELLA } from "./Isotipo";
+// Al centro va el logo de UMBRAL (logo.ts), así el sello sigue siempre al logo.
+import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 
 
 /** Las estrías del canto, como en una moneda. */
@@ -153,18 +153,16 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
           <g filter={u("relieve")}>
             <text className="sv-giro-texto">
               <textPath href={`#giro-${id}`} startOffset="0" textLength="712" lengthAdjust="spacing">
-                UMBRAL ABIERTO · ESTUVE AHÍ · PRESENCIAL · MUSEO VIVO ·
+                UMBRAL ABIERTO · ESTUVE AHÍ · PRESENCIAL · RESISTENCIA ·
               </textPath>
             </text>
           </g>
         )}
 
         <g filter={u("relieve")}>
-          <g className="sv-iso" transform={chico ? "scale(.8) translate(17.5 -6.5)" : "translate(0 -22) scale(.54) translate(17.5 -6.5)"}>
-            {TRAZOS.map((d, i) => (
-              <path key={i} d={d} className={`sv-trazo sv-trazo-${i}`} fill="none" stroke="#638480" strokeWidth={chico ? 4.5 : 3} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            ))}
-            <path d={ESTRELLA} className="sv-punto" />
+          <g className="sv-iso" transform={`translate(0 ${chico ? 0 : -24}) scale(${(chico ? 190 : 118) / LOGO_ANCHO}) translate(${-LOGO_ANCHO / 2} ${-LOGO_ALTO / 2})`}>
+            <path d={LOGO_CLARO} className="sv-trazo" fill="#D6CDB7" fillRule="evenodd" />
+            <path d={LOGO_OSCURO} className="sv-trazo sv-trazo-1" fill="#3B3D28" fillRule="evenodd" />
           </g>
           {!chico && (
             <>

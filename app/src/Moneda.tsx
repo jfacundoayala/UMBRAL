@@ -2,7 +2,7 @@
 // y su motivo al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
 // se conoce lleva el isotipo de UMBRAL. Late al tocarla. Las que ya dibujó Lucía usan su imagen (IMAGENES).
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { CONTORNOS, ESTRELLA } from "./Isotipo";
+import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./Moneda.css";
 
 /** Las estrías del canto. Son largas y se recortan con el círculo de la moneda. */
@@ -644,11 +644,9 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
             <g className="mo-acento">{motivo.acento}</g>
           </>
         ) : (
-          <g transform="scale(.6) translate(17.5 -6.5)">
-            {CONTORNOS.map((d, i) => (
-              <path key={i} d={d} fill="none" stroke={m.motivo} strokeWidth={chico ? 5 : 3.4} strokeLinecap="round" strokeLinejoin="round" />
-            ))}
-            <path d={ESTRELLA} className="mo-acento" />
+          <g transform={`scale(${(chico ? 150 : 120) / LOGO_ANCHO}) translate(${-LOGO_ANCHO / 2} ${-LOGO_ALTO / 2})`}>
+            <path d={LOGO_CLARO} fill={m.motivo} fillOpacity=".4" fillRule="evenodd" />
+            <path d={LOGO_OSCURO} fill={m.motivo} fillRule="evenodd" />
           </g>
         )}
       </g>
