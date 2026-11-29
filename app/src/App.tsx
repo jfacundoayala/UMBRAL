@@ -39,8 +39,8 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
   }, []);
   return (
     <dialog ref={ref} className="paso-billetera" aria-labelledby="pb-titulo" onClose={alCerrar} onClick={(e) => e.target === ref.current && ref.current?.close()}>
-      <h2 id="pb-titulo" className="h3">Entrar con tu billetera</h2>
-      <p>Para dejar tu huella necesitás una billetera, una app gratis que guarda tu cuenta y confirma tus pagos.</p>
+      <h2 id="pb-titulo" className="h3">Entrar a UMBRAL</h2>
+      <p>Para dejar tu huella necesitás una cuenta. Es gratis y sale en un minuto.</p>
       <p>
         La más fácil es <b>Albedo</b>: se usa desde el navegador, sin instalar nada.
       </p>
@@ -48,7 +48,7 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
         <button className="btn lleno" onClick={() => alElegir("albedo")}>Usar Albedo</button>
         <button className="btn" onClick={() => alElegir()}>Ya tengo una</button>
       </div>
-      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entrás aparece el botón arriba.</p>
+      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo gratis para que pruebes. Apenas entrás aparece el botón arriba.</p>
       <button className="pb-cerrar" aria-label="Cerrar" onClick={() => ref.current?.close()}>×</button>
     </dialog>
   );
@@ -88,7 +88,7 @@ export default function App() {
       // Cerrar la ventana de billeteras no es un error.
       const texto = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
       if (!/clos|cancel|reject|denied|dismiss/i.test(texto)) {
-        setAviso("No se pudo conectar con la billetera. Fijate que esté instalada y en la red de pruebas (Testnet), y probá de nuevo.");
+        setAviso("No se pudo entrar. Probá de nuevo. Si usás Freighter, fijate que esté en Testnet.");
       }
       return null;
     }
@@ -124,7 +124,7 @@ export default function App() {
 
   return (
     <>
-      <aside className="aviso" aria-label="Aviso">Versión de prueba. Los pagos se hacen con saldo de prueba y no se cobra nada real.</aside>
+      <aside className="aviso" aria-label="Aviso">Es una demostración. No se usa dinero real.</aside>
       <header>
         <a className="marca" href="#/" aria-label="UMBRAL, inicio">
           <Isotipo className="marca-iso" grosor={1.4} />
@@ -132,7 +132,7 @@ export default function App() {
         </a>
         <nav>
           <a href="#/obras" aria-current={activa("cielo")}>Obras</a>
-          <a href="#/exposiciones" aria-current={activa("encuentros")}>Exposiciones</a>
+          <a href="#/umbral-abierto" aria-current={activa("encuentros")}>UMBRAL ABIERTO</a>
           <a href="#/abrir" aria-current={activa("abrir")}>Subí lo tuyo</a>
           <a href="#/coleccion" aria-current={ruta.pantalla === "coleccion" && !ruta.cuenta ? "page" : undefined}>Mi colección</a>
           <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>
@@ -144,7 +144,7 @@ export default function App() {
             <button className="btn" onClick={() => billetera().then((b) => b.salir()).then(() => setCuenta(null))}>Salir</button>
           </span>
         ) : (
-          <button className="btn lleno" onClick={alEntrar}>Entrar con billetera</button>
+          <button className="btn lleno" onClick={alEntrar}>Entrar</button>
         )}
       </header>
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
@@ -170,7 +170,7 @@ export default function App() {
         </Suspense>
       </main>
       <footer className="pie">
-        <span>UMBRAL · red de pruebas de Stellar</span>
+        <span>UMBRAL · Resistencia, Chaco</span>
         <a href="#/que-es">Qué es UMBRAL</a>
         <a href="#/cuentas">Cuentas claras</a>
         <a href="#/terminos">Términos</a>

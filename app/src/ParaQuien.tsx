@@ -6,8 +6,8 @@ import "./ParaQuien.css";
 export const PARA = [
   {
     quien: "Museos y la Bienal",
-    texto: "Arman su exposición en la sala y en el celular. Pagan la participación de quien va a sus encuentros, que son presenciales y abiertos, y ven cuánta gente fue y qué sintió frente a cada obra.",
-    accion: "Ver las exposiciones",
+    texto: "Arman su UMBRAL ABIERTO, presencial y abierto, en la sala y en el celular. Pagan la participación de quien va y ven cuánta gente fue y qué sintió frente a cada obra.",
+    accion: "Ver los UMBRAL ABIERTO",
     destino: "/exposiciones",
     obra: "",
     rotulo: "Bienal de Escultura",
@@ -17,11 +17,11 @@ export const PARA = [
   },
   {
     quien: "Galerías de arte",
-    texto: "Una galería suma público a su muestra y carga el fondo de un encuentro para que más gente participe. Lo que se aporta sostiene a los artistas.",
+    texto: "Una galería suma público con su propio UMBRAL ABIERTO y carga su fondo para que más gente participe. Lo que se aporta sostiene a los artistas.",
     accion: "Ver una obra con sello",
     destino: `/obra/${OBRA_CON_SELLO}`,
     obra: "",
-    rotulo: "Una noche en la sala",
+    rotulo: "Una exposición en la sala",
     foto: "/para-quien/salas.webp",
     encuadre: "50% 60%",
     credito: { autor: "Secretaría de Cultura de la Nación", licencia: "CC BY-SA 2.0", fuente: "https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(37859118806).jpg" },

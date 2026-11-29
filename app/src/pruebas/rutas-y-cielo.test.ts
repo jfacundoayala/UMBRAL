@@ -10,6 +10,7 @@ describe("rutas", () => {
     expect(rutaDe("#/cielo")).toEqual({ pantalla: "cielo" });
     expect(rutaDe("#/obras")).toEqual({ pantalla: "cielo" });
   expect(rutaDe("#/que-es")).toEqual({ pantalla: "que-es" });
+  expect(rutaDe("#/umbral-abierto")).toEqual({ pantalla: "encuentros" });
     expect(rutaDe("#/cuentas")).toEqual({ pantalla: "cuentas" });
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}`)).toMatchObject({ pantalla: "obra", id: OBRA_CON_SELLO, placa: undefined });
   });
@@ -51,6 +52,6 @@ describe("qué obras se ven en la colección", () => {
 describe("montos", () => {
   it("se leen en castellano, con coma decimal", () => {
     expect(plata(80_000_000n, "XLM")).toBe("8 XLM");
-    expect(plata(21_000_000n, "USDC")).toBe("2,1 USDC");
+    expect(plata(21_000_000n, "USDC")).toBe("2,1 USD");
   });
 });

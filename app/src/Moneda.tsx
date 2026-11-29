@@ -1,5 +1,5 @@
-// La moneda de cada exposición: una medalla en relieve, con la forma y el color de su anfitrión,
-// y el motivo de la exposición al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
+// La moneda de cada UMBRAL ABIERTO: una medalla en relieve, con la forma y el color de su anfitrión,
+// y su motivo al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
 // se conoce lleva el isotipo de UMBRAL. Late al tocarla. Sin fotos ni dependencias.
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { CONTORNOS, ESTRELLA } from "./Isotipo";
@@ -149,6 +149,44 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
       </>
     ),
     acento: <circle cx="22" cy="-34" r="4" />,
+  },
+  cultura: {
+    nombre: "un escenario con su telón",
+    trazo: (
+      <>
+        <path d="M-54 48 V-26 C-54 -56 54 -56 54 -26 V48" />
+        <path d="M-46 -34 C-42 -6 -38 22 -28 44 M-46 -34 C-32 -26 -22 -16 -16 -2" />
+        <path d="M46 -34 C42 -6 38 22 28 44 M46 -34 C32 -26 22 -16 16 -2" />
+        <path d="M-64 48 H64 M-56 58 H56" />
+      </>
+    ),
+    acento: <circle cx="0" cy="22" r="3.6" />,
+  },
+  historia: {
+    nombre: "una llave antigua",
+    trazo: (
+      <>
+        <circle cx="-34" cy="0" r="19" />
+        <circle cx="-34" cy="0" r="7" />
+        <path d="M-15 0 H54" />
+        <path d="M40 0 V16 H48 V0 M26 0 V11 H33 V0" />
+        <path d="M-6 -6 V6 M2 -6 V6" strokeWidth="1.3" />
+      </>
+    ),
+    acento: <circle cx="54" cy="0" r="3.4" />,
+  },
+  archivo: {
+    nombre: "un documento con su sello",
+    trazo: (
+      <>
+        <path d="M-40 -58 H22 L42 -38 V54 H-40 Z" />
+        <path d="M22 -58 V-38 H42" />
+        <path d="M-28 -32 H10 M-28 -18 H30 M-28 -4 H30 M-28 10 H16" strokeWidth="1.3" />
+        <circle cx="16" cy="34" r="13" />
+        <path d="M10 46 L5 62 M22 46 L27 62" />
+      </>
+    ),
+    acento: <circle cx="16" cy="34" r="4" />,
   },
 };
 
@@ -315,7 +353,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
       style={estilo}
       viewBox="-160 -160 320 320"
       role="img"
-      aria-label={`Moneda de la exposición${motivo ? `, con ${motivo.nombre}` : ""}, de ${quien}${numero !== undefined ? `, número ${numero}` : ""}`}
+      aria-label={`Moneda del UMBRAL ABIERTO${motivo ? `, con ${motivo.nombre}` : ""}, de ${quien}${numero !== undefined ? `, número ${numero}` : ""}`}
       onClick={latir}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && latir()}
       tabIndex={chico ? -1 : 0}

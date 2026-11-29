@@ -1,6 +1,6 @@
-// Encuentros en persona: el sello "Estuve ahí" prueba que la persona estuvo en la sala.
-// 1. Quien va muestra "Mi código para el encuentro" (un QR con su cuenta pública).
-// 2. La sala lo escanea al llegar y lo registra (firma la cuenta que abrió la sala). Con una segunda firma le emite su NFT del encuentro.
+// UMBRAL ABIERTO en persona: el sello "Estuve ahí" prueba que la persona estuvo en la sala.
+// 1. Quien va muestra "Mi código para el UMBRAL ABIERTO" (un QR con su cuenta pública).
+// 2. La sala lo escanea al llegar y lo registra (firma la cuenta que abrió la sala). Con una segunda firma le emite su NFT del UMBRAL ABIERTO.
 // 3. Quien la sala registró expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
 import { useEffect, useRef, useState } from "react";
 import { corta, mensajeError } from "./comun";
@@ -38,13 +38,13 @@ function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
   );
 }
 
-/** #/codigo?sala=…: el QR con la cuenta de quien va al encuentro. */
+/** #/codigo?sala=…: el QR con la cuenta de quien va al UMBRAL ABIERTO. */
 export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
   const svg = useQr(sesion.cuenta);
   return (
     <section className="hoja encuentro">
       <div className="form-cabeza">
-        <h1 className="titulo">Mi código para el encuentro</h1>
+        <h1 className="titulo">Mi código para el UMBRAL ABIERTO</h1>
         <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean, tu huella la paga la sala y queda con el sello "Estuve ahí".</p>
       </div>
       {!sesion.cuenta ? (
@@ -150,7 +150,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       const ya = (await umbral.invitacion(sala, leido)).invitada;
       const enlace = ya ? null : (await umbral.invitar(sesion.cuenta, firmar, sala, leido)).enlace;
       setHecho({ cuenta: leido, enlace, nft: null });
-      // Segunda firma: el NFT único de este encuentro, a nombre de quien llegó.
+      // Segunda firma: el NFT único de este UMBRAL ABIERTO, a nombre de quien llegó.
       if (umbral.haySellos() && (await umbral.encuentro(sala))) {
         const n = await umbral.emitirSello(sesion.cuenta, firmar, sala, leido);
         setHecho({ cuenta: leido, enlace, nft: n.id, yaLoTenia: n.yaLoTenia });
@@ -167,7 +167,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Registrar a quien llega</h1>
-        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe el NFT único de este encuentro.</p>
+        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe el NFT único de este UMBRAL ABIERTO.</p>
       </div>
       {museo === undefined ? (
         <p>Cargando…</p>
@@ -196,7 +196,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
-                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su NFT de este encuentro," : "Recibió el NFT"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
+                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su NFT de este UMBRAL ABIERTO," : "Recibió el NFT"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}
               {error && <p className="error">{error}</p>}

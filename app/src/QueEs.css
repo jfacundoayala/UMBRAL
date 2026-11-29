@@ -14,7 +14,7 @@
 .qe-cifras li { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: var(--superficie); border-top: 2px solid var(--petroleo); }
 .qe-cifras b { font-family: var(--serif); font-weight: 500; font-size: clamp(40px, 5vw, 56px); line-height: 1; color: var(--petroleo); }
 .qe-cifras span { font-size: 16.5px; line-height: 1.4; }
-.qe-cifras a { font-size: 13px; color: var(--tenue); padding: 6px 0; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
+.qe-cifras a { font-size: 13px; color: var(--tenue); padding: 6px 0; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
 .qe-cifras-chicas b { font-size: clamp(26px, 3vw, 34px); }
 
 .qe-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -27,8 +27,10 @@
 .qe-funciones li { display: flex; flex-direction: column; gap: 6px; padding: 20px; background: var(--superficie); border: 1px solid var(--mineral); }
 .qe-funciones b { font-family: var(--serif); font-weight: 500; font-size: 22px; }
 .qe-funciones span { color: var(--tenue); font-size: 16px; line-height: 1.45; }
-.qe-func-moneda .moneda { width: 96px; }
-.qe-icono { width: 64px; height: 64px; display: grid; place-items: center; border: 1px solid var(--petroleo); border-radius: 50%; color: var(--petroleo) !important; font-family: var(--serif); font-size: 22px !important; }
+.qe-func-moneda { display: flex; justify-content: center; gap: 16px; margin: 4px 0 6px; }
+.qe-func-moneda .moneda { width: min(190px, 42%); }
+.qe-func-pie { display: block; text-align: center; font-size: 13px; color: var(--tenue); margin-bottom: 10px; }
+.qe-icono { width: 64px; height: 64px; flex: none; display: grid; place-items: center; border: 1px solid var(--petroleo); border-radius: 50%; color: var(--petroleo) !important; font-family: var(--serif); font-size: 22px !important; }
 
 .qe-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 46em; }
 .qe-lista li { padding-left: 16px; border-left: 2px solid var(--petroleo); font-size: 17.5px; line-height: 1.45; }
@@ -53,7 +55,7 @@
 .qe-cuenta p:last-child { margin: 6px 0 0; font-size: 18px; line-height: 1.5; }
 .qe-museos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
 .qe-museos li { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
-.qe-museos .moneda { width: 110px; }
+.qe-museos .moneda { width: 140px; }
 .qe-museos b { font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.2; }
 .qe-museos span { font-size: 15px; color: var(--tenue); }
 .qe-pie { text-align: center; color: var(--tenue); font-size: 14px; margin-top: 18px; }

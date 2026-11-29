@@ -38,7 +38,7 @@ Toda la colección que se ve en la web está en el contrato final, cada obra y c
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [Ver el contrato en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
 
-Es el segundo contrato. Emite una moneda única por persona y por encuentro presencial, que no se transfiere. Lee del contrato principal quién es el museo de cada sala y a quién registró. Cómo funciona en [contrato.md](contrato.md#contrato-de-los-nft-estuve-ahí).
+Es el segundo contrato. Emite una moneda única por persona y por UMBRAL ABIERTO, que no se transfiere. Lee del contrato principal quién es el museo de cada sala y a quién registró. Cómo funciona en [contrato.md](contrato.md#contrato-de-los-nft-estuve-ahí).
 
 - Código instalado (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
 
@@ -47,9 +47,9 @@ Es el segundo contrato. Emite una moneda única por persona y por encuentro pres
 | Instalar el código del contrato | UMBRAL | Código `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
 | Desplegar el contrato | UMBRAL | Unido al contrato principal `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
 
-Hay 7 encuentros de ejemplo con 29 monedas emitidas, que se ven en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
+Hay 7 ejemplos (6 UMBRAL ABIERTO y la Bienal) con 29 monedas emitidas, que se ven en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). Cada uno lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
 
-| Encuentro (primer nombre) | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
+| Ejemplo (primer nombre) | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
 |---|---|---|---|
 | Ejemplo: esculturas a cielo abierto | escultura | [201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | [ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e), la primera |
 | Ejemplo: noche de cámaras y radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
@@ -59,7 +59,7 @@ Hay 7 encuentros de ejemplo con 29 monedas emitidas, que se ven en [Exposiciones
 | Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | vasija | [7b8e4646…](https://stellar.expert/explorer/testnet/tx/7b8e46460e591e927db981f68eff9ea514d037dcc1134d834666cb44fed17e41) | [9a7f12e2…](https://stellar.expert/explorer/testnet/tx/9a7f12e2580d17fda744e6a9e3e8a01eab905b59bbe4143757b2f47dffc43567) |
 | Ejemplo pensado para una galería: grabado y estampa | grabado | [3e4a7836…](https://stellar.expert/explorer/testnet/tx/3e4a783662a99706b151178c514818acd3231831216f979aeff15f0513c60fb4) | [c3eb2838…](https://stellar.expert/explorer/testnet/tx/c3eb283807b54bc09321dadba24262136ba691d4a1155b8c0401fc735362b120) |
 
-Después se renombraron los 4 primeros encuentros para mostrar a qué museo de Resistencia apunta cada uno. Los 3 últimos se habilitaron directamente con su nombre. Los ejemplos son de la red de pruebas, pensados para esos lugares.
+Después se renombraron los 4 primeros UMBRAL ABIERTO para mostrar a qué museo de Resistencia apunta cada uno. Los 3 últimos se habilitaron directamente con su nombre. Los ejemplos son de la red de pruebas, pensados para esos lugares.
 
 | Nombre nuevo | Tema | Renombre (UMBRAL) |
 |---|---|---|
@@ -69,9 +69,9 @@ Después se renombraron los 4 primeros encuentros para mostrar a qué museo de R
 | Ejemplo pensado para el MUBA: pintura chaqueña | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
 | Ejemplo pensado para el Museo de Ciencias Naturales: el monte y sus sonidos (segundo cambio de nombre) | fosil | [eb63e639…](https://stellar.expert/explorer/testnet/tx/eb63e639ef3de70c99d19a679811cc21ab955a8dbe2df82c6afc1713b431ac88) |
 
-Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su encuentro, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
+Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su UMBRAL ABIERTO, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
 
-| Encuentro | Monedas |
+| Ejemplo | Monedas |
 |---|---|
 | Ejemplo pensado para el MUSEUM: esculturas a cielo abierto | [Nº 1](https://umbralmuseo.vercel.app/#/sello/1) · [Nº 2](https://umbralmuseo.vercel.app/#/sello/2) · [Nº 3](https://umbralmuseo.vercel.app/#/sello/3) · [Nº 4](https://umbralmuseo.vercel.app/#/sello/4) · [Nº 5](https://umbralmuseo.vercel.app/#/sello/5) |
 | Ejemplo pensado para el Museo de Medios: cámaras y radio | [Nº 6](https://umbralmuseo.vercel.app/#/sello/6) · [Nº 7](https://umbralmuseo.vercel.app/#/sello/7) · [Nº 8](https://umbralmuseo.vercel.app/#/sello/8) · [Nº 9](https://umbralmuseo.vercel.app/#/sello/9) |
@@ -81,7 +81,7 @@ Cada moneda tiene su página pública en la web, con el nombre del anfitrión en
 | Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | [Nº 22](https://umbralmuseo.vercel.app/#/sello/22) · [Nº 23](https://umbralmuseo.vercel.app/#/sello/23) · [Nº 24](https://umbralmuseo.vercel.app/#/sello/24) · [Nº 25](https://umbralmuseo.vercel.app/#/sello/25) |
 | Ejemplo pensado para una galería: grabado y estampa | [Nº 26](https://umbralmuseo.vercel.app/#/sello/26) · [Nº 27](https://umbralmuseo.vercel.app/#/sello/27) · [Nº 28](https://umbralmuseo.vercel.app/#/sello/28) · [Nº 29](https://umbralmuseo.vercel.app/#/sello/29) |
 
-Los encuentros y las personas son de ejemplo. Los ejemplos son de la red de pruebas, pensados para esos lugares.
+Los anfitriones y las personas son de ejemplo. Los ejemplos son de la red de pruebas, pensados para esos lugares.
 
 ## Contratos anteriores
 
@@ -160,7 +160,7 @@ Pagan en XLM, con dos cuentas de prueba nuevas: una artista y una persona del p�
 | Apoyar la obra | Público | "Gracias: tu apoyo llegó." | [a5323cea…](https://stellar.expert/explorer/testnet/tx/a5323cea9a0206c50a8027f07dfba116991974d7376fe8d6fa3c7dfcc219f2bb) |
 | La artista cobra | Artista | Saldo de 10,5 XLM a 0 | [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33) |
 
-#### Encuentro presencial (28/11/2026)
+#### UMBRAL ABIERTO, presencial (28/11/2026)
 
 Un museo abre su sala, carga el fondo y registra a una visitante al llegar, que expone "[Estuve en la puerta](https://umbralmuseo.vercel.app/#/obra/1b6a7197a9cd3f4d5f0d27d39cdfe37d042f3344650dd562b54939cac02a5bc6)" sin pagar: la paga el fondo y la obra lleva el sello "Estuve ahí". Se hizo desde la app con dos cuentas de prueba nuevas, pagando en XLM.
 
