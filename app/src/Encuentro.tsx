@@ -45,7 +45,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Mi código para el UMBRAL ABIERTO</h1>
-        <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean, tu huella la paga la sala y queda con el sello "Estuve ahí".</p>
+        <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean y recibís la moneda de este UMBRAL ABIERTO, que prueba que estuviste.</p>
       </div>
       {!sesion.cuenta ? (
         <div className="entrar-para">
@@ -167,7 +167,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Registrar a quien llega</h1>
-        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe la moneda única de este UMBRAL ABIERTO.</p>
+        <p className="sub">Escaneá el código de quien llegó. Queda registrado que estuvo y recibe la moneda única de este UMBRAL ABIERTO.</p>
       </div>
       {museo === undefined ? (
         <p>Cargando…</p>
