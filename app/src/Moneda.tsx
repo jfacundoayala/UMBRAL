@@ -1,6 +1,6 @@
 // La moneda de cada UMBRAL ABIERTO: una medalla redonda en relieve, con el material de su anfitrión,
 // y su motivo al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
-// se conoce lleva el isotipo de UMBRAL. Late al tocarla. Sin fotos ni dependencias.
+// se conoce lleva el isotipo de UMBRAL. Late al tocarla. Las que ya dibujó Lucía usan su imagen (IMAGENES).
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { CONTORNOS, ESTRELLA } from "./Isotipo";
 import "./Moneda.css";
@@ -337,6 +337,20 @@ const MATERIALES: Record<string, Material> = {
   },
 };
 
+/**
+ * Las monedas que dibujó Lucía (lámina del 28/11), recortadas redondas en public/monedas.
+ * Si el tema tiene la suya, la cara es esa imagen. Si no, se dibuja como antes.
+ */
+const IMAGENES: Record<string, string> = {
+  camara: "una cámara de fotos y ondas de sonido",
+  pintura: "un rostro tallado bajo un manto",
+  historia: "una rama con hojas y brotes",
+  archivo: "documentos escritos a mano",
+  vasija: "una vasija de barro y un tejido con rombos",
+  fosil: "una hoja con sus nervaduras",
+  bienal: "arcos de piedra que se cruzan",
+};
+
 /** Sin tema conocido: grafito, como el sello de siempre. */
 const GRAFITO: Material = MATERIALES.grabado;
 
@@ -471,6 +485,45 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
   // En la piedra clara el relieve se marca más con sombra; en el metal, con una luz mate.
   const luz = m.claro ? 0.5 : 0.22;
   const sombra = m.claro ? 0.45 : 0.6;
+  const imagen = IMAGENES[tema];
+
+  if (imagen) {
+    return (
+      <svg
+        className={`moneda moneda-imagen ${chico ? "moneda-chica" : ""} ${className}`}
+        style={estilo}
+        viewBox="-160 -160 320 320"
+        role="img"
+        aria-label={`Moneda del UMBRAL ABIERTO, con ${imagen}, de ${quien}${numero !== undefined ? `, número ${numero}` : ""}`}
+        onClick={latir}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && latir()}
+        tabIndex={chico ? -1 : 0}
+      >
+        <defs>
+          <clipPath id={`mo-forma-${id}`}>
+            <circle r="151" />
+          </clipPath>
+        </defs>
+        <image href={`${import.meta.env.BASE_URL}monedas/${tema}.webp`} x="-151" y="-151" width="302" height="302" preserveAspectRatio="xMidYMid slice" clipPath={u("forma")} />
+        {/* El latido al tocarla, como en las otras. */}
+        {latidos > 0 && (
+          <g key={latidos} fill="none">
+            <circle r="40" className="mo-latido" />
+            <circle r="40" className="mo-latido mo-latido-2" />
+          </g>
+        )}
+        {/* El número de esta moneda, chico, abajo, entre el nombre y el canto. */}
+        {!chico && numero !== undefined && (
+          <g>
+            <rect x="-21" y="135" width="42" height="14" rx="7" fill="#1E1B18" fillOpacity=".6" />
+            <text y="145.3" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fontWeight="600" letterSpacing="1.2" fill="#F2EDE1">
+              Nº {numero}
+            </text>
+          </g>
+        )}
+      </svg>
+    );
+  }
 
   return (
     <svg
