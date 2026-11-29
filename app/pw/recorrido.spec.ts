@@ -27,7 +27,7 @@ test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page 
   await expect(page.getByText("El museo donde el arte no termina en la obra.")).toBeVisible();
   await expect(page.getByText("Empezamos en Resistencia, Chaco, la ciudad de las esculturas.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Vengo a mirar/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Quiero exponer mi obra/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Tengo un museo o una galería/ })).toBeVisible();
   await sinDesborde(page);
   // Bajar hasta el final: todo lo que aparece al bajar tiene que cargar sin errores.
   await page.evaluate(async () => {
