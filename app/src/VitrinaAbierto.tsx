@@ -66,6 +66,18 @@ export const ABIERTOS: Abierto[] = [
     ],
   },
   {
+    tema: "archivo",
+    fueron: 72,
+    lugar: "Archivo Histórico",
+    titulo: "Cartas de puertas abiertas",
+    trato: "Una noche de puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
+    obras: [
+      { id: "0efbeadfaca0492159f11b7b7a877070fe3d0eb3a45cc1af212cff6a75b179cd", titulo: "Cuando las puertas quedaban abiertas", de: "Marta Ríos" },
+      { id: "55e4a1423a6e61f967359d880b941ebe79031d054b85421fe07ca29124c68b0d", titulo: "Carta a quienes todavía no llegaron", de: "Victoria Acosta" },
+      { id: "a4b90b637d00f19b1a7cfc4d74285cba9dc61b595c3d587aaad5efd80c3c7e95", titulo: "Frida", de: "Carla Méndez" },
+    ],
+  },
+  {
     tema: "fosil",
     fueron: 64,
     lugar: "Museo de Ciencias Naturales",
@@ -90,6 +102,9 @@ export const ABIERTOS: Abierto[] = [
     ],
   },
 ];
+
+/** La vitrina de arriba muestra seis, en dos filas de tres. El Archivo Histórico (cartas) va solo en la lista de abajo. */
+const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo");
 
 /** "4 obras de 4 artistas", "3 obras de un artista". */
 function cuantas(obras: Obra[]) {
@@ -120,7 +135,7 @@ export function VitrinaAbierto() {
         UMBRAL ABIERTO <span>Ejemplos pensados para estos lugares</span>
       </p>
       <ul className="vitrina-grilla">
-        {ABIERTOS.map((a) => (
+        {EN_VITRINA.map((a) => (
           <li key={a.tema}>
             <a className={`vitrina-ficha${a.suenio ? " vitrina-ficha-suenio" : ""}`} href="#/umbral-abierto" onClick={bajarA(a.tema)}>
               <span className="vitrina-arriba">
