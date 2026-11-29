@@ -1000,7 +1000,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             if (!sesion.cuenta || precio === undefined) return;
             const cuenta = sesion.cuenta;
             a.correr(async (avance) => {
-              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, inv?.museo ? sala : undefined);
+              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, pagaLaSala ? sala : undefined);
               setNueva(r.id);
               return r;
             });
