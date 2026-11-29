@@ -220,7 +220,7 @@ export function QueEs() {
               <Moneda tema="camara" {...identidad("camara")} numero={6} />
               <Moneda tema="camara" {...identidad("camara")} numero={7} />
             </div>
-            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Cada una con su número y su dibujo, no hay dos iguales.</small>
+            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Mismo diseño del lugar, cada una con su número.</small>
             <b>Una moneda única por lugar</b>
             <span>Solo la da el museo y solo a quien estuvo. No se vende ni se pasa a otro, por eso prueba que fuiste.</span>
           </li>

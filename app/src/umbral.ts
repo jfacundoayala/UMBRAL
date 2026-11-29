@@ -139,7 +139,8 @@ const ERRORES: Record<number, string> = {
 };
 
 export function enPalabras(e: unknown): Error {
-  const texto = e instanceof Error ? e.message : String(e);
+  // La billetera a veces rechaza con un objeto {code, message} en vez de un Error.
+  const texto = e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e);
   const m = texto.match(/Error\(Contract, #(\d+)\)/);
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
   if (/^Tu billetera está en otra cuenta/.test(texto)) return e as Error;
