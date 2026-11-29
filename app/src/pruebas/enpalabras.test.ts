@@ -33,7 +33,7 @@ describe("enPalabras", () => {
   });
 
   it("cuenta que no existe", () => {
-    expect(msg(new Error("account not found"))).toMatch(/todavía no existe/);
+    expect(msg(new Error("account not found"))).toMatch(/todavía no está activa/);
   });
 
   it("cancelar la firma", () => {
@@ -43,18 +43,18 @@ describe("enPalabras", () => {
   });
 
   it("red caída", () => {
-    expect(msg(new Error("Failed to fetch"))).toMatch(/No pudimos hablar con la red/);
-    expect(msg(new Error("NetworkError when attempting to fetch resource"))).toMatch(/No pudimos hablar con la red/);
-    expect(msg(new Error("request timed out"))).toMatch(/No pudimos hablar con la red/);
+    expect(msg(new Error("Failed to fetch"))).toMatch(/No pudimos conectarnos/);
+    expect(msg(new Error("NetworkError when attempting to fetch resource"))).toMatch(/No pudimos conectarnos/);
+    expect(msg(new Error("request timed out"))).toMatch(/No pudimos conectarnos/);
   });
 
   it("error técnico desconocido: mensaje genérico y lo deja en consola", () => {
-    expect(msg(new Error("HostError: Error(WasmVm, InvalidAction)"))).toMatch(/rechazó la acción/);
+    expect(msg(new Error("HostError: Error(WasmVm, InvalidAction)"))).toMatch(/No se pudo completar la acción/);
     expect(console.error).toHaveBeenCalled();
   });
 
   it("código de contrato sin traducción cae en el genérico", () => {
-    expect(msg(new Error("Error(Contract, #99)"))).toMatch(/rechazó la acción/);
+    expect(msg(new Error("Error(Contract, #99)"))).toMatch(/No se pudo completar la acción/);
   });
 
   it("un mensaje corto y legible se deja tal cual", () => {
@@ -62,7 +62,7 @@ describe("enPalabras", () => {
   });
 
   it("acepta valores que no son Error", () => {
-    expect(msg("Failed to fetch")).toMatch(/No pudimos hablar con la red/);
+    expect(msg("Failed to fetch")).toMatch(/No pudimos conectarnos/);
     expect(enPalabras("texto suelto")).toBeInstanceOf(Error);
   });
 });
