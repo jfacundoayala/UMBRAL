@@ -10,8 +10,8 @@ import type { PreciosVivos } from "./preciosVivos";
 
 const pasos = (p: PreciosVivos) =>
   [
-    ["El museo", "El museo arma su exposición", "Sube las obras de sus artistas y abre un encuentro presencial y abierto, en la sala y en el celular."],
-    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del encuentro y su nombre junto a la obra."],
+    ["El museo", "El museo arma su exposición", "Sube las obras de sus artistas y la abre al público, presencial y abierta, en la sala y en el celular."],
+    ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda de la exposición y su nombre junto a la obra."],
     ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer} de prueba.`],
   ] as const;
 

@@ -45,7 +45,7 @@ UMBRAL — "Más allá de lo tangible". Un museo vivo, en la sala y en el celula
 | El público | Mira, va al encuentro y deja su huella | Lee gratis. Si va, se lleva la moneda y su nombre queda junto a la obra |
 
 Empezamos en Resistencia, Chaco, la ciudad de las esculturas, pensado para sus museos, el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después, galerías, todo el país y afuera.
-No decimos que hay ni que no hay acuerdo con ninguna institución. Las 7 exposiciones de la web son ejemplos de la red de pruebas.
+Las 7 exposiciones de la web son ejemplos de la red de pruebas, pensados para esos lugares.
 
 ## 5. Por qué blockchain y por qué Stellar
 

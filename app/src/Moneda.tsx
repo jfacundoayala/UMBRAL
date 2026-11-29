@@ -1,5 +1,5 @@
-// La moneda de cada encuentro: una medalla de grafito en relieve, como el sello "Estuve ahí",
-// con el motivo del encuentro al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
+// La moneda de cada exposición: una medalla en relieve, con la forma y el color de su anfitrión,
+// y el motivo de la exposición al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
 // se conoce lleva el isotipo de UMBRAL. Late al tocarla. Sin fotos ni dependencias.
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { CONTORNOS, ESTRELLA } from "./Isotipo";
@@ -315,7 +315,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
       style={estilo}
       viewBox="-160 -160 320 320"
       role="img"
-      aria-label={`Moneda del encuentro${motivo ? `, con ${motivo.nombre}` : ""}, de ${quien}${numero !== undefined ? `, número ${numero}` : ""}`}
+      aria-label={`Moneda de la exposición${motivo ? `, con ${motivo.nombre}` : ""}, de ${quien}${numero !== undefined ? `, número ${numero}` : ""}`}
       onClick={latir}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && latir()}
       tabIndex={chico ? -1 : 0}
