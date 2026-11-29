@@ -6,7 +6,7 @@ import "./ParaQuien.css";
 export const PARA = [
   {
     quien: "Museos y la Bienal",
-    texto: "Arman su UMBRAL ABIERTO, presencial y abierto, en la sala y en el celular. Pagan la participación de quien va y ven cuánta gente fue y qué sintió frente a cada obra.",
+    texto: "Arman su UMBRAL ABIERTO, presencial y abierto, en la sala y en el celular. Quien va entra gratis, se lleva la moneda y paga su propia huella. El museo ve cuánta gente fue y qué sintió frente a cada obra.",
     accion: "Ver los UMBRAL ABIERTO",
     destino: "/umbral-abierto",
     obra: "",
@@ -17,7 +17,7 @@ export const PARA = [
   },
   {
     quien: "Galerías de arte",
-    texto: "Una galería suma público con su propio UMBRAL ABIERTO y carga su fondo para que más gente participe. Lo que se aporta sostiene a los artistas.",
+    texto: "Una galería suma público con su propio UMBRAL ABIERTO. Cada huella que deja la gente sostiene a los artistas.",
     accion: "Ver una obra con sello",
     destino: `/obra/${OBRA_CON_SELLO}`,
     obra: "",
