@@ -6,7 +6,8 @@ import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type
 import { usePreciosVivos } from "./preciosVivos";
 import { corta } from "./comun";
 import { RED, SELLOS_ID } from "./config";
-import { Moneda } from "./Moneda";
+import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
+import "./profundidad.css";
 import { identidad } from "./anfitriones";
 import type { Sesion } from "./Pantallas";
 import type { DatosEncuentro, SelloNft } from "./umbral";
@@ -147,7 +148,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
 /** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
 const DE_QUE_TRATO: Record<string, string> = {
-  cultura: "Una noche de puertas abiertas en el Instituto de Cultura, con artistas de toda la provincia y cartas a quienes todavía no llegaron.",
+  archivo: "Una noche de puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
   bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y le dejó a cada escultor su huella y una donación.",
   camara: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
   fosil: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",

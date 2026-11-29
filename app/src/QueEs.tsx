@@ -4,7 +4,8 @@
 import { identidad } from "./anfitriones";
 import { ir } from "./comun";
 import { urlTarjeta } from "./base";
-import { Moneda } from "./Moneda";
+import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
+import "./profundidad.css";
 import { usePreciosVivos } from "./preciosVivos";
 import "./QueEs.css";
 
@@ -54,10 +55,9 @@ const PASOS = [
 // Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
 const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: string }[] = [
   { tema: "camara", numero: 6, lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
-  { tema: "cultura", numero: 1, lugar: "el Instituto de Cultura del Chaco", idea: "Una noche de puertas abiertas con artistas de toda la provincia." },
   { tema: "pintura", numero: 13, lugar: "el MUBA René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
   { tema: "historia", numero: 26, lugar: "el Museo Histórico Ichoalay", idea: "Postales, quebracho y lapacho, la historia del Chaco en grabados." },
-  { tema: "archivo", lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
+  { tema: "archivo", numero: 1, lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
   { tema: "vasija", numero: 22, lugar: "el Museo del Hombre Chaqueño Ertivio Acosta", idea: "Cestería, tejido y telar, con las manos que los hacen." },
   { tema: "fosil", numero: 10, lugar: "el Museo de Ciencias Naturales Augusto Schulz", idea: "El monte, el río y sus sonidos junto a la colección." },
 ];
@@ -304,9 +304,12 @@ export function QueEs() {
             eso.
           </li>
           <li>
-            <b>Un trabajador del Instituto de Cultura del Chaco</b> que acompaña la Noche de los Museos respondió muy bien y nos pasó el contacto de dos museos
-            para seguir. Nos contó que todos dependen del Instituto, así que un acuerdo abre varias salas a la vez. En el celular se veían pocas imágenes, y
-            agrandamos las fotos.
+            <b>Un trabajador de la cultura del Chaco</b> que acompaña la Noche de los Museos respondió muy bien y nos pasó el contacto de dos museos para
+            seguir. En el celular se veían pocas imágenes, y agrandamos las fotos.
+          </li>
+          <li>
+            <b>Un escultor premiado en concursos</b> nos contó que muchos escultores ganadores la están pasando mal, él también. Para él, UMBRAL ayudaría a
+            juntar recursos y a ganar visibilidad.
           </li>
           <li>
             <b>El 82,5% de las visitas digitales de la Bienal 2026 fue desde un celular.</b> Por eso UMBRAL se piensa primero para el teléfono.
