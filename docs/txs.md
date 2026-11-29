@@ -59,7 +59,7 @@ Hay 7 encuentros de ejemplo con 29 monedas emitidas, que se ven en [Exposiciones
 | Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | vasija | [7b8e4646…](https://stellar.expert/explorer/testnet/tx/7b8e46460e591e927db981f68eff9ea514d037dcc1134d834666cb44fed17e41) | [9a7f12e2…](https://stellar.expert/explorer/testnet/tx/9a7f12e2580d17fda744e6a9e3e8a01eab905b59bbe4143757b2f47dffc43567) |
 | Ejemplo pensado para una galería: grabado y estampa | grabado | [3e4a7836…](https://stellar.expert/explorer/testnet/tx/3e4a783662a99706b151178c514818acd3231831216f979aeff15f0513c60fb4) | [c3eb2838…](https://stellar.expert/explorer/testnet/tx/c3eb283807b54bc09321dadba24262136ba691d4a1155b8c0401fc735362b120) |
 
-Después se renombraron los 4 primeros encuentros para mostrar a qué museo de Resistencia apunta cada uno. Los 3 últimos se habilitaron directamente con su nombre. Siguen siendo ejemplos pensados para ese museo, que no usa UMBRAL.
+Después se renombraron los 4 primeros encuentros para mostrar a qué museo de Resistencia apunta cada uno. Los 3 últimos se habilitaron directamente con su nombre. Los ejemplos son de la red de pruebas, pensados para esos lugares.
 
 | Nombre nuevo | Tema | Renombre (UMBRAL) |
 |---|---|---|
@@ -81,7 +81,7 @@ Cada moneda tiene su página pública en la web, con el nombre del anfitrión en
 | Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | [Nº 22](https://umbralmuseo.vercel.app/#/sello/22) · [Nº 23](https://umbralmuseo.vercel.app/#/sello/23) · [Nº 24](https://umbralmuseo.vercel.app/#/sello/24) · [Nº 25](https://umbralmuseo.vercel.app/#/sello/25) |
 | Ejemplo pensado para una galería: grabado y estampa | [Nº 26](https://umbralmuseo.vercel.app/#/sello/26) · [Nº 27](https://umbralmuseo.vercel.app/#/sello/27) · [Nº 28](https://umbralmuseo.vercel.app/#/sello/28) · [Nº 29](https://umbralmuseo.vercel.app/#/sello/29) |
 
-Los encuentros, los museos y las personas son de ejemplo, en la red de pruebas. Ningún museo usa UMBRAL todavía.
+Los encuentros y las personas son de ejemplo. Los ejemplos son de la red de pruebas, pensados para esos lugares.
 
 ## Contratos anteriores
 
