@@ -32,8 +32,8 @@ function useQr(texto: string | null) {
 function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
   return (
     <div className="entrar-para">
-      <p className="sub">Para {para.replace(/\.$/, "")}, entrá con tu billetera.</p>
-      <button className="btn lleno" onClick={sesion.entrar}>Entrar con billetera</button>
+      <p className="sub">Para {para.replace(/\.$/, "")}, entrá a UMBRAL.</p>
+      <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
     </div>
   );
 }
@@ -49,14 +49,14 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       </div>
       {!sesion.cuenta ? (
         <div className="entrar-para">
-          <p className="sub">Tu código identifica tu cuenta. Entrá con tu billetera para mostrarlo al llegar.</p>
-          <button className="btn lleno" onClick={sesion.entrar}>Entrar con billetera</button>
+          <p className="sub">Tu código identifica tu cuenta. Entrá para mostrarlo al llegar.</p>
+          <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
         </div>
       ) : (
         <>
           <div className="encuentro-qr" role="img" aria-label={`Código QR de tu cuenta ${corta(sesion.cuenta)}`} dangerouslySetInnerHTML={{ __html: svg }} />
           <p className="encuentro-cuenta">Tu cuenta: <code>{sesion.cuenta}</code></p>
-          <p className="sub">Es tu cuenta pública: no permite mover nada de tu billetera.</p>
+          <p className="sub">Es tu código público. Con él nadie puede mover nada de tu cuenta.</p>
           {sala && (
             <p>
               <a className="btn lleno" href={`#/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
@@ -167,7 +167,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Registrar a quien llega</h1>
-        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe el NFT único de este UMBRAL ABIERTO.</p>
+        <p className="sub">Escaneá el código de quien llegó. Su huella la paga el fondo de la sala, lleva el sello "Estuve ahí" y recibe la moneda única de este UMBRAL ABIERTO.</p>
       </div>
       {museo === undefined ? (
         <p>Cargando…</p>
@@ -185,10 +185,10 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
               <span>Cuenta de quien llegó</span>
               <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pegala acá (empieza con G)" autoComplete="off" spellCheck={false} />
             </label>
-            {texto && !leido && <p className="error">Eso no parece una cuenta de Stellar.</p>}
+            {texto && !leido && <p className="error">Eso no parece un código de UMBRAL.</p>}
             <p>
               <button className="btn lleno" disabled={!leido || ocupado} onClick={invitar}>
-                {ocupado ? "Firmá en tu billetera…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
+                {ocupado ? "Confirmá en tu cuenta…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
               </button>
             </p>
             <div role="status" aria-live="polite">
@@ -196,14 +196,14 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
-                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su NFT de este UMBRAL ABIERTO," : "Recibió el NFT"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
+                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}
               {error && <p className="error">{error}</p>}
             </div>
           </div>
           <aside className="encuentro-sala">
-            <p className="sub">Para quien llega: que escanee este código, entre con su billetera y te muestre el suyo.</p>
+            <p className="sub">Para quien llega: que escanee este código, entre a UMBRAL y te muestre el suyo.</p>
             <div className="encuentro-qr chico" role="img" aria-label="Código QR para que quien llega abra su código" dangerouslySetInnerHTML={{ __html: qrSala }} />
           </aside>
         </div>

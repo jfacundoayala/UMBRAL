@@ -94,7 +94,7 @@ export default function Portada() {
           <button className="elegir elegir-exponer" onClick={() => ir("/abrir")}>
             <span className="elegir-titulo">Quiero exponer mi obra <span aria-hidden="true">→</span></span>
             <span className="elegir-sub">
-              Cuesta {precios.exponer} de prueba. El {precios.parte.toLocaleString("es-AR")}% de cada huella que reciba es tuyo.
+              Cuesta {precios.exponer}. El {precios.parte.toLocaleString("es-AR")}% de cada huella que reciba es tuyo.
             </span>
           </button>
         </div>

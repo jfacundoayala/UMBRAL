@@ -13,7 +13,7 @@ const pasos = (p: PreciosVivos) =>
   [
     ["El museo", "El museo arma su UMBRAL ABIERTO", "Una exposición presencial y abierta con las obras de sus artistas, en la sala y en el celular."],
     ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del UMBRAL ABIERTO y su nombre junto a la obra."],
-    ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer} de prueba.`],
+    ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer}.`],
   ] as const;
 
 /** El ejemplo de "Cómo funciona": una obra real con las primeras huellas que le dejaron. */
@@ -73,7 +73,7 @@ function Regla({ precios }: { precios: PreciosVivos }) {
       <p className="rotulo">La regla</p>
       <h2 id="pmas-regla">Mirar es gratis. Lo que se paga es para quien lo hizo.</h2>
       <p className="regla-frase">
-        Dejar una huella cuesta {precios.huella} de prueba, y el {parte.toLocaleString("es-AR")}% va a quien hizo la obra.
+        Dejar una huella cuesta {precios.huella}, y el {parte.toLocaleString("es-AR")}% va a quien hizo la obra.
       </p>
       <ul className="regla-lista">
         {compromisos.map(([titulo, texto]) => (

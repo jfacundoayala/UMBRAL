@@ -147,7 +147,7 @@ function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
 function ElegirMoneda({ sesion }: { sesion: Sesion }) {
   return (
     <label className="campo moneda-pago">
-      <span>Moneda (de prueba)</span>
+      <span>Pagar con</span>
       <select value={sesion.moneda.id} onChange={(e) => sesion.cambiarMoneda(monedaDe(e.target.value))}>
         {MONEDAS.map((m) => (
           <option key={m.id} value={m.id}>{m.codigo}</option>
@@ -162,7 +162,7 @@ function BotonEntrar({ sesion, texto }: { sesion: Sesion; texto: string }) {
     <div className="pedir-cuenta">
       <p>{texto}</p>
       <button className="btn lleno" onClick={() => sesion.entrar()}>
-        Entrar con billetera
+        Entrar
       </button>
     </div>
   );
@@ -411,7 +411,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       {h.estado === "retirada" ? (
         <>
           <h2 className="h3">{esObra ? "Obra retirada" : "Huella retirada"}</h2>
-          <p className="sub">Quien la escribió la retiró. Su contenido se borró y el comprobante sigue en la red.</p>
+          <p className="sub">Quien la escribió la retiró. Su contenido se borró y el comprobante público sigue.</p>
         </>
       ) : esObra ? (
         <>
@@ -511,7 +511,7 @@ function RepartoFicha({ nombre }: { nombre: string | null }) {
     <div className="reparto-ficha">
       <p className="rotulo">A dónde va tu huella</p>
       <p>
-        <b>{autor.toLocaleString("es-AR")}%</b> para {nombre || "quien hizo la obra"}, al momento. <b>{(100 - autor).toLocaleString("es-AR")}%</b> para sostener UMBRAL. Lo dice el contrato, no nosotros.
+        <b>{autor.toLocaleString("es-AR")}%</b> para {nombre || "quien hizo la obra"}, al momento. <b>{(100 - autor).toLocaleString("es-AR")}%</b> para sostener UMBRAL. Es automático, nadie lo cambia a mano.
       </p>
       <a href="#/cuentas">Ver las cuentas claras</a>
     </div>
@@ -531,7 +531,7 @@ function Retirar({ h, cuenta, alRetirar }: { h: Huella; cuenta: string; alRetira
   return (
     <div className="caja aviso-retirar">
       <p>
-        Vamos a borrar el contenido de tu huella de UMBRAL. <b>El comprobante en la red de Stellar no se puede borrar</b>: va a seguir diciendo que
+        Vamos a borrar el contenido de tu huella de UMBRAL. <b>El comprobante público no se puede borrar</b>: va a seguir diciendo que
         dejaste una huella ese día, pero sin el texto. Esto no se deshace.
       </p>
       <div className="fila">
@@ -540,7 +540,7 @@ function Retirar({ h, cuenta, alRetirar }: { h: Huella; cuenta: string; alRetira
           disabled={a.ocupado}
           onClick={() =>
             a.correr(async (avance) => {
-              avance("Firmá en tu billetera…");
+              avance("Confirmá en tu cuenta…");
               try {
                 await (await red()).retirar(cuenta, firmar, h.id);
               } catch (e) {
@@ -666,7 +666,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
           Firmar y pagar {precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
-        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá con tu billetera." />
+        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." />
       )}
       {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
         <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
@@ -689,7 +689,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
         if (!sesion.cuenta || !valido) return;
         const cuenta = sesion.cuenta;
         a.correr(async (avance) => {
-          avance("Firmá en tu billetera…");
+          avance("Confirmá en tu cuenta…");
           return (await red()).apoyar(cuenta, firmar, obra.id, n, sesion.moneda.id);
         });
       }}
@@ -708,7 +708,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
           </button>
         ) : (
           <button type="button" className="btn" onClick={() => sesion.entrar()}>
-            Entrar con billetera
+            Entrar
           </button>
         )}
       </div>
@@ -976,7 +976,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Subí lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo firmás con tu billetera y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
       </div>
       {sala && (
         <p className="invitacion">
@@ -984,7 +984,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             ? "Leyendo el registro de la sala…"
             : !inv.museo
               ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
-              : `Llegaste desde la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá con tu billetera para ver si la sala te paga la obra."}`}
+              : `Llegaste desde la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
           {inv?.museo && sesion.cuenta && !pagaLaSala && (
             <>
               {" "}Si estás en la sala, <a href={`#/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
@@ -1086,7 +1086,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                     {pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
                   </button>
                 ) : (
-                  <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá con tu billetera." />
+                  <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />
                 )}
                 {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && pista && <p className="sub">{pista}</p>}
               </div>
@@ -1135,7 +1135,7 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
   },
   {
     titulo: "Lo retirás cuando quieras",
-    texto: "Al retirar, el dinero va directo a tu billetera.",
+    texto: "Al retirar, el dinero va directo a tu cuenta.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <rect x="12" y="28" width="40" height="24" />
@@ -1181,19 +1181,19 @@ export function Cobrar({ sesion }: { sesion: Sesion }) {
       <div className="form-cabeza">
         <p className="rotulo">Mis cobros</p>
         <h1 className="titulo">Lo que juntaron tus obras</h1>
-        <p className="sub">Si expusiste una obra, acá ves lo que juntó, el 80% de cada huella y de cada aporte. Lo pasás a tu billetera cuando quieras.</p>
+        <p className="sub">Si expusiste una obra, acá ves lo que juntó, el 80% de cada huella y de cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
       </div>
       {!cuenta ? (
         <>
           {pasos}
           <div className="cobro-entrar">
-            <BotonEntrar sesion={sesion} texto="Entrá con tu billetera para ver tu saldo." />
+            <BotonEntrar sesion={sesion} texto="Entrá para ver tu saldo." />
           </div>
         </>
       ) : (
         <>
           <p className="cobro-destino">
-            Se retira a tu billetera <code>{corta(cuenta)}</code>. El dinero va directo ahí.
+            Se retira a tu cuenta <code>{corta(cuenta)}</code>. El dinero va directo ahí.
           </p>
           {sinSaldo ? (
             <p className="error">No pudimos leer tu saldo. Probá de nuevo en un rato.</p>
@@ -1213,14 +1213,14 @@ export function Cobrar({ sesion }: { sesion: Sesion }) {
                       disabled={s <= 0 || a.ocupado}
                       onClick={() =>
                         a.correr(async (avance) => {
-                          avance("Firmá en tu billetera…");
+                          avance("Confirmá en tu cuenta…");
                           const r = await (await red()).cobrar(cuenta, firmar, m.id);
                           setVuelta((v) => v + 1);
                           return r;
                         })
                       }
                     >
-                      Retirar a mi billetera<span className="solo-lector"> ({m.codigo})</span>
+                      Retirar a mi cuenta<span className="solo-lector"> ({m.codigo})</span>
                     </button>
                   </li>
                 );
@@ -1229,7 +1229,7 @@ export function Cobrar({ sesion }: { sesion: Sesion }) {
           )}
           {saldos && MONEDAS.every((m) => (saldos[m.id] ?? 0) <= 0) && <p className="sub">Todavía no hay nada para retirar. Aparece acá cuando alguien deje su huella o un aporte en una obra tuya.</p>}
           <div className="cobro-resultado">
-            <Estado a={a} listo="Listo, el dinero ya está en tu billetera." />
+            <Estado a={a} listo="Listo, el dinero ya está en tu cuenta." />
           </div>
           <p className="rotulo cobro-como">Cómo funciona</p>
           {pasos}

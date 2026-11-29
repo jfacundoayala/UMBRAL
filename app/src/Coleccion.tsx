@@ -147,13 +147,13 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
 /** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
 const DE_QUE_TRATO: Record<string, string> = {
-  escultura: "Recorrido al atardecer entre las esculturas a cielo abierto de Resistencia, con artistas que trabajan la chapa y el metal.",
+  cultura: "Una noche de puertas abiertas en el Instituto de Cultura, con artistas de toda la provincia y cartas a quienes todavía no llegaron.",
   bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y le dejó a cada escultor su huella y una donación.",
   camara: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
   fosil: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
   pintura: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
   vasija: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
-  grabado: "Una tarde de grabado en una galería de arte. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
+  historia: "La historia del Chaco en grabados, del quebracho a las postales. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
 };
 
 /** #/encuentros (y #/exposiciones): cada exposición con su moneda, cuánta gente fue al encuentro, sus obras y los NFT emitidos. */
@@ -203,7 +203,7 @@ export function Encuentros() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 className="titulo">Una noche en el museo que sigue en tu celular</h1>
         <p className="sub">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo o una galería. Una exposición presencial y corta, de una noche o pocos días. Si vas te
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de una noche o pocos días. Si vas te
           llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. El
           80% va al artista. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
         </p>

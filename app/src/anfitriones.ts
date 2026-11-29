@@ -1,12 +1,17 @@
-// Quién recibe cada encuentro de ejemplo, según su tema: el nombre va en el borde de la moneda y el tono en su acento.
-// Son propuestas pensadas para esos lugares. Ninguna lleva su logo.
+// Quién recibe cada UMBRAL ABIERTO de ejemplo, según su tema: el nombre va en el borde de la moneda y el tono en su acento.
+// Son propuestas pensadas para esos lugares. Ninguna lleva su logo. El material de cada moneda está en Moneda.tsx.
+// Colección inicial (identidad de Lucía, 28/11): los 7 museos de Resistencia y la Bienal.
 export const ANFITRION: Record<string, { anfitrion: string; tono: string }> = {
-  escultura: { anfitrion: "MUSEUM", tono: "#CE8B6B" },
-  camara: { anfitrion: "MUSEO DE MEDIOS", tono: "#70A1C2" },
-  fosil: { anfitrion: "CIENCIAS NATURALES", tono: "#8BA64C" },
-  pintura: { anfitrion: "MUBA", tono: "#CF8496" },
-  bienal: { anfitrion: "BIENAL", tono: "#55A8A2" },
-  vasija: { anfitrion: "HOMBRE CHAQUEÑO", tono: "#C98D52" },
-  grabado: { anfitrion: "GALERÍA", tono: "#9797C7" },
+  camara: { anfitrion: "MUSEO DE MEDIOS", tono: "#E2C48E" },
+  cultura: { anfitrion: "INSTITUTO DE CULTURA", tono: "#8A6E45" },
+  pintura: { anfitrion: "MUBA", tono: "#D9939B" },
+  historia: { anfitrion: "MUSEO ICHOALAY", tono: "#B9C48C" },
+  archivo: { anfitrion: "ARCHIVO HISTÓRICO", tono: "#E6D9B8" },
+  vasija: { anfitrion: "HOMBRE CHAQUEÑO", tono: "#F0B48E" },
+  fosil: { anfitrion: "CIENCIAS NATURALES", tono: "#C3D8A6" },
+  bienal: { anfitrion: "BIENAL", tono: "#3F5A4B" },
+  // Fuera de la colección inicial, por si queda alguna moneda vieja con estos temas.
+  escultura: { anfitrion: "MUSEUM", tono: "#E3B18E" },
+  grabado: { anfitrion: "GALERÍA", tono: "#C7C5D6" },
 };
 export const identidad = (tema = "") => ANFITRION[tema] ?? {};

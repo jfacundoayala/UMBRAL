@@ -27,7 +27,7 @@ export function Acompanaron({ obra, huellas }: { obra: Huella; huellas: Huella[]
     <section className="acompanaron" aria-label="Quienes acompañaron esta obra">
       <p className="rotulo">Acompañaron esta obra</p>
       <p className="acompanaron-nombres">{listaCorta(nombres, 24)}</p>
-      <p className="acompanaron-nota">Sus nombres quedan junto a la obra, como al pie de una escultura. Cada huella está registrada en Stellar.</p>
+      <p className="acompanaron-nota">Sus nombres quedan junto a la obra, como al pie de una escultura. Cada huella queda en un registro público.</p>
     </section>
   );
 }

@@ -79,14 +79,14 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
           La placa va al lado de la obra física: en la calle, en una plaza o en una sala. Quien la tiene enfrente escanea el código y deja su huella desde el celular.
         </p>
         <p className="sub">
-          Solo la cuenta que expuso la obra puede crear su placa, y la firma con su billetera (gratis, no es un pago). La firma sirve solo para esta obra: al escanearla, UMBRAL muestra si la firmó esa cuenta y el código de la obra, que tiene que coincidir con el de la placa. Igual, lo que se paga siempre va a la cuenta de la obra registrada en el contrato.
+          Solo la cuenta que expuso la obra puede crear su placa, y la confirma desde su cuenta (gratis, no es un pago). La firma sirve solo para esta obra: al escanearla, UMBRAL muestra si la firmó esa cuenta y el código de la obra, que tiene que coincidir con el de la placa. Igual, lo que se paga siempre va a la cuenta de la obra registrada en el contrato.
         </p>
         {!sesion.cuenta ? (
-          <button className="btn lleno" onClick={() => sesion.entrar()}>Entrar con la billetera de la obra</button>
+          <button className="btn lleno" onClick={() => sesion.entrar()}>Entrar con la cuenta de la obra</button>
         ) : esSuya ? (
-          <button className="btn lleno" disabled={ocupado} onClick={() => firmarPlaca(sesion.cuenta!)}>{ocupado ? "Firmá en tu billetera…" : "Firmar y crear la placa"}</button>
+          <button className="btn lleno" disabled={ocupado} onClick={() => firmarPlaca(sesion.cuenta!)}>{ocupado ? "Confirmá en tu cuenta…" : "Crear la placa"}</button>
         ) : (
-          <p className="error">Esta obra la expuso otra cuenta ({corta(obra.autor)}). Entrá con esa billetera para crear su placa.</p>
+          <p className="error">Esta obra la expuso otra cuenta ({corta(obra.autor)}). Entrá con esa cuenta para crear su placa.</p>
         )}
         {error && <p className="error" role="alert">{error}</p>}
       </section>
