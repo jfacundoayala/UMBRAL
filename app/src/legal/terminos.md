@@ -8,7 +8,7 @@ UMBRAL es un proyecto de Facundo Ayala y Lucía Paz.
 
 ## 2. Qué es UMBRAL
 
-Un museo vivo, en la sala y en el celular. Museos, la Bienal y galerías arman exposiciones y hacen encuentros presenciales y abiertos. Artistas exponen obras, el público les deja su huella con textos cortos y cualquiera puede darles un aporte en dinero. Quien va a un encuentro en persona puede recibir una moneda "Estuve ahí". Mirar es gratis y sin cuenta. Para participar hace falta una billetera de Stellar.
+UMBRAL ayuda a museos y galerías a sumar gente nueva y a apoyar a los artistas locales. Cada institución arma su UMBRAL ABIERTO, una exposición presencial y corta, de una noche o de pocos días, con obras de uno o de varios artistas. El público entra gratis. En la puerta muestra su código y se lleva la moneda "Estuve ahí" de ese lugar. Frente a cada obra puede dejar su huella, unas palabras sobre lo que sintió. Cada persona paga su huella y el 80% va al artista. Quien no puede ir también apoya a los artistas desde el celular. Mirar es gratis y sin cuenta. Para llevarse la moneda o dejar una huella hace falta una cuenta, que es gratis.
 
 ## 3. Quién puede usarlo
 
@@ -17,14 +17,15 @@ Solo mayores de 18 años.
 ## 4. Pagos y repartos
 
 - Exponer una obra, dejarle una huella y darle un aporte tiene su precio en USDC y se puede pagar con USDC o con XLM. Antes de firmar se muestra el precio y cómo se reparte.
-- El contrato reparte en el momento del pago: el 80% de cada huella y de cada aporte queda a nombre del artista que expuso la obra, y el 20% para UMBRAL. Durante una muestra, UMBRAL recibe el 30%, la sala la parte fijada en la muestra y el artista el resto, solo si el artista lo aceptó con su firma; el artista nunca recibe menos del 30%.
-- Quien continúa una obra paga por participar y no cobra.
+- Cada persona paga su propia huella. Entrar y llevarse la moneda "Estuve ahí" es gratis.
+- El pago se reparte en el mismo momento: el 80% de cada huella y de cada aporte queda a nombre del artista que expuso la obra, y el 20% para UMBRAL. Durante una muestra, UMBRAL recibe el 30%, la sala la parte fijada en la muestra y el artista el resto, solo si el artista lo aceptó con su firma. El artista nunca recibe menos del 30%.
+- Quien deja una huella paga por participar y no cobra.
 - Los pagos en la red no se pueden deshacer. UMBRAL no guarda el dinero de nadie: el artista retira su parte cuando quiere.
 
 ## 5. La moneda "Estuve ahí"
 
-- Es un NFT en la red de pruebas de Stellar. Prueba que una persona estuvo en un encuentro presencial.
-- La emite el museo de la sala, que registró a esa persona al llegar. Hay una por persona y por encuentro.
+- Es una constancia digital única y numerada, en la red de pruebas. Prueba que alguien fue en persona a un UMBRAL ABIERTO.
+- La emite el museo de la sala, que registró a esa persona al llegar. Hay una por persona y por cada UMBRAL ABIERTO.
 - Guarda la cuenta de quien la recibió, la sala, el museo que la emitió y el momento.
 - No se vende ni se transfiere. No es una inversión y no tiene valor de cambio.
 - Es pública. Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección #/coleccion/ seguida de la cuenta.
@@ -60,7 +61,7 @@ Quien publica conserva todos sus derechos. Solo nos autoriza a mostrar el conten
 ## 9. Responsabilidad
 
 - Cada persona es responsable de lo que publica.
-- UMBRAL es un prototipo y puede tener fallas. No respondemos por pérdidas de fondos de prueba ni por problemas de la red de Stellar o de las billeteras.
+- UMBRAL es un prototipo y puede tener fallas. No respondemos por pérdidas de fondos de prueba ni por problemas de la red de Stellar o de los servicios externos que se usan para entrar.
 
 ## 10. Cambios
 
