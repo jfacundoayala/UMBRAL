@@ -1,5 +1,5 @@
 // Una obra que se puede mover: se inclina siguiendo el cursor, se gira y se desliza al arrastrarla,
-// y vuelve sola a su lugar con un resorte, como las constelaciones. Con `zoom`, doble clic (o doble toque)
+// y vuelve sola a su lugar con un resorte, como un cuadro que se acomoda en la pared. Con `zoom`, doble clic (o doble toque)
 // acerca la imagen en ese punto; acercada, se arrastra para recorrerla y la rueda cambia el aumento.
 // Con `vuelta`, gira entera como un objeto: arrastrada da la vuelta completa y muestra su canto y su dorso;
 // al soltarla queda de frente o de dorso, la cara más cercana. `forma` dibuja el canto: un cuadro o una moneda.

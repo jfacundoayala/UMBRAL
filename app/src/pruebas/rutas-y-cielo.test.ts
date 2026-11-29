@@ -8,6 +8,8 @@ describe("rutas", () => {
   it("lleva cada pantalla a su lugar", () => {
     expect(rutaDe("#/")).toEqual({ pantalla: "portada" });
     expect(rutaDe("#/cielo")).toEqual({ pantalla: "cielo" });
+    expect(rutaDe("#/obras")).toEqual({ pantalla: "cielo" });
+  expect(rutaDe("#/que-es")).toEqual({ pantalla: "que-es" });
     expect(rutaDe("#/cuentas")).toEqual({ pantalla: "cuentas" });
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}`)).toMatchObject({ pantalla: "obra", id: OBRA_CON_SELLO, placa: undefined });
   });
@@ -34,7 +36,7 @@ describe("rutas", () => {
   });
 });
 
-describe("qué obras se ven en El cielo", () => {
+describe("qué obras se ven en la colección", () => {
   it("se ven las del contrato final, desde el 28/11 a las 11:30 UTC", () => {
     expect(enElCielo({ id: OBRA_CON_SELLO, recibido: "2026-11-28T11:34:36Z" })).toBe(true);
     expect(enElCielo({ id: "a".repeat(64), recibido: "2026-11-29T00:00:00Z" })).toBe(true);

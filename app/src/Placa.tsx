@@ -64,7 +64,7 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
     return (
       <section className="hoja">
         <p>Esa obra no está publicada.</p>
-        <button className="btn" onClick={() => ir("/cielo")}>Volver al cielo</button>
+        <button className="btn" onClick={() => ir("/obras")}>Volver a las obras</button>
       </section>
     );
   }

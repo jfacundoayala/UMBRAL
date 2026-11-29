@@ -29,12 +29,13 @@ export type Ruta =
   | { pantalla: "abrir"; sala?: string }
   | { pantalla: "cobrar" }
   | { pantalla: "cuentas" }
+  | { pantalla: "que-es" }
   | { pantalla: "terminos" }
   | { pantalla: "privacidad" }
   | { pantalla: "opinion"; desde: "huella" | "pie" }
   | { pantalla: "codigo"; sala?: string }
   | { pantalla: "puerta"; sala: string }
-  | { pantalla: "coleccion" }
+  | { pantalla: "coleccion"; cuenta?: string }
   | { pantalla: "encuentros" }
   | { pantalla: "sello"; id: number };
 
@@ -52,7 +53,7 @@ function leerRuta(): Ruta {
 export function rutaDe(hash: string): Ruta {
   const [camino, consulta = ""] = hash.replace(/^#\/?/, "").split("?");
   const partes = camino.split("/");
-  if (partes[0] === "cielo") return { pantalla: "cielo" };
+  if (partes[0] === "obras" || partes[0] === "cielo") return { pantalla: "cielo" };
   if (partes[0] === "obra" && partes[1]) {
     // #/obra/<id>?dejar: llega directo al formulario para dejar una huella.
     const dejar = new URLSearchParams(consulta).has("dejar") ? true : undefined;
@@ -66,12 +67,13 @@ export function rutaDe(hash: string): Ruta {
   }
   if (partes[0] === "cobrar") return { pantalla: "cobrar" };
   if (partes[0] === "cuentas") return { pantalla: "cuentas" };
+  if (partes[0] === "que-es") return { pantalla: "que-es" };
   if (partes[0] === "codigo") {
     const sala = new URLSearchParams(consulta).get("sala")?.toLowerCase();
     return { pantalla: "codigo", sala: sala && /^[0-9a-f]{64}$/.test(sala) ? sala : undefined };
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
-  if (partes[0] === "coleccion") return { pantalla: "coleccion" };
+  if (partes[0] === "coleccion") return { pantalla: "coleccion", cuenta: /^G[A-Z2-7]{55}$/.test(partes[1] ?? "") ? partes[1] : undefined };
   if (partes[0] === "encuentros" || partes[0] === "exposiciones") return { pantalla: "encuentros" };
   if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
   if (partes[0] === "terminos") return { pantalla: "terminos" };

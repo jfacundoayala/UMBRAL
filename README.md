@@ -16,6 +16,7 @@
 | Contrato | [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM) en la red de pruebas de Stellar |
 | Código verificado | El wasm en la red es idéntico al del repo. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
 | NFT "Estuve ahí" | [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), segundo contrato, con [el primer NFT emitido](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Una moneda, sin billetera | [El NFT Nº 1](https://umbralmuseo.vercel.app/#/sello/1), del encuentro de ejemplo del MUSEUM. Desde ahí, "Ver su colección" abre [las monedas de esa cuenta](https://umbralmuseo.vercel.app/#/coleccion/GA3QGQSDTCTZCZHVV3KHSHX2KLLOPSGDJHGV4MWVXQQKP7X35EFG44QC) y las obras que acompañó |
 | Transacciones | Cada pago y cada reparto con su comprobante en [docs/txs.md](docs/txs.md) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
 | Modelo de negocio | Precios, repartos, diferencias y hoja de ruta en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
@@ -32,7 +33,7 @@ El cliente que paga es la institución. El público entra gratis. Empezamos en R
 | **Escultores y artistas** | Financiamiento. Cobran el 80% de cada huella, mientras la obra sigue en la calle o en la sala |
 | **Público** | Ser parte. Su nombre queda junto a la obra, como al pie de una escultura, y en cada encuentro presencial se lleva un NFT único a su nombre, una moneda con el diseño del lugar que no se transfiere y arma su colección |
 
-Está pensado para ellos. Hoy no trabajamos con ninguno. Los museos provinciales de la ciudad, según el [Instituto de Cultura del Chaco](https://cultura.chaco.gob.ar/noticia-museos-provinciales-2024-06-14-10-26).
+Está pensado para ellos. Ninguno usa UMBRAL todavía. Los museos provinciales de la ciudad, según el [Instituto de Cultura del Chaco](https://cultura.chaco.gob.ar/noticia-museos-provinciales-2024-06-14-10-26).
 
 | Museo | Dirección |
 |---|---|
@@ -54,12 +55,18 @@ Está pensado para ellos. Hoy no trabajamos con ninguno. Los museos provinciales
 
 Cada exposición se ve en la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones), con su moneda, cuánta gente fue y sus obras. Fuera de los encuentros, la web es la vidriera: cualquiera mira gratis y quien no puede ir apoya desde el celular, dejando su huella por 1 USDC. Una escultura en la calle también la recibe con una placa con QR, firmada por quien expuso la obra.
 
-**Probalo en 1 minuto**
+**Mirá una moneda, sin billetera**
+
+1. Entrá a [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) y elegí una.
+2. En "Quiénes fueron y su moneda", tocá un número. Se abre ese NFT, con su encuentro, la sala que lo emitió y la fecha.
+3. Tocá "Ver su colección" y aparecen las monedas de esa persona y las obras que acompañó.
+
+**Probalo en 1 minuto, con billetera**
 
 1. Entrá a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) y abrí una obra.
 2. Escribí tu huella y tocá "Entrar con billetera".
 3. Elegí la billetera de Stellar que uses. Si no tenés ninguna, elegí Albedo, que funciona en el navegador sin instalar nada. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
-4. Firmá. Tu huella aparece en la constelación de la obra, con su comprobante.
+4. Firmá. Tu huella aparece en el hilo de huellas de la obra, con su comprobante.
 
 ## Por qué blockchain
 
@@ -78,7 +85,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 | USDC y XLM | Los pagos |
 | Stellar Wallets Kit | Cada persona elige su billetera |
 | Firma de mensajes (SEP-53) | Entrar sin contraseña y firmar gratis la placa con QR |
-| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por encuentro presencial, con el diseño del lugar (escultura, cámara, fósil, pintura). UMBRAL habilita cada encuentro, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 4 encuentros de ejemplo con 15 monedas en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por encuentro presencial, con el diseño y el nombre de cada anfitrión (escultura, cámara, fósil, pintura, talla, vasija, grabado). Cada anfitrión tiene su forma, su borde y su color, y cada NFT lleva su número y un guilloché propio que sale de ese número, así no hay dos iguales. UMBRAL habilita cada encuentro, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 encuentros de ejemplo, con 22 obras y 29 monedas, en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
 
 ## Real y simulado
 
@@ -88,11 +95,14 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 | Cada pago y cada cobro, con su comprobante en Stellar Expert | Los museos y salas de la demo. Ningún museo usa UMBRAL todavía |
 | Base de datos, reglas de acceso y funciones del servidor | |
 | Las obras de la Colección 001, curada por Lucía | |
+| La web entera: portada, Obras, Exposiciones, la ficha de cada obra, exponer, dejar huella, apoyar y cobrar | |
+| Mi colección y la colección pública de cada cuenta, en `#/coleccion/` seguida de la cuenta | |
+| La pantalla del encuentro, donde la sala escanea el QR de quien llegó, registra su llegada y le da la moneda | Los 7 encuentros y sus 29 monedas son de ejemplo |
 
 ## Calidad
 
 - **Contratos.** 100 pruebas del contrato principal (repartos, piso del artista, muestras, firmas, montos absurdos) y 10 del de los NFT, contra el contrato principal real (solo encuentros habilitados, solo emite el museo, solo a quien la sala registró, uno por persona y encuentro, no se transfiere).
-- **App.** 138 pruebas y 17 recorridos en el navegador, en celular y escritorio.
+- **App.** 138 pruebas y 19 recorridos en el navegador, en celular y escritorio.
 - **Base de datos.** 30 pruebas de acceso. El navegador no publica sin pago ni cambia ni borra nada.
 - **Web publicada.** Revisada con Lighthouse y axe-core ([auditoría web](docs/auditorias/2026-11-28-web.md)).
 

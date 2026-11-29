@@ -7,7 +7,6 @@ import { XLM_ID } from "./config";
 import "./App.css";
 import "./Celular.css";
 import { Isotipo } from "./Isotipo";
-import { Estela } from "./Estela";
 
 const CLAVE_MONEDA = "umbral-moneda";
 
@@ -20,6 +19,7 @@ const Abrir = pantalla("Abrir");
 const Cobrar = pantalla("Cobrar");
 const Placa = lazy(() => import("./Placa").then((m) => ({ default: m.Placa })));
 const Cuentas = lazy(() => import("./Cuentas").then((m) => ({ default: m.Cuentas })));
+const QueEs = lazy(() => import("./QueEs").then((m) => ({ default: m.QueEs })));
 const Legal = lazy(() => import("./Legal").then((m) => ({ default: m.Legal })));
 const Opinion = lazy(() => import("./Opinion").then((m) => ({ default: m.Opinion })));
 const MiCodigo = lazy(() => import("./Encuentro").then((m) => ({ default: m.MiCodigo })));
@@ -124,7 +124,6 @@ export default function App() {
 
   return (
     <>
-      <Estela />
       <aside className="aviso" aria-label="Aviso">Versión de prueba. Los pagos se hacen con saldo de prueba y no se cobra nada real.</aside>
       <header>
         <a className="marca" href="#/" aria-label="UMBRAL, inicio">
@@ -132,10 +131,10 @@ export default function App() {
           <span>UMBRAL</span>
         </a>
         <nav>
-          <a href="#/cielo" aria-current={activa("cielo")}>El cielo</a>
+          <a href="#/obras" aria-current={activa("cielo")}>Obras</a>
           <a href="#/exposiciones" aria-current={activa("encuentros")}>Exposiciones</a>
           <a href="#/abrir" aria-current={activa("abrir")}>Subí lo tuyo</a>
-          <a href="#/coleccion" aria-current={activa("coleccion")}>Mi colección</a>
+          <a href="#/coleccion" aria-current={ruta.pantalla === "coleccion" && !ruta.cuenta ? "page" : undefined}>Mi colección</a>
           <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>
         </nav>
         <span className="hueco" />
@@ -160,17 +159,19 @@ export default function App() {
         {ruta.pantalla === "abrir" && <Abrir key={ruta.sala ?? ""} sesion={sesion} sala={ruta.sala} />}
         {ruta.pantalla === "cobrar" && <Cobrar sesion={sesion} />}
         {ruta.pantalla === "cuentas" && <Cuentas />}
+        {ruta.pantalla === "que-es" && <QueEs />}
         {(ruta.pantalla === "terminos" || ruta.pantalla === "privacidad") && <Legal cual={ruta.pantalla} />}
         {ruta.pantalla === "opinion" && <Opinion key={ruta.desde} desde={ruta.desde} />}
         {ruta.pantalla === "codigo" && <MiCodigo sesion={sesion} sala={ruta.sala} />}
         {ruta.pantalla === "puerta" && <Puerta key={ruta.sala} sesion={sesion} sala={ruta.sala} />}
-        {ruta.pantalla === "coleccion" && <Coleccion sesion={sesion} />}
+        {ruta.pantalla === "coleccion" && <Coleccion key={ruta.cuenta ?? ""} sesion={sesion} cuenta={ruta.cuenta} />}
         {ruta.pantalla === "encuentros" && <Encuentros />}
         {ruta.pantalla === "sello" && <SelloPagina key={ruta.id} id={ruta.id} />}
         </Suspense>
       </main>
       <footer className="pie">
         <span>UMBRAL · red de pruebas de Stellar</span>
+        <a href="#/que-es">Qué es UMBRAL</a>
         <a href="#/cuentas">Cuentas claras</a>
         <a href="#/terminos">Términos</a>
         <a href="#/privacidad">Privacidad</a>

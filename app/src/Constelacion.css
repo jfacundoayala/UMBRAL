@@ -1,4 +1,4 @@
-/* Constelación en 3D. Lo básico (.punto, .nucleo, .linea, .sello-aro) sigue en App.css; acá va lo propio del giro. */
+/* El hilo de huellas de cada obra (antes, constelación). Lo básico (.punto, .nucleo, .linea, .sello-aro) sigue en App.css; acá va lo propio del giro. */
 
 /* Solo el dibujo toma el arrastre: afuera la página se desplaza como siempre. */
 .mapa.mapa-3d { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; overflow: hidden; -webkit-tap-highlight-color: transparent; }
@@ -47,3 +47,7 @@
 
 /* Celular: los nombres en tinta plena (contraste AA sobre marfil); la distancia aclara solo el círculo. */
 .mapa-3d.angosta .punto > :not(text) { opacity: var(--velo, 1); }
+
+/* Sin lo espacial (28/11): ni órbitas, ni esfera, ni brillo. Quedan la obra, sus huellas y el hilo que las une. */
+.mapa-3d .fondo, .mapa-3d .brillo { display: none; }
+.mapa-3d .linea { stroke: var(--tenue); stroke-width: 1.2; }

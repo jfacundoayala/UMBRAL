@@ -42,23 +42,22 @@
   .portada-c .muro .rec-foto { aspect-ratio: 1; }
   .portada-c .muro .rec-resp { display: none; }
   .portada-c .muro .rec-tuyo { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; }
-  .portada-c .muro .rec-tuyo .rec-de { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; font-size: 13px; }
+  .portada-c .muro .rec-tuyo .rec-de { font-size: 13px; line-height: 1.35; }
   .pmas .pmas-obras .tarjeta img,
   .pmas .pmas-obras .sin-foto { aspect-ratio: 4 / 5; }
 
-  /* Cómo funciona: cada paso con su título y una línea corta. */
+  /* Cómo funciona: cada paso con su título y su texto entero (cortarlo dejaba frases a medias). */
   .como .como-pasos { gap: 14px; }
-  .como .como-pasos p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 2px 0 0; }
+  .como .como-pasos p { margin: 2px 0 0; }
   .como .hilo .rec-resp ~ .rec-resp { display: none; }
 
   /* La regla: la frase grande y los tres puntos, sin bajadas. */
   .regla .regla-lista span:not(.regla-tilde) { display: none; }
 
-  /* Para quién es: foto más alta y texto corto. */
+  /* Para quién es: foto más alta y el texto entero. */
   .para-quien .para-foto { aspect-ratio: 1; }
-  .para-quien .para-texto p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
-  /* Ficha de una obra: la foto arriba, grande, antes de la constelación. Toca y lleva a la obra ampliada como antes. */
+  /* Ficha de una obra: la foto arriba, grande, antes del hilo de huellas. Toca y lleva a la obra ampliada como antes. */
   .ficha-obra .obra-cabeza { flex-direction: column; align-items: stretch; gap: 12px; }
   .ficha-obra .obra-mini { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; }
   .ficha-obra .obra-mini img { width: 100%; height: 100%; object-fit: cover; }

@@ -3,7 +3,7 @@
 // ondas que salen del centro y un latido al tocarlo. Se puede arrastrar y girar; el brillo sigue el giro.
 import { useId, useState } from "react";
 import { Movible } from "./Movible";
-// Los contornos y la estrella salen del isotipo (Isotipo.tsx), así el sello sigue siempre al logo.
+// Los contornos y el centro salen del isotipo (Isotipo.tsx), así el sello sigue siempre al logo.
 import { CONTORNOS as TRAZOS, ESTRELLA } from "./Isotipo";
 
 
@@ -15,9 +15,9 @@ const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   return `M${(c * 141).toFixed(1)} ${(s * 141).toFixed(1)} L${(c * 151).toFixed(1)} ${(s * 151).toFixed(1)}`;
 }).join(" ");
 
-/** Reverso: la obra al centro y sus huellas alrededor, unidas. */
-const REVERSO_PUNTOS: [number, number, number][] = [[0, 0, 9], [-44, -26, 6], [38, -38, 5], [50, 18, 6], [-30, 34, 5], [-70, 6, 4]];
-const REVERSO_LINEAS = "M0 0 L-44 -26 L-70 6 M0 0 L38 -38 M0 0 L50 18 M0 0 L-30 34";
+/** Reverso: un cuadro colgado con su cartela debajo, como en la pared de una sala. */
+const REVERSO_MARCO = "M-46 -58 H46 V30 H-46 Z M-36 -48 H36 V20 H-36 Z";
+const REVERSO_CARTELA = "M-30 44 H30 M-30 56 H14";
 
 /** `chico`: sin textos, para el costado de la ficha. */
 export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; className?: string }) {
@@ -38,12 +38,11 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
           <circle r="140" fill={u("cara")} />
           <circle r="140" fill="#000" filter={u("grano")} />
           <circle r="129" fill="none" stroke="#5C7C77" strokeWidth="4" filter={u("relieve")} />
-          {/* Reverso: una constelación chica, la que arma cada obra con sus huellas. */}
-          <g filter={u("relieve")} transform={chico ? "scale(1.3)" : "translate(0 -34)"}>
-            <path d={REVERSO_LINEAS} fill="none" stroke="#5C7C77" strokeWidth={chico ? 4 : 2.4} strokeLinecap="round" />
-            {REVERSO_PUNTOS.map(([x, y, r], i) => (
-              <circle key={i} cx={x} cy={y} r={chico ? r * 1.6 : r} fill={i === 0 ? "#243A37" : "#638480"} />
-            ))}
+          {/* Reverso: el cuadro y su cartela. */}
+          <g filter={u("relieve")} transform={chico ? "scale(1.3)" : "translate(0 -34) scale(.7)"}>
+            <path d={REVERSO_MARCO} fill="#243A37" fillRule="evenodd" />
+            <path d="M-28 10 C-14 -22 4 -2 12 -18 S28 -26 30 -14" fill="none" stroke="#638480" strokeWidth={chico ? 4 : 3} strokeLinecap="round" />
+            <path d={REVERSO_CARTELA} fill="none" stroke="#5C7C77" strokeWidth={chico ? 4 : 3} strokeLinecap="round" />
           </g>
           {!chico && (
             <g filter={u("relieve")}>
