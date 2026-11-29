@@ -7,6 +7,7 @@ La presentación del proyecto está en el [README principal](../README.md). Acá
 | Documento | Qué tiene |
 |---|---|
 | [spec.md](spec.md) | Qué es UMBRAL, qué se decidió y qué funciona hoy. Si otro documento dice otra cosa, vale este. |
+| [evolucion-de-la-idea.md](evolucion-de-la-idea.md) | Cómo cambió la idea del 27 al 28/11, por etapas, con fecha y hora, qué cambió, por qué y qué se mantuvo. |
 | [arquitectura.md](arquitectura.md) | Las piezas (contrato, app, base y servidor), cómo se hablan y qué pasa cuando alguien deja una huella. |
 | [contrato.md](contrato.md) | El contrato en Soroban: funciones, reparto, muestras de una sala y reglas que ni el administrador puede saltear. |
 

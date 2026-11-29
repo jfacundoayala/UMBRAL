@@ -20,6 +20,8 @@ Este registro explica el camino de diseño: qué alternativas consideramos, qué
 
 El orden es cronológico por etapas y dependencias de diseño; no pretende fechar cada render individual. El [archivo de evidencias visuales](evidencias/) reúne los bocetos del proceso, numerados para identificarlos. No incluye referencias de terceros sin permiso. El manual final de identidad es la fuente de implementación visual; la bitácora conserva también lo que dejó de estar vigente. La [especificación del proyecto](../spec.md) sigue siendo la referencia técnica.
 
+Cómo cambió la idea del producto, por etapas y con fecha y hora, está en la [evolución de la idea](../evolucion-de-la-idea.md).
+
 ## 1. Punto de partida: de una idea cultural a un producto
 
 El proyecto nace de dos ideas: recibir algo significativo de un desconocido y preservar lo cotidiano antes de que desaparezca. La exposición original se llamaba **Lo que no queremos perder** y preguntaba qué aspecto de nuestra vida actual querríamos que siguiera existiendo dentro de cien años. El horizonte 2026–2126 es una pregunta curatorial, no una garantía tecnológica. Una memoria, una fotografía, una voz, una receta, una reflexión o una creación podían convertirse en el origen de otras expresiones.
