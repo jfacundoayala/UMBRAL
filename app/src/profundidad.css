@@ -1,0 +1,23 @@
+/* Profundidad: las tarjetas se apoyan sobre la página con sombras en capas y se levantan al pasar,
+   y las fotos de las obras se inclinan como un cuadro que se mira de costado. */
+.encuentro-ficha, .figurita a, .qe-funciones li, .qe-cifras li {
+  box-shadow: 0 1px 2px rgba(36, 39, 25, .06), 0 10px 24px -10px rgba(36, 39, 25, .22), 0 34px 60px -34px rgba(36, 39, 25, .3);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
+}
+.encuentro-ficha:hover, .figurita a:hover, .figurita a:focus-visible, .qe-funciones li:hover, .qe-cifras li:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 2px 4px rgba(36, 39, 25, .08), 0 18px 34px -12px rgba(36, 39, 25, .3), 0 50px 80px -40px rgba(36, 39, 25, .38);
+}
+.encuentro-galeria { perspective: 700px; }
+.encuentro-galeria a img, .encuentro-sinfoto {
+  transform-origin: 50% 60%;
+  box-shadow: 0 6px 14px -6px rgba(36, 39, 25, .35);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s;
+}
+.encuentro-galeria li:nth-child(3n + 1) a img { transform: rotateY(7deg); }
+.encuentro-galeria li:nth-child(3n) a img { transform: rotateY(-7deg); }
+.encuentro-galeria a:hover img { transform: translateZ(40px) rotateY(0) rotateX(3deg); box-shadow: 0 22px 34px -14px rgba(36, 39, 25, .5); outline: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .encuentro-ficha, .figurita a, .qe-funciones li, .qe-cifras li, .encuentro-galeria a img { transition: none; }
+  .encuentro-ficha:hover, .figurita a:hover, .qe-funciones li:hover, .qe-cifras li:hover { transform: none; }
+}
