@@ -112,7 +112,8 @@ h3, h2.h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 
 .tarjeta .huellas { font-size: 14.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--petroleo); }
 
 /* ---------- Ficha de obra ---------- */
-.ficha-obra { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); min-height: calc(100vh - 110px); }
+/* La obra (derecha) es lo principal: ocupa más que las huellas (izquierda). */
+.ficha-obra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1.35fr); min-height: calc(100vh - 110px); }
 .cielo-obra { padding: var(--margen); border-right: 1px solid var(--mineral); overflow: hidden; }
 .mapa { width: 100%; height: min(66vh, 620px); display: block; overflow: visible; }
 .linea { stroke: var(--niebla); stroke-width: 1.2; }
