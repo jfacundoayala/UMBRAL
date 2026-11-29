@@ -162,7 +162,7 @@ Todo lo que cuenta la demo pasa de verdad en la red de pruebas de Stellar. Cualq
 
 **En la demo.** Después de dar la moneda en la puerta y después de dejar una huella, la web muestra "Ver el comprobante ↗". Ese link abre la transacción en Stellar Expert.
 
-Todos los comprobantes, uno por uno, están en [docs/txs.md](docs/txs.md).
+La guía completa, link por link, está en [docs/stellar-expert.md](docs/stellar-expert.md). Todos los comprobantes, uno por uno, están en [docs/txs.md](docs/txs.md).
 
 ## Por qué blockchain
 
