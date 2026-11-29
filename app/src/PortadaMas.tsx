@@ -1,11 +1,10 @@
-// Lo que sigue a la portada: cómo funciona, obras del cielo con números en vivo, para quién es y los encuentros.
+// Lo que sigue a la portada: cómo funciona, las obras con números en vivo, para quién es y la pared de la sala.
 // Solo lee la base con fetch: no baja billetera ni stellar-sdk.
 import { useEffect, useState } from "react";
 import { obras, urlFoto, urlTarjeta, type Huella } from "./base";
 import { ir } from "./comun";
-import { CieloVivo } from "./CieloVivo";
 import { citables, OBRA_DE_EJEMPLO, OBRAS_DE_PORTADA, type EnVivo } from "./portadaObras";
-import { CierreCielo } from "./ParaVivos";
+import { Pared } from "./Pared";
 import { PARA, ParaQuien } from "./ParaQuien";
 import type { PreciosVivos } from "./preciosVivos";
 
@@ -46,7 +45,7 @@ function Ejemplo({ vivo }: { vivo: EnVivo | undefined }) {
   );
 }
 
-function useCielo() {
+function useObras() {
   const [lista, setLista] = useState<Huella[] | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -89,7 +88,7 @@ function Regla({ precios }: { precios: PreciosVivos }) {
 }
 
 export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | null; precios: PreciosVivos }) {
-  const lista = useCielo();
+  const lista = useObras();
   // Las de la tira de arriba no se repiten acá.
   const enLaTira = new Set([...OBRAS_DE_PORTADA.flatMap((o) => [o.id, o.titulo]), ...PARA.flatMap((p) => [p.obra, p.rotulo])].filter(Boolean));
   const destacadas = (lista ?? []).filter((o) => o.foto_ruta && !enLaTira.has(o.id) && !enLaTira.has(o.titulo ?? "")).slice(0, 6);
@@ -119,11 +118,11 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
 
       <Regla precios={precios} />
 
-      <section className="pmas-bloque" aria-labelledby="pmas-cielo">
+      <section className="pmas-bloque" aria-labelledby="pmas-obras">
         <div className="pmas-cabeza">
           <div>
-            <p className="rotulo">En el cielo ahora</p>
-            <h2 id="pmas-cielo">Lo último que llegó <span className="gesto">al museo</span></h2>
+            <p className="rotulo">Las obras, ahora</p>
+            <h2 id="pmas-obras">Lo último que llegó <span className="gesto">al museo</span></h2>
           </div>
           {lista && nObras > 0 && (
             <dl className="pmas-numeros" aria-live="polite">
@@ -139,7 +138,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
           )}
         </div>
         {lista === null ? (
-          <p className="sub">Mirando el cielo…</p>
+          <p className="sub">Buscando las obras…</p>
         ) : (
           <ul className="obras pmas-obras">
             {destacadas.map((o) => (
@@ -165,7 +164,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
           </ul>
         )}
         <p>
-          <button className="btn" onClick={() => ir("/cielo")}>Ver todo el cielo</button>
+          <button className="btn" onClick={() => ir("/obras")}>Ver más obras</button>
         </p>
       </section>
 
@@ -176,15 +175,7 @@ export function PortadaMas({ vivas, precios }: { vivas: Map<string, EnVivo> | nu
         <ParaQuien />
       </section>
 
-      <section className="pmas-cierre" aria-label="El cielo en vivo">
-        {lista && lista.length ? <CieloVivo obras={lista} /> : <CierreCielo />}
-        <p className="cv-datos">
-          {nObras > 0 ? `${nObras} obras y ${nHuellas} huellas, ahora mismo. ` : ""}Tocá una estrella y entrá a verla.
-        </p>
-        <button className="cv-boton" onClick={() => ir("/cielo")}>
-          Entrar al cielo <span aria-hidden="true">→</span>
-        </button>
-      </section>
+      <Pared obras={(lista ?? []).filter((o) => !destacadas.includes(o))} nObras={nObras} nHuellas={nHuellas} />
     </div>
   );
 }

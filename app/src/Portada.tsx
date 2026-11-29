@@ -29,7 +29,7 @@ function Tarjeta({ o, vivo, primera }: { o: ObraDePortada; vivo: EnVivo | undefi
   const foto = o.imagen ?? (vivo?.obra.foto_ruta ? urlTarjeta(vivo.obra.id, vivo.obra.foto_ruta) : undefined);
   return (
     <li>
-      <a className="rec" href={id ? `#/obra/${id}` : "#/cielo"}>
+      <a className="rec" href={id ? `#/obra/${id}` : "#/obras"}>
         <span className="rec-foto">
           {foto && (
             <img
@@ -62,7 +62,7 @@ function Tarjeta({ o, vivo, primera }: { o: ObraDePortada; vivo: EnVivo | undefi
 }
 
 /** Las tarjetas de la tira. Mientras la base no contesta, las elegidas. Después, las elegidas que están
- *  publicadas y, si falta alguna, las obras de El cielo que ocupan su lugar. */
+ *  publicadas y, si falta alguna, las obras de la colección que ocupan su lugar. */
 function tarjetasDe(vivas: Map<string, EnVivo> | null): ObraDePortada[] {
   if (!vivas) return OBRAS_DE_PORTADA;
   const elegidas = OBRAS_DE_PORTADA.filter((o) => vivas.has(o.titulo));
@@ -87,7 +87,7 @@ export default function Portada() {
           tu nombre queda junto a la obra. Si sos artista, el {precios.parte.toLocaleString("es-AR")}% de cada huella que recibe tu obra es tuyo.
         </p>
         <div className="portada-elegir">
-          <button className="elegir elegir-mirar" onClick={() => ir("/cielo")}>
+          <button className="elegir elegir-mirar" onClick={() => ir("/obras")}>
             <span className="elegir-titulo">Vengo a mirar <span aria-hidden="true">→</span></span>
             <span className="elegir-sub">Gratis, sin crear una cuenta.</span>
           </button>
@@ -116,8 +116,8 @@ export default function Portada() {
           ))}
         </ul>
         <p className="libre">
-          <a href="#/exposiciones">Ver las exposiciones y sus monedas</a> o <a href={`#/obra/${OBRA_CON_SELLO}`}>una obra con el sello Estuve ahí</a>.
-          ¿Tenés un museo o una galería? Sos el anfitrión, armás la exposición y el encuentro.
+          <a className="enlace-tocable" href="#/exposiciones">Ver las exposiciones y sus monedas</a> o <a className="enlace-tocable" href={`#/obra/${OBRA_CON_SELLO}`}>una obra con el sello Estuve ahí</a>.
+          ¿Tenés un museo o una galería? Sos el anfitrión, armás la exposición y el encuentro. <a className="enlace-tocable" href="#/que-es">Mirá lo que le ofrecemos a la Bienal y a los museos</a>.
         </p>
       </section>
       <PortadaMas vivas={vivas} precios={precios} />

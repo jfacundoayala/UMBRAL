@@ -55,7 +55,7 @@ export function Cuentas() {
         </ul>
       )}
       {numeros && (
-        <p>Hoy hay <b>{numeros.obras}</b> obras en El cielo y <b>{numeros.huellas}</b> huellas publicadas.</p>
+        <p>Hoy hay <b>{numeros.obras}</b> obras en la colección y <b>{numeros.huellas}</b> huellas publicadas.</p>
       )}
       <p className="cuentas-enlaces">
         <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el contrato ({corta(CONTRATO_ID)}) ↗</a>

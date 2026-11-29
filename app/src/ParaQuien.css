@@ -1,5 +1,5 @@
 /* Para quién es: tres tarjetas iguales sobre el fondo grafito de la página, foto grande arriba y texto abajo.
-   Sin marca de agua ni constelación de adorno: las fotos y los textos son los protagonistas. */
+   Sin marca de agua ni adornos: las fotos y los textos son los protagonistas. */
 .para-quien { position: relative; isolation: isolate; }
 .para-fotos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
 .para-fotos li { display: flex; flex-direction: column; background: var(--superficie); border: 1px solid var(--mineral); }

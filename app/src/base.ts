@@ -94,6 +94,13 @@ export async function obrasDeSala(sala: string): Promise<Huella[]> {
   return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
 }
 
+/** Las huellas con texto que la gente le dejó a estas obras, de la más nueva a la más vieja. */
+export async function comentariosDe(obras: string[], limite = 4): Promise<Huella[]> {
+  const ids = obras.filter((id) => /^[0-9a-f]{64}$/.test(id));
+  if (!ids.length) return [];
+  return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&padre=in.(${ids.join(",")})&texto=not.is.null&order=recibido.desc&limit=${limite}`);
+}
+
 /** Una obra y todas las huellas que nacieron de ella (la cadena entera, por `raiz`). */
 export async function constelacion(idObra: string): Promise<{ obra: Huella | null; huellas: Huella[] }> {
   if (!/^[0-9a-f]{64}$/.test(idObra)) return { obra: null, huellas: [] };

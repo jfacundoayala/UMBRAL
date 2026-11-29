@@ -30,7 +30,7 @@ export const PARA = [
     quien: "Artistas y público",
     texto: "El artista cobra el 80% de cada huella, directo a su billetera. Quien no puede ir apoya desde el celular, deja su huella y su nombre queda junto a la obra.",
     accion: "Ver las obras",
-    destino: "/cielo",
+    destino: "/obras",
     // Las fotos no son obras de la colección: no hay obra que sacar de "destacadas".
     obra: "",
     rotulo: "Salir a sacar fotos",

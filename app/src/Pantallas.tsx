@@ -1,4 +1,4 @@
-// Las pantallas, en el orden de la demo: portada → cielo → ficha (continuar, apoyar) → abrir → cobrar.
+// Las pantallas, en el orden de la demo: portada → obras → ficha (continuar, apoyar) → abrir → cobrar.
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { audioValido, fotoValida } from "./archivos";
 import { borrarRetirada, cambiarFavorito, favoritosDe, urlAudio, urlFoto, urlTarjeta, type Huella, type Orden, enElCielo } from "./base";
@@ -187,14 +187,14 @@ export function Cielo() {
 
   return (
     <section className="hoja">
-      <p className="rotulo">El cielo</p>
+      <p className="rotulo">La colección</p>
       <h1 className="titulo">Obras expuestas</h1>
       <p className="sub">Tocá una obra para verla y dejarle tu huella. Primero aparecen las que llegaron hace poco.</p>
       <p>
         <button className="btn" onClick={() => ir("/abrir")}>Subí lo tuyo</button>
       </p>
       {error && <p className="error">{error}</p>}
-      {!lista && !error && <p>Mirando el cielo…</p>}
+      {!lista && !error && <p>Cargando las obras…</p>}
       {lista?.length === 0 && (
         <div className="vacio">
           <p>Todavía no hay obras. La primera puede ser la tuya.</p>
@@ -307,7 +307,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     return (
       <section className="hoja">
         <p>Esa obra no está (o todavía no se publicó).</p>
-        <button className="btn" onClick={() => ir("/cielo")}>Volver al cielo</button>
+        <button className="btn" onClick={() => ir("/obras")}>Volver a las obras</button>
       </section>
     );
   }
@@ -318,7 +318,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
   return (
     <section className="ficha-obra">
       <div className="cielo-obra">
-        <button className="volver" onClick={() => ir("/cielo")}>← El cielo</button>
+        <button className="volver" onClick={() => ir("/obras")}>← Las obras</button>
         {/* En el celular, arriba van el título y una miniatura: quien escanea la placa ve enseguida que llegó a la obra. */}
         <div className="obra-cabeza">
           {obra.foto_ruta && obra.estado !== "retirada" && (
@@ -360,7 +360,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
       <aside>
         {publicada !== null && (
           <p className="estado publicada" role="status">
-            Listo: tu huella ya está en la constelación.{" "}
+            Listo, tu huella ya está en el hilo de esta obra.{" "}
             {publicada && <a href={publicada} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>} · {OPINAR}
           </p>
         )}
@@ -375,7 +375,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           <section className="caja aviso-anterior">
             <h2 className="h3">Una obra de una versión anterior</h2>
             <p>Esta obra quedó guardada de una versión anterior del museo. Se puede mirar, pero ya no recibe huellas.</p>
-            <p><a href="#/cielo">Ver las obras de hoy</a></p>
+            <p><a href="#/obras">Ver las obras de hoy</a></p>
           </section>
         )}
       </aside>
@@ -671,7 +671,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
         <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
       )}
-      <Estado a={a} listo="Listo, tu huella ya está en la constelación." opinar />
+      <Estado a={a} listo="Listo, tu huella ya está en el hilo de esta obra." opinar />
     </form>
   );
 }
@@ -976,7 +976,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Subí lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo firmás con tu billetera y queda en el cielo a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo firmás con tu billetera y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
       </div>
       {sala && (
         <p className="invitacion">
@@ -1090,7 +1090,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                 )}
                 {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && pista && <p className="sub">{pista}</p>}
               </div>
-              <Estado a={a} listo="Listo, tu obra ya está en el cielo." opinar />
+              <Estado a={a} listo="Listo, tu obra ya está en la colección." opinar />
               {nueva && (
                 <button type="button" className="btn" onClick={() => ir(`/obra/${nueva}`)}>
                   Ver mi obra
