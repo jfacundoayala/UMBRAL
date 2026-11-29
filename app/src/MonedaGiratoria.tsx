@@ -1,10 +1,10 @@
 // La moneda de cada UMBRAL ABIERTO como un objeto: se inclina al pasar, se arrastra para darla vuelta
 // y muestra su canto y su dorso. Quieta, se mece en el aire para que se lea su volumen.
-// Envuelve la cara de Moneda.tsx sin tocarla. El dorso lleva el isotipo de UMBRAL en el mismo material.
+// Envuelve la cara de Moneda.tsx sin tocarla. El dorso lleva el logo de UMBRAL en el mismo material.
 import { useId, type CSSProperties } from "react";
 import { Moneda } from "./Moneda";
 import { Movible } from "./Movible";
-import { CONTORNOS, ESTRELLA } from "./Isotipo";
+import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./MonedaGiratoria.css";
 
 /** El canto de cada material, de la luz a la sombra. Los mismos tonos que la cara de Moneda.tsx. */
@@ -46,11 +46,10 @@ function Dorso({ tema, chico, numero, tono }: { tema: string; chico: boolean; nu
       <circle r="151" fill={`url(#md-canto-${id})`} />
       <circle r="140" fill={`url(#md-cara-${id})`} />
       <circle r="129" fill="none" stroke={tinta} strokeOpacity=".35" strokeWidth={chico ? 5 : 3} />
-      <g transform={`translate(0 ${chico ? -4 : -16}) scale(${chico ? 0.95 : 0.92}) translate(17.5 -6.5)`}>
-        {CONTORNOS.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={tinta} strokeOpacity=".85" strokeWidth={chico ? 5 : 3.6} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-        <path d={ESTRELLA} fill={tono ?? tinta} />
+      {/* El logo de UMBRAL en relieve, del color del metal. */}
+      <g transform={`translate(0 ${chico ? -2 : -14}) scale(${(chico ? 210 : 150) / LOGO_ANCHO}) translate(${-LOGO_ANCHO / 2} ${-LOGO_ALTO / 2})`}>
+        <path d={LOGO_CLARO} fill={tinta} fillOpacity=".42" fillRule="evenodd" />
+        <path d={LOGO_OSCURO} fill={tono ?? tinta} fillOpacity=".92" fillRule="evenodd" />
       </g>
       {!chico && (
         <g fill={tinta} textAnchor="middle" fontFamily="var(--sans)">
