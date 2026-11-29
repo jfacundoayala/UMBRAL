@@ -1,4 +1,5 @@
 // Las pantallas, en el orden de la demo: portada → obras → ficha (continuar, apoyar) → abrir → cobrar.
+import { abiertoDe } from "./VitrinaAbierto";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { audioValido, fotoValida } from "./archivos";
 import { borrarRetirada, cambiarFavorito, favoritosDe, urlAudio, urlFoto, urlTarjeta, type Huella, type Orden, enElCielo } from "./base";
@@ -189,9 +190,9 @@ export function Cielo() {
     <section className="hoja">
       <p className="rotulo">La colección</p>
       <h1 className="titulo">Obras expuestas</h1>
-      <p className="sub">Tocá una obra para verla y dejarle tu huella. Primero aparecen las que llegaron hace poco.</p>
+      <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo, una galería o la Bienal. Tocá una para verla y dejarle tu huella.</p>
       <p>
-        <button className="btn" onClick={() => ir("/abrir")}>Subí lo tuyo</button>
+        <a className="btn" href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
       {error && <p className="error">{error}</p>}
       {!lista && !error && <p>Cargando las obras…</p>}
@@ -344,6 +345,11 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             </button>
           )}
           <div>
+            {abiertoDe(obra.id) && (
+              <p className="rotulo">
+                <a href="#/umbral-abierto">UMBRAL ABIERTO · {abiertoDe(obra.id)!.lugar}</a>
+              </p>
+            )}
             <h1 className="titulo">{obra.estado === "retirada" ? "Obra retirada" : obra.titulo}</h1>
             {obra.estado !== "retirada" && obra.nombre && <p className="obra-autoria">de {obra.nombre}</p>}
           </div>

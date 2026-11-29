@@ -69,3 +69,18 @@
 @media (prefers-reduced-motion: reduce) {
   .vitrina-arriba, .vitrina-fotos, .sala-obras img { transition: none; }
 }
+
+/* Cuánto dura cada UMBRAL ABIERTO: 5 o 6 horas como mínimo. */
+.sala-horario { margin: 4px 0 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--petroleo, #3B3D28); }
+/* Una obra de texto, sin foto: su título en grande. */
+.sala-sin-foto { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 18px; text-align: center; font-family: var(--serif); font-size: 22px; line-height: 1.2; background: var(--marfil, #F0ECE0); border: 1px solid var(--mineral); color: var(--tinta); }
+
+/* Portada, Cómo funciona: varias obras y el UMBRAL ABIERTO en el que estuvieron. */
+.como-que-es { max-width: 56ch; font-size: 17px; line-height: 1.5; margin: 0 0 18px; }
+.como-obras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; align-content: start; }
+.como-obras a { display: block; color: inherit; text-decoration: none; }
+.como-obras img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; background: var(--mineral); box-shadow: 0 10px 22px rgba(33, 30, 25, .12); }
+.como-obras b { display: block; margin-top: 8px; font-family: var(--serif); font-weight: 400; font-size: 17px; line-height: 1.2; }
+.como-obras span { display: block; font-size: 13px; color: var(--tenue); }
+.como-obras small { display: block; margin-top: 2px; font-size: 12px; letter-spacing: .06em; color: var(--petroleo, #3B3D28); }
+@media (min-width: 1100px) { .como-obras { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
