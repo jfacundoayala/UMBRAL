@@ -1,0 +1,80 @@
+/* Qué es UMBRAL (#/que-es): bloques cortos, cifras grandes y fotos. */
+.que-es { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margen, 24px); }
+.que-es h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 6px 0 22px; max-width: 22em; }
+.qe-portada { text-align: center; padding-bottom: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mineral); }
+.qe-portada .titulo { max-width: 14em; margin: 8px auto 14px; }
+.qe-bajada { max-width: 34em; margin: 0 auto; font-size: 19px; line-height: 1.5; color: var(--tenue); }
+.qe-monedas { display: flex; justify-content: center; gap: clamp(10px, 3vw, 28px); margin-top: 28px; }
+.qe-monedas .moneda { width: clamp(84px, 16vw, 140px); }
+.qe-bloque { padding: clamp(32px, 5vw, 56px) 0; border-bottom: 1px solid var(--mineral); }
+.qe-nota { margin: 18px 0 0; color: var(--tenue); font-size: 16px; }
+
+
+.qe-cifras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.qe-cifras li { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: var(--superficie); border-top: 2px solid var(--petroleo); }
+.qe-cifras b { font-family: var(--serif); font-weight: 500; font-size: clamp(40px, 5vw, 56px); line-height: 1; color: var(--petroleo); }
+.qe-cifras span { font-size: 16.5px; line-height: 1.4; }
+.qe-cifras a { font-size: 13px; color: var(--tenue); padding: 6px 0; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
+.qe-cifras-chicas b { font-size: clamp(26px, 3vw, 34px); }
+
+.qe-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.qe-pasos li { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--tinta); padding-top: 14px; }
+.qe-num { font-size: 13px; letter-spacing: .2em; color: var(--petroleo); }
+.qe-pasos b { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
+.qe-pasos span:last-child { color: var(--tenue); font-size: 16px; }
+
+.qe-funciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.qe-funciones li { display: flex; flex-direction: column; gap: 6px; padding: 20px; background: var(--superficie); border: 1px solid var(--mineral); }
+.qe-funciones b { font-family: var(--serif); font-weight: 500; font-size: 22px; }
+.qe-funciones span { color: var(--tenue); font-size: 16px; line-height: 1.45; }
+.qe-func-moneda .moneda { width: 96px; }
+.qe-icono { width: 64px; height: 64px; display: grid; place-items: center; border: 1px solid var(--petroleo); border-radius: 50%; color: var(--petroleo) !important; font-family: var(--serif); font-size: 22px !important; }
+
+.qe-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 46em; }
+.qe-lista li { padding-left: 16px; border-left: 2px solid var(--petroleo); font-size: 17.5px; line-height: 1.45; }
+.qe-camino { margin: 22px 0 0; font-size: 15px; letter-spacing: .06em; color: var(--petroleo); }
+.qe-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding-top: 36px; }
+
+.qe-texto { font-size: 18px; line-height: 1.5; max-width: 40em; margin: 0 0 22px; }
+.qe-portada .titulo { max-width: 18em; }
+.qe-botones-arriba { padding-top: 24px; }
+.qe-bienal-cabeza { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; margin-bottom: 26px; }
+.qe-bienal-foto { margin: 0; }
+.qe-bienal-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--grafito); }
+.qe-bienal-foto figcaption { font-size: 13px; color: var(--tenue); margin-top: 6px; }
+.qe-cifras-4 { grid-template-columns: repeat(4, 1fr); }
+.qe-cifras-4 b { font-size: clamp(30px, 3.4vw, 42px); }
+.qe-gancho { font-family: var(--serif); font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 30px 0; max-width: 26em; color: var(--tinta); }
+.qe-sub { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 8px 0 14px; }
+.qe-oferta { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; max-width: 48em; font-size: 17.5px; line-height: 1.45; }
+.qe-oferta li::marker { color: var(--petroleo); font-weight: 600; }
+.qe-cuenta { margin-top: 26px; padding: 20px 22px; background: var(--noche); color: #F4F1EA; max-width: 44em; }
+.qe-cuenta .rotulo { color: #9FD0C8; }
+.qe-cuenta p:last-child { margin: 6px 0 0; font-size: 18px; line-height: 1.5; }
+.qe-museos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.qe-museos li { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+.qe-museos .moneda { width: 110px; }
+.qe-museos b { font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.2; }
+.qe-museos span { font-size: 15px; color: var(--tenue); }
+.qe-pie { text-align: center; color: var(--tenue); font-size: 14px; margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .qe-bienal-cabeza { grid-template-columns: 1fr; gap: 16px; }
+  .qe-bienal-foto { order: -1; }
+
+  .qe-texto, .qe-oferta { font-size: 16.5px; }
+  .qe-museos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .qe-museos li { scroll-snap-align: start; }
+  .que-es h2 { font-size: 26px; }
+  .qe-bajada { font-size: 17px; }
+  /* Celular: fotos grandes que se deslizan de costado, y textos de una línea. */
+  .qe-cifras, .qe-pasos, .qe-funciones { grid-template-columns: 1fr; }
+  .qe-cifras li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .qe-cifras b { font-size: 40px; }
+  .qe-cifras span { flex: 1 1 60%; }
+  .qe-botones .btn { flex: 1 1 100%; min-height: 48px; }
+  .qe-cifras.qe-cifras-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qe-cifras.qe-cifras-4 li { flex-direction: column; align-items: flex-start; padding: 14px; }
+  .qe-cifras.qe-cifras-4 b { font-size: 26px; }
+  .qe-cifras.qe-cifras-4 span { font-size: 15px; flex: none; }
+}

@@ -47,7 +47,7 @@ Es el segundo contrato. Emite una moneda única por persona y por encuentro pres
 | Instalar el código del contrato | UMBRAL | Código `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
 | Desplegar el contrato | UMBRAL | Unido al contrato principal `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
 
-Hay 4 encuentros de ejemplo con 15 monedas emitidas, que se ven en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
+Hay 7 encuentros de ejemplo con 29 monedas emitidas, que se ven en [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). Cada encuentro lo habilita UMBRAL con su nombre y su tema, y cada moneda la emite el museo de la sala a alguien que la sala registró.
 
 | Encuentro (primer nombre) | Tema de la moneda | Habilitación (UMBRAL) | Una moneda emitida (museo) |
 |---|---|---|---|
@@ -55,8 +55,11 @@ Hay 4 encuentros de ejemplo con 15 monedas emitidas, que se ven en [Exposiciones
 | Ejemplo: noche de cámaras y radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
 | Ejemplo: fósiles y meteoritos | fosil | [2654fca8…](https://stellar.expert/explorer/testnet/tx/2654fca8556ba99f051e5dfec4e91a988e16a4c8140ac8d7884a6d03a814814c) | [ddca38a2…](https://stellar.expert/explorer/testnet/tx/ddca38a2ac707d3e040d9e28767c2e25497461b2dea16617ca4833c0abfa1b9d) |
 | Ejemplo: pintura chaqueña | pintura | [57b29514…](https://stellar.expert/explorer/testnet/tx/57b2951436f8690f2c2f87373ed6056d2a9be02c10bf066fef3a0b24b46efd16) | [7b41e1d0…](https://stellar.expert/explorer/testnet/tx/7b41e1d08922982d9d838d6afa8d157bd57ca039b8ff628cf5f200cb23b752a9) |
+| Ejemplo pensado para la Bienal: tallar en vivo | bienal | [2138af06…](https://stellar.expert/explorer/testnet/tx/2138af0671fd1c98db9b7217cf702b666b577c95a3f5ba1b9ad031c307472f6a) | [57490abe…](https://stellar.expert/explorer/testnet/tx/57490abe63802420c36125cca6c99dd21b95ef015d193785bf355058c89125ae) |
+| Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | vasija | [7b8e4646…](https://stellar.expert/explorer/testnet/tx/7b8e46460e591e927db981f68eff9ea514d037dcc1134d834666cb44fed17e41) | [9a7f12e2…](https://stellar.expert/explorer/testnet/tx/9a7f12e2580d17fda744e6a9e3e8a01eab905b59bbe4143757b2f47dffc43567) |
+| Ejemplo pensado para una galería: grabado y estampa | grabado | [3e4a7836…](https://stellar.expert/explorer/testnet/tx/3e4a783662a99706b151178c514818acd3231831216f979aeff15f0513c60fb4) | [c3eb2838…](https://stellar.expert/explorer/testnet/tx/c3eb283807b54bc09321dadba24262136ba691d4a1155b8c0401fc735362b120) |
 
-Después se renombraron los 4 encuentros para mostrar a qué museo de Resistencia apunta cada uno. Siguen siendo ejemplos pensados para ese museo, que no usa UMBRAL.
+Después se renombraron los 4 primeros encuentros para mostrar a qué museo de Resistencia apunta cada uno. Los 3 últimos se habilitaron directamente con su nombre. Siguen siendo ejemplos pensados para ese museo, que no usa UMBRAL.
 
 | Nombre nuevo | Tema | Renombre (UMBRAL) |
 |---|---|---|
@@ -64,6 +67,19 @@ Después se renombraron los 4 encuentros para mostrar a qué museo de Resistenci
 | Ejemplo pensado para el Museo de Medios: cámaras y radio | camara | [2067b173…](https://stellar.expert/explorer/testnet/tx/2067b1730b374dd82e14f291b7851c1b72439e58a93ae082b84fb68025fd9ce7) |
 | Ejemplo pensado para el Museo de Ciencias Naturales: fósiles | fosil | [68926e30…](https://stellar.expert/explorer/testnet/tx/68926e306b8d3109c7fa4442f18f92ffed9e294f85c6d1dbfde061e42484a668) |
 | Ejemplo pensado para el MUBA: pintura chaqueña | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
+| Ejemplo pensado para el Museo de Ciencias Naturales: el monte y sus sonidos (segundo cambio de nombre) | fosil | [eb63e639…](https://stellar.expert/explorer/testnet/tx/eb63e639ef3de70c99d19a679811cc21ab955a8dbe2df82c6afc1713b431ac88) |
+
+Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su encuentro, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
+
+| Encuentro | Monedas |
+|---|---|
+| Ejemplo pensado para el MUSEUM: esculturas a cielo abierto | [Nº 1](https://umbralmuseo.vercel.app/#/sello/1) · [Nº 2](https://umbralmuseo.vercel.app/#/sello/2) · [Nº 3](https://umbralmuseo.vercel.app/#/sello/3) · [Nº 4](https://umbralmuseo.vercel.app/#/sello/4) · [Nº 5](https://umbralmuseo.vercel.app/#/sello/5) |
+| Ejemplo pensado para el Museo de Medios: cámaras y radio | [Nº 6](https://umbralmuseo.vercel.app/#/sello/6) · [Nº 7](https://umbralmuseo.vercel.app/#/sello/7) · [Nº 8](https://umbralmuseo.vercel.app/#/sello/8) · [Nº 9](https://umbralmuseo.vercel.app/#/sello/9) |
+| Ejemplo pensado para el Museo de Ciencias Naturales: el monte y sus sonidos | [Nº 10](https://umbralmuseo.vercel.app/#/sello/10) · [Nº 11](https://umbralmuseo.vercel.app/#/sello/11) · [Nº 12](https://umbralmuseo.vercel.app/#/sello/12) |
+| Ejemplo pensado para el MUBA: pintura chaqueña | [Nº 13](https://umbralmuseo.vercel.app/#/sello/13) · [Nº 14](https://umbralmuseo.vercel.app/#/sello/14) · [Nº 15](https://umbralmuseo.vercel.app/#/sello/15) |
+| Ejemplo pensado para la Bienal: tallar en vivo | [Nº 16](https://umbralmuseo.vercel.app/#/sello/16) · [Nº 17](https://umbralmuseo.vercel.app/#/sello/17) · [Nº 18](https://umbralmuseo.vercel.app/#/sello/18) · [Nº 19](https://umbralmuseo.vercel.app/#/sello/19) · [Nº 20](https://umbralmuseo.vercel.app/#/sello/20) · [Nº 21](https://umbralmuseo.vercel.app/#/sello/21) |
+| Ejemplo pensado para el Museo del Hombre Chaqueño: manos del monte | [Nº 22](https://umbralmuseo.vercel.app/#/sello/22) · [Nº 23](https://umbralmuseo.vercel.app/#/sello/23) · [Nº 24](https://umbralmuseo.vercel.app/#/sello/24) · [Nº 25](https://umbralmuseo.vercel.app/#/sello/25) |
+| Ejemplo pensado para una galería: grabado y estampa | [Nº 26](https://umbralmuseo.vercel.app/#/sello/26) · [Nº 27](https://umbralmuseo.vercel.app/#/sello/27) · [Nº 28](https://umbralmuseo.vercel.app/#/sello/28) · [Nº 29](https://umbralmuseo.vercel.app/#/sello/29) |
 
 Los encuentros, los museos y las personas son de ejemplo, en la red de pruebas. Ningún museo usa UMBRAL todavía.
 
@@ -139,8 +155,8 @@ Pagan en XLM, con dos cuentas de prueba nuevas: una artista y una persona del p�
 
 | Acción | Quién firma | Qué mostró la app | Comprobante |
 |---|---|---|---|
-| Exponer una obra con foto | Artista | "Listo: tu obra ya está en el cielo." | [7a905a44…](https://stellar.expert/explorer/testnet/tx/7a905a442a3542e1adb2bf7741d92d209235896d540e4967dbf13085478818a9) |
-| Continuar la obra | Público | "Listo: tu huella ya está en la constelación." | [e5e682c8…](https://stellar.expert/explorer/testnet/tx/e5e682c858cb4f0a4d71758ed9dfd540072d9bb1978db313ae608f4f8d573449) |
+| Exponer una obra con foto | Artista | "Listo, tu obra ya está en la colección." | [7a905a44…](https://stellar.expert/explorer/testnet/tx/7a905a442a3542e1adb2bf7741d92d209235896d540e4967dbf13085478818a9) |
+| Continuar la obra | Público | "Listo, tu huella ya está en el hilo de esta obra." | [e5e682c8…](https://stellar.expert/explorer/testnet/tx/e5e682c858cb4f0a4d71758ed9dfd540072d9bb1978db313ae608f4f8d573449) |
 | Apoyar la obra | Público | "Gracias: tu apoyo llegó." | [a5323cea…](https://stellar.expert/explorer/testnet/tx/a5323cea9a0206c50a8027f07dfba116991974d7376fe8d6fa3c7dfcc219f2bb) |
 | La artista cobra | Artista | Saldo de 10,5 XLM a 0 | [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33) |
 
@@ -256,7 +272,7 @@ Pagados en la red de pruebas desde varias cuentas, a través de la app.
 
 ##### Versiones reemplazadas
 
-La descripción entra en el código firmado y no se puede editar: para cambiar un texto hay que volver a exponer la obra. Estas versiones anteriores quedan fuera de El cielo.
+La descripción entra en el código firmado y no se puede editar: para cambiar un texto hay que volver a exponer la obra. Estas versiones anteriores quedan fuera de la página Obras.
 
 - Primera tanda de la Colección 001: [9ee8bab1…](https://umbralmuseo.vercel.app/#/obra/9ee8bab1aef222423dba5e444dac6711e53710ebc06697f56acf1eb9d28164ab), [457b0aad…](https://umbralmuseo.vercel.app/#/obra/457b0aaddfdb36c9c288b760bc240282d74bab68443220467dc5d1c15fa975a4), [fc3d8585…](https://umbralmuseo.vercel.app/#/obra/fc3d85853f491e1f4aacd69afbf9a590ecfc52c50d86bd1af1b5c3ee5bf65070), [eaf89619…](https://umbralmuseo.vercel.app/#/obra/eaf896193daf133b4eab573a41b76d7162b2f5b18cd2030804e82879b6d4bb35), [f64ef3f9…](https://umbralmuseo.vercel.app/#/obra/f64ef3f9c42005a7ead7efbe2c1421ca50bb6572851338da6e5d7daad2a554dd), [6ba5e569…](https://umbralmuseo.vercel.app/#/obra/6ba5e56940b74c80c20dfde1df1091e0cb25b9d723afede8f28782641eaa269e).
 - Segunda tanda de la Colección 001 (con sus huellas): [e11edfb7…](https://umbralmuseo.vercel.app/#/obra/e11edfb7b8f6b72e5f3f6cd7f48e85229cf3dd5eef60825f999586ffa6d0f607), [a785e3e7…](https://umbralmuseo.vercel.app/#/obra/a785e3e70f00ab0f7670ca1d832455b987078b09798ccf7361d2fbdd905f64a9), [9710b66b…](https://umbralmuseo.vercel.app/#/obra/9710b66b5cd43c637d5ea76c726c13fbfe0ab13abec925fb92cc66f2595bd26a), [7f1d2afb…](https://umbralmuseo.vercel.app/#/obra/7f1d2afb74b440ee4ff3c07ee3af6e7643add9823601455936a5a6c99a5e27d5), [6814681e…](https://umbralmuseo.vercel.app/#/obra/6814681e44916030685330cde2bec8e03354a661130690b888ec9c3d43806095).

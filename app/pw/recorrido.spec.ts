@@ -36,16 +36,16 @@ test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page 
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  await expect(page.getByRole("button", { name: /Entrar al cielo/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ver todas las obras/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
 
-test("Vengo a mirar lleva a El cielo, con la colección completa y sin repetidas", async ({ page }) => {
+test("Vengo a mirar lleva a las obras, con la colección completa y sin repetidas", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.getByRole("button", { name: /Vengo a mirar/ }).click();
-  await expect(page).toHaveURL(/#\/cielo/);
+  await expect(page).toHaveURL(/#\/obras/);
   const tarjetas = page.locator("a.tarjeta");
   await expect(tarjetas.first()).toBeVisible();
   await expect.poll(() => tarjetas.count()).toBeGreaterThanOrEqual(18);
@@ -59,11 +59,11 @@ test("Vengo a mirar lleva a El cielo, con la colección completa y sin repetidas
   expect(errores).toEqual([]);
 });
 
-test("la ficha muestra la obra, su constelación y la foto que se da vuelta", async ({ page }, info) => {
+test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", async ({ page }, info) => {
   const errores = vigilar(page);
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
-  // La constelación: la obra y sus huellas, cada una con nombre accesible.
+  // El hilo: la obra y sus huellas, cada una con nombre accesible.
   const mapa = page.locator("svg.mapa-3d");
   await expect(mapa).toBeVisible();
   await expect.poll(() => mapa.locator("[role=button][aria-label^='Huella de']").count()).toBeGreaterThanOrEqual(5);
@@ -146,6 +146,37 @@ test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ p
   expect(errores).toEqual([]);
 });
 
+test("Exposiciones muestra las monedas y desde un NFT se ve la colección de quien fue", async ({ page }) => {
+  const errores = vigilar(page);
+  await page.goto("/#/exposiciones");
+  await expect(page.getByRole("heading", { name: /Cada exposición/ })).toBeVisible();
+  await expect(page.locator(".encuentro-ficha").first()).toBeVisible({ timeout: 20_000 });
+  // Cada exposición muestra lo que dejó la gente y cuánto juntó.
+  await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".encuentro-recaudado").first()).toContainText("recaudados");
+  expect(await page.locator(".encuentro-ficha").count(), "faltan exposiciones de ejemplo").toBeGreaterThanOrEqual(7);
+  await page.locator(".encuentro-quienes a").first().click();
+  await expect(page).toHaveURL(/#\/sello\/\d+/);
+  await page.getByRole("link", { name: "Ver su colección" }).click();
+  await expect(page).toHaveURL(/#\/coleccion\/G[A-Z2-7]{55}/);
+  await expect(page.locator(".figurita").first()).toBeVisible({ timeout: 20_000 });
+  await sinDesborde(page);
+  expect(errores).toEqual([]);
+});
+
+test("Qué es UMBRAL le ofrece el modelo a la Bienal y a los museos, y dice por qué blockchain", async ({ page }) => {
+  const errores = vigilar(page);
+  await page.goto("/#/que-es");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Que cada visita deje una huella");
+  for (const t of ["El arte se mira", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "Necesaria, no decorativa", "Una noche, una exposición", "No vendemos obras", "Paga la institución", "Validación"]) {
+    await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Ver las exposiciones" }).first().click();
+  await expect(page).toHaveURL(/#\/exposiciones/);
+  await sinDesborde(page);
+  expect(errores).toEqual([]);
+});
+
 test("las páginas legales cargan y una ruta inventada vuelve a la portada", async ({ page }) => {
   const errores = vigilar(page);
   for (const ruta of ["terminos", "privacidad"]) {
@@ -159,7 +190,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
 
 test("se puede recorrer con teclado: todos los botones y enlaces tienen nombre", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Entrar al cielo/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /Ver todas las obras/ }).scrollIntoViewIfNeeded();
   const sinNombre = await page.evaluate(() =>
     [...document.querySelectorAll("a[href], button")]
       .filter((e) => (e as HTMLElement).offsetParent !== null)

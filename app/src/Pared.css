@@ -1,0 +1,35 @@
+/* La pared de la sala: obras colgadas con su cartela, en el cierre de la portada. */
+.pared-sala { background: var(--grafito); color: var(--tinta); padding: clamp(48px, 7vw, 104px) var(--margen, 24px); }
+.pared-cabeza { max-width: 760px; margin: 0 auto clamp(28px, 4vw, 48px); text-align: center; }
+.pared-cabeza h2 { margin: 6px 0 10px; }
+.pared-bajada { margin: 0 auto; color: var(--tenue); font-size: 16px; }
+
+.pared { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; columns: 4 220px; column-gap: clamp(18px, 2.4vw, 34px); }
+.pared > li { break-inside: avoid; margin: 0 0 clamp(22px, 3vw, 38px); }
+
+.cuadro { display: block; color: inherit; text-decoration: none; }
+/* El marco: un borde fino y un paspartú claro, con una sombra corta como si colgara de la pared. */
+.cuadro-marco { display: block; overflow: hidden; background: var(--superficie); padding: 8px; border: 1px solid var(--mineral); box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 14px 26px -18px rgba(30, 27, 24, .45); transition: transform .25s ease, box-shadow .25s ease; }
+.cuadro-marco img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cuadro:hover .cuadro-marco, .cuadro:focus-visible .cuadro-marco { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 22px 34px -20px rgba(30, 27, 24, .55); }
+.cuadro:focus-visible { outline: none; }
+.cuadro:focus-visible .cuadro-marco { outline: 2px solid var(--petroleo); outline-offset: 3px; }
+
+/* La cartela: el título y, abajo, quién la hizo y cuántas huellas tiene. */
+.cartela { display: block; margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--petroleo); font-size: 13.5px; line-height: 1.35; color: var(--tenue); }
+.cartela b { display: block; font-family: var(--serif, "Cormorant Garamond", serif); font-weight: 500; font-size: 18px; color: var(--tinta); }
+
+.pared-pie { text-align: center; max-width: none; margin: clamp(10px, 2vw, 24px) 0 0; }
+
+@media (max-width: 760px) {
+  .pared { columns: 2; column-gap: 14px; }
+  .pared > li { margin-bottom: 20px; }
+  .cuadro-marco { padding: 5px; }
+  .cartela { font-size: 12.5px; padding-left: 8px; }
+  .cartela b { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cuadro-marco { transition: none; }
+  .cuadro:hover .cuadro-marco, .cuadro:focus-visible .cuadro-marco { transform: none; }
+}

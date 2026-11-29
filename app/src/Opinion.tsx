@@ -35,7 +35,7 @@ export function Opinion({ desde }: { desde: Desde }) {
       <section className="hoja opinion">
         <h1 className="titulo">Gracias</h1>
         <p role="status">Recibimos tu opinión. Nos ayuda a mejorar UMBRAL.</p>
-        <p><a className="btn" href="#/cielo">Volver al cielo</a></p>
+        <p><a className="btn" href="#/obras">Volver a las obras</a></p>
       </section>
     );
   }

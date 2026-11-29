@@ -3,47 +3,33 @@
 import { useEffect, useRef, useState } from "react";
 import { Movible } from "./Movible";
 
-/** Paso 1: mirar. Un ojo hecho de órbitas, con estrellas que titilan alrededor. */
+/** Paso 1: mirar. Un ojo frente a un cuadro colgado en la pared. */
 function Mirar() {
   return (
     <svg viewBox="-100 -70 200 140" aria-hidden="true">
-      <g className="pv-orbita-lenta" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <ellipse rx="82" ry="34" opacity=".5" />
-        <ellipse rx="64" ry="48" opacity=".35" transform="rotate(18)" />
-      </g>
-      <path d="M-58 0 C-30 -34 30 -34 58 0 C30 34 -30 34 -58 0Z" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
-      <circle r="17" className="pv-iris" />
-      <circle r="7" fill="#1E1B18" className="pv-pupila" />
-      {[
-        [-80, -46, 0],
-        [74, -52, 0.6],
-        [88, 30, 1.2],
-        [-70, 50, 1.8],
-        [6, -62, 2.4],
-      ].map(([x, y, d], i) => (
-        <circle key={i} cx={x} cy={y} r="3.2" className="pv-titila" style={{ animationDelay: `${d}s` }} />
-      ))}
+      <rect x="-30" y="-58" width="84" height="66" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="-22" y="-50" width="68" height="50" fill="none" stroke="currentColor" strokeWidth=".8" opacity=".45" />
+      <path d="M-14 -8 C0 -30 14 -14 22 -30 S38 -20 38 -12" fill="none" stroke="#2F5D5A" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M-90 30 C-72 10 -48 10 -30 30 C-48 50 -72 50 -90 30Z" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="-60" cy="30" r="9" className="pv-iris" />
+      <circle cx="-60" cy="30" r="4" fill="#1E1B18" className="pv-pupila" />
+      <path d="M-90 62 H90" stroke="currentColor" strokeWidth="1" opacity=".35" />
     </svg>
   );
 }
 
-/** Paso 2: dejar una huella. Una línea nueva se dibuja desde la obra y nace una estrella. */
+/** Paso 2: dejar una huella. Debajo de la obra se escribe una cartela nueva, renglón por renglón. */
 function Huella() {
   return (
     <svg viewBox="-100 -70 200 140" aria-hidden="true">
+      <rect x="-80" y="-58" width="70" height="88" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="-72" y="-50" width="54" height="72" fill="#2F5D5A" opacity=".18" />
       <g stroke="currentColor" strokeWidth="1.2" opacity=".45">
-        <line x1="-40" y1="10" x2="-78" y2="-34" />
-        <line x1="-40" y1="10" x2="-74" y2="46" />
-        <line x1="-40" y1="10" x2="6" y2="-44" />
+        <rect x="4" y="-50" width="76" height="22" fill="none" />
+        <rect x="4" y="-20" width="76" height="22" fill="none" />
       </g>
-      <circle cx="-78" cy="-34" r="4" fill="currentColor" opacity=".6" />
-      <circle cx="-74" cy="46" r="4" fill="currentColor" opacity=".6" />
-      <circle cx="6" cy="-44" r="4" fill="currentColor" opacity=".6" />
-      <path className="pv-trazo-nuevo" d="M-40 10 C0 20 34 36 66 18" fill="none" stroke="#B8683E" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="66" cy="18" r="6" className="pv-estrella-nueva" />
-      <circle cx="66" cy="18" r="6" className="pv-onda-nueva" fill="none" />
-      <circle cx="-40" cy="10" r="11" fill="#314B49" />
-      <circle cx="-40" cy="10" r="4" fill="#F2EDE3" />
+      <rect x="4" y="10" width="76" height="34" fill="#F7F2E8" stroke="#2F5D5A" strokeWidth="1.6" />
+      <path className="pv-trazo-nuevo" d="M12 22 H70 M12 32 H52" fill="none" stroke="#2F5D5A" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -81,10 +67,6 @@ function Reparto({ visible }: { visible: boolean }) {
         strokeDasharray={`${(largo * n) / 100} ${largo}`}
       />
       <text y="9" textAnchor="middle" className="pv-numero">{n}%</text>
-      <g className="pv-orbita-lenta">
-        <circle cx="72" cy="-30" r="5" fill="#314B49" />
-        <circle cx="-74" cy="28" r="3.5" fill="#5E6654" />
-      </g>
     </svg>
   );
 }

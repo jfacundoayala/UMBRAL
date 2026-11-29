@@ -45,6 +45,28 @@ No anotamos nombres ni datos personales, solo el rol. La frase va tal cual la di
 
 Fila 1: lo anotó el equipo a partir de lo que contó Facundo. Faltan el rol y una frase textual.
 
+## Versión corta para quien trabaja en un museo o una galería
+
+Para alguien que podría ser anfitrión de una exposición. Dura 10 minutos.
+
+1. Le mostramos la portada y la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) con una de las monedas de ejemplo.
+2. Le contamos en una frase cómo funciona. El museo arma su exposición y abre un encuentro presencial y abierto. Quien va se lleva la moneda y su nombre queda junto a la obra. El 80% de cada huella va al artista.
+3. Le hacemos tres preguntas y anotamos la respuesta tal cual.
+
+Las preguntas:
+
+1. ¿Lo usarías en tu museo o tu galería para una exposición? ¿Para cuál?
+2. ¿Pagarías la participación de la gente en un encuentro? ¿Cuánto, o con qué condición?
+3. ¿Qué te falta para probarlo en una sala?
+
+| # | Rol (museo, galería, Bienal) | ¿Lo usaría? | ¿Pagaría? ¿Cuánto? | Qué le falta | Frase textual |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+
+Igual que arriba: sin nombres y sin respuestas supuestas. Si dice que no, va tal cual.
+
 ## Qué aprendimos
 
 Se completa solo con lo que pase de verdad en las pruebas. Si algo no salió, también va. No se escriben respuestas supuestas ni resultados esperados.

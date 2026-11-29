@@ -214,7 +214,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const rMax = Math.max(0, ...puntos.map((p) => radioDe(p.nivel)));
   const distancia = Math.max(rMax, base) * 2.5;
   const alcance = Math.max(base * 0.9, rMax * 0.98 + 46);
-  // Si la constelación crece, el dibujo se achica: los puntos y los nombres crecen (hasta el doble) para que se lean y se puedan tocar.
+  // Si el hilo crece, el dibujo se achica: los puntos y los nombres crecen (hasta el doble) para que se lean y se puedan tocar.
   const k = Math.min(2, alcance / base);
   const ondas = useOndas(alcance);
   const astros = useAstros(alcance * 0.95, obra.id);
@@ -587,7 +587,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
       className={`mapa mapa-3d${agarrada ? " agarrada" : ""}${angosta ? " angosta" : ""}`}
       viewBox={`${-alcance} ${-alcance} ${alcance * 2} ${alcance * 2}`}
       role="group"
-      aria-label="Constelación de huellas de la obra. Arrastrala o usá las flechas para girarla; con Tab entrás a las huellas y con las flechas pasás de una a otra."
+      aria-label="Hilo de huellas de la obra. Arrastralo o usá las flechas para girarlo. Con Tab entrás a las huellas y con las flechas pasás de una a otra."
       tabIndex={0}
       onFocus={alEnfocar}
       onBlur={alDesenfocar}

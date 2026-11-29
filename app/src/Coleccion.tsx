@@ -2,16 +2,21 @@
 // Cada encuentro presencial tiene su moneda, con un diseño del lugar (escultura, cámara, fósil, pintura...).
 // Todo sale de la red y de la base. Acá no se escribe nada.
 import { useEffect, useState } from "react";
-import { acompanadasPor, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
+import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
 import { usePreciosVivos } from "./preciosVivos";
 import { corta } from "./comun";
 import { RED, SELLOS_ID } from "./config";
 import { Moneda } from "./Moneda";
+import { identidad } from "./anfitriones";
 import type { Sesion } from "./Pantallas";
 import type { DatosEncuentro, SelloNft } from "./umbral";
 import "./Formularios.css";
 
 const red = () => import("./umbral");
+
+
+/** Un comentario por obra, para que cada exposición muestre voces de obras distintas. */
+const unoPorObra = (l: Huella[], cuantos: number) => l.filter((h, i) => l.findIndex((x) => x.padre === h.padre) === i).slice(0, cuantos);
 
 const fecha = (segundos: number) =>
   new Date(segundos * 1000).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
@@ -36,7 +41,7 @@ function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   return (
     <li className="figurita">
       <a href={`#/sello/${s.id}`} aria-label={`NFT Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
-        <Moneda tema={e?.tema ?? ""} className="figurita-sello" chico />
+        <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="figurita-sello" chico />
         <span className="figurita-num">Nº {s.id}</span>
         <span className="figurita-titulo">{e?.nombre ?? "Estuve ahí"}</span>
         <span className="figurita-dato">{fecha(s.momento)}</span>
@@ -45,16 +50,20 @@ function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   );
 }
 
-export function Coleccion({ sesion }: { sesion: Sesion }) {
+export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?: string }) {
+  const ajena = !!deOtra && deOtra !== sesion.cuenta;
+  const quien = deOtra ?? sesion.cuenta;
+  const [nombre, setNombre] = useState<string | null>(null);
   const [sellos, setSellos] = useState<SelloNft[] | null>(null);
   const [obras, setObras] = useState<{ huella: Huella; obra: Huella | null }[] | null>(null);
   const [error, setError] = useState("");
   const encuentros = useEncuentros();
 
   useEffect(() => {
-    if (!sesion.cuenta) return;
+    if (!quien) return;
     let vivo = true;
-    const cuenta = sesion.cuenta;
+    const cuenta = quien;
+    if (ajena) nombresDe([cuenta]).then((n) => vivo && setNombre(n[cuenta] ?? null)).catch(() => {});
     red()
       .then((u) => (u.haySellos() ? u.sellosDe(cuenta) : []))
       .then((l) => vivo && setSellos(l))
@@ -65,20 +74,23 @@ export function Coleccion({ sesion }: { sesion: Sesion }) {
     return () => {
       vivo = false;
     };
-  }, [sesion.cuenta]);
+  }, [quien, ajena]);
 
   return (
     <section className="hoja coleccion">
       <div className="form-cabeza">
-        <p className="rotulo">Mi colección</p>
-        <h1 className="titulo">Los lugares donde estuviste y las obras que acompañaste</h1>
+        <p className="rotulo">{ajena ? "Colección" : "Mi colección"}</p>
+        <h1 className="titulo">
+          {ajena ? `Dónde estuvo ${nombre ?? corta(quien!)} y qué obras acompañó` : "Los lugares donde estuviste y las obras que acompañaste"}
+        </h1>
         <p className="sub">
-          Cada encuentro presencial te deja una moneda única, un NFT a tu nombre con el diseño de ese lugar. No se vende ni se transfiere: prueba que estuviste ahí. Y
-          cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa.
+          {ajena
+            ? "Cada moneda es un encuentro presencial al que fue esta cuenta, con el diseño de ese lugar. No se vende ni se transfiere. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
+            : "Cada encuentro presencial te deja una moneda única, un NFT a tu nombre con el diseño de ese lugar. No se vende ni se transfiere, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
         </p>
       </div>
 
-      {!sesion.cuenta ? (
+      {!quien ? (
         <div className="entrar-para">
           <p className="sub">Tu colección está guardada en tu cuenta. Entrá con tu billetera para verla.</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar con billetera</button>
@@ -91,7 +103,7 @@ export function Coleccion({ sesion }: { sesion: Sesion }) {
             <p>Cargando…</p>
           ) : sellos.length === 0 ? (
             <p className="sub">
-              Todavía no tenés ninguna. Andá a un encuentro, mostrá <a href="#/codigo">tu código</a> al llegar y la sala te emite la moneda.{" "}
+              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un encuentro, mostrá <a href="#/codigo">tu código</a> al llegar y la sala te emite la moneda.{" "}
               <a href="#/exposiciones">Ver las exposiciones</a>.
             </p>
           ) : (
@@ -103,12 +115,16 @@ export function Coleccion({ sesion }: { sesion: Sesion }) {
           )}
           {error && <p className="error">{error}</p>}
 
-          <h2 className="h3">Obras que acompañaste</h2>
+          <h2 className="h3">{ajena ? "Obras que acompañó" : "Obras que acompañaste"}</h2>
           {obras === null ? (
             <p>Cargando…</p>
           ) : obras.length === 0 ? (
             <p className="sub">
-              Todavía no dejaste ninguna huella. <a href="#/cielo">Mirá las obras</a> y dejale la tuya a la que te toque.
+              {ajena ? (
+                <>Todavía no dejó ninguna huella. <a className="enlace-tocable" href="#/obras">Ver las obras</a></>
+              ) : (
+                <>Todavía no dejaste ninguna huella. <a className="enlace-tocable" href="#/obras">Mirá las obras</a> y dejale la tuya a la que te toque.</>
+              )}
             </p>
           ) : (
             <ul className="acompane">
@@ -129,16 +145,15 @@ export function Coleccion({ sesion }: { sesion: Sesion }) {
   );
 }
 
-/** De qué se trató cada exposición de ejemplo. Son propuestas, no exposiciones que hayan pasado en esos museos. */
+/** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
 const DE_QUE_TRATO: Record<string, string> = {
-  d6d426a5f4cdff9b2cbd876203fe67b5276a6e65b1b132ea38dfc1d861e7f334:
-    "Recorrido al atardecer por las esculturas del predio de la Bienal, con escultores locales contando cómo trabajan la madera y el metal.",
-  "877f12fc916d2d00ad4cee768fef8eda42e68efad98cf09123968be447b005d3":
-    "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
-  f6e966100c4abe6d687d85b812754886c3ce7dcb0557a53a13b422d04ebcd7de:
-    "Fósiles y meteoritos del Chaco junto a obras que miran el monte, la tierra y el tiempo largo.",
-  "14fd417e3bf6c62a4bd1ecb60113888a01a85c3a9009e66cbbf86684c77d5d60":
-    "Pintura chaqueña en la sala, con artistas mostrando su proceso frente al público.",
+  escultura: "Recorrido al atardecer entre las esculturas a cielo abierto de Resistencia, con artistas que trabajan la chapa y el metal.",
+  bienal: "Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y dejó su huella en cada obra.",
+  camara: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
+  fosil: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
+  pintura: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
+  vasija: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
+  grabado: "Una tarde de grabado en una galería de arte. Se imprimió a mano frente al público y cada estampa quedó firmada.",
 };
 
 /** #/encuentros (y #/exposiciones): cada exposición con su moneda, cuánta gente fue al encuentro, sus obras y los NFT emitidos. */
@@ -147,6 +162,7 @@ export function Encuentros() {
   const [sellos, setSellos] = useState<(SelloNft & { cuenta: string })[] | null>(null);
   const [obras, setObras] = useState<Record<string, Huella[]>>({});
   const [nombres, setNombres] = useState<Record<string, string>>({});
+  const [dichos, setDichos] = useState<Record<string, Huella[]>>({});
   const precios = usePreciosVivos();
   const porHuella = Number.parseFloat(precios.huella) || 0;
   const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USDC";
@@ -169,7 +185,13 @@ export function Encuentros() {
   useEffect(() => {
     if (!lista) return;
     let vivo = true;
-    Promise.all(lista.map(async (e) => [e.sala, await obrasDeSala(e.sala).catch(() => [])] as const)).then((pares) => vivo && setObras(Object.fromEntries(pares)));
+    Promise.all(lista.map(async (e) => [e.sala, await obrasDeSala(e.sala).catch(() => [])] as const)).then((pares) => {
+      if (!vivo) return;
+      setObras(Object.fromEntries(pares));
+      Promise.all(pares.map(async ([sala, l]) => [sala, unoPorObra(await comentariosDe(l.map((o) => o.id), 15).catch(() => []), 3)] as const)).then(
+        (c) => vivo && setDichos(Object.fromEntries(c)),
+      );
+    });
     return () => {
       vivo = false;
     };
@@ -183,7 +205,7 @@ export function Encuentros() {
         <p className="sub">
           Cada museo, la Bienal o una galería arma su exposición y un encuentro abierto. Si vas en persona te llevás una moneda única con el diseño del lugar,
           un NFT en Stellar que no se vende ni se transfiere, y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella.
-          El 80% va al artista. Estos son ejemplos de la red de pruebas. Ningún museo usa UMBRAL todavía.
+          El 80% va al artista. Estos son ejemplos en la red de pruebas, pensados para museos, la Bienal y galerías.
         </p>
       </div>
       {lista === null ? (
@@ -198,7 +220,7 @@ export function Encuentros() {
             return (
               <li key={e.sala} className="encuentro-ficha">
                 <div className="encuentro-cabeza">
-                  <Moneda tema={e.tema} className="encuentro-moneda" />
+                  <Moneda tema={e.tema} {...identidad(e.tema)} className="encuentro-moneda" />
                   <div>
                     <h2 className="h3">{e.nombre}</h2>
                     <p className="encuentro-cifras">
@@ -208,7 +230,7 @@ export function Encuentros() {
                     </p>
                   </div>
                 </div>
-                {DE_QUE_TRATO[e.sala] && <p className="encuentro-trato">{DE_QUE_TRATO[e.sala]}</p>}
+                {DE_QUE_TRATO[e.tema] && <p className="encuentro-trato">{DE_QUE_TRATO[e.tema]}</p>}
                 {emitidos.length > 0 && (
                   <div className="encuentro-quienes">
                     <p className="encuentro-dato-titulo">Quiénes fueron y su moneda</p>
@@ -234,6 +256,27 @@ export function Encuentros() {
                     </p>
                   );
                 })()}
+                {(dichos[e.sala] ?? []).length > 0 && (
+                  <div className="encuentro-dichos">
+                    <p className="encuentro-dato-titulo">Lo que dejó la gente</p>
+                    <ul>
+                      {(dichos[e.sala] ?? []).map((h) => {
+                        const obra = expuestas.find((o) => o.id === h.padre);
+                        return (
+                          <li key={h.id}>
+                            <a href={`#/obra/${h.padre}`}>
+                              <q>{h.texto}</q>
+                              <span>
+                                {h.nombre && h.nombre !== "—" ? h.nombre : "Alguien que fue"}
+                                {obra?.titulo && <>, sobre <i>{obra.titulo}</i></>}
+                              </span>
+                            </a>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
                 {expuestas.length === 0 ? (
                   <p className="encuentro-obras">Todavía sin obras en esta exposición.</p>
                 ) : (
@@ -255,7 +298,7 @@ export function Encuentros() {
         </ul>
       )}
       <p className="sub">
-        <a href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el contrato de las monedas en la red ↗</a>
+        <a className="enlace-tocable" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el contrato de las monedas en la red ↗</a>
       </p>
     </section>
   );
@@ -295,17 +338,18 @@ export function SelloPagina({ id }: { id: number }) {
   }
   return (
     <section className="hoja sello-pagina">
-      <Moneda tema={e?.tema ?? ""} className="sello-pagina-medalla" />
+      <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="sello-pagina-medalla" />
       <p className="rotulo">NFT Estuve ahí · Nº {s.id}</p>
       <h1 className="titulo">{e?.nombre ?? "Un encuentro de UMBRAL"}</h1>
       <p className="sub">
-        La sala {corta(s.museo)} lo emitió el {fecha(s.momento)} a nombre de {corta(s.cuenta)}. Es único para esta persona y este encuentro, y no se transfiere.
+        {e ? "El museo anfitrión" : <>La sala {corta(s.museo)}</>} lo emitió el {fecha(s.momento)} a nombre de {corta(s.cuenta)}. Es único para esta persona y este encuentro, y no se transfiere.
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
-      <p>
+      <p className="sello-botones">
         <a className="btn" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">
           Ver el contrato en la red ↗
         </a>{" "}
+        <a className="btn" href={`#/coleccion/${s.cuenta}`}>Ver su colección</a>{" "}
         <a className="btn" href="#/exposiciones">Ver las exposiciones</a>
       </p>
     </section>

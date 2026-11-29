@@ -4,7 +4,7 @@ El detalle que el [README](../README.md) resume.
 
 ## Modelo de negocio
 
-UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas, hoy no trabaja con ninguna. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
+UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Ninguna lo usa todavía. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
 
 | Acción | Precio | Artista | UMBRAL | Sala |
 |---|---|---|---|---|
@@ -15,11 +15,24 @@ UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerí
 | Continuar durante la muestra de una sala | 1 USDC | de 30% a 70% | 30% | de 0% a 40%, según la muestra |
 
 - **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 10 por continuar), que se ajusta a mano.
-- **El museo paga para que la gente participe.** Los encuentros son presenciales y abiertos. Al llegar, la sala registra la visita y su fondo paga la huella de quien fue, que lleva el sello "Estuve ahí". Además recibe un NFT "Estuve ahí", uno por persona y por encuentro, que no se transfiere. Cada encuentro tiene su moneda temática, con el diseño del lugar (una escultura, una cámara, un fósil, una pintura). El museo invierte en su propia concurrencia y el público no pone nada.
+- **El museo paga para que la gente participe.** Los encuentros son presenciales y abiertos. Al llegar, la sala registra la visita y su fondo paga la huella de quien fue, que lleva el sello "Estuve ahí". Además recibe un NFT "Estuve ahí", uno por persona y por encuentro, que no se transfiere. Cada encuentro tiene su moneda temática, con el dibujo del lugar (una escultura, una cámara, un fósil, una pintura, una talla, una vasija, un grabado), el nombre del anfitrión en el borde y su forma, su borde y su color propios. Además, cada NFT lleva su número y un guilloché que sale de ese número, así no hay dos iguales. El museo invierte en su propia concurrencia y el público no pone nada.
 - **El público paga por ser parte y no cobra.** En toda la cadena de respuestas, cobra el artista que expuso la obra.
 - **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje. Sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), el reparto sigue siendo 80% y 20%.
 
 **Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 continuaciones en un mes: sus artistas reciben 240 USDC y UMBRAL 60 USDC, más 60 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, que pueden cargar el fondo de un encuentro. El público pone el volumen y la institución sostiene el proyecto.
+
+## Qué ve el museo
+
+Lo que paga el museo es concurrencia, y la tiene que poder medir. La página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) muestra esto para cada una, calculado en vivo y no escrito a mano.
+
+| Qué ve | De dónde sale |
+|---|---|
+| Cuántas personas fueron al encuentro y cuántas monedas se emitieron, desde qué fecha | El contrato de los NFT "Estuve ahí" |
+| Quiénes fueron, por número de moneda. Cada número abre su NFT y desde ahí la colección pública de esa cuenta | El contrato de los NFT |
+| Cuánto recaudaron las obras de la exposición y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
+| Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
+
+En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron al encuentro · 4 monedas emitidas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo. Ningún museo usa UMBRAL todavía.
 
 ## El incentivo de quien participa
 
@@ -56,16 +69,16 @@ UMBRAL no es un marketplace ni un museo virtual para mirar. **No vende obras: ve
 
 1. **El arte de la calle empieza a cobrar.** Una escultura en una plaza no tiene comprador. Con la **placa con QR** pegada al lado, quien la tiene enfrente escanea, deja su huella desde el celular y el 80% va a quien la hizo.
 2. **La placa no se puede falsificar.** La crea y la firma con su billetera quien expuso la obra. Al escanearla, UMBRAL comprueba la firma y muestra un código que tiene que coincidir con el de la placa. Si alguien pega una placa trucha, la ficha avisa que no está firmada. Y aunque copien el código, el contrato le paga siempre a la cuenta registrada de la obra.
-3. **La obra muestra lo que hace sentir.** Cada huella sale de la que continúa y la obra se vuelve una constelación en 3D que se puede girar. El artista ve qué generó su obra, no un número de "me gusta".
+3. **La obra muestra lo que hace sentir.** Cada huella sale de la que continúa y alrededor de la obra se arma un hilo de huellas. El artista ve qué generó su obra, no un número de "me gusta".
 4. **Presencia real.** Los encuentros son abiertos, va quien quiera. Para el sello, la sala escanea al llegar el código de quien está ahí: quien llega abre "Mi código para el encuentro" (un QR con su cuenta) y la sala, desde "Registrar a quien llega", lo escanea y firma. El fondo de la sala le paga la obra que deja y esa obra lleva el sello "Estuve ahí", comprobable en la red. Con ese registro, la persona recibe también su NFT "Estuve ahí". Cada encuentro es una sala que UMBRAL habilita con su nombre, y el NFT solo se emite si la sala registró a esa persona, uno por persona y por encuentro. Como el registro se hace cara a cara, ni el sello ni el NFT se consiguen desde la casa. La página "Exposiciones" muestra el historial de cada uno: cuántas personas fueron, qué monedas se emitieron y qué obras quedaron.
 5. **Cuentas claras.** La página "Cuentas claras" y cada ficha muestran el reparto leído en vivo del contrato, no escrito a mano: qué % va a quien hizo la obra, cuánto queda para UMBRAL, los precios, los enlaces al contrato y a la cuenta de UMBRAL, y lo que todavía puede cambiar. Lo contamos antes de que alguien lo encuentre en el código.
-6. **Una pieza al centro.** La portada abre con una sola obra, "Entre raíces", y su constelación: se entiende sin explicar qué es una blockchain.
+6. **Se entiende sin explicar.** La portada abre con una frase, "Andá al museo. Dejá tu huella en el arte.", los dos caminos (mirar o exponer) y las obras. No hace falta saber qué es una blockchain.
 
 ## UMBRAL ABIERTO: del piloto a la Bienal
 
 > La exposición es temporal. La experiencia puede continuar.
 
-UMBRAL ABIERTO es el nombre de los encuentros del museo, también fuera de la pantalla: muestras temporales y colecciones pensadas para hacer junto con museos, salas, artistas y comunidades. Cada obra física lleva su placa con QR, y quien la escanea ve su constelación sin cuenta y puede dejar su huella. Cuando la muestra se desmonta, la colección y sus huellas siguen en el museo digital.
+UMBRAL ABIERTO es el nombre de los encuentros del museo, también fuera de la pantalla: muestras temporales y colecciones pensadas para hacer junto con museos, salas, artistas y comunidades. Cada obra física lleva su placa con QR, y quien la escanea ve su hilo de huellas sin cuenta y puede dejar su huella. Cuando la muestra se desmonta, la colección y sus huellas siguen en el museo digital.
 
 Esta es la hoja de ruta: cada etapa abre la siguiente.
 
