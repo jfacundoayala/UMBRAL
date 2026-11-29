@@ -145,13 +145,13 @@ export function enPalabras(e: unknown): Error {
   if (/^Tu billetera está en otra cuenta/.test(texto)) return e as Error;
   if (/tx_?bad_?auth/i.test(texto)) return new Error("Tu billetera firmó con otra cuenta. Cambiá a la cuenta con la que entraste y probá de nuevo.");
   if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta no tiene USDC habilitado. Elegí pagar en XLM arriba y volvé a intentar.");
-  if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, tocá "Cargar fondos de prueba" arriba.');
-  if (/account not found|does not exist|\b404\b/i.test(texto)) return new Error('Tu cuenta todavía no existe en la red de pruebas. Tocá "Cargar fondos de prueba" arriba y volvé a intentar.');
-  if (/declin|reject|cancel|denied|closed|dismiss/i.test(texto)) return new Error("Cancelaste la firma en tu billetera. No se cobró nada.");
-  if (/failed to fetch|networkerror|timeout|timed out|ECONN|load failed/i.test(texto)) return new Error("No pudimos hablar con la red de pruebas. Revisá tu conexión y probá de nuevo en un minuto.");
+  if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, tocá "Cargar saldo gratis" arriba.');
+  if (/account not found|does not exist|\b404\b/i.test(texto)) return new Error('Tu cuenta todavía no está activa. Tocá "Cargar saldo gratis" arriba y volvé a intentar.');
+  if (/declin|reject|cancel|denied|closed|dismiss/i.test(texto)) return new Error("Cancelaste la confirmación. No se cobró nada.");
+  if (/failed to fetch|networkerror|timeout|timed out|ECONN|load failed/i.test(texto)) return new Error("No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un minuto.");
   if (/Error\(|HostError|simulat|xdr|wasm|invoke/i.test(texto) || texto.length > 160) {
     console.error(e);
-    return new Error("La red de pruebas rechazó la acción. Probá de nuevo; si vuelve a pasar, avisanos.");
+    return new Error("No se pudo completar la acción. Probá de nuevo; si vuelve a pasar, avisanos.");
   }
   return e instanceof Error ? e : new Error(texto);
 }
