@@ -7,7 +7,7 @@ import { MONEDAS, plata } from "./comun";
 export type PreciosVivos = { exponer: string; huella: string; parte: number };
 
 /** Respaldo fijo: los valores del contrato al 28/11/2026. */
-export const DE_HOY: PreciosVivos = { exponer: "2 USDC", huella: "1 USDC", parte: 80 };
+export const DE_HOY: PreciosVivos = { exponer: "2 USD", huella: "1 USD", parte: 80 };
 
 let ultimo: PreciosVivos | null = null;
 let pedido: Promise<PreciosVivos> | null = null;

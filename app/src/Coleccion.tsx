@@ -40,7 +40,7 @@ function useEncuentros() {
 function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   return (
     <li className="figurita">
-      <a href={`#/sello/${s.id}`} aria-label={`NFT Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
+      <a href={`#/sello/${s.id}`} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
         <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="figurita-sello" chico />
         <span className="figurita-num">Nº {s.id}</span>
         <span className="figurita-titulo">{e?.nombre ?? "Estuve ahí"}</span>
@@ -67,7 +67,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
     red()
       .then((u) => (u.haySellos() ? u.sellosDe(cuenta) : []))
       .then((l) => vivo && setSellos(l))
-      .catch(() => vivo && (setSellos([]), setError("No pudimos leer tus NFT de la red. Probá de nuevo en un rato.")));
+      .catch(() => vivo && (setSellos([]), setError("No pudimos leer tus monedas. Probá de nuevo en un rato.")));
     acompanadasPor(cuenta)
       .then((l) => vivo && setObras(l))
       .catch(() => vivo && setObras([]));
@@ -85,16 +85,16 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
         </h1>
         <p className="sub">
           {ajena
-            ? "Cada moneda es un encuentro presencial al que fue esta cuenta, con el diseño de ese lugar. No se vende ni se transfiere. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
-            : "Cada encuentro presencial te deja una moneda única, un NFT a tu nombre con el diseño de ese lugar. No se vende ni se transfiere, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
+            ? "Cada moneda es un UMBRAL ABIERTO al que fue esta cuenta, con el diseño de ese lugar. No se vende ni se pasa a otro. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
+            : "Cada UMBRAL ABIERTO al que vas te deja una moneda única a tu nombre, con el diseño de ese lugar. No se vende ni se pasa a otro, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
         </p>
       </div>
 
       {!quien ? (
         <div className="entrar-para">
-          <p className="sub">Tu colección está guardada en tu cuenta. Entrá con tu billetera para verla.</p>
-          <button className="btn lleno" onClick={sesion.entrar}>Entrar con billetera</button>
-          <p className="sub"><a href="#/exposiciones">Ver las exposiciones y sus monedas</a></p>
+          <p className="sub">Tu colección está guardada en tu cuenta. Entrá para verla.</p>
+          <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
+          <p className="sub"><a href="#/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a></p>
         </div>
       ) : (
         <>
@@ -103,8 +103,8 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
             <p>Cargando…</p>
           ) : sellos.length === 0 ? (
             <p className="sub">
-              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un encuentro, mostrá <a href="#/codigo">tu código</a> al llegar y la sala te emite la moneda.{" "}
-              <a href="#/exposiciones">Ver las exposiciones</a>.
+              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un UMBRAL ABIERTO, mostrá <a href="#/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
+              <a href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>.
             </p>
           ) : (
             <ul className="album">
@@ -148,12 +148,12 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 /** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
 const DE_QUE_TRATO: Record<string, string> = {
   escultura: "Recorrido al atardecer entre las esculturas a cielo abierto de Resistencia, con artistas que trabajan la chapa y el metal.",
-  bienal: "Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y dejó su huella en cada obra.",
+  bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y le dejó a cada escultor su huella y una donación.",
   camara: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
   fosil: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
   pintura: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
   vasija: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
-  grabado: "Una tarde de grabado en una galería de arte. Se imprimió a mano frente al público y cada estampa quedó firmada.",
+  grabado: "Una tarde de grabado en una galería de arte. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
 };
 
 /** #/encuentros (y #/exposiciones): cada exposición con su moneda, cuánta gente fue al encuentro, sus obras y los NFT emitidos. */
@@ -200,12 +200,12 @@ export function Encuentros() {
   return (
     <section className="hoja encuentros">
       <div className="form-cabeza">
-        <p className="rotulo">Exposiciones</p>
-        <h1 className="titulo">Cada exposición, en el museo y en tu celular</h1>
+        <p className="rotulo">UMBRAL ABIERTO</p>
+        <h1 className="titulo">Una noche en el museo que sigue en tu celular</h1>
         <p className="sub">
-          Cada museo, la Bienal o una galería arma su exposición y un encuentro abierto. Si vas en persona te llevás una moneda única con el diseño del lugar,
-          un NFT en Stellar que no se vende ni se transfiere, y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella.
-          El 80% va al artista. Estos son ejemplos en la red de pruebas, pensados para museos, la Bienal y galerías.
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo o una galería. Una exposición presencial y corta, de una noche o pocos días. Si vas te
+          llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. El
+          80% va al artista. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
         </p>
       </div>
       {lista === null ? (
@@ -214,7 +214,7 @@ export function Encuentros() {
         <p className="sub">Todavía no hay exposiciones.</p>
       ) : (
         <ul className="lista-encuentros">
-          {lista.map((e) => {
+          {[...lista].sort((a, b) => Number(a.tema === "bienal") - Number(b.tema === "bienal")).map((e) => {
             const emitidos = (sellos ?? []).filter((s) => s.sala === e.sala);
             const expuestas = obras[e.sala] ?? [];
             return (
@@ -222,10 +222,11 @@ export function Encuentros() {
                 <div className="encuentro-cabeza">
                   <Moneda tema={e.tema} {...identidad(e.tema)} className="encuentro-moneda" />
                   <div>
+                    <p className="rotulo">{e.tema === "bienal" ? "El sueño · UMBRAL × Bienal" : "UMBRAL ABIERTO"}</p>
                     <h2 className="h3">{e.nombre}</h2>
                     <p className="encuentro-cifras">
-                      <b>{e.asistentes}</b> {e.asistentes === 1 ? "persona fue al encuentro" : "personas fueron al encuentro"} · <b>{e.asistentes}</b>{" "}
-                      {e.asistentes === 1 ? "moneda emitida" : "monedas emitidas"}
+                      <b>{e.asistentes}</b> {e.asistentes === 1 ? "persona fue" : "personas fueron"} · <b>{e.asistentes}</b>{" "}
+                      {e.asistentes === 1 ? "moneda entregada" : "monedas entregadas"}
                       {emitidos[0] && <> · desde el {fecha(emitidos[0].momento)}</>}
                     </p>
                   </div>
@@ -251,7 +252,7 @@ export function Encuentros() {
                   const num = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 2 });
                   return (
                     <p className="encuentro-recaudado">
-                      <b>{num(total)} {unidad}</b> recaudados en {huellas} {huellas === 1 ? "huella" : "huellas"} a estas obras ·{" "}
+                      <b>{num(total)} {unidad}</b> {e.tema === "bienal" ? "donados" : "recaudados"} en {huellas} {huellas === 1 ? "huella" : "huellas"} a estas obras ·{" "}
                       <b>{num((total * precios.parte) / 100)} {unidad}</b> para sus artistas
                     </p>
                   );
@@ -278,7 +279,7 @@ export function Encuentros() {
                   </div>
                 )}
                 {expuestas.length === 0 ? (
-                  <p className="encuentro-obras">Todavía sin obras en esta exposición.</p>
+                  <p className="encuentro-obras">Todavía sin obras.</p>
                 ) : (
                   <ul className="encuentro-galeria" aria-label={`Obras de ${e.nombre}`}>
                     {expuestas.map((o) => (
@@ -298,7 +299,7 @@ export function Encuentros() {
         </ul>
       )}
       <p className="sub">
-        <a className="enlace-tocable" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el contrato de las monedas en la red ↗</a>
+        <a className="enlace-tocable" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el comprobante público de las monedas ↗</a>
       </p>
     </section>
   );
@@ -331,26 +332,26 @@ export function SelloPagina({ id }: { id: number }) {
   if (s === null) {
     return (
       <section className="hoja">
-        <h1 className="titulo">Ese NFT no existe</h1>
-        <p><a href="#/exposiciones">Ver las exposiciones</a></p>
+        <h1 className="titulo">Esa moneda no existe</h1>
+        <p><a href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a></p>
       </section>
     );
   }
   return (
     <section className="hoja sello-pagina">
       <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="sello-pagina-medalla" />
-      <p className="rotulo">NFT Estuve ahí · Nº {s.id}</p>
-      <h1 className="titulo">{e?.nombre ?? "Un encuentro de UMBRAL"}</h1>
+      <p className="rotulo">Moneda Estuve ahí · Nº {s.id}</p>
+      <h1 className="titulo">{e?.nombre ?? "Un UMBRAL ABIERTO"}</h1>
       <p className="sub">
-        {e ? "El museo anfitrión" : <>La sala {corta(s.museo)}</>} lo emitió el {fecha(s.momento)} a nombre de {corta(s.cuenta)}. Es único para esta persona y este encuentro, y no se transfiere.
+        {e ? "El museo anfitrión" : <>La sala {corta(s.museo)}</>} la entregó el {fecha(s.momento)} a nombre de {corta(s.cuenta)}. Es única para esta persona y este lugar, y no se pasa a otro.
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
       <p className="sello-botones">
         <a className="btn" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">
-          Ver el contrato en la red ↗
+          Ver el comprobante público ↗
         </a>{" "}
         <a className="btn" href={`#/coleccion/${s.cuenta}`}>Ver su colección</a>{" "}
-        <a className="btn" href="#/exposiciones">Ver las exposiciones</a>
+        <a className="btn" href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
     </section>
   );

@@ -14,7 +14,7 @@ Cinco personas que no son del equipo prueban la web. Queremos saber qué entiend
 Todo esto se ve gratis y sin cuenta.
 
 1. **Exposiciones.** Entrá a la web y buscá la página **Exposiciones**. Elegí una y contanos qué es la moneda que tiene arriba. Probá tocarla.
-2. **Una moneda.** En **Quiénes fueron y su moneda**, tocá uno de los números, por ejemplo **#26**. Se abre la página de ese NFT. Contanos de qué encuentro es y qué dice de quien lo recibió.
+2. **Una moneda.** En **Quiénes fueron y su moneda**, tocá uno de los números, por ejemplo **#26**. Se abre la página de ese NFT. Contanos de qué UMBRAL ABIERTO es y qué dice de quien lo recibió.
 3. **Su colección.** Ahí mismo, tocá **Ver su colección**. Se abre su colección, con dónde estuvo y qué obras acompañó (la dirección es `#/coleccion/G…`). Contanos qué ves.
 4. **Una obra.** Volvé a **Exposiciones**, tocá una obra y contanos de qué se trata y qué son los puntos que la rodean.
 
@@ -57,10 +57,10 @@ Al final, una sola pregunta: "¿Para qué usarías esto?"
 
 ## Recibir una moneda en persona (lo prepara el equipo)
 
-Una moneda solo se recibe en un encuentro presencial. Para probarlo hace falta alguien con la cuenta del museo de una sala habilitada.
+Una moneda solo se recibe yendo en persona a un UMBRAL ABIERTO. Para probarlo hace falta alguien con la cuenta del museo de una sala habilitada.
 
-1. Quien prueba entra con su billetera y abre **Mi código para el encuentro** (`#/codigo`). Muestra el QR con su cuenta.
-2. Quien hace de museo lo escanea desde la pantalla del encuentro de su sala y firma dos veces, una para registrar la llegada y otra para dar la moneda.
+1. Quien prueba entra con su billetera y abre **Mi código para el UMBRAL ABIERTO** (`#/codigo`). Muestra el QR con su cuenta.
+2. Quien hace de museo lo escanea desde la pantalla de la puerta de su sala y firma dos veces, una para registrar la llegada y otra para dar la moneda.
 3. Quien prueba abre **Mi colección** y ve su moneda nueva.
 
 ## Resultados
