@@ -11,16 +11,16 @@ import "./MonedaGiratoria.css";
 const CANTOS: Record<string, string[]> = {
   camara: ["#B39770", "#7E6645", "#5C4A32", "#3F3223"],
   cultura: ["#EFE8D9", "#D2C7AF", "#B8AC92", "#9C9078"],
-  pintura: ["#A9674C", "#7C4130", "#5E2C25", "#45201D"],
+  pintura: ["#9A6A50", "#704A36", "#5A3C2B", "#422C20"],
   historia: ["#A08A5C", "#76683F", "#59522F", "#403C24"],
-  archivo: ["#A29D90", "#7A756B", "#5D5950", "#45423B"],
+  archivo: ["#A0907A", "#7E6D55", "#6C5C45", "#4E4232"],
   vasija: ["#C47E5C", "#9A5837", "#7A432A", "#5C3220"],
-  fosil: ["#86997D", "#5B7054", "#465942", "#334231"],
-  bienal: ["#7F8F7F", "#5F6F61", "#4B594D", "#39453B"],
+  fosil: ["#948A6C", "#716954", "#5A5139", "#413B29"],
+  bienal: ["#C2AE90", "#998367", "#7A6850", "#5A4C3A"],
   escultura: ["#B88A68", "#87603F", "#634530", "#463122"],
 };
 const GRAFITO = ["#8E8D87", "#5E5D59", "#41403D", "#2C2B29"];
-const CLAROS = new Set(["cultura"]);
+const CLAROS = new Set(["cultura", "bienal"]);
 
 type Props = { tema: string; className?: string; chico?: boolean; anfitrion?: string; tono?: string; numero?: number; grosor?: number };
 
