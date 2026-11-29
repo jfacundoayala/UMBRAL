@@ -155,7 +155,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 5. **Una edición para coleccionistas**, aparte de la moneda de quien fue. Esa sí se podría vender, y cada reventa dejaría una parte al artista y al museo. Antes, revisión legal.
 6. **El museo paga la comisión de la red** de cada huella, para que participar sea más fácil, y se entra con la huella digital del celular, sin palabras secretas.
 7. **Red principal con USDC real**, después de una auditoría externa, con la llave de administrador en varias firmas y el código publicado con build verificado.
-8. **Más museos del país**, y después de afuera.
+8. **UMBRAL ABIERTO en más ciudades, todo el país y el mundo.** Primero Corrientes, al otro lado del puente. Después otras provincias y toda la Argentina, cada UMBRAL ABIERTO con la identidad de su lugar. Y por qué no, más adelante, museos, galerías y bienales de todo el mundo.
 
 **Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras. Una fracción de obra puede ser un valor negociable, y en Argentina eso lo regula la CNV.
 
