@@ -1,5 +1,5 @@
 /* Fuentes servidas desde el propio sitio (antes venían de Google Fonts y frenaban la primera pintura).
-   Solo el juego latino, que incluye tildes y ñ. Las dos son de licencia libre (SIL Open Font License 1.1). */
+   Solo el juego latino, que incluye tildes y ñ. Todas son de licencia libre (SIL Open Font License 1.1). */
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;
@@ -27,4 +27,21 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fuentes/nothing-you-could-do.woff2") format("woff2");
+}
+
+/* Instrument Serif (identidad de Lucía, 28/11): títulos y frases destacadas. Viene en un solo peso:
+   el rango de pesos evita que el navegador invente una negrita falsa donde un título pide 500 o 600. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fuentes/instrument-serif.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fuentes/instrument-serif-italica.woff2") format("woff2");
 }
