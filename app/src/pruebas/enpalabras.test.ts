@@ -40,6 +40,7 @@ describe("enPalabras", () => {
     expect(msg(new Error("User declined access"))).toMatch(/Cancelaste/);
     expect(msg(new Error("The user rejected the request"))).toMatch(/Cancelaste/);
     expect(msg(new Error("Modal closed"))).toMatch(/Cancelaste/);
+    expect(msg({ code: -1, message: "User declined access" })).toMatch(/Cancelaste/);
   });
 
   it("red caída", () => {
