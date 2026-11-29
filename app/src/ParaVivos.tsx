@@ -9,7 +9,7 @@ function Artista() {
     <svg viewBox="-100 -70 200 140" aria-hidden="true">
       <rect x="-62" y="-50" width="124" height="96" rx="4" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.6" />
       <rect x="-52" y="-40" width="104" height="76" fill="none" stroke="currentColor" strokeWidth=".8" opacity=".4" />
-      <path className="pa-trazo" d="M-40 22 C-24 -26 -2 30 12 -6 S40 -30 42 -18" fill="none" stroke="#242719" strokeWidth="3" strokeLinecap="round" />
+      <path className="pa-trazo" d="M-40 22 C-24 -26 -2 30 12 -6 S40 -30 42 -18" fill="none" stroke="#3B3D28" strokeWidth="3" strokeLinecap="round" />
       <line x1="-30" y1="46" x2="-44" y2="64" stroke="currentColor" strokeWidth="1.6" />
       <line x1="30" y1="46" x2="44" y2="64" stroke="currentColor" strokeWidth="1.6" />
       <path d="M70 24 C62 10 76 -4 90 4 C98 9 92 18 86 18 C82 18 82 24 86 27 C82 34 74 32 70 24Z" fill="#F7F2E8" stroke="currentColor" strokeWidth="1.4" />
@@ -43,8 +43,8 @@ function Publico() {
           <circle cx={x} cy="22" r="9" fill="currentColor" opacity={i === 1 ? 1 : 0.75} />
           <path d={`M${x - 15} 56 C${x - 15} 36 ${x + 15} 36 ${x + 15} 56`} fill="currentColor" opacity={i === 1 ? 1 : 0.75} />
           <g className="pa-sube" style={{ animationDelay: `${i * 0.9}s` }}>
-            <line x1={x} y1="4" x2={x} y2="-16" stroke="#242719" strokeWidth="1.6" strokeLinecap="round" />
-            <rect x={x - 9} y="-28" width="18" height="10" fill="#242719" />
+            <line x1={x} y1="4" x2={x} y2="-16" stroke="#3B3D28" strokeWidth="1.6" strokeLinecap="round" />
+            <rect x={x - 9} y="-28" width="18" height="10" fill="#3B3D28" />
           </g>
         </g>
       ))}

@@ -12,7 +12,7 @@ const pasos = (p: PreciosVivos) =>
   [
     ["El museo", "El museo arma su UMBRAL ABIERTO", "Una exposición presencial y abierta con las obras de sus artistas, en la sala y en el celular."],
     ["La gente", "La gente va y deja su huella", "Unas palabras sobre la obra. El museo paga su participación, y quien fue se lleva la moneda del UMBRAL ABIERTO y su nombre junto a la obra."],
-    ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular. Exponer una obra suelta cuesta ${p.exponer}.`],
+    ["El artista", "El artista cobra", `El ${p.parte.toLocaleString("es-AR")}% de cada huella va a quien hizo la obra, en el momento. Quien no puede ir apoya desde el celular.`],
   ] as const;
 
 /** El ejemplo de "Cómo funciona": una obra real con las primeras huellas que le dejaron. */
