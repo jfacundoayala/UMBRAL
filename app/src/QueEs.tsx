@@ -304,7 +304,9 @@ export function QueEs() {
             eso.
           </li>
           <li>
-            <b>Una entrevista del 28/11</b> tuvo muy buena respuesta, pero en el celular se veían pocas imágenes. Agrandamos las fotos y acortamos el texto.
+            <b>Un trabajador del Instituto de Cultura del Chaco</b> que acompaña la Noche de los Museos respondió muy bien y nos pasó el contacto de dos museos
+            para seguir. Nos contó que todos dependen del Instituto, así que un acuerdo abre varias salas a la vez. En el celular se veían pocas imágenes, y
+            agrandamos las fotos.
           </li>
           <li>
             <b>El 82,5% de las visitas digitales de la Bienal 2026 fue desde un celular.</b> Por eso UMBRAL se piensa primero para el teléfono.

@@ -117,7 +117,7 @@ Cinco personas de afuera del equipo prueban la web solas, sin explicación, con 
 
 | # | Quién (rol) | Qué logró | Dónde se trabó | Qué dijo, textual | Qué cambiamos |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | Trabajador del Centro Cultural Leopoldo Marechal, del Instituto de Cultura del Chaco, que acompaña la Noche de los Museos (entrevista del 28/11) | Entendió la idea y respondió muy bien. Nos pasó el contacto de quienes coordinan el Museo del Hombre Chaqueño y el Museo Indígena Chelaalapi | En el celular las imágenes se veían poco | "Todas estas instituciones pertenecen al Instituto de Cultura de la provincia del Chaco" | Fotos grandes en el celular. Y en el modelo, el Instituto de Cultura como puerta a varios museos a la vez |
 | 2 | | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
