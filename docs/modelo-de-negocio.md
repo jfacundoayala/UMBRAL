@@ -6,6 +6,10 @@ El detalle que el [README](../README.md) resume.
 
 UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Los ejemplos son de la red de pruebas, pensados para esos lugares. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
 
+**El reparto desde el 30/11/2026.** UMBRAL tiene fijo el 30% de cada huella. La institución acuerda su parte en cada exposición y el artista recibe el resto. La web muestra un ejemplo, 50% al artista, 20% a la institución y 30% a UMBRAL. Sumarse no le cuesta nada a la institución, es una colaboración y UMBRAL gana solo con su parte. Los artistas entran solo a través de una institución. El contrato de la red de pruebas ya permite este reparto con una muestra (`abrir_muestra` y `aceptar_muestra`). Los porcentajes se revisan con el estudio de comisiones de galerías, museos y plataformas.
+
+La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no tiene muestras abiertas.
+
 | Acción | Precio | Artista | UMBRAL | Sala |
 |---|---|---|---|---|
 | Mirar y guardar favoritos | Gratis | — | — | — |

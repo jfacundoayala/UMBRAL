@@ -902,3 +902,41 @@ commit;
 --   drop trigger huellas_antes_actualizar on public.huellas;
 -- (La sal de las retiradas no vuelve: ya no hacía falta.)
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- Pedidos de instituciones (30/11/2026). El formulario "Abrí tu exposición".
+-- Como las opiniones, el navegador solo puede insertar y no puede leer nada.
+-- Lo revisa Facundo desde el panel de Supabase.
+-- ---------------------------------------------------------------------------
+create table if not exists public.contactos (
+  id bigint generated always as identity primary key,
+  creado timestamptz not null default now(),
+  lugar text not null,
+  tipo text not null,
+  ciudad text not null,
+  contacto text not null,
+  cuando text null,
+  mensaje text null,
+  constraint contactos_tipo check (tipo in ('museo', 'galeria', 'encuentro', 'otro')),
+  constraint contactos_lugar_largo check (char_length(btrim(lugar)) between 1 and 80),
+  constraint contactos_ciudad_largo check (char_length(btrim(ciudad)) between 1 and 80),
+  constraint contactos_contacto_largo check (char_length(btrim(contacto)) between 5 and 120),
+  constraint contactos_cuando_largo check (cuando is null or char_length(cuando) <= 80),
+  constraint contactos_mensaje_largo check (mensaje is null or char_length(mensaje) <= 500)
+);
+
+alter table public.contactos enable row level security;
+
+revoke all on public.contactos from anon, authenticated;
+grant insert (lugar, tipo, ciudad, contacto, cuando, mensaje) on public.contactos to anon, authenticated;
+
+drop policy if exists contactos_insertar on public.contactos;
+create policy contactos_insertar
+  on public.contactos
+  for insert
+  to anon, authenticated
+  with check (
+    privado.texto_permitido(lugar)
+    and privado.texto_permitido(ciudad)
+    and privado.texto_permitido(mensaje)
+  );

@@ -143,7 +143,7 @@ export const ABIERTOS: Abierto[] = [
 const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo" && a.tema !== "fosil");
 
 /** Las fotos de la ficha: las de la noche si las tiene, si no las de sus obras. */
-const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.map((o) => `/muestra/${o.id}.webp`));
+export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.map((o) => `/muestra/${o.id}.webp`));
 
 /** "4 obras de 4 artistas", "3 obras de un artista". */
 function cuantas(obras: Obra[]) {
@@ -176,7 +176,7 @@ export function VitrinaAbierto() {
       <ul className="vitrina-grilla">
         {EN_VITRINA.map((a) => (
           <li key={a.tema}>
-            <a className={`vitrina-ficha${a.suenio ? " vitrina-ficha-suenio" : ""}`} href="#/umbral-abierto" onClick={bajarA(a.tema)}>
+            <a className={`vitrina-ficha${a.suenio ? " vitrina-ficha-suenio" : ""}`} href={`#/exposiciones?ver=${a.tema}`} onClick={bajarA(a.tema)}>
               <span className="vitrina-arriba">
                 {/* Varias obras de la exposición: una grande y dos chicas. */}
                 <span className="vitrina-fotos">
@@ -207,14 +207,13 @@ export function SalasAbiertas() {
   return (
     <section className="salas" aria-labelledby="salas-titulo">
       <div className="salas-cabeza">
-        <p className="rotulo">Los UMBRAL ABIERTO de 2026</p>
-        <h2 id="salas-titulo">
-          Cada museo arma el suyo. <span className="gesto">Adentro, sus obras.</span>
-        </h2>
-        <p className="sub">
-          Una exposición presencial y corta con UMBRAL. El museo o la galería elige las obras, de uno o de varios artistas, y quien va se lleva su moneda.
+        <p className="rotulo">Los UMBRAL ABIERTO</p>
+        <h1 id="salas-titulo" className="titulo">Exposiciones de 2026</h1>
+        <p className="sub">Entrar es gratis. Mirá las obras, llevate la moneda si vas y dejá tu huella en la que te mueva.</p>
+        <p className="salas-ejemplo">
+          Son ejemplos. La gente que fue está simulada para mostrar cómo se vería.{" "}
+          <a href="#/umbral-abierto">Ver quiénes fueron y qué dejaron →</a>
         </p>
-        <p className="salas-ejemplo">Son ejemplos. La gente que fue está simulada para mostrar cómo se vería.</p>
       </div>
       {ABIERTOS.map((a) => (
         <article key={a.tema} id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
