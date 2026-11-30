@@ -38,6 +38,9 @@ export type Ruta =
   | { pantalla: "puerta"; sala: string }
   | { pantalla: "coleccion"; cuenta?: string }
   | { pantalla: "encuentros" }
+  | { pantalla: "exposiciones"; ver?: string }
+  | { pantalla: "instituciones" }
+  | { pantalla: "entrar" }
   | { pantalla: "sello"; id: number };
 
 /** Llegada desde la placa de una obra: #/obra/<id>?desde=placa&f=<firma>. */
@@ -75,7 +78,13 @@ export function rutaDe(hash: string): Ruta {
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
   if (partes[0] === "coleccion") return { pantalla: "coleccion", cuenta: /^G[A-Z2-7]{55}$/.test(partes[1] ?? "") ? partes[1] : undefined };
-  if (partes[0] === "encuentros" || partes[0] === "exposiciones" || partes[0] === "umbral-abierto") return { pantalla: "encuentros" };
+  if (partes[0] === "encuentros" || partes[0] === "umbral-abierto") return { pantalla: "encuentros" };
+  if (partes[0] === "exposiciones") {
+    const ver = new URLSearchParams(consulta).get("ver") ?? "";
+    return { pantalla: "exposiciones", ver: /^[a-z]{2,20}$/.test(ver) ? ver : undefined };
+  }
+  if (partes[0] === "instituciones") return { pantalla: "instituciones" };
+  if (partes[0] === "entrar") return { pantalla: "entrar" };
   if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };

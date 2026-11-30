@@ -1,0 +1,89 @@
+/* Para instituciones (#/instituciones): una idea por bloque, mucho aire y la identidad de Lucía. */
+.inst { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margen); }
+.inst h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 6px 0 24px; max-width: 22em; }
+.inst-portada { text-align: center; padding-bottom: clamp(28px, 5vw, 56px); border-bottom: 1px solid var(--mineral); }
+.inst-portada .titulo { max-width: 16em; margin: 8px auto 16px; }
+.inst-portada .titulo em { display: block; font-style: italic; color: var(--petroleo); }
+.inst-bajada { max-width: 34em; margin: 0 auto; font-size: 19px; color: var(--tenue); }
+.inst-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 26px 0 0; }
+.inst-bloque { padding: clamp(36px, 6vw, 64px) 0; border-bottom: 1px solid var(--mineral); }
+.inst-nota { margin: 18px 0 0; color: var(--tenue); font-size: 16px; max-width: 46em; }
+
+.inst-gana { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.inst-gana li { display: flex; flex-direction: column; gap: 8px; padding: 22px; background: var(--superficie); border-top: 2px solid var(--petroleo); }
+.inst-gana b { font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.2; }
+.inst-gana span { color: var(--tenue); font-size: 16.5px; line-height: 1.45; }
+
+.inst-clientes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.inst-clientes li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 22px 16px; border: 1px solid var(--mineral); }
+.inst-clientes .moneda-giro { width: 110px; margin: 0; }
+.inst-clientes b { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
+.inst-clientes span { color: var(--tenue); font-size: 15.5px; }
+.inst-clientes .inst-suenio { border-style: dashed; }
+
+.inst-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.inst-pasos li { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--tinta); padding-top: 14px; }
+.inst-num { font-size: 13px; letter-spacing: .2em; color: var(--petroleo); }
+.inst-pasos b { font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; }
+.inst-pasos span:last-child { color: var(--tenue); font-size: 16px; }
+
+.inst-barra { display: flex; gap: 4px; min-height: 92px; }
+.inst-barra span { display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; font-size: 15px; color: var(--sobre-acento); background: var(--petroleo); min-width: 0; }
+.inst-barra span:nth-child(2) { background: var(--bronce); color: var(--tinta); }
+.inst-barra span:nth-child(3) { background: var(--mineral); color: var(--tinta); }
+.inst-barra b { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 4vw, 40px); line-height: 1; }
+
+.inst-panel { background: var(--superficie); border: 1px solid var(--mineral); padding: clamp(18px, 3vw, 32px); }
+.inst-panel-aviso { margin: 0 0 18px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.inst-panel-cabeza { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.inst-panel-cabeza .moneda-giro { width: 72px; flex: none; margin: 0; }
+.inst-panel-cabeza h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 2px 0 0; }
+.inst-cifras { list-style: none; margin: 0 0 26px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.inst-cifras li { display: flex; flex-direction: column; gap: 4px; padding: 14px; background: var(--marfil); }
+.inst-cifras b { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 3.4vw, 40px); line-height: 1; color: var(--petroleo); }
+.inst-cifras span { font-size: 14.5px; color: var(--tenue); }
+.inst-cifras .inst-cifra-fuerte { box-shadow: inset 0 0 0 2px var(--petroleo); }
+.inst-panel-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.inst-panel-titulo { margin: 0 0 10px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+.inst-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.inst-ranking li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; font-size: 15px; }
+.inst-ranking img { width: 56px; height: 56px; object-fit: cover; display: block; background: var(--mineral); }
+.inst-ranking b { display: block; font-family: var(--serif); font-weight: 400; font-size: 17px; }
+.inst-ranking-n { color: var(--petroleo); font-size: 14px; white-space: nowrap; }
+.inst-dichos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.inst-dichos li { padding-left: 14px; border-left: 2px solid var(--bronce); display: flex; flex-direction: column; gap: 2px; }
+.inst-dichos q { font-family: var(--serif); font-size: 19px; line-height: 1.3; }
+.inst-dichos span { font-size: 13.5px; color: var(--tenue); }
+
+.contacto-form { display: grid; gap: 18px; max-width: 560px; }
+.contacto-tipos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; border: 0; padding: 0; margin: 0; }
+.contacto-tipos legend { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; padding: 0; }
+.contacto-nota { margin: 0; font-size: 14.5px; color: var(--tenue); }
+.contacto-listo { padding: 24px; background: var(--superficie); border-left: 3px solid var(--petroleo); max-width: 560px; }
+.contacto-listo h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 0 0 6px; }
+.contacto-listo p { margin: 0; }
+
+/* Mi UMBRAL (#/entrar): la entrada sin cuenta y las obras de quien es artista. */
+.entrar-pag { max-width: 880px; margin: 0 auto; padding: clamp(48px, 10vw, 120px) var(--margen); text-align: center; }
+.entrar-pag .titulo { max-width: 14em; margin: 8px auto 0; }
+.entrar-nota { margin: 20px 0 0; color: var(--tenue); font-size: 18px; }
+.entrar-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 28px 0 0; }
+.mis-obras-lista { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+.mis-obras-lista a { display: flex; flex-direction: column; gap: 4px; color: inherit; text-decoration: none; }
+.mis-obras-lista img, .mis-obras-sinfoto { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--mineral); margin-bottom: 8px; }
+.mis-obras-lista b { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.mis-obras-lista span { font-size: 14.5px; color: var(--petroleo); }
+
+/* Exposiciones (#/exposiciones): la cabecera de la página antes de cada UMBRAL ABIERTO. */
+.expos-cabeza { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) var(--margen) 0; }
+.expos-cabeza .titulo { max-width: 18em; }
+
+@media (max-width: 900px) {
+  .inst-gana, .inst-panel-cols { grid-template-columns: 1fr; }
+  .inst-clientes, .inst-pasos, .inst-cifras { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .inst-clientes, .inst-pasos, .contacto-tipos { grid-template-columns: 1fr; }
+  .inst-barra { flex-direction: column; }
+  .inst-barra span { flex-grow: 0 !important; }
+}

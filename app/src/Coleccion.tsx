@@ -80,7 +80,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
   return (
     <section className="hoja coleccion">
       <div className="form-cabeza">
-        <p className="rotulo">{ajena ? "Colección" : "Mi colección"}</p>
+        <p className="rotulo">{ajena ? "Colección" : "Mi UMBRAL"}</p>
         <h1 className="titulo">
           {ajena ? `Dónde estuvo ${nombre ?? corta(quien!)} y qué obras acompañó` : "Los lugares donde estuviste y las obras que acompañaste"}
         </h1>
@@ -205,8 +205,8 @@ export function Encuentros() {
         <h1 className="titulo">Una noche en el museo que sigue en tu celular</h1>
         <p className="sub">
           UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. Si vas te
-          llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. El
-          80% va al artista. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
+          llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. Cada
+          huella le paga al artista y al museo. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
         </p>
       </div>
       {lista === null ? (
