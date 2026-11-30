@@ -1,6 +1,7 @@
 // Lectura y escritura en la base (Supabase) con fetch, sin librería extra.
 // El navegador solo puede: leer lo publicado, dejar borradores "pendiente", subir la foto de su borrador y dejar una opinión.
 // Publicar lo hace el servidor (función `publicar`), después de ver el pago en la red.
+import type { Contacto } from "./contactos";
 import { SUPABASE_CLAVE_PUBLICA, SUPABASE_URL } from "./config";
 import type { Documento } from "./umbral";
 import type { Opinion } from "./opiniones";
@@ -88,6 +89,13 @@ export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; 
   return mias.map((huella) => ({ huella, obra: obras.find((o) => o.id === huella.raiz) ?? null }));
 }
 
+/** Las obras que expuso una cuenta, de la más nueva a la más vieja. Para saber si quien entra es artista. */
+export async function obrasDe(cuenta: string): Promise<Huella[]> {
+  if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
+  const lista = await leer<Huella[]>(`obras_con_conteo?select=${CAMPOS}&autor=eq.${cuenta}&order=recibido.desc&limit=50`);
+  return sinRepetidas(lista.filter(enElCielo));
+}
+
 /** Las obras expuestas en una sala (un encuentro). */
 export async function obrasDeSala(sala: string): Promise<Huella[]> {
   if (!/^[0-9a-f]{64}$/.test(sala)) return [];
@@ -157,6 +165,19 @@ export async function enviarOpinion(o: Opinion): Promise<void> {
   const e = (await r.json().catch(() => ({}))) as { code?: string };
   if (e.code === "42501") throw new Error("No pudimos guardarla. Puede tener una palabra que no admitimos. Cambiá el texto y probá de nuevo.");
   throw new Error("No pudimos guardar tu opinión. Probá de nuevo en un rato.");
+}
+
+/** Guarda el pedido de una institución. Como las opiniones, el navegador solo puede escribirlo. */
+export async function enviarContacto(c: Contacto): Promise<void> {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/contactos`, {
+    method: "POST",
+    headers: { ...CABECERAS, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(c),
+  });
+  if (r.ok) return;
+  const e = (await r.json().catch(() => ({}))) as { code?: string };
+  if (e.code === "42501") throw new Error("No pudimos guardarlo. Puede tener una palabra que no admitimos. Cambiá el texto y probá de nuevo.");
+  throw new Error("No pudimos enviar el pedido. Probá de nuevo en un rato.");
 }
 
 export async function guardarBorrador(

@@ -96,3 +96,8 @@
 
 /* La Noche de los Museos: fotos reales en vez de obras, sin link. */
 .sala-fotos img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
+
+/* Portada, cierre: el pedido centrado. */
+.pmas-cierre { text-align: center; }
+.pmas-cierre > h2 { margin-left: auto; margin-right: auto; }
+@media (max-width: 760px) { .noche-fotos { grid-template-columns: 1fr; } }

@@ -7,6 +7,7 @@ import { urlTarjeta } from "./base";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./profundidad.css";
 import { usePreciosVivos } from "./preciosVivos";
+import { REPARTO_EJEMPLO as R } from "./reparto";
 import "./QueEs.css";
 
 const foto = (id: string, ext = "webp") => urlTarjeta(id, `${id}/foto.${ext}`);
@@ -49,7 +50,7 @@ const PROBLEMA = [
 const PASOS = [
   ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público al menos 5 o 6 horas, una noche o pocos días."],
   ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del lugar y su nombre queda junto a la obra."],
-  ["03", "El artista cobra en el momento", "El 80% de cada huella es suyo. Quien no puede ir apoya desde el celular."],
+  ["03", "El artista y el museo cobran en el momento", "Cada huella se reparte en el mismo pago entre el artista, el museo y UMBRAL. Quien no puede ir apoya desde el celular."],
 ] as const;
 
 // Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
@@ -64,8 +65,6 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 
 export function QueEs() {
   const precios = usePreciosVivos();
-  const parte = precios.parte;
-  const p = parte.toLocaleString("es-AR");
   // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola donación.
   const porHuella = Number.parseFloat(precios.huella) || 1;
   const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USD";
@@ -80,7 +79,7 @@ export function QueEs() {
         <p className="rotulo">Para los museos de Resistencia y la Bienal</p>
         <h1 className="titulo">Que cada visita deje una huella, y que esa huella le pague al artista.</h1>
         <p className="qe-bajada">
-          UMBRAL convierte una visita al museo en algo que se vive. La gente va, dice algo sobre la obra, se lleva una moneda única y el {p}% va a quien la hizo.
+          UMBRAL convierte una visita al museo en algo que se vive. La gente va, dice algo sobre la obra, se lleva una moneda única y su huella le paga al artista y al museo.
           Más allá de lo tangible.
         </p>
         <div className="qe-monedas" aria-hidden="true">
@@ -117,7 +116,7 @@ export function QueEs() {
         <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
         <p className="qe-texto">
           UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. El
-          museo pone la sala y la gente entra gratis. Cada uno paga su huella y el 80% va al artista. El museo recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
+          museo pone la sala y la gente entra gratis. Cada uno paga su huella, que se reparte entre el artista, el museo y UMBRAL. El museo cobra su parte, recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>
         <ul className="qe-museos">
@@ -179,7 +178,7 @@ export function QueEs() {
         <h3 className="qe-sub">Lo que le ofrecemos</h3>
         <ol className="qe-oferta">
           <li>
-            <b>Cada escultor recibe donaciones.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y una donación, y el {p}% le
+            <b>Cada escultor recibe donaciones.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y una donación, y la mayor parte le
             llega en el momento, también después de que la obra queda en la calle.
           </li>
           <li>
@@ -203,7 +202,7 @@ export function QueEs() {
             <b>
               {n(juntado)} {unidad}
             </b>{" "}
-            y <b>{n((juntado * parte) / 100)} {unidad}</b> llegarían directo a los escultores.
+            y <b>{n((juntado * R.artista) / 100)} {unidad}</b> llegarían directo a los escultores.
           </p>
         </div>
         <p className="qe-botones">
@@ -235,9 +234,9 @@ export function QueEs() {
             <span>Cada obra queda a nombre de quien la hizo y cada huella a nombre de quien la dejó, como al pie de una escultura.</span>
           </li>
           <li>
-            <span className="qe-icono" aria-hidden="true">{p}%</span>
+            <span className="qe-icono" aria-hidden="true">{R.umbral}%</span>
             <b>El reparto es automático</b>
-            <span>El {p}% llega al artista en el mismo momento. Nadie retiene ni liquida a mano.</span>
+            <span>El artista y el museo cobran su parte en el mismo pago. UMBRAL se queda con el {R.umbral}%. Nadie retiene ni liquida a mano.</span>
           </li>
           <li>
             <span className="qe-icono" aria-hidden="true">
@@ -277,19 +276,19 @@ export function QueEs() {
         <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
             <b>{precios.huella}</b>
-            <span>cada huella. El {p}% al artista y el resto a UMBRAL</span>
+            <span>cada huella. Por ejemplo, {R.artista}% al artista, {R.institucion}% al museo y {R.umbral}% a UMBRAL</span>
           </li>
           <li>
             <b>El museo</b>
-            <span>trae la gente y, si quiere, paga la comisión de la red de cada huella. Invierte en su propia concurrencia</span>
+            <span>no paga nada por sumarse. Pone la sala, trae la gente y cobra su parte de cada huella</span>
           </li>
           <li>
             <b>En la Bienal</b>
-            <span>la gente dona a cada escultor. El {p}% es para quien talla</span>
+            <span>la gente dona a cada escultor. La mayor parte es para quien talla</span>
           </li>
           <li>
-            <b>{precios.exponer}</b>
-            <span>exponer una obra suelta</span>
+            <b>{R.umbral}%</b>
+            <span>de cada huella para UMBRAL, siempre igual. Así nos sostenemos</span>
           </li>
         </ul>
         <p className="qe-camino">Resistencia → sus museos → la Bienal → los museos de todo el país → afuera</p>

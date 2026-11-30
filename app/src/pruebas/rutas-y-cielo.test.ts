@@ -12,6 +12,11 @@ describe("rutas", () => {
   expect(rutaDe("#/que-es")).toEqual({ pantalla: "que-es" });
   expect(rutaDe("#/umbral-abierto")).toEqual({ pantalla: "encuentros" });
     expect(rutaDe("#/cuentas")).toEqual({ pantalla: "cuentas" });
+    expect(rutaDe("#/exposiciones")).toEqual({ pantalla: "exposiciones", ver: undefined });
+    expect(rutaDe("#/exposiciones?ver=camara")).toEqual({ pantalla: "exposiciones", ver: "camara" });
+    expect(rutaDe("#/exposiciones?ver=<script>")).toEqual({ pantalla: "exposiciones", ver: undefined });
+    expect(rutaDe("#/instituciones")).toEqual({ pantalla: "instituciones" });
+    expect(rutaDe("#/entrar")).toEqual({ pantalla: "entrar" });
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}`)).toMatchObject({ pantalla: "obra", id: OBRA_CON_SELLO, placa: undefined });
   });
 

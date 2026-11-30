@@ -6,6 +6,7 @@ import Portada from "./Portada";
 import { XLM_ID } from "./config";
 import "./App.css";
 import "./Celular.css";
+import "./Renovada.css";
 import { Isotipo } from "./Isotipo";
 
 const CLAVE_MONEDA = "umbral-moneda";
@@ -27,6 +28,9 @@ const Puerta = lazy(() => import("./Encuentro").then((m) => ({ default: m.Puerta
 const Coleccion = lazy(() => import("./Coleccion").then((m) => ({ default: m.Coleccion })));
 const SelloPagina = lazy(() => import("./Coleccion").then((m) => ({ default: m.SelloPagina })));
 const Encuentros = lazy(() => import("./Coleccion").then((m) => ({ default: m.Encuentros })));
+const Instituciones = lazy(() => import("./Instituciones").then((m) => ({ default: m.Instituciones })));
+const Exposiciones = lazy(() => import("./Exposiciones").then((m) => ({ default: m.Exposiciones })));
+const Entrar = lazy(() => import("./Entrar").then((m) => ({ default: m.Entrar })));
 
 // Con ?prueba (solo en desarrollo) entra el firmante de prueba: no hay billetera que elegir.
 const EN_PRUEBA = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
@@ -40,15 +44,15 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
   return (
     <dialog ref={ref} className="paso-billetera" aria-labelledby="pb-titulo" onClose={alCerrar} onClick={(e) => e.target === ref.current && ref.current?.close()}>
       <h2 id="pb-titulo" className="h3">Entrar a UMBRAL</h2>
-      <p>Para dejar tu huella necesitás una cuenta. Es gratis y sale en un minuto.</p>
-      <p>
-        La más fácil es <b>Albedo</b>: se usa desde el navegador, sin instalar nada.
-      </p>
+      <p>Entrás con tu billetera de Stellar. Elegí la que ya usás.</p>
       <div className="pb-botones">
-        <button className="btn lleno" onClick={() => alElegir("albedo")}>Usar Albedo</button>
-        <button className="btn" onClick={() => alElegir()}>Ya tengo una</button>
+        <button className="btn lleno" onClick={() => alElegir()}>Elegir mi billetera</button>
       </div>
-      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo gratis para que pruebes. Apenas entrás aparece el botón arriba.</p>
+      <p className="pb-nota">
+        ¿No tenés ninguna?{" "}
+        <button className="pb-enlace" onClick={() => alElegir("albedo")}>Creá una con Albedo</button>. Es gratis, sale en un minuto y no hay que instalar nada.
+      </p>
+      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entrás aparece el botón arriba.</p>
       <button className="pb-cerrar" aria-label="Cerrar" onClick={() => ref.current?.close()}>×</button>
     </dialog>
   );
@@ -131,10 +135,9 @@ export default function App() {
           <span>UMBRAL</span>
         </a>
         <nav>
-          <a href="#/obras" aria-current={activa("cielo")}>Obras</a>
-          <a href="#/umbral-abierto" aria-current={activa("encuentros")}>UMBRAL ABIERTO</a>
-          <a href="#/coleccion" aria-current={ruta.pantalla === "coleccion" && !ruta.cuenta ? "page" : undefined}>Mi colección</a>
-          <a href="#/cobrar" aria-current={activa("cobrar")}>Mis cobros</a>
+          <a href="#/exposiciones" aria-current={ruta.pantalla === "exposiciones" || ruta.pantalla === "encuentros" ? "page" : undefined}>Exposiciones</a>
+          <a href="#/instituciones" aria-current={activa("instituciones")}>Para instituciones</a>
+          <a href="#/entrar" aria-current={ruta.pantalla === "entrar" || ruta.pantalla === "cobrar" || (ruta.pantalla === "coleccion" && !ruta.cuenta) ? "page" : undefined}>{cuenta ? "Mi UMBRAL" : "Entrar"}</a>
         </nav>
         <span className="hueco" />
         {cuenta ? (
@@ -143,7 +146,7 @@ export default function App() {
             <button className="btn" onClick={() => billetera().then((b) => b.salir()).then(() => setCuenta(null))}>Salir</button>
           </span>
         ) : (
-          <button className="btn lleno" onClick={alEntrar}>Entrar</button>
+          <a className="btn lleno" href="#/instituciones">Abrí tu exposición</a>
         )}
       </header>
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
@@ -165,12 +168,16 @@ export default function App() {
         {ruta.pantalla === "puerta" && <Puerta key={ruta.sala} sesion={sesion} sala={ruta.sala} />}
         {ruta.pantalla === "coleccion" && <Coleccion key={ruta.cuenta ?? ""} sesion={sesion} cuenta={ruta.cuenta} />}
         {ruta.pantalla === "encuentros" && <Encuentros />}
+        {ruta.pantalla === "exposiciones" && <Exposiciones key={ruta.ver ?? ""} ver={ruta.ver} />}
+        {ruta.pantalla === "instituciones" && <Instituciones />}
+        {ruta.pantalla === "entrar" && <Entrar key={cuenta ?? ""} sesion={sesion} />}
         {ruta.pantalla === "sello" && <SelloPagina key={ruta.id} id={ruta.id} />}
         </Suspense>
       </main>
       <footer className="pie">
         <span>UMBRAL · Resistencia, Chaco</span>
         <a href="#/que-es">Qué es UMBRAL</a>
+        <a href="#/obras">Todas las obras</a>
         <a href="#/cuentas">Cuentas claras</a>
         <a href="#/terminos">Términos</a>
         <a href="#/privacidad">Privacidad</a>

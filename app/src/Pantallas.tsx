@@ -1152,7 +1152,7 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
   },
 ];
 
-export function Cobrar({ sesion }: { sesion: Sesion }) {
+export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
   const [saldos, setSaldos] = useState<Record<string, number> | null>(null);
   const [vuelta, setVuelta] = useState(0);
   const [sinSaldo, setSinSaldo] = useState(false);
@@ -1186,7 +1186,7 @@ export function Cobrar({ sesion }: { sesion: Sesion }) {
     <section className="hoja cobro">
       <div className="form-cabeza">
         <p className="rotulo">Mis cobros</p>
-        <h1 className="titulo">Lo que juntaron tus obras</h1>
+        {parte ? <h2 className="titulo">Lo que juntaron tus obras</h2> : <h1 className="titulo">Lo que juntaron tus obras</h1>}
         <p className="sub">Si expusiste una obra, acá ves lo que juntó, el 80% de cada huella y de cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
       </div>
       {!cuenta ? (
@@ -1237,8 +1237,12 @@ export function Cobrar({ sesion }: { sesion: Sesion }) {
           <div className="cobro-resultado">
             <Estado a={a} listo="Listo, el dinero ya está en tu cuenta." />
           </div>
-          <p className="rotulo cobro-como">Cómo funciona</p>
-          {pasos}
+          {!parte && (
+            <>
+              <p className="rotulo cobro-como">Cómo funciona</p>
+              {pasos}
+            </>
+          )}
         </>
       )}
     </section>

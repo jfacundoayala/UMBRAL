@@ -20,14 +20,18 @@ async function sinDesborde(page: Page) {
   expect(ancho, "la página se sale a lo ancho").toBeLessThanOrEqual(ventana);
 }
 
-test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page }) => {
+test("la portada le habla a la institución y ofrece por dónde seguir", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella en el arte");
-  await expect(page.getByText("El museo donde el arte no termina en la obra.")).toBeVisible();
-  await expect(page.getByText("Empezamos en Resistencia, Chaco, la ciudad de las esculturas.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Vengo a mirar/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Tengo un museo o una galería/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí tu exposición");
+  // El menú: solo Exposiciones, Para instituciones y Entrar.
+  await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
+  await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
+  // Pocas palabras: la portada entera entra en menos de 300.
+  const palabras = await page.locator(".lp").evaluate((e) => (e as HTMLElement).innerText.trim().split(/\s+/).length);
+  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(300);
+  await expect(page.getByRole("button", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ver exposiciones/ }).first()).toBeVisible();
   await sinDesborde(page);
   // Bajar hasta el final: todo lo que aparece al bajar tiene que cargar sin errores.
   await page.evaluate(async () => {
@@ -36,16 +40,65 @@ test("la portada dice qué es UMBRAL y ofrece por dónde seguir", async ({ page 
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  await expect(page.getByRole("button", { name: /Ver todas las obras/ })).toBeVisible();
+  await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
+  await expect(page.locator(".lp-carrusel li")).toHaveCount(8);
+  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
 
-test("Vengo a mirar lleva a las obras, con la colección completa y sin repetidas", async ({ page }) => {
+test("Ver exposiciones lleva a todos los UMBRAL ABIERTO, con la Noche de los Museos", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Vengo a mirar/ }).click();
-  await expect(page).toHaveURL(/#\/obras/);
+  await page.getByRole("button", { name: /Ver exposiciones/ }).first().click();
+  await expect(page).toHaveURL(/#\/exposiciones/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Exposiciones de 2026");
+  await expect(page.locator("#abierto-cultura .sala-fotos img")).toHaveCount(3);
+  await sinDesborde(page);
+  expect(errores).toEqual([]);
+});
+
+test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedido", async ({ page }) => {
+  const errores = vigilar(page);
+  // El pedido no se guarda de verdad en la prueba: se contesta acá.
+  let enviado: unknown = null;
+  await page.route("**/rest/v1/contactos", (r) => {
+    enviado = r.request().postDataJSON();
+    return r.fulfill({ status: 201, body: "" });
+  });
+  await page.goto("/#/instituciones");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("tu institución también");
+  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
+  await expect(page.getByText("42,8 USD")).toBeVisible();
+  await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
+  await expect(page.getByRole("alert")).toContainText("nombre del lugar");
+  await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
+  await page.getByLabel("Galería de arte").check();
+  await page.getByLabel("Ciudad").fill("Resistencia");
+  await page.getByLabel("Correo o teléfono").fill("prueba@ejemplo.org");
+  await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
+  await expect(page.getByRole("status")).toContainText("Recibimos tu pedido");
+  expect(enviado).toEqual({ lugar: "Museo de prueba", tipo: "galeria", ciudad: "Resistencia", contacto: "prueba@ejemplo.org", cuando: null, mensaje: null });
+  await sinDesborde(page);
+  expect(errores).toEqual([]);
+});
+
+test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", async ({ page }) => {
+  const errores = vigilar(page);
+  await page.goto("/");
+  await page.locator("header nav").getByRole("link", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/#\/entrar/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Tus monedas, tus huellas");
+  await expect(page.getByRole("button", { name: "Entrar con mi cuenta" })).toBeVisible();
+  await expect(page.getByText(/sos artista/i)).toHaveCount(0);
+  await sinDesborde(page);
+  expect(errores).toEqual([]);
+});
+
+test("Todas las obras se ven completas y sin repetidas", async ({ page }) => {
+  const errores = vigilar(page);
+  await page.goto("/#/obras");
   const tarjetas = page.locator("a.tarjeta");
   await expect(tarjetas.first()).toBeVisible();
   await expect.poll(() => tarjetas.count()).toBeGreaterThanOrEqual(18);
@@ -186,13 +239,13 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella en el arte");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí tu exposición");
   expect(errores).toEqual([]);
 });
 
 test("se puede recorrer con teclado: todos los botones y enlaces tienen nombre", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Ver todas las obras/ }).scrollIntoViewIfNeeded();
+  await page.getByText("Sumarse no cuesta nada.", { exact: true }).scrollIntoViewIfNeeded();
   const sinNombre = await page.evaluate(() =>
     [...document.querySelectorAll("a[href], button")]
       .filter((e) => (e as HTMLElement).offsetParent !== null)
