@@ -2,7 +2,7 @@
 // y muestra su canto y su dorso. Quieta, se mece en el aire para que se lea su volumen.
 // Envuelve la cara de Moneda.tsx sin tocarla. El dorso lleva el logo de UMBRAL en el mismo material.
 import { useId, type CSSProperties } from "react";
-import { Moneda } from "./Moneda";
+import { Moneda, tramaDe } from "./Moneda";
 import { Movible } from "./Movible";
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./MonedaGiratoria.css";
@@ -24,7 +24,7 @@ const CLAROS = new Set(["cultura", "bienal"]);
 
 type Props = { tema: string; className?: string; chico?: boolean; anfitrion?: string; tono?: string; numero?: number; grosor?: number };
 
-function Dorso({ tema, chico, numero, tono }: { tema: string; chico: boolean; numero?: number; tono?: string }) {
+function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: boolean; numero?: number; tono?: string; anfitrion?: string }) {
   const id = useId().replace(/:/g, "");
   const c = CANTOS[tema] ?? GRAFITO;
   const claro = CLAROS.has(tema);
@@ -46,6 +46,14 @@ function Dorso({ tema, chico, numero, tono }: { tema: string; chico: boolean; nu
       <circle r="151" fill={`url(#md-canto-${id})`} />
       <circle r="140" fill={`url(#md-cara-${id})`} />
       <circle r="129" fill="none" stroke={tinta} strokeOpacity=".35" strokeWidth={chico ? 5 : 3} />
+      {/* La trama propia de esta moneda, entre el borde y el texto. Sale de su número. */}
+      {!chico && numero !== undefined && (
+        <g fill="none" stroke={tinta} strokeOpacity=".5" strokeWidth=".9">
+          {tramaDe(numero, anfitrion?.trim() || "UMBRAL ABIERTO", 119.5, 0.4).map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+        </g>
+      )}
       {/* El logo de UMBRAL en relieve, del color del metal. */}
       <g transform={`translate(0 ${chico ? -2 : -14}) scale(${(chico ? 210 : 150) / LOGO_ANCHO}) translate(${-LOGO_ANCHO / 2} ${-LOGO_ALTO / 2})`}>
         <path d={LOGO_CLARO} fill={tinta} fillOpacity=".42" fillRule="evenodd" />
@@ -75,7 +83,7 @@ export function MonedaGiratoria({ tema, className = "", chico = false, anfitrion
   return (
     <span className={`moneda-giro ${chico ? "moneda-giro-chica" : ""} ${className}`} style={estilo} title="Arrastrala para darla vuelta">
       <span className="moneda-giro-vaiven">
-        <Movible forma="moneda" grosor={g} capas={Math.max(12, Math.round(g * 1.5))} className="moneda-giro-pieza" dorso={<Dorso tema={tema} chico={chico} numero={numero} tono={tono} />}>
+        <Movible forma="moneda" grosor={g} capas={Math.max(12, Math.round(g * 1.5))} className="moneda-giro-pieza" dorso={<Dorso tema={tema} chico={chico} numero={numero} tono={tono} anfitrion={anfitrion} />}>
           <Moneda tema={tema} chico={chico} anfitrion={anfitrion} tono={tono} numero={numero} />
           <span className="moneda-giro-brillo" aria-hidden="true" />
         </Movible>

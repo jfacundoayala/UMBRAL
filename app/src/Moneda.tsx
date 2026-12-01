@@ -382,7 +382,7 @@ function azar(semilla: number) {
  * La huella de cada moneda: un guilloché, ondas entrelazadas como las de un billete o una medalla.
  * Cuántas ondas tiene, qué tan altas son y cómo se cruzan sale del número de la moneda y del anfitrión. No hay dos iguales.
  */
-function huellaDe(numero: number, anfitrion = "") {
+export function tramaDe(numero: number, anfitrion = "", base = 94, escala = 1) {
   let semilla = Math.imul(numero, 2654435761);
   for (const c of anfitrion) semilla = Math.imul(semilla ^ c.charCodeAt(0), 16777619);
   const r = azar(semilla);
@@ -392,8 +392,13 @@ function huellaDe(numero: number, anfitrion = "") {
   const a2 = 1 + r() * 3;
   const fase = r() * Math.PI * 2;
   return [-5, 0, 5].map((corrimiento, j) =>
-    polar((a) => 94 + corrimiento + a1 * Math.sin(k1 * a + fase + j * 0.9) + a2 * Math.sin(k2 * a - fase * 1.7 + j * 1.3)),
+    polar((a) => base + escala * (corrimiento + a1 * Math.sin(k1 * a + fase + j * 0.9) + a2 * Math.sin(k2 * a - fase * 1.7 + j * 1.3))),
   );
+}
+
+/** Lo que distingue a la moneda de cada lugar, en palabras: de qué está hecha y qué lleva dibujado. */
+export function rasgosDe(tema: string) {
+  return { material: (MATERIALES[tema] ?? GRAFITO).nombre, dibujo: IMAGENES[tema] ?? MOTIVOS[tema]?.nombre ?? "el isotipo de UMBRAL" };
 }
 
 /** Lo que dice el borde, con el nombre del anfitrión y el número de la moneda si los hay. Un nombre corto se repite para que las letras no queden separadas. */
@@ -607,7 +612,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
       {!chico &&
         (numero !== undefined ? (
           <g fill="none" stroke={m.huella} strokeWidth="1.1" opacity=".7">
-            {huellaDe(numero, quien).map((d, i) => (
+            {tramaDe(numero, quien).map((d, i) => (
               <path key={i} d={d} />
             ))}
           </g>
