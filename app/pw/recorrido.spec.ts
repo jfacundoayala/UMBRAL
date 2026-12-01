@@ -27,9 +27,17 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
-  // Pocas palabras: la portada entera entra en menos de 300.
-  const palabras = await page.locator(".lp").evaluate((e) => (e as HTMLElement).innerText.trim().split(/\s+/).length);
-  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(300);
+  // Pocas palabras: la portada entera, con el bloque de monedas, entra en menos de 400.
+  const palabras = await page.locator(".lp").evaluate((e) => {
+    // Lo grabado en las monedas es dibujo, no texto para leer.
+    const copia = e.cloneNode(true) as HTMLElement;
+    copia.querySelectorAll("svg").forEach((s) => s.remove());
+    document.body.append(copia);
+    const n = copia.innerText.trim().split(/\s+/).length;
+    copia.remove();
+    return n;
+  });
+  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(400);
   await expect(page.getByRole("button", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Ver exposiciones/ }).first()).toBeVisible();
   await sinDesborde(page);
@@ -41,7 +49,7 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
     }
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
-  await expect(page.locator(".lp-carrusel li")).toHaveCount(8);
+  await expect(page.locator(".lp-mo-lista li")).toHaveCount(8);
   await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
