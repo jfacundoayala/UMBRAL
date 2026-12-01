@@ -56,7 +56,7 @@ const PASOS = [
 // Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
 const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: string }[] = [
   { tema: "camara", numero: 6, lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
-  { tema: "pintura", numero: 13, lugar: "el MUBA René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
+  { tema: "pintura", numero: 13, lugar: "el Museo de Bellas Artes René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
   { tema: "historia", numero: 26, lugar: "el Museo Histórico Ichoalay", idea: "Postales, quebracho y lapacho, la historia del Chaco en grabados." },
   { tema: "archivo", numero: 1, lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
   { tema: "vasija", numero: 22, lugar: "el Museo del Hombre Chaqueño Ertivio Acosta", idea: "Cestería, tejido y telar, con las manos que los hacen." },

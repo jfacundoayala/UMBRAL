@@ -3,9 +3,9 @@
 // No espera a la red: todo lo de esta pantalla está escrito acá. Los estilos están en Renovada.css.
 import { identidad } from "./anfitriones";
 import { ir } from "./comun";
+import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
-import { ABIERTOS, fotosDe } from "./VitrinaAbierto";
 
 const GANA = [
   ["Cobra", "Una parte de cada huella, en el momento."],
@@ -109,32 +109,7 @@ export default function Portada() {
         <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos en cada exposición.</p>
       </section>
 
-      <section className="lp-bloque lp-sube" aria-labelledby="lp-expos">
-        <div className="lp-cabeza">
-          <h2 id="lp-expos" className="lp-h2">
-            Exposiciones <em>de 2026.</em>
-          </h2>
-          <a className="lp-enlace" href="#/exposiciones">
-            Ver todas <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <ul className="lp-carrusel">
-          {ABIERTOS.map((a) => (
-            <li key={a.tema}>
-              <a href={`#/exposiciones?ver=${a.tema}`}>
-                <span className="lp-carta-foto">
-                  <img src={fotosDe(a)[0]} alt="" width="480" height="360" loading="lazy" />
-                  <span className="lp-carta-moneda" aria-hidden="true">
-                    <Moneda tema={a.tema} {...identidad(a.tema)} chico />
-                  </span>
-                </span>
-                <b>{a.titulo}</b>
-                <span>{a.suenio ? "El sueño · la Bienal" : a.lugar}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <LasMonedas />
 
       <section className="lp-bienal lp-sube" aria-labelledby="lp-bienal">
         <figure>

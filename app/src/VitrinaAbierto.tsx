@@ -68,7 +68,7 @@ export const ABIERTOS: Abierto[] = [
     horario: "de 18 a 24 hs (6 horas)",
     fecha: "Sábado 7 de noviembre de 2026",
     fueron: 143,
-    lugar: "MUBA",
+    lugar: "Museo de Bellas Artes René Brusau",
     titulo: "Pintura chaqueña",
     trato: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
     obras: [
@@ -146,7 +146,7 @@ const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo" && a.tema !== "fo
 export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.map((o) => `/muestra/${o.id}.webp`));
 
 /** "4 obras de 4 artistas", "3 obras de un artista". */
-function cuantas(obras: Obra[]) {
+export function cuantas(obras: Obra[]) {
   const artistas = new Set(obras.map((o) => o.de)).size;
   return `${obras.length} ${obras.length === 1 ? "obra" : "obras"} de ${artistas === 1 ? "un artista" : `${artistas} artistas`}`;
 }
