@@ -20,8 +20,8 @@ describe("rutas", () => {
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}`)).toMatchObject({ pantalla: "obra", id: OBRA_CON_SELLO, placa: undefined });
   });
 
-  it("una ruta inventada vuelve a la portada", () => {
-    expect(rutaDe("#/no-existe")).toEqual({ pantalla: "portada" });
+  it("una ruta inventada avisa que esa dirección no existe", () => {
+    expect(rutaDe("#/no-existe")).toEqual({ pantalla: "perdida" });
     expect(rutaDe("")).toEqual({ pantalla: "portada" });
   });
 
@@ -33,7 +33,7 @@ describe("rutas", () => {
 
   it("la puerta de un encuentro pide una sala válida y la pasa a minúsculas", () => {
     expect(rutaDe(`#/puerta/${SALA.toUpperCase()}`)).toEqual({ pantalla: "puerta", sala: SALA });
-    expect(rutaDe("#/puerta/abc")).toEqual({ pantalla: "portada" });
+    expect(rutaDe("#/puerta/abc")).toEqual({ pantalla: "perdida" });
   });
 
   it("la llegada desde una placa trae la firma", () => {
