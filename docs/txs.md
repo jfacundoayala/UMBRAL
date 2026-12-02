@@ -282,6 +282,25 @@ La descripción entra en el código firmado y no se puede editar: para cambiar u
 - Cuarta tanda: Lluvia, Costanera y Pava con tapa nueva (con sus huellas): [de9f1d60…](https://umbralmuseo.vercel.app/#/obra/de9f1d6046fbb3531c9c8f046cf39fa901157932584c6ae2b63d40ccc179b912), [c2718482…](https://umbralmuseo.vercel.app/#/obra/c2718482c1b2a223252a64beacd1968826ae90bc96910c6b55fbf55ac73a7e72), [9da2e812…](https://umbralmuseo.vercel.app/#/obra/9da2e812e6aa6c03814a44efcdd63bcad3b589758dd8fc0ffd52dd793f1e2094).
 - La obra con sello anterior, con la tapa de anillos: [12541274…](https://umbralmuseo.vercel.app/#/obra/12541274d348295d720da7108ba583c63f1fdb4314a415f04b3c487dc9c0e4ac).
 
+## Exposición de demostración con el reparto 50/30/20 (2/12/2026)
+
+El contrato con el modelo nuevo (huella a 2 USDC, 20% para UMBRAL) está publicado en la red de pruebas como contrato aparte, con cuentas de demostración: [`CBH2I2NE…PDWZ`](https://stellar.expert/explorer/testnet/contract/CBH2I2NESYR44FLP5IH7GW6GKX4OXW3RX7Z37HMCMZMWUT3JPPZLPDWZ). Su código es el de `contrato/contracts/umbral` (sha256 `ea6fca0672b54bbb8d184dbe646132d68d04c5032f974a9c28a20f3d5e90cb08`). La web publicada sigue leyendo el contrato anterior.
+
+| Paso | Quién firma | Comprobante |
+|---|---|---|
+| Publicar el contrato | UMBRAL | [4c93d522…](https://stellar.expert/explorer/testnet/tx/4c93d522ba8cd55dbd3e02e3557fdba524f4050ea6bd051bc5ecbed2695e1be3) |
+| Precio en USDC: 2 exponer, 2 la huella | UMBRAL | [36b72b95…](https://stellar.expert/explorer/testnet/tx/36b72b950abe89d8473c1e71b5dd18411d9dd0c4f76994429c85cc0f6ae0b1d3) |
+| Precio en XLM: 20 y 20 | UMBRAL | [320a47fd…](https://stellar.expert/explorer/testnet/tx/320a47fd387c42ba09bdd0746f417674c66ad014cfc119649eac8298b5917aed) |
+| La institución abre su sala | Institución | [555901f5…](https://stellar.expert/explorer/testnet/tx/555901f59efc57e39a6e694b180b3c107dc7e1e4efd2f5311d57dae3f4914a62) |
+| Se abre la exposición, 30% para la institución, 30 días | UMBRAL | [d0697aa9…](https://stellar.expert/explorer/testnet/tx/d0697aa9c08793bcac74950a91259e216e279870a95beaa69412dd6d2d6eb96f) |
+| El artista acepta el reparto | Artista | [6f990fb9…](https://stellar.expert/explorer/testnet/tx/6f990fb9d060b20a26d0eb7add0f97053ce1973275e884018eee014d77d33795) |
+| El artista expone su obra en la sala (2 USDC) | Artista | [49845e5c…](https://stellar.expert/explorer/testnet/tx/49845e5c521637a2ab835b3d0e5a85cb1a1d70a09f10d108d29487e6f6ed5ad5) |
+| **Una huella de 2 USDC: 1 al artista, 0,6 a la institución, 0,4 a UMBRAL** | Público | [944bae58…](https://stellar.expert/explorer/testnet/tx/944bae58daed447866ecaeb4705b5eec7845f9fc5a3a53205ba0b2d2c5798dd1) |
+| El artista cobra 1 USDC | Artista | [9e5f65e6…](https://stellar.expert/explorer/testnet/tx/9e5f65e6e4986fbe201b54ecf0a270c60610f071574acc5ea4b537b263bb0ef3) |
+| La institución cobra 0,6 USDC | Institución | [ea18fa0e…](https://stellar.expert/explorer/testnet/tx/ea18fa0eeeae49320ef8acf9a3629b6b2448ae84a9b286c0fb8650c3e34b8d58) |
+
+Las cinco cuentas son de prueba y las creó el equipo: ninguna es de una institución ni de un artista real.
+
 ## Lo que no está en esta lista
 
 - Una acción rechazada (por ejemplo, continuar una huella retirada): está cubierta por las pruebas automáticas, no por una transacción.
