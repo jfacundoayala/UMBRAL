@@ -82,9 +82,14 @@ async function entrarComo(nombre, crear) {
   await js(`const s = boton('Salir'); if (s) s.click();`);
   await dormir(300);
   const cuenta = await js(crear ? `return await umbralPrueba.crear(${JSON.stringify(nombre)})` : `return umbralPrueba.usar(${JSON.stringify(nombre)})`);
-  await js(`boton('Entrar con billetera', document.querySelector('header')).click();`);
+  const volver = await js(`return location.hash`);
+  await js(`location.hash = '/entrar'`);
+  await esperar(`return !!boton('Entrar con mi cuenta')`, 20000, "pantalla entrar");
+  await js(`boton('Entrar con mi cuenta').click();`);
   await esperar(`return document.querySelector('.cuenta code')?.title === ${JSON.stringify(cuenta)}`, 10000, "entrar");
   anotar("cuenta", { nombre, cuenta });
+  await js(`location.hash = ${JSON.stringify(volver)}`);
+  await dormir(500);
   return cuenta;
 }
 
@@ -102,7 +107,7 @@ try {
   await cdp("Runtime.enable");
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: URL0 });
-  await esperar(`return !!window.umbralPrueba && !!document.querySelector('.portada')`, 30000, "carga");
+  await esperar(`return !!window.umbralPrueba && !!document.querySelector('.lp')`, 30000, "carga");
   await dormir(3500); // animaciones de la portada
   await captura("01-portada");
 
@@ -113,13 +118,14 @@ try {
 
   // 2. La artista abre una obra (paga en XLM)
   const artista = await entrarComo("artista", true);
-  await js(`poner(document.querySelector('header select'), $$('header option').find(o => o.textContent === 'XLM').value)`);
   await js(`location.hash = '/abrir'`);
+  await esperar(`return !!document.querySelector('.moneda-pago select')`, 30000, "selector de moneda");
+  await js(`const s = document.querySelector('.moneda-pago select'); poner(s, $$('option', s).find(o => o.textContent === 'XLM').value)`);
   await esperar(`return document.querySelector('.precio')?.innerText.includes('20 XLM')`, 30000, "precio abrir");
   await js(`
     poner(campo('Título'), 'Prueba de punta a punta');
     poner(campo('Descripción'), 'Obra de prueba para la demo. Una escultura en una vereda de Resistencia, entre árboles y colectivos.');
-    poner(campo('Autor'), 'Artista de prueba');
+    poner(campo('Tu nombre'), 'Artista de prueba');
     const c = document.createElement('canvas'); c.width = 800; c.height = 600; const g = c.getContext('2d');
     g.fillStyle = '#F2EFE6'; g.fillRect(0, 0, 800, 600); g.strokeStyle = '#2445C7'; g.lineWidth = 2;
     for (let k = 1; k <= 9; k++) { g.beginPath(); g.ellipse(400, 300, 30 * k * 0.82, 30 * k, -0.3, 0, Math.PI * 2); g.stroke(); }
