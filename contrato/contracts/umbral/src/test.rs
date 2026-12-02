@@ -744,26 +744,26 @@ fn sala_con_obra() -> (Mundo, Address, BytesN<32>, BytesN<32>) {
 }
 
 #[test]
-fn durante_la_muestra_la_continuacion_reparte_50_20_30() {
+fn durante_la_muestra_la_continuacion_reparte_50_30_20() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
-    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
-    assert_eq!(m.c.muestra(&sala), Some(Muestra { numero: 1, desde: 1_000, hasta: 1_000 + 7 * DIA_S, parte_sala_bps: 2_000 }));
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &3_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &3_000);
+    assert_eq!(m.c.muestra(&sala), Some(Muestra { numero: 1, desde: 1_000, hasta: 1_000 + 7 * DIA_S, parte_sala_bps: 3_000 }));
 
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
-    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
-    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 3 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 3 / 10);
+    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 2 / 10);
     // Lo que guarda el contrato es exactamente lo que deben cobrar artista y sala.
-    assert_eq!(m.tk.balance(&m.c.address), USDC * 7 / 10);
+    assert_eq!(m.tk.balance(&m.c.address), USDC * 8 / 10);
 
     // La sala cobra su parte como cualquier artista.
     let antes = m.tk.balance(&museo);
-    assert_eq!(m.c.cobrar(&museo, &m.moneda), USDC * 2 / 10);
-    assert_eq!(m.tk.balance(&museo) - antes, USDC * 2 / 10);
+    assert_eq!(m.c.cobrar(&museo, &m.moneda), USDC * 3 / 10);
+    assert_eq!(m.tk.balance(&museo) - antes, USDC * 3 / 10);
 }
 
 #[test]
@@ -807,7 +807,7 @@ fn la_muestra_no_cambia_las_obras_de_afuera_ni_el_apoyo() {
 }
 
 #[test]
-fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
+fn en_una_muestra_umbral_se_queda_20_sin_importar_la_parte_del_autor() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -815,10 +815,10 @@ fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
-    // Con la sala en su tope (40%), el artista queda justo en el piso (30%).
-    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 3 / 10);
+    // Con la sala en su tope (40%), el artista recibe 40% y Umbral sigue en 20%.
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 4 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 4 / 10);
-    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 3 / 10);
+    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 2 / 10);
 }
 
 #[test]
@@ -911,14 +911,14 @@ fn la_parte_de_la_sala_se_elige_en_cada_muestra_con_tope_de_40() {
         m.c.try_abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_001),
         Err(Ok(Error::PorcentajeInvalido))
     );
-    // Un museo de mucho peso: 40% sala, 30% artista, 30% Umbral.
+    // Un museo de mucho peso: 40% sala, 40% artista, 20% Umbral.
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
-    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 3 / 10);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 4 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 4 / 10);
-    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 3 / 10);
+    assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 2 / 10);
 }
 
 #[test]
@@ -959,7 +959,7 @@ fn sin_la_firma_del_artista_la_muestra_no_le_cambia_el_reparto() {
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
     m.c.comentar(&m.beto, &h(&m.env, 104), &obra, &true, &m.moneda, &USDC);
-    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * (USDC * 8 / 10) + USDC * 3 / 10);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * (USDC * 8 / 10) + USDC * 4 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 4 / 10);
 }
 
@@ -1706,12 +1706,12 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
     let (m, museo, sala, obra) = sala_con_obra();
     let hasta = 1_000 + 7 * DIA_S;
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
-    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &3_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &3_000);
     m.env.ledger().with_mut(|l| l.timestamp = 2_000);
     m.c.cerrar_muestra(&museo, &sala);
     // La sala reabre una muestra con los mismos valores: es la número 2.
-    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &3_000);
     assert_eq!(m.c.muestra(&sala).unwrap().numero, 2);
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
     // El acuerdo viejo no revive: Ana cobra su 80% y la sala nada.
@@ -1720,13 +1720,13 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
     // Aceptar con el número viejo no vale; con el nuevo, sí.
     assert_eq!(
-        m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000),
+        m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &3_000),
         Err(Ok(Error::MuestraInvalida))
     );
-    m.c.aceptar_muestra(&m.ana, &sala, &2, &1_000, &hasta, &2_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &1_000, &hasta, &3_000);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10 + USDC * 5 / 10);
-    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 3 / 10);
 }
 
 /// Wasm de Umbral compilado con `stellar contract build` y copiado acá.
@@ -1896,11 +1896,11 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     let (m, museo, sala, obra) = sala_con_obra();
     let yo = m.c.address.clone();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
-    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &3_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &3_000);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
-    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 3 / 10);
 
     // cerrar_muestra es del museo o del administrador: el artista no puede.
     assert_eq!(m.c.try_cerrar_muestra(&m.ana, &sala), Err(Ok(Error::NoAutorizado)));
@@ -1918,13 +1918,13 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     // Desde ese momento: 80 para el artista, nada para la sala.
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10 + USDC * 8 / 10);
-    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 3 / 10);
     // Ya sin acuerdo, tampoco puede sumar obras nuevas a esa sala.
     let r = m.c.try_dejar_huella(&m.ana, &h(&m.env, 104), &true, &m.moneda, &MAX, &Some(sala.clone()));
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
     // Puede volver a aceptar la misma muestra.
-    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &3_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
 }
 
@@ -2075,8 +2075,8 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
-    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &3_000);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &3_000);
     // Un precio impar, para que haya redondeo: 1 USDC y 3 unidades.
     let precio = USDC + 3;
     m.c.fijar_precios(&m.moneda, &Precios { huella: 2 * USDC, comentario: precio });
@@ -2088,9 +2088,9 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
 
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
 
-    // Mismo reparto que un comentario pago en muestra: 50 / 20 / 30.
+    // Mismo reparto que un comentario pago en muestra: 50 / 30 / 20.
     let para_ana = precio * 5 / 10;
-    let para_sala = precio * 2 / 10;
+    let para_sala = precio * 3 / 10;
     let para_umbral = precio - para_ana - para_sala;
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), para_ana);
     assert_eq!(m.c.saldo(&museo, &m.moneda), para_sala);

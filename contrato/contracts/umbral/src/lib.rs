@@ -31,14 +31,14 @@ const TOTAL_BPS: u32 = 10_000;
 /// Parte de cada apoyo voluntario que queda para Umbral (20%).
 const APOYO_UMBRAL_BPS: u32 = 2_000;
 /// Parte fija de Umbral durante una muestra en la que la sala cobra algo
-/// (30%): ahí Umbral participa armando la muestra. La sala cobra la suya y el
+/// (20%): ahí Umbral participa armando la muestra. La sala cobra la suya y el
 /// artista, el resto. Si la sala no cobra nada, rige el reparto de siempre.
-const MUESTRA_UMBRAL_BPS: u32 = 3_000;
+const MUESTRA_UMBRAL_BPS: u32 = 2_000;
 /// Piso de la parte del artista en una continuación (30%). Ningún
 /// administrador puede bajarla de acá.
 const PISO_AUTOR_BPS: u32 = 3_000;
 /// Tope de la parte que puede recibir una sala durante su muestra (40%).
-/// La parte de la sala se elige al abrir cada muestra; con el 30% de Umbral,
+/// La parte de la sala se elige al abrir cada muestra; con el 20% de Umbral,
 /// el artista se queda con el resto, que nunca baja del piso.
 const MUESTRA_SALA_MAX_BPS: u32 = 4_000;
 /// Duración máxima de una muestra (180 días).
@@ -945,7 +945,7 @@ impl Umbral {
     }
 
     /// Apoyo voluntario de monto libre sobre cualquier huella activa de una
-    /// obra activa. El 80% queda a nombre del artista que abrió la obra (lo
+    /// obra activa. La parte del artista queda a nombre de quien abrió la obra (lo
     /// retira con `cobrar`) y el 20% va a Umbral, que también se queda con
     /// lo que sobra del redondeo. Quien escribió una respuesta no cobra.
     pub fn apoyar(
@@ -1479,8 +1479,8 @@ impl Umbral {
         }
         let cliente = token::TokenClient::new(env, moneda);
         // Sin muestra, o con una muestra en la que la sala no cobra nada: el
-        // artista recibe su parte (80%). Con muestra en curso y sala > 0%:
-        // Umbral se queda con el 30%, la sala con la parte acordada y el
+        // artista recibe su parte. Con muestra en curso y sala > 0%:
+        // Umbral se queda con el 20%, la sala con la parte acordada y el
         // artista con el resto, que nunca baja del piso.
         let museo = museo.filter(|(_, bps)| *bps > 0);
         let (parte, parte_sala) = match (artista, museo) {

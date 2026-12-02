@@ -337,10 +337,10 @@
                   "u64": "1000"
                 },
                 {
-                  "u64": "87400"
+                  "u64": "605800"
                 },
                 {
-                  "u32": 4000
+                  "u32": 3000
                 }
               ]
             }
@@ -371,10 +371,10 @@
                   "u64": "1000"
                 },
                 {
-                  "u64": "87400"
+                  "u64": "605800"
                 },
                 {
-                  "u32": 4000
+                  "u32": 3000
                 }
               ]
             }
@@ -383,6 +383,7 @@
         }
       ]
     ],
+    [],
     [],
     [
       [
@@ -428,7 +429,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5"
                     },
                     {
-                      "i128": "7000000"
+                      "i128": "8000000"
                     }
                   ]
                 }
@@ -448,7 +449,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"
                     },
                     {
-                      "i128": "3000000"
+                      "i128": "2000000"
                     }
                   ]
                 }
@@ -461,6 +462,31 @@
     ],
     [],
     [],
+    [],
+    [],
+    [],
+    [
+      [
+        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON",
+        {
+          "function": {
+            "contract_fn": {
+              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "function_name": "cobrar",
+              "args": [
+                {
+                  "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON"
+                },
+                {
+                  "address": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A"
+                }
+              ]
+            }
+          },
+          "sub_invocations": []
+        }
+      ]
+    ],
     []
   ],
   "ledger": {
@@ -750,7 +776,7 @@
                       "symbol": "hasta"
                     },
                     "val": {
-                      "u64": "87400"
+                      "u64": "605800"
                     }
                   },
                   {
@@ -766,7 +792,7 @@
                       "symbol": "parte_sala_bps"
                     },
                     "val": {
-                      "u32": 4000
+                      "u32": 3000
                     }
                   }
                 ]
@@ -1116,7 +1142,7 @@
                       "symbol": "hasta"
                     },
                     "val": {
-                      "u64": "87400"
+                      "u64": "605800"
                     }
                   },
                   {
@@ -1132,7 +1158,7 @@
                       "symbol": "parte_sala_bps"
                     },
                     "val": {
-                      "u32": 4000
+                      "u32": 3000
                     }
                   }
                 ]
@@ -1192,37 +1218,7 @@
               },
               "durability": "persistent",
               "val": {
-                "i128": "3000000"
-              }
-            }
-          },
-          "ext": "v0"
-        },
-        "live_until": 2073600
-      },
-      {
-        "entry": {
-          "last_modified_ledger_seq": 0,
-          "data": {
-            "contract_data": {
-              "ext": "v0",
-              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
-              "key": {
-                "vec": [
-                  {
-                    "symbol": "Saldo"
-                  },
-                  {
-                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON"
-                  },
-                  {
-                    "address": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A"
-                  }
-                ]
-              },
-              "durability": "persistent",
-              "val": {
-                "i128": "4000000"
+                "i128": "5000000"
               }
             }
           },
@@ -1400,6 +1396,26 @@
           "data": {
             "contract_data": {
               "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON",
+              "key": {
+                "ledger_key_nonce": {
+                  "nonce": "7270604957039011794"
+                }
+              },
+              "durability": "temporary",
+              "val": "void"
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 6311999
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
               "contract": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A",
               "key": {
                 "vec": [
@@ -1419,7 +1435,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "23000000"
+                      "i128": "22000000"
                     }
                   },
                   {
@@ -1627,7 +1643,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "7000000"
+                      "i128": "5000000"
                     }
                   },
                   {
@@ -1679,7 +1695,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "9980000000"
+                      "i128": "9983000000"
                     }
                   },
                   {

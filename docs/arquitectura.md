@@ -14,7 +14,7 @@
 ## Quién usa cada parte
 
 - **El museo, la Bienal o la galería es el anfitrión.** Abre su sala, arma la exposición y hace el encuentro presencial y abierto. En el encuentro registra a quien llegó y le da la moneda.
-- **Artistas y público usan la interfaz.** El artista expone su obra y cobra el 80% de cada huella. El público mira gratis, deja su huella, va al encuentro y guarda sus monedas en Mi colección.
+- **Artistas y público usan la interfaz.** El artista expone su obra y cobra su parte de cada huella. El público mira gratis, deja su huella, va al encuentro y guarda sus monedas en Mi colección.
 - **UMBRAL** habilita cada encuentro en el contrato de los NFT, así nadie emite monedas por su cuenta.
 
 ## Carpetas
@@ -42,7 +42,7 @@ docs/              Especificación, transacciones, cuidado de las personas, arqu
 3. La app guarda el documento como borrador invisible. Si el texto tiene una palabra bloqueada, se frena acá, antes de cobrar.
 4. La app le pide al contrato que simule la acción, y muestra cuánto cuesta.
 5. La persona firma con su billetera.
-6. El contrato cobra 1 USDC, anota la parte del artista, manda el resto a UMBRAL y registra la huella.
+6. El contrato cobra 2 USDC, anota la parte del artista, manda el resto a UMBRAL y registra la huella.
 7. La app manda el comprobante a la función `publicar`, que lee la huella en el contrato, confirma que el comprobante es suyo y que el contenido da el mismo código, y recién ahí la publica.
 8. El hilo de huellas de la obra se vuelve a dibujar con la huella nueva.
 
