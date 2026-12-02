@@ -24,6 +24,7 @@ export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "A
 /** Rutas con "#", así anda en cualquier hosting estático sin configurar nada. */
 export type Ruta =
   | { pantalla: "portada" }
+  | { pantalla: "perdida" }
   | { pantalla: "cielo" }
   | { pantalla: "obra"; id: string; placa?: { firma: string }; dejar?: boolean }
   | { pantalla: "placa"; id: string }
@@ -89,7 +90,7 @@ export function rutaDe(hash: string): Ruta {
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
   if (partes[0] === "opinion") return { pantalla: "opinion", desde: new URLSearchParams(consulta).get("desde") === "huella" ? "huella" : "pie" };
-  return { pantalla: "portada" };
+  return partes[0] ? { pantalla: "perdida" } : { pantalla: "portada" };
 }
 
 export function useRuta(): Ruta {

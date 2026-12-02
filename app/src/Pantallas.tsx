@@ -702,7 +702,6 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
     >
       <p className="rotulo">Apoyar</p>
       <p className="sub">Sin escribir nada, elegí cuánto. UMBRAL recibe el 20% y el resto es para quien lo subió.</p>
-      <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
           <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo}`} />

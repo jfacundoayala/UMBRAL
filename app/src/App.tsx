@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { corta, monedaDe, useRuta, type Moneda } from "./comun";
+import { corta, monedaDe, useRuta, type Moneda, type Ruta } from "./comun";
 import type { Sesion } from "./Pantallas";
 import Fondos from "./Fondos";
 import Portada from "./Portada";
@@ -57,6 +57,27 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
     </dialog>
   );
 }
+
+const TITULO_BASE = "UMBRAL — Más allá de lo tangible";
+const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
+  cielo: "Obras expuestas",
+  obra: "Obra",
+  placa: "Placa de la obra",
+  abrir: "Exponer una obra",
+  cobrar: "Mis cobros",
+  cuentas: "Cuentas claras",
+  "que-es": "Qué es UMBRAL",
+  terminos: "Términos de uso",
+  privacidad: "Privacidad",
+  opinion: "Contanos qué te pareció",
+  coleccion: "Mi colección",
+  encuentros: "Exposiciones",
+  exposiciones: "Exposiciones",
+  instituciones: "Para instituciones",
+  entrar: "Entrar",
+  sello: "Moneda Estuve ahí",
+  perdida: "No encontramos esa dirección",
+};
 
 export default function App() {
   const ruta = useRuta();
@@ -124,6 +145,11 @@ export default function App() {
   }
 
   const sesion: Sesion = { cuenta, moneda, cambiarMoneda, entrar: alEntrar };
+  useEffect(() => {
+    const nombre = TITULOS[ruta.pantalla];
+    document.title = nombre ? `${nombre} · UMBRAL` : TITULO_BASE;
+  }, [ruta.pantalla]);
+
   const activa = (p: string) => (ruta.pantalla === p ? "page" : undefined);
 
   return (
@@ -155,6 +181,13 @@ export default function App() {
       <main>
         <Suspense fallback={<section className="hoja"><p>Cargando…</p></section>}>
         {ruta.pantalla === "portada" && <Portada />}
+        {ruta.pantalla === "perdida" && (
+          <section className="hoja">
+            <h1>No encontramos esa dirección</h1>
+            <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+            <p><a className="btn lleno" href="#/">Ir al inicio</a> <a className="btn" href="#/exposiciones">Ver exposiciones</a></p>
+          </section>
+        )}
         {ruta.pantalla === "cielo" && <Cielo />}
         {ruta.pantalla === "obra" && <Ficha key={ruta.id} id={ruta.id} sesion={sesion} desdePlaca={ruta.placa} dejar={ruta.dejar} />}
         {ruta.pantalla === "placa" && <Placa key={ruta.id} id={ruta.id} sesion={sesion} />}
