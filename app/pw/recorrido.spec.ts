@@ -50,7 +50,7 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
   await expect(page.locator(".lp-mo-lista li")).toHaveCount(8);
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /50% para el artista, 30% para la institución y 20% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -76,7 +76,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   });
   await page.goto("/#/instituciones");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("tu institución también");
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /50% para el artista, 30% para la institución y 20% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
   await expect(page.getByText("42,8 USD")).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
@@ -157,13 +157,12 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras lee el 80/20 del contrato", async ({ page }) => {
+test("Cuentas claras lee la parte de UMBRAL del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
-  await expect(page.getByText("para quien hizo la obra")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("80%", { exact: true })).toBeVisible();
+  await expect(page.getByText("para sostener UMBRAL")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
-  await expect(page.getByText(/UMBRAL se queda con el 30%/)).toBeVisible();
+  await expect(page.getByText(/UMBRAL se queda siempre con el 20%/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
   expect(errores).toEqual([]);

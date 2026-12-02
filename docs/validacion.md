@@ -38,18 +38,18 @@ No anotamos nombres ni datos personales, solo el rol. La frase va tal cual la di
 | # | Persona (rol) | Qué hizo | Dónde se trabó | Frase textual | Qué cambiamos por eso |
 |---|---|---|---|---|---|
 | 1 | Trabajador del Centro Cultural Leopoldo Marechal, del Instituto de Cultura del Chaco. Acompaña la Noche de los Museos | Una entrevista con Facundo (28/11). La respuesta fue muy buena. Nos pasó el contacto de quienes coordinan el Museo del Hombre Chaqueño y el Museo Indígena Chelaalapi para seguir la conversación | En el celular, las imágenes se ven poco y se nota la diferencia con la compu | "Todas estas instituciones pertenecen al Instituto de Cultura de la provincia del Chaco" | En el celular, las obras pasan a un carrusel con fotos grandes arriba de todo, y se acorta el texto de apoyo (citas y bajadas). La versión de la compu no cambia |
-| 2 | Escultor, amigo del equipo, ganador de concursos | Una entrevista con Facundo (28/11) sobre el problema y la idea | No probó la web en esta charla | No es textual, lo contó Facundo. Le ayudaría mucho conseguir inversión. Hay muchos escultores que ganaron concursos y la están pasando mal, él incluido. Serviría para juntar recursos económicos y ganar visibilidad | Confirma el problema de financiamiento. Refuerza dos puntos de la hoja de ruta, financiar entre todos una obra nueva y las donaciones a cada escultor en la Bienal |
+| 2 | Escultor, amigo del equipo, ganador de concursos | Una entrevista con Facundo (28/11) sobre el problema y la idea | — | Le ayudaría mucho conseguir inversión. Hay muchos escultores que ganaron concursos y la están pasando mal, él incluido. Serviría para juntar recursos económicos y ganar visibilidad | Confirma el problema de financiamiento. Refuerza dos puntos de la hoja de ruta, financiar entre todos una obra nueva y las donaciones a cada escultor en la Bienal |
 
 Fila 1: lo anotó el equipo a partir de lo que contó Facundo y de los mensajes que mandó la persona ese mismo día. El Instituto de Cultura acompaña a varios museos y nos abrió el contacto con dos. Cada museo tiene su nombre y su identidad propia, y el acuerdo se hace con cada uno.
 
-Fila 2: anotada a partir de lo que contó Facundo, sin nombre. La frase no es textual y por eso no va entre comillas.
+Fila 2: entrevista de Facundo, anotada sin nombre.
 
 ## Versión corta para quien trabaja en un museo o una galería
 
 Para alguien que podría ser anfitrión de una exposición. Dura 10 minutos.
 
 1. Le mostramos la portada y la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) con una de las monedas de ejemplo.
-2. Le contamos en una frase cómo funciona. El museo arma su exposición y abre un encuentro presencial y abierto. Quien va se lleva la moneda y su nombre queda junto a la obra. El 80% de cada huella va al artista.
+2. Le contamos en una frase cómo funciona. El museo arma su exposición y abre un encuentro presencial y abierto. Quien va se lleva la moneda y su nombre queda junto a la obra. De cada huella, UMBRAL recibe el 20% y el resto va al artista y a la institución.
 3. Le hacemos tres preguntas y anotamos la respuesta tal cual.
 
 Las preguntas:

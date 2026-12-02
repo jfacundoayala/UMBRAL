@@ -5,7 +5,7 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 ## Qué hace `contrato/mainnet.sh`
 
 1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd`, 42.593 bytes, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (80%) y plazo de aviso para los cambios sensibles (3 días por defecto).
+2. Sube el código y despliega el contrato, con administrador, tesoro, parte de UMBRAL (20%) y plazo de aviso para los cambios sensibles (3 días por defecto).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
 
@@ -91,12 +91,12 @@ export WASM_ESPERADO=b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab6330
    stellar contract invoke --id C... --source-account umbral-main \
      --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015" \
      -- fijar_precios --moneda CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75 \
-     --precios '{"huella":"20000000","comentario":"10000000"}'    # 2 USDC exponer, 1 USDC continuar
+     --precios '{"huella":"20000000","comentario":"20000000"}'    # 2 USDC exponer, 2 USDC continuar
    ```
 
 Otras variables:
 - `TESORO=G...`: adónde va la parte de UMBRAL. Por defecto, la misma cuenta.
-- `PARTE_AUTOR_BPS=8000`: la parte del artista (80%, nunca menos de 3000).
+- `PARTE_AUTOR_BPS=8000`: la parte del artista sin muestra, en puntos básicos (el resto, 20%, es de UMBRAL; nunca menos de 3000).
 - `PLAZO_AVISO=259200`: segundos entre proponer y aplicar un cambio sensible (3 días).
 - `PRECIO_XLM_HUELLA` y los demás `PRECIO_…`: los precios de la prueba.
 - `RPC=https://...`: otro proveedor de RPC.

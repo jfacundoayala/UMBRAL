@@ -29,7 +29,6 @@ export function Cuentas() {
       .catch(() => setError(true));
   }, []);
 
-  const autor = reparto ? `${reparto.autor.toLocaleString("es-AR")}%` : "…";
   const umbral = reparto ? `${(100 - reparto.autor).toLocaleString("es-AR")}%` : "…";
 
   return (
@@ -40,10 +39,12 @@ export function Cuentas() {
       {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Probá de nuevo en un rato.</p>}
 
       <div className="cuentas-reparto">
-        <div><b>{autor}</b><span>para quien hizo la obra</span></div>
         <div><b>{umbral}</b><span>para sostener UMBRAL</span></div>
+        <div><b>El resto</b><span>para quien hizo la obra y, en una exposición, la institución</span></div>
       </div>
-      <p>Así se reparte cada huella y cada aporte. Mirar es gratis. Si la obra entra en una muestra con fecha, cambia: UMBRAL se queda con el 30%, la sala con la parte que se publicó (hasta 40%) y el artista con el resto. Pasa solo si el artista lo acepta con su firma, y nunca le queda menos del 30%.</p>
+      <p>Así se reparte cada huella y cada aporte. Mirar es gratis. UMBRAL se queda siempre con el 20%. Si la obra entra en una exposición con fecha, la institución recibe la parte que se publicó (hasta 40%) y el artista el resto. Por ejemplo: 50% el artista, 30% la institución y 20% UMBRAL. Pasa solo si el artista lo acepta con su firma.</p>
+
+      <p><b>Por qué el 20%.</b> UMBRAL pone la plataforma, el registro público, la moneda de cada exposición con su diseño, los códigos de cada obra, el panel de la institución y el acompañamiento el día del evento.</p>
 
       {precios.length > 0 && (
         <ul className="cuentas-lista">

@@ -24,18 +24,19 @@ const CLIENTES = [
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
   ["Un código en la sala principal", "Quien lo escanea se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
-  ["Un código en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 1 dólar."],
+  ["Un código en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 2 dólares."],
   ["Todos cobran en el momento", "El pago se reparte solo entre el artista, la institución y UMBRAL. Queda un comprobante público."],
 ] as const;
 
 const bajarAlPedido = () => document.getElementById("contacto")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-/** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 1 USD. */
+/** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 2 USD. */
 function PanelEjemplo() {
   const a = ABIERTOS.find((x) => x.tema === "camara");
   const obras = (a?.obras ?? []).slice(0, 4);
   const porObra = [72, 58, 47, 37];
   const huellas = porObra.reduce((s, n) => s + n, 0);
+  const juntado = huellas * 2;
   const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
   const dichos = [
     ["Lucía", "Me acordé de las fotos de mi abuelo. Gracias por guardarlas."],
@@ -55,8 +56,8 @@ function PanelEjemplo() {
       <ul className="inst-cifras">
         <li><b>120</b><span>personas fueron y se llevaron su moneda</span></li>
         <li><b>{huellas}</b><span>huellas dejadas frente a las obras</span></li>
-        <li><b>{usd((huellas * R.artista) / 100)}</b><span>para los artistas</span></li>
-        <li className="inst-cifra-fuerte"><b>{usd((huellas * R.institucion) / 100)}</b><span>para tu institución</span></li>
+        <li><b>{usd((juntado * R.artista) / 100)}</b><span>para los artistas</span></li>
+        <li className="inst-cifra-fuerte"><b>{usd((juntado * R.institucion) / 100)}</b><span>para tu institución</span></li>
       </ul>
       <div className="inst-panel-cols">
         <div>
@@ -145,7 +146,7 @@ export function Instituciones() {
 
       <section className="inst-bloque" aria-labelledby="inst-reparto">
         <p className="rotulo">El reparto de cada huella</p>
-        <h2 id="inst-reparto">Un ejemplo con una huella de 1 dólar.</h2>
+        <h2 id="inst-reparto">Un ejemplo con una huella de 2 dólares.</h2>
         <div className="inst-barra" role="img" aria-label={`${R.artista}% para el artista, ${R.institucion}% para la institución y ${R.umbral}% para UMBRAL`}>
           <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>

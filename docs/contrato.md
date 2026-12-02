@@ -7,8 +7,8 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | Función | Quién firma | Qué hace |
 |---|---|---|
 | `dejar_huella` | Quien expone la obra | Expone una obra. El precio va entero a umbral. Si es de alguien que la sala registró al llegar a un encuentro, paga el fondo de la sala. |
-| `comentar` | Quien deja la huella | Deja una huella sobre una obra (o sobre otra huella, si admite respuestas). Si la obra es de una sala y la sala invitó a quien la deja, puede pagar el fondo de la sala. El 80% queda a nombre del artista que expuso la obra y el 20% va a umbral. Durante una muestra aceptada por el artista, umbral recibe el 30%, la sala su parte y el artista el resto, nunca menos del 30%. |
-| `apoyar` | Quien apoya | Apoyo de monto libre: 80% para el artista, 20% para umbral. |
+| `comentar` | Quien deja la huella | Deja una huella sobre una obra (o sobre otra huella, si admite respuestas). Si la obra es de una sala y la sala invitó a quien la deja, puede pagar el fondo de la sala. Umbral recibe el 20% y el resto queda a nombre del artista que expuso la obra. Durante una muestra aceptada por el artista, umbral sigue en 20%, la sala recibe su parte (hasta 40%) y el artista el resto. |
+| `apoyar` | Quien apoya | Apoyo de monto libre: 20% para umbral y el resto para el artista. |
 | `cobrar` | El artista | Retira todo su saldo en una moneda. |
 | `retirar` | Quien escribió la huella | La marca como retirada. |
 | `renovar`, `renovar_saldo`, `renovar_fondo`, `renovar_sala`, `renovar_acuerdo` | Cualquiera | Extienden la vigencia de una huella, de un saldo sin cobrar, de un fondo, de una sala o del acuerdo de un artista con una muestra. |
@@ -30,7 +30,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `cancelar_propuesta` | El administrador | Cancela una propuesta pendiente. |
 | `obtener`, `saldo`, `precios`, `id_de`, `id_sala`, `invitada`, `museo_de`, `muestra`, `acepto_muestra`, `fondo`, `parte_autor`, `tesoro`, `administrador`, `plazo_aviso`, `propuesta` | Nadie (lectura) | Consultas. |
 
-**Quién paga cada huella.** El modelo es que cada persona paga la suya. Se reparte en el mismo pago: el 80% queda a nombre del artista y el 20% va a umbral. El contrato permite que el fondo de una sala pague la huella de quien la sala invitó, pero hoy los fondos de las salas de ejemplo están en 0, así que cada persona paga su huella. Que el museo pague la comisión de la red de cada huella está en la hoja de ruta y hoy no funciona.
+**Quién paga cada huella.** El modelo es que cada persona paga la suya. Se reparte en el mismo pago: umbral recibe el 20% y el resto queda a nombre del artista. El contrato permite que el fondo de una sala pague la huella de quien la sala invitó, pero hoy los fondos de las salas de ejemplo están en 0, así que cada persona paga su huella. Que el museo pague la comisión de la red de cada huella está en la hoja de ruta y hoy no funciona.
 
 **Cambios en dos pasos.** Los cuatro cambios sensibles (parte del artista, código, tesoro y administrador) no se aplican al momento: primero se proponen, y queda publicado qué cambia y desde cuándo. Recién se pueden aplicar cuando pasa el plazo de aviso, que se fija al desplegar (entre 1 hora y 90 días) y se lee con `plazo_aviso`. Una propuesta que no se aplica vence a los 14 días. Cualquiera puede ver la propuesta pendiente con `propuesta`.
 

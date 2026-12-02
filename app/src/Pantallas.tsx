@@ -139,7 +139,7 @@ function usePrecios(moneda: string) {
   return { precios, conocidos: precios ?? guardados, enUsdc, error: fallo === moneda && !precios };
 }
 
-/** "1 USDC", o "1 USDC (10 XLM)" si se paga en otra moneda: primero el precio en USDC, después lo que sale de la cuenta. */
+/** "2 USDC", o "2 USDC (20 XLM)" si se paga en otra moneda: primero el precio en USDC, después lo que sale de la cuenta. */
 function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
 }
@@ -665,7 +665,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       </label>
       <ElegirMoneda sesion={sesion} />
       <p className="precio">
-        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. El 80% va a quien hizo la obra y el 20% a UMBRAL. Solo cambia si el artista firma una muestra con una sala, y nunca le queda menos del 30%. Vos no cobrás por dejar tu huella.
+        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. UMBRAL recibe el 20% y el resto va a quien hizo la obra. Si la obra está en una exposición, de ese resto sale la parte de la institución, que el artista aceptó con su firma. Vos no cobrás por dejar tu huella.
       </p>
       {sesion.cuenta ? (
         <button className="btn lleno" disabled={!listo}>
@@ -701,7 +701,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       }}
     >
       <p className="rotulo">Apoyar</p>
-      <p className="sub">Sin escribir nada, elegí cuánto. El 80% es para quien lo subió.</p>
+      <p className="sub">Sin escribir nada, elegí cuánto. UMBRAL recibe el 20% y el resto es para quien lo subió.</p>
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
@@ -973,7 +973,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           </dl>
         </div>
       </article>
-      <p className="previa-nota">Después, cada huella y cada aporte te deja el 80%.</p>
+      <p className="previa-nota">Después, cada huella y cada aporte te deja tu parte: todo menos el 20% de UMBRAL.</p>
     </>
   );
 
@@ -982,7 +982,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Subí lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte en el mismo pago.</p>
       </div>
       {sala && (
         <p className="invitacion">
@@ -1129,8 +1129,8 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
     ),
   },
   {
-    titulo: "El 80% queda a tu nombre",
-    texto: "El otro 20% va a UMBRAL. Ves tu saldo acá, por moneda.",
+    titulo: "Tu parte queda a tu nombre",
+    texto: "UMBRAL recibe el 20% de cada huella. Ves tu saldo acá, por moneda.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="20" className="suave" />
@@ -1187,7 +1187,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
       <div className="form-cabeza">
         <p className="rotulo">Mis cobros</p>
         {parte ? <h2 className="titulo">Lo que juntaron tus obras</h2> : <h1 className="titulo">Lo que juntaron tus obras</h1>}
-        <p className="sub">Si expusiste una obra, acá ves lo que juntó, el 80% de cada huella y de cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
+        <p className="sub">Si expusiste una obra, acá ves lo que juntó, tu parte de cada huella y de cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
       </div>
       {!cuenta ? (
         <>

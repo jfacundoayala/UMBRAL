@@ -16,7 +16,7 @@ const GANA = [
 const PASOS = [
   ["Entrada libre", "Nadie paga por mirar."],
   ["Un código en la sala", "Da la moneda de tu lugar."],
-  ["Un código en cada obra", "Para dejar la huella, 1 dólar."],
+  ["Un código en cada obra", "Para dejar la huella, 2 dólares."],
   ["Todos cobran", "En el mismo pago."],
 ] as const;
 
