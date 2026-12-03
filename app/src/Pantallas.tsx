@@ -3,12 +3,13 @@ import { abiertoDe } from "./VitrinaAbierto";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { audioValido, fotoValida } from "./archivos";
 import { borrarRetirada, cambiarFavorito, favoritosDe, urlAudio, urlFoto, urlTarjeta, type Huella, type Orden, enElCielo } from "./base";
-import { corta, enlaceTx, ir, mensajeError, monedaDe, MONEDAS, palabras, plata, type Moneda } from "./comun";
+import { enlaceTx, ir, mensajeError, monedaDe, MONEDAS, nombreMoneda, palabras, plata, type Moneda } from "./comun";
 import Constelacion from "./Constelacion";
 import AvisoPlaca from "./AvisoPlaca";
 import { placaFirmada } from "./placa-firma";
 import { RED, UNIDAD } from "./config";
 import Reproductor from "./Reproductor";
+import { textoReparto, type RepartoObra } from "./reparto";
 import "./Formularios.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
 import type { Derechos, Documento, Firmar } from "./umbral";
@@ -139,9 +140,25 @@ function usePrecios(moneda: string) {
   return { precios, conocidos: precios ?? guardados, enUsdc, error: fallo === moneda && !precios };
 }
 
-/** "1 USDC", o "1 USDC (10 XLM)" si se paga en otra moneda: primero el precio en USDC, después lo que sale de la cuenta. */
+/** "2 USD", o "2 USD (20 en saldo de prueba)" si se paga con otra moneda: primero el precio en dólares, después lo que sale de la cuenta. */
 function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
+}
+
+/** Cómo se reparte hoy el pago a esta obra. Mientras se lee de la red, la frase general. */
+function useRepartoDeObra(obra: Huella) {
+  const [r, setR] = useState<RepartoObra | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    red()
+      .then((u) => u.repartoDeObra(obra.sala, obra.artista || obra.autor))
+      .then((x) => vivo && setR(x))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [obra.sala, obra.artista, obra.autor]);
+  return r ? textoReparto(r) : "La mayor parte va a quien hizo la obra.";
 }
 
 /** Con qué se paga. Va en cada formulario de pago, no en el menú. */
@@ -151,7 +168,7 @@ function ElegirMoneda({ sesion }: { sesion: Sesion }) {
       <span>Pagar con</span>
       <select value={sesion.moneda.id} onChange={(e) => sesion.cambiarMoneda(monedaDe(e.target.value))}>
         {MONEDAS.map((m) => (
-          <option key={m.id} value={m.id}>{m.codigo}</option>
+          <option key={m.id} value={m.id}>{nombreMoneda(m.codigo)}</option>
         ))}
       </select>
     </label>
@@ -406,9 +423,9 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
             <span className="sello-uno">Estuve ahí</span>
             <span className="sello-modo">Presencial</span>
             <span className="sello-dos">
-              registrada por la sala de{" "}
+              registrada por{" "}
               <a href={`${RED.explorador}/account/${museo}`} target="_blank" rel="noopener noreferrer">
-                {corta(museo)}
+                la sala
               </a>
             </span>
           </p>
@@ -433,7 +450,6 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
                     <strong>{h.titulo}</strong>
                     {h.nombre && <span>{h.nombre}</span>}
                     <span>Expuesta el {fecha}</span>
-                    <span>Cuenta {corta(h.autor)}</span>
                   </span>
                 </span>
               }
@@ -451,7 +467,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       )}
       <p className="meta">
         {h.nombre ? `${esObra ? "Obra de" : "Por"} ${h.nombre} · ` : ""}
-        {fecha} · cuenta {corta(h.autor)}
+        {fecha}
       </p>
       {h.tx_hash && (
         <p className="comprobante">
@@ -625,6 +641,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
   const [nombre, setNombre] = useState("");
   const [permiso, setPermiso] = useState(false);
   const { precios, conocidos, enUsdc, error: sinPrecio } = usePrecios(sesion.moneda.id);
+  const reparto = useRepartoDeObra(obra);
   const a = useAccion();
   const limpio = texto.trim();
   const doc = useDocumento(`${sesion.cuenta}|${sesion.moneda.id}|${padre.id}|${limpio}|${nombre.trim()}`, () => ({ texto: limpio, nombre: nombre.trim() }));
@@ -650,6 +667,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       }}
     >
       <p className="rotulo">{padre.id === obra.id ? "Dejá tu huella sobre esta obra" : "Dejá tu huella sobre esta"}</p>
+      {!sesion.cuenta && <p className="sub">Para dejarla vas a entrar con tu cuenta de UMBRAL. Crearla es gratis.</p>}
       <label className="campo">
         <span>Lo que sentiste</span>
         <textarea id="lo-que-sentiste" value={texto} maxLength={300} onChange={(e) => setTexto(e.target.value)} placeholder="Solo texto, hasta 300 caracteres" />
@@ -665,7 +683,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       </label>
       <ElegirMoneda sesion={sesion} />
       <p className="precio">
-        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. El 80% va a quien hizo la obra y el 20% a UMBRAL. Solo cambia si el artista firma una muestra con una sala, y nunca le queda menos del 30%. Vos no cobrás por dejar tu huella.
+        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. {reparto}
       </p>
       {sesion.cuenta ? (
         <button className="btn lleno" disabled={!listo}>
@@ -684,6 +702,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
 
 function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
   const [monto, setMonto] = useState("1");
+  const reparto = useRepartoDeObra(obra);
   const a = useAccion();
   const n = Number(monto.replace(",", "."));
   const valido = Number.isFinite(n) && n >= 0.01 && n <= 10_000;
@@ -701,12 +720,12 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       }}
     >
       <p className="rotulo">Apoyar</p>
-      <p className="sub">Sin escribir nada, elegí cuánto. El 80% es para quien lo subió.</p>
+      <p className="sub">Sin escribir nada, elegí cuánto. {reparto}</p>
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
-          <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo}`} />
-          <span>{sesion.moneda.codigo}</span>
+          <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo === "USDC" ? "dólares" : "saldo de prueba"}`} />
+          <span>{sesion.moneda.codigo === "USDC" ? "USD" : "de prueba"}</span>
         </label>
         {sesion.cuenta ? (
           <button className="btn lleno" disabled={!valido || a.ocupado}>
@@ -973,7 +992,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           </dl>
         </div>
       </article>
-      <p className="previa-nota">Después, cada huella y cada aporte te deja el 80%.</p>
+      <p className="previa-nota">Después, cada huella y cada aporte te deja la mayor parte.</p>
     </>
   );
 
@@ -982,7 +1001,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Subí lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega el 80%.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 80%, o lo que acuerde la institución si la obra está en una exposición.</p>
       </div>
       {sala && (
         <p className="invitacion">
@@ -990,7 +1009,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             ? "Leyendo el registro de la sala…"
             : !inv.museo
               ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
-              : `Llegaste desde la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
+              : `Llegaste desde una sala de exposición. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
           {inv?.museo && sesion.cuenta && !pagaLaSala && (
             <>
               {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
@@ -1129,8 +1148,8 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
     ),
   },
   {
-    titulo: "El 80% queda a tu nombre",
-    texto: "El otro 20% va a UMBRAL. Ves tu saldo acá, por moneda.",
+    titulo: "Tu parte queda a tu nombre",
+    texto: "Es la mayor parte de cada pago. Si la obra está en una exposición, otra parte va a la institución. Ves tu saldo acá.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="20" className="suave" />
@@ -1187,7 +1206,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
       <div className="form-cabeza">
         <p className="rotulo">Mis cobros</p>
         {parte ? <h2 className="titulo">Lo que juntaron tus obras</h2> : <h1 className="titulo">Lo que juntaron tus obras</h1>}
-        <p className="sub">Si expusiste una obra, acá ves lo que juntó, el 80% de cada huella y de cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
+        <p className="sub">Si expusiste una obra o abriste una exposición, acá ves lo que juntaste con cada huella y cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
       </div>
       {!cuenta ? (
         <>
@@ -1199,7 +1218,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
       ) : (
         <>
           <p className="cobro-destino">
-            Se retira a tu cuenta <code>{corta(cuenta)}</code>. El dinero va directo ahí.
+            Se retira a tu cuenta de UMBRAL. El dinero va directo ahí.
           </p>
           {sinSaldo ? (
             <p className="error">No pudimos leer tu saldo. Probá de nuevo en un rato.</p>
@@ -1211,7 +1230,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
                 const s = saldos[m.id] ?? 0;
                 return (
                   <li key={m.id} className={`saldo${s > 0 ? " con-saldo" : ""}`}>
-                    <p className="rotulo">Saldo en {m.codigo}</p>
+                    <p className="rotulo">{nombreMoneda(m.codigo)}</p>
                     <p className="cifra">{plata(BigInt(Math.round(s * Number(UNIDAD))), m.codigo)}</p>
                     <p className="saldo-nota">{s > 0 ? "Listo para retirar" : "Sin saldo por ahora"}</p>
                     <button
@@ -1226,7 +1245,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
                         })
                       }
                     >
-                      Retirar a mi cuenta<span className="solo-lector"> ({m.codigo})</span>
+                      Retirar a mi cuenta<span className="solo-lector"> ({nombreMoneda(m.codigo)})</span>
                     </button>
                   </li>
                 );

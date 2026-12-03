@@ -792,3 +792,8 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
   .orden button, .volver { min-height: 44px; }
   label.check { min-height: 44px; display: flex; align-items: flex-start; padding: 10px 0; }
 }
+
+/* "Saltar al contenido": invisible hasta que llega el foco con el teclado. */
+.saltar { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--petroleo); color: var(--sobre-acento); border-radius: 8px; text-decoration: none; font-weight: 600; }
+.saltar:focus { top: 12px; }
+main:focus { outline: none; }
