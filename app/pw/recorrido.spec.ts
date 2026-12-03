@@ -1,8 +1,8 @@
 // Recorridos de una persona que entra a UMBRAL. Solo leen: no firman, no pagan y no escriben en la base.
 import { expect, test, type Page } from "@playwright/test";
 
-const ENTRE_RAICES = "f23f895aa98d356b2870ec370e2b17d47ef7558592d2d7bc7a1ba13d9958b420";
-const CON_SELLO = "bd8d882f1fc3826cfdba82c3adc983be0bcd622085b5133adf6bd51acb591ce4";
+const ENTRE_RAICES = "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346";
+const CON_SELLO = "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3";
 
 /** Junta los errores de la consola y de la página; al final de cada prueba tienen que ser cero. */
 function vigilar(page: Page) {
@@ -146,7 +146,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   // En compu, arrastrar la foto la da vuelta y muestra el dorso con la etiqueta del museo.
   if (info.project.name === "escritorio") {
     await foto.scrollIntoViewIfNeeded();
-    const caja = (await page.locator(".movible-vuelta").boundingBox())!;
+    const caja = (await page.locator(".movible-vuelta:not(.vuelta-moneda)").boundingBox())!;
     await page.mouse.move(caja.x + caja.width * 0.3, caja.y + caja.height / 2);
     await page.mouse.down();
     // Despacio, para que no tome impulso: media vuelta (300 px × 0,6° por píxel = 180°).
@@ -154,12 +154,12 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
     await page.mouse.up();
     // Al soltarla se acomoda en la cara más cercana: el dorso (180°, más o menos vueltas enteras).
     const angulo = () =>
-      page.locator(".movible-vuelta").evaluate((e) => {
+      page.locator(".movible-vuelta:not(.vuelta-moneda)").evaluate((e) => {
         const m = /rotateY\((-?[\d.]+)deg\)/.exec((e as HTMLElement).style.transform);
         return m ? Math.round(((Number(m[1]) % 360) + 360) % 360) : -1;
       });
     await expect.poll(angulo).toBe(180);
-    await expect(page.locator(".cara-dorso")).toContainText("Entre raíces");
+    await expect(page.locator(".movible-vuelta:not(.vuelta-moneda) .cara-dorso")).toContainText("Entre raíces");
   }
   // Tocar una huella abre su texto para continuarla.
   await mapa.locator("[role=button][aria-label^='Huella de']").first().click({ force: true });

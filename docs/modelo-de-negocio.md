@@ -15,16 +15,16 @@ La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no ti
 | Mirar y guardar favoritos | Gratis | — | — | — |
 | Entrar al UMBRAL ABIERTO y llevarse la moneda "Estuve ahí" | Gratis | — | — | — |
 | Exponer una obra | 2 USDC | — | 100% | — |
-| Dejar una huella frente a una obra (la paga cada persona) | 1 USDC | 80% | 20% | — |
+| Dejar una huella frente a una obra (la paga cada persona) | 2 USDC | 80% | 20% | — |
 | Apoyar | Libre | 80% | 20% | — |
-| Huella durante una muestra de sala (el contrato lo permite, hoy no se usa) | 1 USDC | de 30% a 70% | 30% | de 0% a 40%, según la muestra |
+| Huella durante una exposición de una institución | 2 USDC | de 30% a 70% | 30% | de 0% a 40%, según la muestra |
 
-- **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 10 por cada huella), que se ajusta a mano.
-- **Quien va entra gratis y paga su propia huella.** La colaboración del museo con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y la persona recibe gratis su NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Si deja una huella sobre una obra, la paga ella (1 USDC) y el 80% llega al artista en el momento. Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (una cámara, una vasija, un rostro tallado, una rama, unas cartas, una hoja, arcos de piedra) y el nombre del anfitrión. Cada NFT lleva su número, y al darlo vuelta dice "Estuve ahí". El museo, a lo sumo, paga la comisión de la red de cada huella para que participar sea más fácil. Eso está en la [hoja de ruta](#lo-que-sigue) y no funciona en la demo.
+- **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 20 por cada huella), que se ajusta a mano.
+- **Quien va entra gratis y paga su propia huella.** La colaboración del museo con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y la persona recibe gratis su NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Si deja una huella sobre una obra, la paga ella (2 USDC) y el 80% llega al artista en el momento. Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (una cámara, una vasija, un rostro tallado, una rama, unas cartas, una hoja, arcos de piedra) y el nombre del anfitrión. Cada NFT lleva su número, y al darlo vuelta dice "Estuve ahí". El museo, a lo sumo, paga la comisión de la red de cada huella para que participar sea más fácil. Eso está en la [hoja de ruta](#lo-que-sigue) y no funciona en la demo.
 - **El público paga su huella y no cobra.** Cobra el artista que expuso la obra. El museo no paga la huella de cada persona.
 - **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje. Sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), el reparto sigue siendo 80% y 20%.
 
-**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: sus artistas reciben 240 USDC y UMBRAL 60 USDC, más 60 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
+**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: fuera de una exposición sus artistas reciben 480 USDC y UMBRAL 120 USDC, más 60 USDC por exponer las 30 obras. Dentro de una exposición con el reparto de ejemplo, 300 USDC para los artistas, 120 USDC para la institución y 180 USDC para UMBRAL. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
 
 ## Qué ve el museo
 
@@ -37,7 +37,7 @@ Lo que busca el museo es concurrencia, y la tiene que poder medir. La página [E
 | Cuánto recaudaron sus obras y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
 | Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
 
-En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas" y "10 USDC recaudados en 10 huellas a estas obras · 8 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
+En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas" y "20 USDC juntados en 10 huellas a estas obras · 16 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
 
 ## El incentivo de quien participa
 
