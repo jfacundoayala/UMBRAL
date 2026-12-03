@@ -944,3 +944,110 @@ create policy contactos_insertar
     and privado.texto_permitido(ciudad)
     and privado.texto_permitido(mensaje)
   );
+
+-- ---------------------------------------------------------------------------
+-- Archivos y limpieza (3/12/2026, auditoría W-1 y W-2).
+-- 1. Solo se sube el archivo que anotó el borrador, con ese nombre exacto.
+-- 2. La limpieza de borradores viejos la hace la función `limpiar`: consulta
+--    el contrato, nunca borra un borrador pagado (lo publica) y borra los
+--    archivos junto con el borrador, además de los archivos que no usa nadie.
+-- ---------------------------------------------------------------------------
+create or replace function privado.es_archivo_de_obra_pendiente(p_deposito text, p_nombre text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.huellas as h
+    where h.id = pg_catalog.split_part(p_nombre, '/', 1)
+      and h.estado = 'pendiente'
+      and h.padre is null
+      and (
+        (p_deposito = 'obras' and h.foto_ruta = p_nombre)
+        or (p_deposito = 'audios' and h.audio_ruta = p_nombre)
+      )
+  );
+$$;
+revoke execute on function privado.es_archivo_de_obra_pendiente(text, text) from public;
+grant execute on function privado.es_archivo_de_obra_pendiente(text, text) to anon, authenticated;
+
+drop policy if exists obras_subir_a_obra_pendiente on storage.objects;
+create policy obras_subir_a_obra_pendiente
+  on storage.objects
+  for insert
+  to anon, authenticated
+  with check (
+    bucket_id = 'obras'
+    and name ~ '^[0-9a-f]{64}/foto\.(jpg|png|webp)$'
+    and privado.es_archivo_de_obra_pendiente(bucket_id, name)
+  );
+
+drop policy if exists audios_subir_a_obra_pendiente on storage.objects;
+create policy audios_subir_a_obra_pendiente
+  on storage.objects
+  for insert
+  to anon, authenticated
+  with check (
+    bucket_id = 'audios'
+    and name ~ '^[0-9a-f]{64}/audio\.(mp3|m4a|webm|ogg)$'
+    and privado.es_archivo_de_obra_pendiente(bucket_id, name)
+  );
+
+-- Archivos que no usa ninguna huella, subidos hace más de un día. Solo para el servidor.
+create or replace function public.archivos_sin_uso(p_limite integer default 200)
+returns table (deposito text, nombre text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.bucket_id, o.name
+  from storage.objects as o
+  where o.bucket_id in ('obras', 'audios')
+    and o.created_at < pg_catalog.now() - interval '1 day'
+    and not exists (
+      select 1 from public.huellas as h
+      where h.foto_ruta = o.name or h.audio_ruta = o.name
+    )
+  order by o.created_at
+  limit p_limite;
+$$;
+revoke execute on function public.archivos_sin_uso(integer) from public, anon, authenticated;
+grant execute on function public.archivos_sin_uso(integer) to service_role;
+
+-- La tarea de cada hora llama a `limpiar` en vez de borrar directo.
+create or replace function privado.pedir_limpieza()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_url text;
+  v_clave text;
+begin
+  select a.valor into v_url from privado.ajustes as a where a.clave = 'url_proyecto';
+  select a.valor into v_clave from privado.ajustes as a where a.clave = 'clave_publica';
+  if v_url is null or v_clave is null then
+    return;
+  end if;
+  perform net.http_post(
+    url := v_url || '/functions/v1/limpiar',
+    headers := pg_catalog.jsonb_build_object(
+      'Content-Type', 'application/json',
+      'apikey', v_clave,
+      'Authorization', 'Bearer ' || v_clave
+    ),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+end;
+$$;
+revoke execute on function privado.pedir_limpieza() from public, anon, authenticated;
+
+-- La tarea de cada hora ya no borra directo: pide la limpieza.
+select cron.unschedule('umbral-borrar-borradores-viejos');
+select cron.schedule('umbral-limpiar', '17 * * * *', $$select privado.pedir_limpieza()$$);
