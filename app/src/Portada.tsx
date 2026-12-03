@@ -8,7 +8,7 @@ import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
 
 const GANA = [
-  ["Cobra", "Una parte de cada huella, a su nombre al instante."],
+  ["Cobra", "Una parte de cada huella, al instante."],
   ["Convoca", "Gente nueva que vuelve por la próxima moneda."],
   ["Conoce", "Quién fue y qué sintió frente a cada obra."],
 ] as const;
@@ -16,8 +16,8 @@ const GANA = [
 const PASOS = [
   ["Entrada libre", "Nadie paga por mirar."],
   ["Un código en la sala", "Da la moneda de tu lugar."],
-  ["Un código en cada obra", "La huella, unas palabras y 2 dólares."],
-  ["Todos cobran", "Cada uno tiene su parte al instante."],
+  ["Un código en cada obra", "La huella, 2 dólares."],
+  ["Todos cobran", "Cada uno su parte, al instante."],
 ] as const;
 
 const PRENSA = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
@@ -55,7 +55,7 @@ export default function Portada() {
           <h1>
             Abrí una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
           </h1>
-          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Frente a cada obra deja su huella, unas palabras y 2 dólares, y tu institución se queda con una parte. Sumarse no cuesta nada.</p>
+          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 2 dólares y tu institución se queda una parte.</p>
           <div className="lp-botones">
             <a className="btn lleno lp-btn" href="/instituciones">
               Quiero abrir mi exposición <span aria-hidden="true">→</span>
@@ -137,7 +137,7 @@ export default function Portada() {
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
           <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
         </div>
-        <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos en cada exposición.</p>
+        <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos.</p>
       </section>
 
       <LasMonedas />
@@ -157,7 +157,7 @@ export default function Portada() {
           </h2>
           <p>Más de 1,6 millones de personas fueron en 2026.</p>
           <p className="lp-cuenta">
-            <b>{diasHasta2028()}</b> días para 2028. Todavía sin fecha.
+            <b>{diasHasta2028()}</b> días para 2028.
           </p>
           <Puntos />
           <a className="lp-enlace" href={PRENSA} target="_blank" rel="noopener noreferrer">
