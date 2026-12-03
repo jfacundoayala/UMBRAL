@@ -5,8 +5,8 @@ import { defineConfig, type Plugin } from 'vite'
 // La ventana para elegir con qué entrar viene de Stellar Wallets Kit, que solo está en inglés y no trae
 // opción de idioma. Al armar la web se cambian sus textos por los nuestros, sin tocar la librería.
 const TEXTOS_BILLETERA: [string, string][] = [
-  ['"Connect a Wallet"', '"Elige cómo entrar"'],
-  ['"Connect Wallet"', '"Elige cómo entrar"'],
+  ['"Connect a Wallet"', '"Conecta tu billetera"'],
+  ['"Connect Wallet"', '"Conecta tu billetera"'],
   ["'Connect Wallet'", "'Entrar'"],
   ['"Wallet Accounts"', '"Tus cuentas"'],
   ['"Install"', '"Instalar"'],
