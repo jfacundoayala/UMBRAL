@@ -3,7 +3,7 @@
 // de la ficha esperan una vuelta más. Cada pedido adelantado se usa una sola vez: si la pantalla
 // vuelve a pedir (cambio de orden, recarga de la ficha), va a la base de nuevo.
 import { constelacion, obras, type Orden } from "./base";
-import { rutaDe } from "./comun";
+import { direccionActual, rutaDe } from "./comun";
 
 const guardados = new Map<string, Promise<unknown>>();
 
@@ -26,7 +26,7 @@ export const constelacionPrimero = (id: string) => usar(`constelacion:${id}`, ()
 
 /** Se llama una vez, antes de dibujar la app. */
 export function adelantar() {
-  const ruta = rutaDe(location.hash);
+  const ruta = rutaDe(direccionActual());
   if (ruta.pantalla === "cielo") guardar(`obras:${ORDEN_INICIAL}`, obras(ORDEN_INICIAL));
   if (ruta.pantalla === "obra") guardar(`constelacion:${ruta.id}`, constelacion(ruta.id));
 }

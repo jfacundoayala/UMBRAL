@@ -48,7 +48,7 @@ const PROBLEMA = [
 ];
 
 const PASOS = [
-  ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público al menos 5 o 6 horas, una noche o pocos días."],
+  ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público al menos 5 o 6 horas, un día o pocos días."],
   ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del lugar y su nombre queda junto a la obra."],
   ["03", "El artista y el museo cobran en el momento", "Cada huella se reparte en el mismo pago entre el artista, el museo y UMBRAL. Quien no puede ir apoya desde el celular."],
 ] as const;
@@ -113,9 +113,9 @@ export function QueEs() {
 
       <section className="qe-bloque" aria-labelledby="qe-museos">
         <p className="rotulo">UMBRAL ABIERTO</p>
-        <h2 id="qe-museos">Una noche en el museo, una moneda, gente nueva.</h2>
+        <h2 id="qe-museos">Una exposición abierta, una moneda, gente nueva.</h2>
         <p className="qe-texto">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. El
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en un día o en pocos días. El
           museo pone la sala y la gente entra gratis. Cada uno paga su huella, que se reparte entre el artista, el museo y UMBRAL. El museo cobra su parte, recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>
@@ -247,7 +247,7 @@ export function QueEs() {
             </span>
             <b>Cuentas a la vista</b>
             <span>
-              Cualquiera ve cuánto juntó cada lugar y a dónde fue. <a href="#/cuentas">Ver las cuentas claras</a>
+              Cualquiera ve cuánto juntó cada lugar y a dónde fue. <a href="/cuentas">Ver las cuentas claras</a>
             </span>
           </li>
         </ul>
@@ -262,7 +262,7 @@ export function QueEs() {
             <b>El arte de la calle empieza a cobrar.</b> Una escultura en la plaza lleva una placa con QR de su autor. Si alguien pega una falsa, la ficha avisa.
           </li>
           <li>
-            <b>Cada moneda tiene la identidad de su anfitrión.</b> Su nombre en el borde y el tema de la noche al centro.
+            <b>Cada moneda tiene la identidad de su anfitrión.</b> Su nombre en el borde y el tema de la exposición al centro.
           </li>
           <li>
             <b>La obra muestra lo que hizo sentir.</b> Las huellas forman un hilo alrededor de cada obra, no un número de me gusta.

@@ -1,7 +1,8 @@
-// #/instituciones: lo que UMBRAL le ofrece a un museo, una galería o un encuentro artístico.
+// /instituciones: lo que UMBRAL le ofrece a un museo, una galería o un encuentro artístico.
 // Qué gana, cómo funciona en la sala, el reparto de ejemplo, un panel con datos simulados y el pedido.
 // Sin palabras técnicas. La parte de la institución se acuerda con cada una: acá va solo un ejemplo.
 import { identidad } from "./anfitriones";
+import { srcsetNoche } from "./comun";
 import { Contacto } from "./Contacto";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
@@ -15,7 +16,7 @@ const GANA = [
 ] as const;
 
 const CLIENTES = [
-  { tema: "camara", titulo: "Museos", texto: "Una noche o pocos días con sus colecciones y artistas invitados." },
+  { tema: "camara", titulo: "Museos", texto: "Un día o pocos días con sus colecciones y artistas invitados." },
   { tema: "pintura", titulo: "Galerías de arte", texto: "Cada muestra con su moneda y sus artistas cobrando desde el primer día." },
   { tema: "cultura", titulo: "Encuentros artísticos", texto: "Ferias, noches de museos y festivales con muchas obras y mucho público." },
   { tema: "bienal", titulo: "La Bienal de las Esculturas", texto: "El sueño. Primero sumamos varios museos y después vamos por ella." },
@@ -28,15 +29,19 @@ const PASOS = [
   ["Todos cobran en el momento", "El pago se reparte solo entre el artista, la institución y UMBRAL. Queda un comprobante público."],
 ] as const;
 
-const bajarAlPedido = () => document.getElementById("contacto")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const bajarA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+/** Huellas por obra en la exposición de ejemplo (simuladas). */
+const POR_OBRA = [72, 58, 47, 37];
+const HUELLAS = POR_OBRA.reduce((s, n) => s + n, 0);
+const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
 
 /** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 1 USD. */
 function PanelEjemplo() {
   const a = ABIERTOS.find((x) => x.tema === "camara");
   const obras = (a?.obras ?? []).slice(0, 4);
-  const porObra = [72, 58, 47, 37];
-  const huellas = porObra.reduce((s, n) => s + n, 0);
-  const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
+  const porObra = POR_OBRA;
+  const huellas = HUELLAS;
   const dichos = [
     ["Lucía", "Me acordé de las fotos de mi abuelo. Gracias por guardarlas."],
     ["Ramiro", "No sabía que en Resistencia había un museo así."],
@@ -44,7 +49,7 @@ function PanelEjemplo() {
   ];
   return (
     <div className="inst-panel" aria-label="Panel de ejemplo de una institución">
-      <p className="inst-panel-aviso">Datos de ejemplo. Así vería tu institución una noche de UMBRAL ABIERTO.</p>
+      <p className="inst-panel-aviso">Datos de ejemplo. Así vería tu institución una exposición de UMBRAL ABIERTO.</p>
       <div className="inst-panel-cabeza">
         <Moneda tema="camara" {...identidad("camara")} chico />
         <div>
@@ -89,18 +94,23 @@ export function Instituciones() {
     <article className="inst">
       <header className="inst-portada">
         <div>
-        <p className="rotulo">Para museos, galerías y encuentros artísticos</p>
-        <h1 className="titulo">
-          Abrí tu exposición. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
-        </h1>
-        <p className="inst-bajada">Sumarse no cuesta nada. Es una colaboración. UMBRAL gana solo cuando la gente deja su huella.</p>
-        <p className="inst-botones">
-          <button className="btn lleno" onClick={bajarAlPedido}>Quiero abrir mi exposición</button>
-          <a className="btn" href="#/exposiciones">Ver exposiciones</a>
-        </p>
+          <p className="rotulo">Una exposición de ejemplo en el Museo de Medios</p>
+          <h1 className="titulo">
+            Una exposición abierta en tu museo. <em>Esto es lo que queda.</em>
+          </h1>
+          <ul className="inst-hero-cifras">
+            <li><b>120</b><span>personas se llevaron la moneda de tu lugar</span></li>
+            <li><b>{HUELLAS}</b><span>huellas frente a las obras</span></li>
+            <li><b>{usd((HUELLAS * R.institucion) / 100)}</b><span>para tu institución, en el momento</span></li>
+          </ul>
+          <p className="inst-bajada">Datos simulados. Sumarse no cuesta nada y UMBRAL gana solo cuando la gente deja su huella.</p>
+          <p className="inst-botones">
+            <button className="btn lleno" onClick={bajarA("contacto")}>Quiero abrir mi exposición</button>
+            <button className="btn" onClick={bajarA("inst-panel")}>Ver el panel completo</button>
+          </p>
         </div>
         <figure className="inst-portada-foto">
-          <img src="/noche/noche-3.webp" alt="Un taller abierto, con las mesas completas" width="1200" height="900" />
+          <img src="/noche/noche-3.webp" srcSet={srcsetNoche(3)} sizes="(max-width: 900px) 92vw, 620px" alt="Un taller abierto, con las mesas completas" width="1200" height="900" fetchPriority="high" />
           <figcaption>La Noche de los Museos · Resistencia, 28 de noviembre de 2026</figcaption>
         </figure>
       </header>
@@ -165,7 +175,7 @@ export function Instituciones() {
         <h2 id="inst-contacto-t">Contanos de tu lugar y te escribimos.</h2>
         <Contacto />
         <p className="inst-nota">
-          ¿Querés saber más? <a href="#/que-es">Por qué UMBRAL, con datos</a>.
+          ¿Querés saber más? <a href="/que-es">Por qué UMBRAL, con datos</a>.
         </p>
       </section>
     </article>
