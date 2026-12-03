@@ -702,7 +702,6 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
 
 function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
   const [monto, setMonto] = useState("1");
-  const reparto = useRepartoDeObra(obra);
   const a = useAccion();
   const n = Number(monto.replace(",", "."));
   const valido = Number.isFinite(n) && n >= 0.01 && n <= 10_000;
@@ -720,7 +719,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       }}
     >
       <p className="rotulo">Apoyar</p>
-      <p className="sub">Sin escribir nada, elegí cuánto. {reparto}</p>
+      <p className="sub">Sin escribir nada, elegí cuánto. UMBRAL recibe el 20% y el resto es para quien hizo la obra.</p>
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
