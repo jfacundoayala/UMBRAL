@@ -10,7 +10,7 @@ import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./QueEs.css";
 
 const foto = (id: string, ext = "webp") => urlTarjeta(id, `${id}/foto.${ext}`);
-const ENTRE_RAICES = "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346";
+const ENTRE_RAICES = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";
 
 const PRENSA_BIENAL = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
 const ESCULTORES_2026 = "https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-los-escultores-seleccionados-y-la-agenda-completa";

@@ -8,7 +8,7 @@ import { Buffer } from "node:buffer";
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
 // El contrato vigente y, mientras dura el cambio de sistema, el anterior: una huella vale si está pagada en cualquiera.
-const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC,CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM").split(",");
+const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72,CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC").split(",");
 // Cuenta cualquiera que exista en la red: solo se usa para consultar, no firma nada.
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
@@ -71,7 +71,22 @@ async function atender(req: Request): Promise<Response> {
   // la registra solo después de cobrarla). Sin comprobante, se busca en los eventos recientes.
   if (!HEX64.test(id) || (tx_hash !== "" && !HEX64.test(tx_hash))) return responder(400, { error: "Falta el id o el comprobante está mal." });
 
-  const base = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const servicio = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const base = createClient(Deno.env.get("SUPABASE_URL")!, servicio);
+
+  // Límite por IP (guardada como SHA-256): 30 pedidos por minuto. No cuentan la función
+  // limpiar (firma con la clave de servicio) ni el reintento de la base (clave interna).
+  if (req.headers.get("Authorization") !== `Bearer ${servicio}`) {
+    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sin-ip";
+    const { data: permitido } = await base.rpc("permitir_pedido", {
+      p_clave: await sha256(new TextEncoder().encode(`publicar:${ip}`)),
+      p_tope: 30,
+      p_interno: req.headers.get("x-umbral-interno") ?? null,
+    });
+    // Si la base no contesta, no se frena a nadie: el límite es una protección, no una condición.
+    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Espera un minuto y prueba de nuevo." });
+  }
+
   const { data: h, error } = await base.from("huellas").select("*").eq("id", id).maybeSingle();
   if (error) return responder(500, { error: "No se pudo leer la base." });
   if (!h) return responder(404, { error: "No hay un borrador con ese id." });

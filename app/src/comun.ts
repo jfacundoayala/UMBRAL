@@ -159,4 +159,4 @@ export const srcsetNoche = (n: 1 | 2 | 3) => `/noche/noche-${n}-480.webp 480w, /
 export const palabras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
 /** "Entre raíces": la obra de la portada y el ejemplo de placa con QR (una talla en algarrobo, existe en el mundo). */
-export const OBRA_PORTADA = "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346";
+export const OBRA_PORTADA = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";

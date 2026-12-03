@@ -1,7 +1,7 @@
 // Puente entre las pantallas y el contrato de UMBRAL.
 // Cada acción: arma el pedido, lo simula, pide la firma a la billetera, lo manda y devuelve el comprobante.
 import { Buffer } from "buffer";
-import { Address, Keypair, Networks, rpc, scValToNative, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
+import { Address, Keypair, Networks, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
@@ -409,24 +409,90 @@ async function enviarSello(armar: Parameters<typeof enviar>[0]) {
 
 export type DatosEncuentro = { sala: string; nombre: string; tema: string; asistentes: number };
 
+// ---------- Lecturas en lote ----------
+// Cada dato del contrato se puede leer directo, sin simular una llamada. Una sola consulta
+// trae hasta 200 datos, así la colección no hace cientos de pedidos (W-4 de la auditoría).
+
+/** Clave de un dato del contrato de sellos: el nombre de la variante y sus valores. */
+export const claveSellos = (variante: string, ...valores: xdr.ScVal[]) =>
+  xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(variante), ...valores]);
+
+const POR_CONSULTA = 200;
+
+/** Lee varios datos persistentes de un contrato. Devuelve, en el mismo orden, el valor o `undefined` si no existe. */
+export async function leerDatos(contrato: string, claves: xdr.ScVal[], servidor: Pick<rpc.Server, "getLedgerEntries"> = new rpc.Server(RED.rpcUrl)): Promise<unknown[]> {
+  const direccion = Address.fromString(contrato).toScAddress();
+  const llaves = claves.map((key) =>
+    xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: direccion, key, durability: xdr.ContractDataDurability.persistent })),
+  );
+  const porLlave = new Map<string, unknown>();
+  for (let i = 0; i < llaves.length; i += POR_CONSULTA) {
+    const r = await servidor.getLedgerEntries(...llaves.slice(i, i + POR_CONSULTA));
+    for (const e of r.entries) porLlave.set(e.key.toXDR("base64"), scValToNative((e.val as unknown as { contractData: { val: xdr.ScVal } }).contractData.val));
+  }
+  return llaves.map((l) => porLlave.get(l.toXDR("base64")));
+}
+
+/** Guarda una lectura un minuto: volver a la misma pantalla no repite los pedidos. */
+const memoria = new Map<string, { hasta: number; valor: Promise<unknown> }>();
+function recordar<T>(clave: string, leer: () => Promise<T>, ms = 60_000): Promise<T> {
+  const ahora = Date.now();
+  const m = memoria.get(clave);
+  if (m && m.hasta > ahora) return m.valor as Promise<T>;
+  const valor = leer();
+  memoria.set(clave, { hasta: ahora + ms, valor });
+  valor.catch(() => memoria.delete(clave));
+  return valor;
+}
+
+type SelloGuardado = { cuenta: string; sala: Uint8Array; museo: string; momento: bigint | number };
+const aSello = (id: number, s: SelloGuardado) => ({
+  id,
+  cuenta: String(s.cuenta),
+  sala: Buffer.from(s.sala).toString("hex"),
+  museo: String(s.museo),
+  momento: Number(s.momento),
+});
+
+/** Varios NFT por número, en una o pocas consultas. Los que no existen no vuelven. */
+export async function sellosPorNumero(ids: number[]): Promise<(SelloNft & { cuenta: string })[]> {
+  const valores = await leerDatos(SELLOS_ID, ids.map((id) => claveSellos("Sello", xdr.ScVal.scvU32(id))));
+  return ids.flatMap((id, i) => (valores[i] ? [aSello(id, valores[i] as SelloGuardado)] : []));
+}
+
+/** Nombre, tema de la moneda y asistentes de varios encuentros, en una consulta. */
+async function datosDeEncuentros(salasHex: string[]): Promise<(DatosEncuentro | null)[]> {
+  const claves = salasHex.flatMap((s) => {
+    const sala = xdr.ScVal.scvBytes(Buffer.from(s, "hex"));
+    return [claveSellos("Encuentro", sala), claveSellos("Asistentes", sala)];
+  });
+  const v = await leerDatos(SELLOS_ID, claves);
+  return salasHex.map((sala, i) => {
+    const e = v[2 * i] as { nombre: string; tema: string } | undefined;
+    return e ? { sala, nombre: String(e.nombre), tema: String(e.tema), asistentes: Number(v[2 * i + 1] ?? 0) } : null;
+  });
+}
+
 /** Nombre, tema de la moneda y asistentes de un encuentro, si UMBRAL habilitó la sala. No pide firma. */
 export async function encuentro(salaHex: string): Promise<DatosEncuentro | null> {
-  const c = sellos();
-  const sala = Buffer.from(salaHex, "hex");
-  const [e, a] = await Promise.all([c.encuentro({ sala }), c.asistentes({ sala })]);
-  if (!e.result) return null;
-  return { sala: salaHex, nombre: String(e.result.nombre), tema: String(e.result.tema), asistentes: Number(a.result) };
+  return (await datosDeEncuentros([salaHex]))[0];
 }
 
 /** Todos los encuentros habilitados, del más nuevo al más viejo. No pide firma. */
-export async function encuentros(): Promise<DatosEncuentro[]> {
-  const salas = ((await sellos().encuentros()).result ?? []).map((b: Buffer) => Buffer.from(b).toString("hex"));
-  const todos = await Promise.all(salas.map((s: string) => encuentro(s)));
-  return todos.filter((e): e is DatosEncuentro => e !== null).reverse();
+export function encuentros(): Promise<DatosEncuentro[]> {
+  return recordar("encuentros", async () => {
+    const cantidad = Number((await sellos().cantidad_encuentros()).result) || 0;
+    const posiciones = Array.from({ length: cantidad }, (_, i) => i);
+    const salas = (await leerDatos(SELLOS_ID, posiciones.map((i) => claveSellos("EncuentroN", xdr.ScVal.scvU32(i)))))
+      .filter((b): b is Uint8Array => b != null)
+      .map((b) => Buffer.from(b).toString("hex"));
+    const todos = await datosDeEncuentros(salas);
+    return todos.filter((e): e is DatosEncuentro => e !== null).reverse();
+  });
 }
 
 /** Los ids a leer: los últimos `tope` emitidos, del más nuevo al más viejo, en tandas de `tanda`. */
-export function tandasDeIds(total: number, tope = 300, tanda = 20): number[][] {
+export function tandasDeIds(total: number, tope = 300, tanda = 200): number[][] {
   const desde = Math.max(1, total - tope + 1);
   const ids: number[] = [];
   for (let id = total; id >= desde; id--) ids.push(id);
@@ -436,27 +502,19 @@ export function tandasDeIds(total: number, tope = 300, tanda = 20): number[][] {
 }
 
 /** Los últimos 300 NFT emitidos, ordenados del primero al último. Sirve para el historial de encuentros.
- *  Se leen desde los más nuevos, de a 20 pedidos por vez para no saturar la red. No pide firma. */
-export async function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
-  const total = Number((await sellos().total()).result) || 0;
-  const leidos: (SelloNft & { cuenta: string })[] = [];
-  for (const tanda of tandasDeIds(total)) {
-    const l = await Promise.all(tanda.map((id) => selloNft(id)));
-    for (const s of l) if (s) leidos.push(s);
-  }
-  return leidos.sort((a, b) => a.id - b.id);
+ *  Se leen en lote: dos consultas para 300. No pide firma. */
+export function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
+  return recordar("todos-los-sellos", async () => {
+    const total = Number((await sellos().total()).result) || 0;
+    const leidos = await sellosPorNumero(tandasDeIds(total).flat());
+    return leidos.sort((a, b) => a.id - b.id);
+  });
 }
 
 /** Los NFT de una cuenta, del primero al último. No pide firma. */
 export async function sellosDe(cuenta: string): Promise<SelloNft[]> {
-  const c = sellos();
-  const ids = ((await c.sellos_de({ cuenta })).result ?? []).map(Number);
-  return Promise.all(
-    ids.map(async (id) => {
-      const s = (await c.sello({ id })).result.unwrap();
-      return { id, sala: Buffer.from(s.sala).toString("hex"), museo: String(s.museo), momento: Number(s.momento) };
-    }),
-  );
+  const ids = ((await sellos().sellos_de({ cuenta })).result ?? []).map(Number);
+  return (await sellosPorNumero(ids)).map(({ cuenta: _c, ...s }) => s);
 }
 
 /** Un NFT por su número, o null si no existe. No pide firma. */

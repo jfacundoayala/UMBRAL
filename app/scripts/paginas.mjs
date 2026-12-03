@@ -19,8 +19,10 @@ const dist = join(raiz, "dist");
 // titulos.ts trae componentes con CSS: se carga con el servidor de Vite, que sabe leerlos.
 const vite = await createServer({ root: raiz, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false } });
 let t;
+let config;
 try {
   t = await vite.ssrLoadModule("/src/titulos.ts");
+  config = await vite.ssrLoadModule("/src/config.ts");
 } finally {
   await vite.close();
 }
@@ -92,3 +94,18 @@ writeFileSync(
 );
 
 console.log(`paginas.mjs: ${hechas.length} páginas (${hechas.join(" ")}), app.html, privada.html y 404.html`);
+
+// La política de seguridad (vercel.json) tiene que dejar consultar la red que usa la web. Si se cambia
+// de red (por ejemplo, a la principal) y no se agrega acá, la web publicada no podría leer nada:
+// mejor que el armado falle ahora.
+const vercel = JSON.parse(readFileSync(join(raiz, "vercel.json"), "utf8"));
+const csp = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+const conectar = (csp.match(/connect-src ([^;]+)/)?.[1] ?? "").split(/\s+/);
+const faltan = [config.RED.rpcUrl, config.RED.horizonUrl, config.RED.friendbot]
+  .filter(Boolean)
+  .map((u) => new URL(u).origin)
+  .filter((o) => !conectar.includes(o));
+if (faltan.length) {
+  throw new Error(`paginas.mjs: la política de seguridad de vercel.json no deja conectar con ${faltan.join(", ")}. Agrégalo a connect-src.`);
+}
+console.log(`paginas.mjs: la política de seguridad deja conectar con la red (${new URL(config.RED.rpcUrl).host}).`);

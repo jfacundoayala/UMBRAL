@@ -2277,3 +2277,42 @@ fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
     assert_eq!(m.c.saldo(&m.ana, &moneda), 0);
     assert_eq!(m.c.try_cobrar(&m.ana, &moneda), Err(Ok(Error::NadaParaCobrar)));
 }
+
+// ---------- Arreglos de la auditoría del 3/12 ----------
+
+#[test]
+fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
+    let m = mundo_spec();
+    let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
+    let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
+    let r2 = m.c.id_de(&m.caro, &h(&m.env, 103));
+    m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
+    m.c.comentar(&m.caro, &h(&m.env, 103), &r1, &true, &m.moneda, &MAX);
+    m.c.moderar(&r1);
+    // r2 sigue activa, pero cuelga de una respuesta moderada: no admite más.
+    assert!(m.c.obtener(&r2).activa);
+    assert_eq!(m.c.try_comentar(&m.ana, &h(&m.env, 104), &r2, &true, &m.moneda, &MAX), Err(Ok(Error::Retirada)));
+    assert_eq!(m.c.try_apoyar(&m.ana, &r2, &m.moneda, &USDC), Err(Ok(Error::Retirada)));
+    // El resto de la obra sigue abierta.
+    m.c.comentar(&m.ana, &h(&m.env, 105), &obra, &true, &m.moneda, &MAX);
+}
+
+#[test]
+fn el_contrato_dice_su_version_de_datos() {
+    let m = mundo();
+    assert_eq!(m.c.version(), 2);
+}
+
+#[test]
+fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 2 * P_HUELLA);
+    assert!(!m.c.registrada(&sala, &m.ana));
+    m.c.invitar(&sala, &m.ana);
+    assert!(m.c.registrada(&sala, &m.ana));
+    // Usa la invitación: deja de estar disponible pero sigue registrada.
+    m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone()));
+    assert!(!m.c.invitada(&sala, &m.ana));
+    assert!(m.c.registrada(&sala, &m.ana));
+}

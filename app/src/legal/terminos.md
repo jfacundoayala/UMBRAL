@@ -26,6 +26,7 @@ Solo mayores de 18 años.
 
 - Es una constancia digital única y numerada, en la red de pruebas. Prueba que alguien fue en persona a un UMBRAL ABIERTO.
 - La emite el museo de la sala, que registró a esa persona al llegar. Hay una por persona y por cada UMBRAL ABIERTO.
+- Solo se entrega en las fechas del UMBRAL ABIERTO. El museo da fe de que esa persona estuvo: firma la entrega.
 - Guarda la cuenta de quien la recibió, la sala, el museo que la emitió y el momento.
 - No se vende ni se transfiere. No es una inversión y no tiene valor de cambio.
 - Es pública. Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección #/coleccion/ seguida de la cuenta.

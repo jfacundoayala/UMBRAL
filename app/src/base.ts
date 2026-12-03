@@ -44,11 +44,11 @@ export type Orden = "huellas" | "nuevas";
 /** El cielo muestra lo expuesto en el contrato vigente (desde el 03/12, 08:02 UTC).
  *  Lo anterior (ensayos y contratos viejos) sigue en la red y se abre por su enlace;
  *  sus comprobantes están en docs/txs.md. */
-const DESDE_COLECCION = "2026-12-03T08:02:00Z";
+const DESDE_COLECCION = "2026-12-03T16:38:00Z";
 export const enElCielo = (h: Pick<Huella, "id" | "recibido">) => new Date(h.recibido) >= new Date(DESDE_COLECCION);
 
 /** La obra de prueba que muestra el sello "Estuve ahí" (encuentro en persona en la red de pruebas). */
-export const OBRA_CON_SELLO = "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3";
+export const OBRA_CON_SELLO = "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae";
 
 /** Saca las repetidas: si dos obras tienen el mismo título y la misma firma, queda una sola, la más nueva.
  *  Así una obra sembrada dos veces nunca se ve dos veces. No cambia el orden de las que quedan. */
@@ -121,33 +121,33 @@ export const urlFoto = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/publ
 /** Miniaturas livianas (app/public/muestra, 480 px de ancho) de las obras, solo para las tarjetas.
  *  No entran en el código firmado: la ficha muestra siempre la foto firmada de Storage. */
 const MINIATURAS = new Set([
-  "c9784b9e801d0556f83314777bb4295badedec4231cd11f1ef0b1636ef3019b3",
-  "5dcf5e80c5e006fa24dfa1217cfdf709db49792157180bf0a7f85421da153bbf",
-  "04f1b66289364637a936641eccb7d5bfdd7d6dec94f8c4ef25b005be19e4850d",
-  "268d3deff8f5da8a5bd3f340a61ca5b3d6e951d1b1685422024afeb3426bd005",
-  "b442c9c47a742876b4e08b7833a53120dd51e30569840cd95726199a161ff5ca",
-  "de1536b3c1b48f18d81c6da1608716dc4c6daf2d9b9d3753581fe78f57c60b4a",
-  "139c1f11aa0ee2f44ab3e06b78e0e25984ee66acbf773ccb084deefeb6d7b185",
-  "1c5ffc0e1942ef6d932c9f0ec8c17ba4ca470bfd98dd72bd42da7b7b8e2ad61f",
-  "dfa25fbcff0b4d973a9441b1a5227e7c511672bc2c5192346c77f01e5e40a9b2",
-  "8631f39d7b5ceb3e78238d694689c73a3949e13e5d52106b59db52bcdb0be7ee",
-  "b5727d466c015e8c1b98827dfa0a68dda8c02f460572163a0d4544bf17a4c197",
-  "86f0de350f26c97a06ffe93bb688f6ad8fab4822c997926030186bcdfe381823",
-  "6881f4648edd60f8586d79e39841001844f2a2c55877039e976bcafd641a8874",
-  "073c6bf4a076b93a4391b69b717608b52a508a25684c3164432b7da92422e9ea",
-  "de947d6af4501326487877d9caca952e4e78e97128f32e8dee4f71be18f42f4f",
-  "a94b9a32091c5ec70aa52cb2e8b4aed801c7472c41a268a34222fb152371025d",
-  "99ac8e482359eaa363c85abc69785989fdb939caf7c42465fedf3d8bcf2b0625",
-  "52f62f696d21c40d049e991d72ff470c54982f781e2bf33d627bb1cff62bd470",
-  "913a8d34b99808ebc24b432a183c56df5506f7ea5304d11ffc5f4c924b7ec0a8",
-  "a1ced9254950e9714d4ecd14e2f75880ede66cb52654c5d13d1cfbb552e1bed8",
-  "d14d9696219c0f0b8b99c7843da9377e1cc24fc634d6fc44eca26153aead4c67",
-  "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3",
-  "e30f0d2a22269b026bcaf366838de88ea4a09c496fcb3fcbece903adf42ebcad",
-  "fcd207119b3a11c36082bd20d13506657500ec9276a7731f79e31f60b97f6401",
-  "29bb531d7a214d99b63d9970c2de4cdc6039e3801d1e11661f30d1a7cdc6e78f",
-  "8d59fc447fc464b3d83b2e40c033a9e57259bed49bcc76a00d1af2a8b129acf6",
-  "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346",
+  "9c4c3754eee515314d55ca84f49b5f6c822ec4715d45971c44e51656b3cdeed7",
+  "5aadc2c28e465bdf5cdaf5a70899313121d5e25df1fb05da0bca695b79e6bf4a",
+  "2e845dcee29e769780362e68d38454190c037fd153aab732c0fea1ba594e14b8",
+  "1abffc0842e173a77c6f9360a16be2f72e543a32ea609321e767077e79182c28",
+  "8103edbbe7f73b20f70968a78ad61f9a25c8c49d1e283831167eea757bb6f401",
+  "469a27f6b40f7e8b1d3f587cadf97b5c544077158074847724e9f2ad32965251",
+  "d94ea462905b9b8b9cbc5cd88262e78584e21cfa95529fb38718e5bb41ab3908",
+  "23a7993e870bed6cfda535ecd5e0714be5ef37355be7c970d3b5b67efefa25c6",
+  "aaf51b88e337026d9938b23e010950e17ac22882cc66799462517edb4bf6cbfa",
+  "58d8663b04a42a0f6664142be8514461223c5666812868ad2432408b3996ba8d",
+  "fff1ace5e8ddb5d557093fad8df5efafadc6c7c1020bcdad1441b89c16c2da3a",
+  "8dfd4d135dc4193edfa96d9da37beb41ec06f7b72dac16b275903daf2cb35bfc",
+  "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523",
+  "ea9840f6b690f1aa6a63b87104e2f7aa03a4c6755a1f3d8fc8fca12e66421731",
+  "e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4",
+  "0462813ae4871b857aaf3516dcb0dcc6280d13626d501f89701257b2c3420c19",
+  "a5af7730e5d39e92e2ee2d10a284b8e9c50acf1183b4bf099988eb046c2cfd0a",
+  "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e",
+  "ec53a1f181917e21e815d60f154d522ab8d998a418aa641547ecf711074b0c7a",
+  "11abf74bba28f1603d5ced6a8d500a562f3a0bdc6641f156162318c6fb66f260",
+  "8edfe50fb912729e388d05f12e38259c421b033eeecea0a62310134c8beffdec",
+  "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae",
+  "adf35225b79192c9a117390223ec71ab7f70dcc4bf797f4f2b5618748815f8aa",
+  "26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3",
+  "e52f7fee3cff2864003b3da4df9dead6ea789129e93cad9bffd4eb800d43d930",
+  "b1e264a4e5ef0ceb879c0235974af4b1fc6035517058bb8ef238783194aaf45e",
+  "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493",
 ]);
 /** Foto para una tarjeta del cielo: la miniatura si hay, si no la foto firmada. */
 export const urlTarjeta = (id: string, ruta: string) => (MINIATURAS.has(id) ? `/muestra/${id}.webp` : urlFoto(ruta));
@@ -239,8 +239,10 @@ export async function subirArchivo(deposito: "obras" | "audios", ruta: string, a
 /** Publica un borrador pagado. Sin comprobante, el servidor lo busca en la red. Devuelve el comprobante si lo hay. */
 export async function publicar(id: string, tx_hash = ""): Promise<string | null> {
   let ultimo = "No pudimos publicar.";
+  let estado = 0;
   for (let intento = 0; intento < 4; intento++) {
-    if (intento) await new Promise((r) => setTimeout(r, 2500 * intento));
+    // Si el servidor pidió esperar (demasiados pedidos seguidos), se espera más: el límite es por minuto.
+    if (intento) await new Promise((r) => setTimeout(r, estado === 429 ? 20_000 : 2500 * intento));
     const r = await fetch(`${SUPABASE_URL}/functions/v1/publicar`, {
       method: "POST",
       headers: { ...CABECERAS, "Content-Type": "application/json" },
@@ -249,6 +251,7 @@ export async function publicar(id: string, tx_hash = ""): Promise<string | null>
     const c = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; tx_hash?: string | null };
     if (r.ok && c.ok) return c.tx_hash ?? (tx_hash || null);
     ultimo = c.error ?? ultimo;
+    estado = r.status;
     if (r.status === 400 || r.status === 404 || r.status === 409) break; // no se arregla esperando
   }
   throw new Error(`El pago quedó hecho, pero no se pudo publicar: ${ultimo}`);

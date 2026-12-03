@@ -17,12 +17,12 @@ export type ObraDePortada = {
 
 /** Seis obras distintas y de la vida de la gente: una escultura, la calle, una receta de familia, un perro, una carta y la lluvia. */
 export const OBRAS_DE_PORTADA: ObraDePortada[] = [
-  { id: "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346", disciplina: "Escultura", titulo: "Entre raíces", imagen: "/portada/entre-raices.webp" },
-  { id: "b5727d466c015e8c1b98827dfa0a68dda8c02f460572163a0d4544bf17a4c197", disciplina: "En la calle", titulo: "Vereda de lapacho" },
-  { id: "073c6bf4a076b93a4391b69b717608b52a508a25684c3164432b7da92422e9ea", disciplina: "Receta de familia", titulo: "La sopa paraguaya de Mirta" },
-  { id: "99ac8e482359eaa363c85abc69785989fdb939caf7c42465fedf3d8bcf2b0625", disciplina: "Un perro", titulo: "Frida" },
-  { id: "8631f39d7b5ceb3e78238d694689c73a3949e13e5d52106b59db52bcdb0be7ee", disciplina: "Una carta", titulo: "Carta a quienes todavía no llegaron" },
-  { id: "268d3deff8f5da8a5bd3f340a61ca5b3d6e951d1b1685422024afeb3426bd005", disciplina: "La lluvia", titulo: "Lluvia en el techo de chapa" },
+  { id: "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493", disciplina: "Escultura", titulo: "Entre raíces", imagen: "/portada/entre-raices.webp" },
+  { id: "fff1ace5e8ddb5d557093fad8df5efafadc6c7c1020bcdad1441b89c16c2da3a", disciplina: "En la calle", titulo: "Vereda de lapacho" },
+  { id: "ea9840f6b690f1aa6a63b87104e2f7aa03a4c6755a1f3d8fc8fca12e66421731", disciplina: "Receta de familia", titulo: "La sopa paraguaya de Mirta" },
+  { id: "a5af7730e5d39e92e2ee2d10a284b8e9c50acf1183b4bf099988eb046c2cfd0a", disciplina: "Un perro", titulo: "Frida" },
+  { id: "58d8663b04a42a0f6664142be8514461223c5666812868ad2432408b3996ba8d", disciplina: "Una carta", titulo: "Carta a quienes todavía no llegaron" },
+  { id: "1abffc0842e173a77c6f9360a16be2f72e543a32ea609321e767077e79182c28", disciplina: "La lluvia", titulo: "Lluvia en el techo de chapa" },
 ];
 
 /** La obra que se usa de ejemplo en "Cómo funciona" (por su título). */
