@@ -23,7 +23,7 @@ async function sinDesborde(page: Page) {
 test("la portada le habla a la institución y ofrece por dónde seguir", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abre una exposición con UMBRAL");
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
@@ -103,14 +103,14 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   expect(errores).toEqual([]);
 });
 
-test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", async ({ page }) => {
+test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué eres", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.locator("header nav").getByRole("link", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tus monedas, tus huellas");
   await expect(page.getByRole("button", { name: "Entrar con mi cuenta" })).toBeVisible();
-  await expect(page.getByText(/sos artista/i)).toHaveCount(0);
+  await expect(page.getByText(/eres artista/i)).toHaveCount(0);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -163,7 +163,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   }
   // Tocar una huella abre su texto para continuarla.
   await mapa.locator("[role=button][aria-label^='Huella de']").first().click({ force: true });
-  await expect(page.getByText(/Dejá tu huella sobre esta/i)).toBeVisible();
+  await expect(page.getByText(/Deja tu huella sobre esta/i)).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -182,7 +182,7 @@ test("Cuentas claras muestra el reparto en una exposición y el 80/20 del contra
 
 test("la placa con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
   const errores = vigilar(page);
-  const placa = page.getByRole("link", { name: /Imprimí una placa con QR/ });
+  const placa = page.getByRole("link", { name: /Imprime una placa con QR/ });
   // Entre raíces es una talla en algarrobo: lleva placa.
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
@@ -258,7 +258,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abre una exposición con UMBRAL");
   expect(errores).toEqual([]);
 });
 

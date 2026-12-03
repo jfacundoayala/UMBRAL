@@ -41,7 +41,7 @@ describe("aviso de la placa en la ficha", () => {
     const html = await avisoAlEscanear(obra, await firmar(Keypair.random(), mensajePlaca(obra, SITIO)));
     expect(html).toContain('class="aviso-placa falsa"');
     expect(html).toContain('role="alert"');
-    expect(html).toContain("no pagues si no confiás en ella");
+    expect(html).toContain("no pagues si no confías en ella");
     expect(html).not.toContain("✓");
   });
 

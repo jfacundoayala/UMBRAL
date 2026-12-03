@@ -132,7 +132,7 @@ describe("la billetera firma con la cuenta que entró", () => {
     const billetera = vi.fn(async () => ({ signedTxXdr: firmadoPor(otra) }));
     const c = mia.publicKey();
     await expect(firmarComo(c, billetera)(pedido().toXDR())).rejects.toThrow(
-      `Tu billetera está en otra cuenta. Cambiá a la cuenta ${c.slice(0, 4)}…${c.slice(-4)} y probá de nuevo.`,
+      `Tu billetera está en otra cuenta. Cambia a la cuenta ${c.slice(0, 4)}…${c.slice(-4)} y prueba de nuevo.`,
     );
     expect(billetera).toHaveBeenCalledWith(expect.any(String), c);
   });
@@ -143,7 +143,7 @@ describe("la billetera firma con la cuenta que entró", () => {
   });
 
   it("el aviso llega entero a la pantalla", () => {
-    const aviso = "Tu billetera está en otra cuenta. Cambiá a la cuenta GABC…WXYZ y probá de nuevo.";
+    const aviso = "Tu billetera está en otra cuenta. Cambia a la cuenta GABC…WXYZ y prueba de nuevo.";
     expect(enPalabras(new Error(aviso)).message).toBe(aviso);
     expect(enPalabras(new Error('{"errorResult":"tx_bad_auth"}')).message).toMatch(/firmó con otra cuenta/);
     expect(enPalabras(new Error("txBadAuth")).message).toMatch(/firmó con otra cuenta/);
