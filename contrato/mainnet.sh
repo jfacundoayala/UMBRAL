@@ -14,7 +14,7 @@ RED="${RED:-testnet}"                  # mainnet | testnet
 CLAVE="${CLAVE:-umbral-main}"          # alias de stellar-cli que firma
 ADMIN="${ADMIN:?Falta ADMIN: la dirección pública (G...) de la cuenta $CLAVE}"
 TESORO="${TESORO:-$ADMIN}"             # adónde va la parte de UMBRAL
-PARTE_AUTOR_BPS="${PARTE_AUTOR_BPS:-8000}"   # 80% para el artista
+PARTE_AUTOR_BPS="${PARTE_AUTOR_BPS:-8000}"   # el resto (20%) es de UMBRAL
 PLAZO_AVISO="${PLAZO_AVISO:-259200}"         # 3 días entre proponer y aplicar un cambio sensible
 SIMULAR="${SIMULAR:-0}"                # 1 = simula todo y no envía nada
 CONTRATO="${CONTRATO:-}"               # si ya se desplegó, se saltean subir y desplegar
@@ -140,7 +140,7 @@ if [ "$SIMULAR" = 1 ]; then
   exit 0
 fi
 
-confirmar "Continuar la obra (paga $PRECIO_XLM_COMENTARIO en XLM: 70% queda para el artista)" "el precio + $C_CONTINUAR de comisión"
+confirmar "Continuar la obra (paga $PRECIO_XLM_COMENTARIO en XLM: 20% para UMBRAL y el resto para el artista)" "el precio + $C_CONTINUAR de comisión"
 invocar comentar --autor "$ADMIN" --digest "$D_HUELLA" --padre "$ID_OBRA" --admite_respuestas true --moneda "$XLM_SAC" --precio_max "$PRECIO_XLM_COMENTARIO"
 decir "   Saldo del artista: $(leer saldo --autor "$ADMIN" --moneda "$XLM_SAC")"
 

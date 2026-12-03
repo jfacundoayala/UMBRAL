@@ -8,7 +8,7 @@ Esta guía te muestra, link por link, que todo lo que dice UMBRAL pasa de verdad
 flowchart LR
     P[Público con su celular] --> W[Web en React, en Vercel]
     W --> B[Billetera con Stellar Wallets Kit]
-    B --> U["Contrato UMBRAL<br/>CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM<br/>dejar_huella: exponer una obra<br/>comentar: dejar huella<br/>apoyar · cobrar<br/>reparto 80/20 · saldo del artista"]
+    B --> U["Contrato UMBRAL<br/>CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM<br/>dejar_huella: exponer una obra<br/>comentar: dejar huella<br/>apoyar · cobrar<br/>20% a UMBRAL · saldo del artista"]
     S[La sala en la puerta] --> Q[Escanea el QR de la persona]
     Q --> M["Contrato de monedas<br/>CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4<br/>habilitar: un UMBRAL ABIERTO<br/>emitir: la moneda"]
     M --> C["Moneda 'Estuve ahí' en la cuenta de la persona"]
@@ -25,7 +25,7 @@ Los textos y las fotos viven en una base de datos. En la red queda el código (h
 |---|---|---|
 | El contrato UMBRAL existe y se usa | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM), pestaña History | Todas las obras, huellas y pagos, uno por uno |
 | El contrato de monedas existe y se usa | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), pestaña History | Cada UMBRAL ABIERTO habilitado y cada moneda emitida |
-| Una huella pagada, con el 80% al artista en el mismo pago | [tx 3d5f7440…](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) | `comentar(..., CDLZ…CYSC, 100000000)` son 10 XLM. CDLZ…CYSC es el XLM nativo. En la misma transacción el 20% va a UMBRAL y el 80% queda en el saldo del artista |
+| Una huella pagada y repartida en el mismo pago | [tx 3d5f7440…](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) | `comentar(..., CDLZ…CYSC, 100000000)` son 10 XLM. CDLZ…CYSC es el XLM nativo. En la misma transacción el 20% va a UMBRAL y el resto queda en el saldo del artista |
 | Se habilita un UMBRAL ABIERTO | [tx 201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | `habilitar(d6d426a5…, "Ejemplo: esculturas a cielo abierto", escultura)` firmado por UMBRAL |
 | La primera moneda 'Estuve ahí' | [tx ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) | `emitir(d6d426a5…, GA3Q…44QC)` firmado por el museo de la sala. La moneda llega a la cuenta de la persona |
 | Un apoyo a una obra | [tx 7fb45eb5…](https://stellar.expert/explorer/testnet/tx/7fb45eb5cec53bd5020c10ed0af3794695e081744410772f4901d3f8403cfd1b) | `apoyar(..., CDLZ…CYSC, 20000000)` son 2 XLM. Está en el contrato anterior de UMBRAL, `CBPXN2SA…V3TP`, con las mismas funciones |
@@ -39,7 +39,7 @@ Stellar Expert muestra "Source code: Unavailable" porque no verifica el código 
 
 ## Por qué el contrato es la pieza central
 
-- El pago y el reparto 80/20 pasan en la misma transacción. No hay un paso intermedio.
+- El pago y el reparto pasan en la misma transacción. No hay un paso intermedio.
 - Nadie retiene el dinero del artista. Queda a su nombre en el contrato y lo cobra cuando quiere.
 - El administrador no puede tocar el saldo del artista. Solo el artista firma `cobrar`.
 - La moneda 'Estuve ahí' solo la emite el museo de la sala, y solo a quien registró en la puerta.

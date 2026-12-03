@@ -29,7 +29,6 @@ export function Cuentas() {
       .catch(() => setError(true));
   }, []);
 
-  const autor = reparto ? `${reparto.autor.toLocaleString("es-AR")}%` : "…";
   const umbral = reparto ? `${(100 - reparto.autor).toLocaleString("es-AR")}%` : "…";
 
   return (
@@ -41,15 +40,16 @@ export function Cuentas() {
 
       <h2 className="h3">En la exposición de una institución</h2>
       <div className="cuentas-reparto">
-        <div><b>30%</b><span>para sostener UMBRAL</span></div>
+        <div><b>20%</b><span>para sostener UMBRAL</span></div>
         <div><b>Hasta 40%</b><span>para la institución, lo que se acuerde</span></div>
         <div><b>El resto</b><span>para quien hizo la obra, nunca menos del 30%</span></div>
       </div>
-      <p>Pasa solo si el artista acepta la exposición con su firma. Mirar es gratis.</p>
+      <p>Pasa solo si el artista acepta la exposición con su firma. Mirar es gratis. Por ejemplo: 50% el artista, 30% la institución y 20% UMBRAL.</p>
+      <p><b>Por qué el 20%.</b> UMBRAL pone la plataforma, el registro público, la moneda de cada exposición con su diseño, los códigos de cada obra, el panel de la institución y el acompañamiento el día del evento.</p>
       <h2 className="h3">Una obra fuera de una exposición</h2>
       <div className="cuentas-reparto">
-        <div><b>{autor}</b><span>para quien hizo la obra</span></div>
         <div><b>{umbral}</b><span>para sostener UMBRAL</span></div>
+        <div><b>El resto</b><span>para quien hizo la obra</span></div>
       </div>
 
       {precios.length > 0 && (

@@ -1,8 +1,8 @@
-// El reparto que muestra la web. En una exposición de una institución, UMBRAL se queda con el 30%, la
-// institución con la parte que se acuerda con cada una y el artista con el resto (nunca menos del 30%).
-// Fuera de una exposición, el 80% es del artista y el 20% de UMBRAL. Así lo hace el contrato de la red
-// de pruebas (abrir_muestra, aceptar_muestra y cobrar_y_repartir).
-export const REPARTO_EJEMPLO = { artista: 50, institucion: 20, umbral: 30 } as const;
+// El reparto que muestra la web. UMBRAL se queda con el 20% de cada huella. En una exposición de una
+// institución, la institución recibe la parte que se acuerda con cada una (hasta 40%) y el artista el
+// resto (nunca menos del 30%). Así lo hace el contrato de la red de pruebas (abrir_muestra,
+// aceptar_muestra y cobrar_y_repartir).
+export const REPARTO_EJEMPLO = { artista: 50, institucion: 30, umbral: 20 } as const;
 
 /** Lo que cuesta dejar una huella, en dólares. */
 export const PRECIO_HUELLA_USD = 2;

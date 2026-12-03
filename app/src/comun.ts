@@ -28,6 +28,7 @@ export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "A
  *  Los enlaces viejos con "#/" (QR impresos, el token_uri de los sellos) siguen andando: se pasan a la nueva. */
 export type Ruta =
   | { pantalla: "portada" }
+  | { pantalla: "perdida" }
   | { pantalla: "cielo" }
   | { pantalla: "obra"; id: string; placa?: { firma: string }; dejar?: boolean }
   | { pantalla: "placa"; id: string }
@@ -99,7 +100,7 @@ export function rutaDe(direccion: string): Ruta {
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
   if (partes[0] === "opinion") return { pantalla: "opinion", desde: new URLSearchParams(consulta).get("desde") === "huella" ? "huella" : "pie" };
-  return { pantalla: "portada" };
+  return partes[0] ? { pantalla: "perdida" } : { pantalla: "portada" };
 }
 
 /** Aviso interno de que la dirección cambió sin recargar la página. */

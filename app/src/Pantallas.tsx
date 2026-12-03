@@ -702,7 +702,6 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
 
 function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
   const [monto, setMonto] = useState("1");
-  const reparto = useRepartoDeObra(obra);
   const a = useAccion();
   const n = Number(monto.replace(",", "."));
   const valido = Number.isFinite(n) && n >= 0.01 && n <= 10_000;
@@ -720,7 +719,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       }}
     >
       <p className="rotulo">Apoyar</p>
-      <p className="sub">Sin escribir nada, elegí cuánto. {reparto}</p>
+      <p className="sub">Sin escribir nada, elegí cuánto. UMBRAL recibe el 20% y el resto es para quien hizo la obra.</p>
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
@@ -1001,7 +1000,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Subí lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 80%, o lo que acuerde la institución si la obra está en una exposición.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte en el mismo pago: todo menos el 20% de UMBRAL y, si la obra está en una exposición, la parte de la institución.</p>
       </div>
       {sala && (
         <p className="invitacion">

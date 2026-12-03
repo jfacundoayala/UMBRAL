@@ -50,7 +50,7 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
   await expect(page.locator(".lp-mo-lista li")).toHaveCount(8);
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /50% para el artista, 30% para la institución y 20% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -87,9 +87,9 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await page.goto("/#/instituciones");
   await expect(page).toHaveURL(/\/instituciones$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /50% para el artista, 30% para la institución y 20% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("85,6 USD").first()).toBeVisible();
+  await expect(page.getByText("128,4 USD").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -168,13 +168,12 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras muestra el reparto en una exposición y el 80/20 del contrato", async ({ page }) => {
+test("Cuentas claras muestra el reparto en una exposición y la parte de UMBRAL del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
   await expect(page.getByText("para quien hizo la obra", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("80%", { exact: true })).toBeVisible();
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
-  await expect(page.getByText("30%", { exact: true })).toBeVisible();
+  await expect(page.getByText("20%", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
@@ -251,14 +250,14 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   expect(errores).toEqual([]);
 });
 
-test("las páginas legales cargan y una ruta inventada vuelve a la portada", async ({ page }) => {
+test("las páginas legales cargan y una ruta inventada avisa que no existe", async ({ page }) => {
   const errores = vigilar(page);
   for (const ruta of ["terminos", "privacidad"]) {
     await page.goto(`/#/${ruta}`);
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("No encontramos esa dirección");
   expect(errores).toEqual([]);
 });
 

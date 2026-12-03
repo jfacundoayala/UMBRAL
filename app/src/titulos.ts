@@ -23,6 +23,10 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
   obra: "Una obra",
   sello: "Una moneda Estuve ahí",
   coleccion: "Una colección de monedas",
+  abrir: "Exponer una obra",
+  cobrar: "Mis cobros",
+  placa: "Placa de la obra",
+  perdida: "No encontramos esa dirección",
 };
 
 const DESCRIPCION_PORTADA =
@@ -55,7 +59,7 @@ export const PAGINAS: { camino: string; pantalla: Ruta["pantalla"] }[] = [
 ];
 
 /** Pantallas de uso en la sala o de una sola persona: no van a los buscadores. */
-export const PRIVADAS: Ruta["pantalla"][] = ["abrir", "cobrar", "codigo", "puerta", "placa", "entrar", "opinion"];
+export const PRIVADAS: Ruta["pantalla"][] = ["abrir", "cobrar", "codigo", "puerta", "placa", "entrar", "opinion", "perdida"];
 
 /** El título completo de una pantalla, con la marca. */
 export function tituloDe(ruta: Ruta): string {

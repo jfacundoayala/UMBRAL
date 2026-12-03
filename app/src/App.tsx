@@ -127,6 +127,7 @@ export default function App() {
   }
 
   const sesion: Sesion = { cuenta, moneda, cambiarMoneda, entrar: alEntrar };
+
   const activa = (p: string) => (ruta.pantalla === p ? "page" : undefined);
 
   return (
@@ -159,6 +160,13 @@ export default function App() {
       <main id="contenido" tabIndex={-1}>
         <Suspense fallback={<section className="hoja"><p>Cargando…</p></section>}>
         {ruta.pantalla === "portada" && <Portada />}
+        {ruta.pantalla === "perdida" && (
+          <section className="hoja">
+            <h1>No encontramos esa dirección</h1>
+            <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+            <p><a className="btn lleno" href="/">Ir al inicio</a> <a className="btn" href="/exposiciones">Ver exposiciones</a></p>
+          </section>
+        )}
         {ruta.pantalla === "cielo" && <Cielo />}
         {ruta.pantalla === "obra" && <Ficha key={ruta.id} id={ruta.id} sesion={sesion} desdePlaca={ruta.placa} dejar={ruta.dejar} />}
         {ruta.pantalla === "placa" && <Placa key={ruta.id} id={ruta.id} sesion={sesion} />}

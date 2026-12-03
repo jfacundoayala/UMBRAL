@@ -29,7 +29,7 @@ Este relato sale de la historia del repo (`git log`) y de los documentos de `doc
 **Qué cambió.**
 - 28/11 01:56. Llegó la identidad de Lucía y la Colección 001, obras de ejemplo con sus comprobantes en la red (28/11 02:03).
 - 28/11 02:43. Cuentas claras. El reparto se lee en vivo del contrato, en la ficha de cada obra y en una página propia.
-- 28/11 04:34. Reparto 80/20. El 80% de cada huella para quien hizo la obra y el 20% para UMBRAL.
+- 28/11 04:34. UMBRAL pasa a recibir el 20% de cada huella. El resto es para quien hizo la obra.
 - 28/11 06:36 y 07:46. Tercera versión del contrato. Los cambios sensibles van en dos pasos con aviso público, y el encuentro en persona también le paga a quien hizo la obra.
 - 28/11 07:48 a 08:52. Contrato final verificado con SEP-58. Quiere decir que cualquiera puede compilar de nuevo nuestro código y comprobar que es el mismo que corre en la red.
 - 28/11 09:04. Los comprobantes del contrato final quedan públicos en el README y en [txs.md](txs.md).
@@ -77,7 +77,7 @@ Un escultor que ganó concursos nos confirmó el problema de fondo. Hay muchos e
 
 ## Lo que se mantuvo
 
-- El 80% de cada huella para quien hizo la obra, desde el 28/11 04:34.
+- UMBRAL recibe el 20% de cada huella, desde el 28/11 04:34. El resto es del artista y, si hay exposición, de la institución.
 - Mirar es gratis y sin cuenta, siempre.
 - El nombre de quien participa queda junto a la obra.
 - Todo tiene comprobante público en la red de Stellar.
