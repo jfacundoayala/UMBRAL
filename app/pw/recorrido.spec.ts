@@ -38,8 +38,8 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
     return n;
   });
   expect(palabras, "la portada tiene demasiado texto").toBeLessThan(400);
-  await expect(page.getByRole("button", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /Ver exposiciones/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver exposiciones/ }).first()).toBeVisible();
   await sinDesborde(page);
   // Bajar hasta el final: todo lo que aparece al bajar tiene que cargar sin errores.
   await page.evaluate(async () => {
@@ -58,10 +58,19 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
 test("Ver exposiciones lleva a todos los UMBRAL ABIERTO, con la Noche de los Museos", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Ver exposiciones/ }).first().click();
-  await expect(page).toHaveURL(/#\/exposiciones/);
+  await page.getByRole("link", { name: /Ver exposiciones/ }).first().click();
+  await expect(page).toHaveURL(/\/exposiciones$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Exposiciones de 2026");
+  await expect(page).toHaveTitle(/Exposiciones de 2026/);
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
+  await sinDesborde(page);
+  // Cada tarjeta abre su exposición completa, con las demás abajo.
+  await page.locator(".expo-tarjeta", { hasText: "La Noche de los Museos" }).click();
+  await expect(page).toHaveURL(/\/exposiciones\?ver=cultura$/);
   await expect(page.locator("#abierto-cultura .sala-fotos img")).toHaveCount(3);
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(7);
+  await page.goBack();
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -74,11 +83,13 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
     enviado = r.request().postDataJSON();
     return r.fulfill({ status: 201, body: "" });
   });
+  // Un enlace viejo con # sigue andando y pasa a la dirección nueva.
   await page.goto("/#/instituciones");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("tu institución también");
+  await expect(page).toHaveURL(/\/instituciones$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("42,8 USD")).toBeVisible();
+  await expect(page.getByText("42,8 USD").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -96,7 +107,7 @@ test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", asyn
   const errores = vigilar(page);
   await page.goto("/");
   await page.locator("header nav").getByRole("link", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/#\/entrar/);
+  await expect(page).toHaveURL(/\/entrar$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tus monedas, tus huellas");
   await expect(page.getByRole("button", { name: "Entrar con mi cuenta" })).toBeVisible();
   await expect(page.getByText(/sos artista/i)).toHaveCount(0);
@@ -175,7 +186,7 @@ test("la placa con QR se ofrece solo en obras que existen en el mundo", async ({
   // Entre raíces es una talla en algarrobo: lleva placa.
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
-  await expect(placa.filter({ visible: true })).toHaveAttribute("href", `#/placa/${ENTRE_RAICES}`);
+  await expect(placa.filter({ visible: true })).toHaveAttribute("href", `/placa/${ENTRE_RAICES}`);
   // Estuve en la puerta es una foto de un recuerdo: no hay nada al lado de qué pegar la placa.
   await page.goto(`/#/obra/${CON_SELLO}`);
   await expect(page.getByRole("heading", { name: "Estuve en la puerta" }).first()).toBeVisible();
@@ -210,16 +221,16 @@ test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ p
 test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección de quien fue", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/umbral-abierto");
-  await expect(page.getByRole("heading", { name: /Una noche en el museo/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Una visita al museo/ })).toBeVisible();
   await expect(page.locator(".encuentro-ficha").first()).toBeVisible({ timeout: 20_000 });
   // Cada exposición muestra lo que dejó la gente y cuánto juntó.
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".encuentro-recaudado").first()).toContainText("recaudados");
   expect(await page.locator(".encuentro-ficha").count(), "faltan exposiciones de ejemplo").toBeGreaterThanOrEqual(7);
   await page.locator(".encuentro-quienes a").first().click();
-  await expect(page).toHaveURL(/#\/sello\/\d+/);
+  await expect(page).toHaveURL(/\/sello\/\d+$/);
   await page.getByRole("link", { name: "Ver su colección" }).click();
-  await expect(page).toHaveURL(/#\/coleccion\/G[A-Z2-7]{55}/);
+  await expect(page).toHaveURL(/\/coleccion\/G[A-Z2-7]{55}$/);
   await expect(page.locator(".figurita").first()).toBeVisible({ timeout: 20_000 });
   await sinDesborde(page);
   expect(errores).toEqual([]);
@@ -229,13 +240,13 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   const errores = vigilar(page);
   await page.goto("/#/que-es");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Que cada visita deje una huella");
-  for (const t of ["El arte se mira", "Una noche en el museo", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "nadie lo puede borrar", "No vendemos obras", "El público entra gratis", "Validación"]) {
+  for (const t of ["El arte se mira", "Una exposición abierta, una moneda", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "nadie lo puede borrar", "No vendemos obras", "El público entra gratis", "Validación"]) {
     await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
   }
   // El jurado pidió que la tecnología no se note: ninguna palabra técnica a la vista.
   await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|usdc(?!a)|billetera/i);
   await page.getByRole("button", { name: "Ver los UMBRAL ABIERTO" }).first().click();
-  await expect(page).toHaveURL(/#\/umbral-abierto/);
+  await expect(page).toHaveURL(/\/umbral-abierto$/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });

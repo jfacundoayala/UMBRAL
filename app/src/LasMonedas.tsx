@@ -47,7 +47,7 @@ export function LasMonedas() {
         <h2 id="lp-monedas" className="lp-h2">
           Cada exposición tiene <em>su moneda.</em>
         </h2>
-        <a className="lp-enlace" href="#/exposiciones">
+        <a className="lp-enlace" href="/exposiciones">
           Ver todas <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -71,7 +71,14 @@ export function LasMonedas() {
         <div className="lp-mo-panel" aria-live="polite">
           <div className="lp-mo-pieza">
             <Moneda key={`${a.tema}-${numero}`} tema={a.tema} {...quien} numero={numero} />
-            <p className="lp-mo-pista">Arrastrala para ver el dorso</p>
+            <button
+              type="button"
+              className="lp-mo-vuelta"
+              onClick={(e) => e.currentTarget.parentElement?.querySelector(".movible")?.dispatchEvent(new Event("darvuelta"))}
+            >
+              Darla vuelta <span aria-hidden="true">↻</span>
+            </button>
+            <p className="lp-mo-pista">O arrastrala. Atrás lleva el Nº {numero}.</p>
           </div>
 
           <div className="lp-mo-ficha">
@@ -95,7 +102,7 @@ export function LasMonedas() {
                 <dd>{mayuscula(rasgos.dibujo)}</dd>
               </div>
             </dl>
-            <a className="lp-enlace" href={`#/exposiciones?ver=${a.tema}`}>
+            <a className="lp-enlace" href={`/exposiciones?ver=${a.tema}`}>
               Ver esta exposición <span aria-hidden="true">→</span>
             </a>
           </div>
