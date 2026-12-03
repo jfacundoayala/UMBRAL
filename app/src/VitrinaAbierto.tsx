@@ -41,10 +41,10 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Cámaras y radio",
     trato: "Cámaras antiguas y radios a válvula. La gente trae fotos de familia y charla sobre cómo se guardaba la memoria.",
     obras: [
-      { id: "de947d6af4501326487877d9caca952e4e78e97128f32e8dee4f71be18f42f4f", titulo: "Quietos para la foto", de: "Hernán" },
-      { id: "d14d9696219c0f0b8b99c7843da9377e1cc24fc634d6fc44eca26153aead4c67", titulo: "Los chicos y los tambores, 1908", de: "Marcela" },
-      { id: "913a8d34b99808ebc24b432a183c56df5506f7ea5304d11ffc5f4c924b7ec0a8", titulo: "Almuerzo al aire libre", de: "Estela" },
-      { id: "de1536b3c1b48f18d81c6da1608716dc4c6daf2d9b9d3753581fe78f57c60b4a", titulo: "Las voces del Impenetrable", de: "Martín Ojeda" },
+      { id: "e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4", titulo: "Quietos para la foto", de: "Hernán" },
+      { id: "8edfe50fb912729e388d05f12e38259c421b033eeecea0a62310134c8beffdec", titulo: "Los chicos y los tambores, 1908", de: "Marcela" },
+      { id: "ec53a1f181917e21e815d60f154d522ab8d998a418aa641547ecf711074b0c7a", titulo: "Almuerzo al aire libre", de: "Estela" },
+      { id: "469a27f6b40f7e8b1d3f587cadf97b5c544077158074847724e9f2ad32965251", titulo: "Las voces del Impenetrable", de: "Martín Ojeda" },
     ],
   },
   {
@@ -55,10 +55,10 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Manos del monte",
     trato: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón cuentan cómo aprendieron el oficio.",
     obras: [
-      { id: "6881f4648edd60f8586d79e39841001844f2a2c55877039e976bcafd641a8874", titulo: "Cestería de palma", de: "Ana Galarza" },
-      { id: "e30f0d2a22269b026bcaf366838de88ea4a09c496fcb3fcbece903adf42ebcad", titulo: "Guarda del mediodía", de: "Inés Cabrera" },
-      { id: "52f62f696d21c40d049e991d72ff470c54982f781e2bf33d627bb1cff62bd470", titulo: "Trama de algodón", de: "Rosa Benítez" },
-      { id: "073c6bf4a076b93a4391b69b717608b52a508a25684c3164432b7da92422e9ea", titulo: "La sopa paraguaya de Mirta", de: "Lucía P." },
+      { id: "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523", titulo: "Cestería de palma", de: "Ana Galarza" },
+      { id: "adf35225b79192c9a117390223ec71ab7f70dcc4bf797f4f2b5618748815f8aa", titulo: "Guarda del mediodía", de: "Inés Cabrera" },
+      { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" },
+      { id: "ea9840f6b690f1aa6a63b87104e2f7aa03a4c6755a1f3d8fc8fca12e66421731", titulo: "La sopa paraguaya de Mirta", de: "Lucía P." },
     ],
   },
   {
@@ -69,9 +69,9 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Pintura chaqueña",
     trato: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
     obras: [
-      { id: "b442c9c47a742876b4e08b7833a53120dd51e30569840cd95726199a161ff5ca", titulo: "Siesta", de: "Pablo Gómez" },
-      { id: "a1ced9254950e9714d4ecd14e2f75880ede66cb52654c5d13d1cfbb552e1bed8", titulo: "Cianotipo del patio", de: "Nicolás Vera" },
-      { id: "a94b9a32091c5ec70aa52cb2e8b4aed801c7472c41a268a34222fb152371025d", titulo: "Atardecer en el estero", de: "Ramona" },
+      { id: "8103edbbe7f73b20f70968a78ad61f9a25c8c49d1e283831167eea757bb6f401", titulo: "Siesta", de: "Pablo Gómez" },
+      { id: "11abf74bba28f1603d5ced6a8d500a562f3a0bdc6641f156162318c6fb66f260", titulo: "Cianotipo del patio", de: "Nicolás Vera" },
+      { id: "0462813ae4871b857aaf3516dcb0dcc6280d13626d501f89701257b2c3420c19", titulo: "Atardecer en el estero", de: "Ramona" },
     ],
   },
   {
@@ -82,11 +82,11 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Postales del Chaco",
     trato: "La historia del Chaco en grabados, del quebracho a las postales. Se imprime a mano frente al público y cada estampa lleva la firma de su autor.",
     obras: [
-      { id: "dfa25fbcff0b4d973a9441b1a5227e7c511672bc2c5192346c77f01e5e40a9b2", titulo: "El dorso de la postal", de: "Aldo" },
-      { id: "86f0de350f26c97a06ffe93bb688f6ad8fab4822c997926030186bcdfe381823", titulo: "Quebracho al atardecer", de: "Graciela Ferreyra" },
-      { id: "b5727d466c015e8c1b98827dfa0a68dda8c02f460572163a0d4544bf17a4c197", titulo: "Vereda de lapacho", de: "Sofía Ledesma" },
-      { id: "fcd207119b3a11c36082bd20d13506657500ec9276a7731f79e31f60b97f6401", titulo: "La pava de la mañana", de: "Ernesto Duarte" },
-      { id: "139c1f11aa0ee2f44ab3e06b78e0e25984ee66acbf773ccb084deefeb6d7b185", titulo: "El museo color ladrillo", de: "Tomás" },
+      { id: "aaf51b88e337026d9938b23e010950e17ac22882cc66799462517edb4bf6cbfa", titulo: "El dorso de la postal", de: "Aldo" },
+      { id: "8dfd4d135dc4193edfa96d9da37beb41ec06f7b72dac16b275903daf2cb35bfc", titulo: "Quebracho al atardecer", de: "Graciela Ferreyra" },
+      { id: "fff1ace5e8ddb5d557093fad8df5efafadc6c7c1020bcdad1441b89c16c2da3a", titulo: "Vereda de lapacho", de: "Sofía Ledesma" },
+      { id: "26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3", titulo: "La pava de la mañana", de: "Ernesto Duarte" },
+      { id: "d94ea462905b9b8b9cbc5cd88262e78584e21cfa95529fb38718e5bb41ab3908", titulo: "El museo color ladrillo", de: "Tomás" },
     ],
   },
   {
@@ -97,10 +97,10 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Cartas de puertas abiertas",
     trato: "Puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
     obras: [
-      { id: "5dcf5e80c5e006fa24dfa1217cfdf709db49792157180bf0a7f85421da153bbf", titulo: "Cuando las puertas quedaban abiertas", de: "Marta Ríos" },
-      { id: "8631f39d7b5ceb3e78238d694689c73a3949e13e5d52106b59db52bcdb0be7ee", titulo: "Carta a quienes todavía no llegaron", de: "Victoria Acosta" },
-      { id: "99ac8e482359eaa363c85abc69785989fdb939caf7c42465fedf3d8bcf2b0625", titulo: "Frida", de: "Carla Méndez" },
-      { id: "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3", titulo: "Estuve en la puerta", de: "Lorena Acuña" },
+      { id: "5aadc2c28e465bdf5cdaf5a70899313121d5e25df1fb05da0bca695b79e6bf4a", titulo: "Cuando las puertas quedaban abiertas", de: "Marta Ríos" },
+      { id: "58d8663b04a42a0f6664142be8514461223c5666812868ad2432408b3996ba8d", titulo: "Carta a quienes todavía no llegaron", de: "Victoria Acosta" },
+      { id: "a5af7730e5d39e92e2ee2d10a284b8e9c50acf1183b4bf099988eb046c2cfd0a", titulo: "Frida", de: "Carla Méndez" },
+      { id: "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae", titulo: "Estuve en la puerta", de: "Lorena Acuña" },
     ],
   },
   {
@@ -111,11 +111,11 @@ export const ABIERTOS: Abierto[] = [
     titulo: "El monte y sus sonidos",
     trato: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
     obras: [
-      { id: "c9784b9e801d0556f83314777bb4295badedec4231cd11f1ef0b1636ef3019b3", titulo: "Los cerros desde el pueblo", de: "Delia" },
-      { id: "8d59fc447fc464b3d83b2e40c033a9e57259bed49bcc76a00d1af2a8b129acf6", titulo: "La costanera del Paraná", de: "Valentina Sosa" },
-      { id: "04f1b66289364637a936641eccb7d5bfdd7d6dec94f8c4ef25b005be19e4850d", titulo: "Noche de verano en el barrio", de: "Hugo Maidana" },
-      { id: "268d3deff8f5da8a5bd3f340a61ca5b3d6e951d1b1685422024afeb3426bd005", titulo: "Lluvia en el techo de chapa", de: "Beatriz Leiva" },
-      { id: "5072b41aa167523a2cd4f078194eae293ecc74ad2a96621c6800c12ffa90fd85", titulo: "El hornero en el patio", de: "Chiqui", sinFoto: true },
+      { id: "9c4c3754eee515314d55ca84f49b5f6c822ec4715d45971c44e51656b3cdeed7", titulo: "Los cerros desde el pueblo", de: "Delia" },
+      { id: "b1e264a4e5ef0ceb879c0235974af4b1fc6035517058bb8ef238783194aaf45e", titulo: "La costanera del Paraná", de: "Valentina Sosa" },
+      { id: "2e845dcee29e769780362e68d38454190c037fd153aab732c0fea1ba594e14b8", titulo: "Noche de verano en el barrio", de: "Hugo Maidana" },
+      { id: "1abffc0842e173a77c6f9360a16be2f72e543a32ea609321e767077e79182c28", titulo: "Lluvia en el techo de chapa", de: "Beatriz Leiva" },
+      { id: "9665255cd4c5e912a2c22c2fa7ce9d29d8b8f9aa37a37f9871955138360eed03", titulo: "El hornero en el patio", de: "Chiqui", sinFoto: true },
     ],
   },
   {
@@ -126,9 +126,9 @@ export const ABIERTOS: Abierto[] = [
     trato: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público, y la gente dejándole a cada uno su huella.",
     suenio: true,
     obras: [
-      { id: "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346", titulo: "Entre raíces", de: "Julián Romero" },
-      { id: "1c5ffc0e1942ef6d932c9f0ec8c17ba4ca470bfd98dd72bd42da7b7b8e2ad61f", titulo: "El río que se mueve", de: "Tomás Aguirre" },
-      { id: "29bb531d7a214d99b63d9970c2de4cdc6039e3801d1e11661f30d1a7cdc6e78f", titulo: "La escalinata del museo", de: "Graciela" },
+      { id: "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493", titulo: "Entre raíces", de: "Julián Romero" },
+      { id: "23a7993e870bed6cfda535ecd5e0714be5ef37355be7c970d3b5b67efefa25c6", titulo: "El río que se mueve", de: "Tomás Aguirre" },
+      { id: "e52f7fee3cff2864003b3da4df9dead6ea789129e93cad9bffd4eb800d43d930", titulo: "La escalinata del museo", de: "Graciela" },
     ],
   },
 ];

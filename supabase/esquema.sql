@@ -1051,3 +1051,67 @@ revoke execute on function privado.pedir_limpieza() from public, anon, authentic
 -- La tarea de cada hora ya no borra directo: pide la limpieza.
 select cron.unschedule('umbral-borrar-borradores-viejos');
 select cron.schedule('umbral-limpiar', '17 * * * *', $$select privado.pedir_limpieza()$$);
+
+-- ---------------------------------------------------------------------------
+-- Límite de pedidos por origen (3/12/2026, auditoría W-3).
+-- `publicar` cuenta los pedidos de cada IP (guardada como SHA-256, nunca en claro)
+-- por minuto. Pasado el tope responde 429. Lo que pide el propio servidor
+-- (la función limpiar, con la clave de servicio) no cuenta, ni el reintento de la base (que manda la clave interna).
+-- ---------------------------------------------------------------------------
+create table if not exists privado.pedidos (
+  clave text not null,
+  minuto timestamptz not null,
+  cantidad integer not null default 1,
+  primary key (clave, minuto)
+);
+revoke all on privado.pedidos from public, anon, authenticated;
+
+-- Los pedidos que manda la propia base (el reintento de cada media hora) llevan una clave
+-- interna y no cuentan para el límite. La clave se genera acá y no sale de la base.
+insert into privado.ajustes (clave, valor)
+values ('clave_interna', pg_catalog.encode(extensions.gen_random_bytes(24), 'hex'))
+on conflict (clave) do nothing;
+
+drop function if exists public.permitir_pedido(text, integer);
+create or replace function public.permitir_pedido(p_clave text, p_tope integer default 30, p_interno text default null)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_minuto timestamptz := pg_catalog.date_trunc('minute', pg_catalog.now());
+  v_cantidad integer;
+begin
+  if p_interno is not null and p_interno <> ''
+     and p_interno = (select a.valor from privado.ajustes as a where a.clave = 'clave_interna') then
+    return true;
+  end if;
+  insert into privado.pedidos as p (clave, minuto) values (p_clave, v_minuto)
+  on conflict (clave, minuto) do update set cantidad = p.cantidad + 1
+  returning p.cantidad into v_cantidad;
+  if pg_catalog.random() < 0.02 then
+    delete from privado.pedidos where minuto < pg_catalog.now() - interval '1 hour';
+  end if;
+  return v_cantidad <= p_tope;
+end;
+$$;
+revoke execute on function public.permitir_pedido(text, integer, text) from public, anon, authenticated;
+grant execute on function public.permitir_pedido(text, integer, text) to service_role;
+
+-- El reintento manda la clave interna en la cabecera x-umbral-interno.
+do $$
+declare
+  v_def text := pg_catalog.pg_get_functiondef('privado.reintentar_borradores()'::regprocedure);
+begin
+  if pg_catalog.strpos(v_def, 'x-umbral-interno') = 0 then
+    v_def := pg_catalog.replace(
+      v_def,
+      $r$'Authorization', 'Bearer ' || v_clave$r$,
+      $r$'Authorization', 'Bearer ' || v_clave,
+        'x-umbral-interno', coalesce((select a.valor from privado.ajustes as a where a.clave = 'clave_interna'), '')$r$
+    );
+    execute v_def;
+  end if;
+end;
+$$;

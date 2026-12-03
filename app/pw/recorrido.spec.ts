@@ -1,8 +1,8 @@
 // Recorridos de una persona que entra a UMBRAL. Solo leen: no firman, no pagan y no escriben en la base.
 import { expect, test, type Page } from "@playwright/test";
 
-const ENTRE_RAICES = "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346";
-const CON_SELLO = "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3";
+const ENTRE_RAICES = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";
+const CON_SELLO = "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae";
 
 /** Junta los errores de la consola y de la página; al final de cada prueba tienen que ser cero. */
 function vigilar(page: Page) {

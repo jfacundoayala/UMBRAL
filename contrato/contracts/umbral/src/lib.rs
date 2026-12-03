@@ -57,6 +57,12 @@ const PLAZO_MAX: u64 = 90 * SEGUNDOS_DIA;
 const VIGENCIA_PROPUESTA: u64 = 14 * SEGUNDOS_DIA;
 /// Segundos por ledger, aproximado, para pasar fechas a vigencia.
 const SEGUNDOS_LEDGER: u64 = 5;
+/// Versión de la forma de los datos guardados. Si una actualización la
+/// cambia, sube este número y migra lo que haga falta al aplicarla.
+const VERSION_DATOS: u32 = 2;
+/// Cuántas huellas hacia arriba se revisan para saber si una cadena sigue
+/// abierta. Alcanza para cualquier conversación real y acota el costo.
+const PROFUNDIDAD_MAX: u32 = 64;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -218,6 +224,8 @@ pub enum Clave {
     Invitacion(BytesN<32>, Address),
     /// Saldo a cobrar: (autor, moneda).
     Saldo(Address, Address),
+    /// Versión de la forma de los datos (ver `VERSION_DATOS`).
+    Version,
 }
 
 /// Se creó el contrato: quién lo administra, adónde va lo de Umbral, qué
@@ -443,6 +451,7 @@ impl Umbral {
         inst.set(&Clave::Tesoro, &tesoro);
         inst.set(&Clave::ParteAutor, &parte_autor_bps);
         inst.set(&Clave::PlazoAviso, &plazo_aviso);
+        inst.set(&Clave::Version, &VERSION_DATOS);
         Self::renovar_instancia(&env);
         Creado { admin, tesoro, parte_autor_bps, plazo_aviso }.publish(&env);
     }
@@ -478,8 +487,9 @@ impl Umbral {
     }
 
     /// Moderación: el administrador de Umbral retira una huella. No borra el
-    /// registro y el aviso dice que fue por moderación. Si es una obra raíz,
-    /// toda su cadena deja de admitir continuaciones y apoyos.
+    /// registro y el aviso dice que fue por moderación. Todo lo que cuelga
+    /// de esa huella (o toda la cadena, si es la obra raíz) deja de admitir
+    /// continuaciones y apoyos.
     pub fn moderar(env: Env, id: BytesN<32>) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         Self::desactivar(&env, id, true)
@@ -1146,6 +1156,18 @@ impl Umbral {
         Self::admin(&env)
     }
 
+    /// Versión de la forma de los datos guardados. Un contrato anterior a
+    /// este número no la guardaba: cuenta como 1.
+    pub fn version(env: Env) -> u32 {
+        env.storage().instance().get(&Clave::Version).unwrap_or(1)
+    }
+
+    /// Si la sala invitó alguna vez a esa cuenta, haya usado o no la
+    /// invitación. Sirve para dar fe de que estuvo (el contrato de monedas).
+    pub fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
+        env.storage().persistent().has(&Clave::Invitacion(sala, cuenta))
+    }
+
     /// Segundos entre proponer un cambio sensible y poder aplicarlo.
     pub fn plazo_aviso(env: Env) -> u64 {
         env.storage().instance().get(&Clave::PlazoAviso).unwrap()
@@ -1267,11 +1289,26 @@ impl Umbral {
         Ok(p.cambio)
     }
 
-    /// La huella tiene que estar activa y, si no es la raíz, su obra raíz
-    /// también. Así la moderación de una obra corta toda su cadena.
+    /// La huella tiene que estar activa, y también cada huella de la que
+    /// desciende hasta la obra raíz. Así retirar o moderar una huella corta
+    /// todo lo que cuelga de ella, no solo cuando es la raíz. Se revisan
+    /// hasta `PROFUNDIDAD_MAX` huellas hacia arriba y siempre la raíz.
     fn exigir_activa(env: &Env, id: &BytesN<32>, huella: &Huella) -> Result<(), Error> {
         if !huella.activa {
             return Err(Error::Retirada);
+        }
+        let mut actual = huella.padre.clone();
+        let mut revisadas = 0;
+        while let Some(p) = actual {
+            if p == huella.raiz || revisadas >= PROFUNDIDAD_MAX {
+                break;
+            }
+            let h = Self::obtener(env.clone(), p)?;
+            if !h.activa {
+                return Err(Error::Retirada);
+            }
+            actual = h.padre;
+            revisadas += 1;
         }
         if huella.raiz != *id {
             let raiz = Self::obtener(env.clone(), huella.raiz.clone())?;
@@ -1499,6 +1536,10 @@ impl Umbral {
         };
         let yo = env.current_contract_address();
         let al_contrato = parte.checked_add(parte_sala).ok_or(Error::Desborde)?;
+        // Nunca se reparte más de lo que se pagó, aunque una actualización cambie los topes.
+        if al_contrato > monto {
+            return Err(Error::Desborde);
+        }
         if let (Some(p), true) = (pagador, al_contrato > 0) {
             cliente.transfer(p, &yo, &al_contrato);
         }

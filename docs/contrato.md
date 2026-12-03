@@ -1,6 +1,6 @@
 # El contrato
 
-Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CBKBVDVM…ORHC`](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC).
+Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72).
 
 ## Funciones y quién puede llamarlas
 
@@ -13,7 +13,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `retirar` | Quien escribió la huella | La marca como retirada. |
 | `renovar`, `renovar_saldo`, `renovar_fondo`, `renovar_sala`, `renovar_acuerdo` | Cualquiera | Extienden la vigencia de una huella, de un saldo sin cobrar, de un fondo, de una sala o del acuerdo de un artista con una muestra. |
 | `abrir_sala` | El museo | Registra una sala a su nombre. El identificador lo calcula el contrato con la cuenta del museo y una semilla (`id_sala`), así nadie puede ocupar el de otro. Lo devuelve. |
-| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. |
+| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. En la práctica el fondo es del museo: puede retirarlo o invitarse a sí mismo, así que quien aporta le está donando al museo (auditoría B-6). |
 | `retirar_fondo` | El museo de la sala | Retira lo que no se usó del fondo. Va al museo. |
 | `invitar` | El museo de la sala | Registra a quien llegó al encuentro. El registro se usa una sola vez. |
 | `abrir_muestra` | El administrador | Abre la muestra de una sala: fechas (hasta 180 días, con inicio entre 1 día antes y 365 días después de hoy) y parte de la sala (0% a 40%). Una sala no puede tener dos muestras a la vez. |
@@ -52,21 +52,23 @@ El servidor usa `HuellaDejada` para confirmar que un comprobante es el de esa hu
 
 ## Pruebas
 
-110 pruebas automáticas (`cd contrato && cargo test`), 100 del contrato principal y 10 del de los NFT. Las del contrato principal cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia. Las del contrato de los NFT corren contra el contrato principal real y cubren que solo se emite en encuentros habilitados, solo lo firma el museo, solo a quien la sala registró, una por persona y encuentro, y que no se transfiere.
+121 pruebas automáticas (`cd contrato && cargo test`), 103 del contrato principal y 18 del de los NFT. Las del contrato principal cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia. Las del contrato de los NFT corren contra el contrato principal real y cubren que solo se emite en encuentros habilitados y en fecha, solo lo firma el museo, solo a quien la sala registró, una por persona y encuentro, que no se transfiere ni se aprueba a terceros, y que el cambio de administrador o de código espera el plazo de aviso.
 
 ## Contrato de los NFT "Estuve ahí"
 
-Segundo contrato en Soroban, en `contrato/contracts/sellos/src/lib.rs`. Desplegado en la red de pruebas: [`CAV7E3EV…LOQH`](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH). Nombre "UMBRAL Estuve ahí", símbolo `ESTUVE`.
+Segundo contrato en Soroban, en `contrato/contracts/sellos/src/lib.rs`. Desplegado en la red de pruebas: [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB). Nombre "UMBRAL Estuve ahí", símbolo `ESTUVE`.
 
 Emite una moneda única por persona y por encuentro presencial. Prueba que esa persona estuvo, por eso no se transfiere. No guarda salas ni registros propios: los lee del contrato principal.
 
 | Función | Quién firma | Qué hace |
 |---|---|---|
-| `habilitar(sala, nombre, tema)` | El administrador de UMBRAL | Convierte una sala del contrato principal en un encuentro, con su nombre y el tema de su moneda (por ejemplo escultura, camara, fosil o pintura). La sala tiene que existir. |
-| `emitir(sala, cuenta)` | El museo de la sala | Emite la moneda de quien llegó. Solo si el encuentro está habilitado y la sala registró a esa cuenta en el contrato principal (`invitada`). Una por persona y por encuentro. Devuelve el número de la moneda. |
+| `habilitar(sala, nombre, tema, desde, hasta)` | El administrador de UMBRAL | Convierte una sala del contrato principal en un encuentro, con su nombre, el tema de su moneda (por ejemplo escultura, camara, fosil o pintura) y las fechas en que se entrega (hasta 366 días). La sala tiene que existir. Cuando ya entregó monedas, se pueden cambiar las fechas pero no el nombre ni el tema. |
+| `emitir(sala, cuenta)` | El museo de la sala | Emite la moneda de quien llegó. Solo si el encuentro está habilitado, está en fecha y la sala registró a esa cuenta en el contrato principal (`registrada`, vale aunque ya haya usado la invitación). Una por persona y por encuentro. Devuelve el número de la moneda. |
 | `renovar(id)` | Cualquiera | Extiende la vigencia de una moneda y de los datos que la acompañan. |
-| `transfer` | Nadie | Siempre falla. |
-| `encuentro`, `asistentes`, `encuentros`, `sellos_de`, `sello`, `sello_en`, `total`, `owner_of`, `balance`, `token_uri`, `name`, `symbol`, `umbral`, `admin` | Nadie (lectura) | Consultas. |
+| `proponer_admin`, `aplicar_admin`, `proponer_actualizacion`, `aplicar_actualizacion`, `cancelar_propuestas` | El administrador (y el admin nuevo al aplicar) | Cambiar de administrador o de código en dos pasos: se propone, se espera el plazo de aviso del contrato principal y recién ahí se aplica. Una propuesta vence a los 14 días. |
+| `fijar_uri_base` | El administrador | Cambia la dirección de donde billeteras y exploradores leen los datos de cada moneda (`token_uri` = esa dirección + número). |
+| `transfer`, `transfer_from`, `approve`, `approve_for_all` | Nadie | Siempre fallan. |
+| `encuentro`, `asistentes`, `cantidad_encuentros`, `encuentros(desde, cuantos)`, `sellos_de`, `sello`, `sello_en`, `total`, `owner_of`, `balance`, `token_uri`, `name`, `symbol`, `umbral`, `admin` | Nadie (lectura) | Consultas. |
 
 **Por qué firman dos.** UMBRAL decide qué encuentros existen, así nadie abre una sala por su cuenta y se emite monedas. El museo es quien está en el encuentro y ve llegar a la persona, así la moneda prueba algo que pasó cara a cara y no solo que UMBRAL lo dijo. En un piloto, UMBRAL puede abrir la sala en nombre del museo y estar en la puerta.
 
@@ -74,4 +76,4 @@ Emite una moneda única por persona y por encuentro presencial. Prueba que esa p
 
 ## Compilar igual que lo desplegado
 
-El código instalado en la red es `b20adb9a…afbd` (42.593 bytes). El flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml) lo compila de nuevo desde el código fuente con una imagen fija de stellar-cli y da el mismo resultado. Cualquiera puede repetirlo ([corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038)). `contrato/rust-toolchain.toml` fija Rust 1.100.0 para compilar en local.
+El código instalado en la red desde el 03/12/2026 es `74ed4a83…6019` (contrato principal) y `4ee2074b…e552` (monedas), compilados con `stellar contract build --locked` en la imagen fija de stellar-cli 30.0.1 con Rust 1.99.1. La versión anterior (`b20adb9a…afbd`) quedó verificada byte a byte en una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) del flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml). La de esta versión todavía no se corrió. `contrato/rust-toolchain.toml` fija Rust 1.100.0 para compilar en local.

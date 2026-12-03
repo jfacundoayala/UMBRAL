@@ -46,6 +46,12 @@
                 },
                 {
                   "symbol": "escultura"
+                },
+                {
+                  "u64": "1000000"
+                },
+                {
+                  "u64": "1604800"
                 }
               ]
             }
@@ -584,19 +590,60 @@
     ],
     [],
     [],
+    [],
+    [],
+    [
+      [
+        "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
+        {
+          "function": {
+            "contract_fn": {
+              "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDR4",
+              "function_name": "fijar_uri_base",
+              "args": [
+                {
+                  "bytes": "68747470733a2f2f756d6272616c2e6172742f73656c6c6f2f"
+                }
+              ]
+            }
+          },
+          "sub_invocations": []
+        }
+      ]
+    ],
     [],
     []
   ],
   "ledger": {
     "protocol_version": 30,
     "sequence_number": 0,
-    "timestamp": 0,
+    "timestamp": 1000000,
     "network_id": "0000000000000000000000000000000000000000000000000000000000000000",
     "base_reserve": 0,
     "min_persistent_entry_ttl": 4096,
     "min_temp_entry_ttl": 16,
     "max_entry_ttl": 6312000,
     "ledger_entries": [
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
+              "key": {
+                "ledger_key_nonce": {
+                  "nonce": "2891388370666955040"
+                }
+              },
+              "durability": "temporary",
+              "val": "void"
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 6311999
+      },
       {
         "entry": {
           "last_modified_ledger_seq": 0,
@@ -1566,6 +1613,18 @@
                       "val": {
                         "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"
                       }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
+                            "symbol": "Version"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "u32": 2
+                      }
                     }
                   ]
                 }
@@ -2357,6 +2416,22 @@
                 "map": [
                   {
                     "key": {
+                      "symbol": "desde"
+                    },
+                    "val": {
+                      "u64": "1000000"
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "hasta"
+                    },
+                    "val": {
+                      "u64": "1604800"
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "nombre"
                     },
                     "val": {
@@ -2389,17 +2464,16 @@
               "key": {
                 "vec": [
                   {
-                    "symbol": "Encuentros"
+                    "symbol": "EncuentroN"
+                  },
+                  {
+                    "u32": 0
                   }
                 ]
               },
               "durability": "persistent",
               "val": {
-                "vec": [
-                  {
-                    "bytes": "9f85bf361674460bfc5577adb564b6e12592849d5596978191d27fae9c4294a0"
-                  }
-                ]
+                "bytes": "9f85bf361674460bfc5577adb564b6e12592849d5596978191d27fae9c4294a0"
               }
             }
           },
@@ -2440,7 +2514,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2500,7 +2574,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2560,7 +2634,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2620,7 +2694,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2680,7 +2754,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2740,7 +2814,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2800,7 +2874,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2860,7 +2934,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2920,7 +2994,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -2980,7 +3054,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -3040,7 +3114,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -3100,7 +3174,7 @@
                       "symbol": "momento"
                     },
                     "val": {
-                      "u64": "0"
+                      "u64": "1000000"
                     }
                   },
                   {
@@ -3158,6 +3232,18 @@
                       "key": {
                         "vec": [
                           {
+                            "symbol": "CantEncuentros"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "u32": 1
+                      }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
                             "symbol": "Total"
                           }
                         ]
@@ -3176,6 +3262,18 @@
                       },
                       "val": {
                         "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
+                      }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
+                            "symbol": "UriBase"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "bytes": "68747470733a2f2f756d6272616c2e6172742f73656c6c6f2f"
                       }
                     }
                   ]

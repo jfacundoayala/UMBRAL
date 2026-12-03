@@ -20,6 +20,10 @@ PLAZO_AVISO="${PLAZO_AVISO:-$PLAZO_DEF}"     # entre proponer y aplicar un cambi
 SIMULAR="${SIMULAR:-0}"                # 1 = simula todo y no envía nada
 CONTRATO="${CONTRATO:-}"               # si ya se desplegó, se saltean subir y desplegar
 CONFIRMAR_TODO="${CONFIRMAR_TODO:-0}"  # solo para probar en testnet sin preguntar
+# Varias firmas para el admin (auditoría A-1): direcciones públicas G... de las otras personas que
+# firman, separadas por comas, y cuántas firmas hacen falta. Vacío = una sola llave (solo para pruebas).
+FIRMANTES="${FIRMANTES:-}"
+FIRMAS_NECESARIAS="${FIRMAS_NECESARIAS:-2}"
 
 # Precios en la unidad mínima de cada moneda (7 decimales: 1 XLM = 10.000.000).
 # Por defecto, centavos para la prueba. Los precios de verdad se fijan después (ver docs/mainnet.md).
@@ -28,7 +32,7 @@ PRECIO_XLM_COMENTARIO="${PRECIO_XLM_COMENTARIO:-200000}" # 0,02 XLM
 PRECIO_USDC_HUELLA="${PRECIO_USDC_HUELLA:-500000}"     # 0,05 USDC
 PRECIO_USDC_COMENTARIO="${PRECIO_USDC_COMENTARIO:-200000}" # 0,02 USDC
 
-# El mismo código que está en testnet (CBKBVDVM…ORHC), compilado con Rust 1.100.0. No se recompila acá.
+# El mismo código que está en testnet (CDYPDVAV…HK72), compilado con stellar-cli 30.0.1 y Rust 1.99.1 (wasm 74ed4a83…6019). No se recompila acá.
 CARPETA="$(cd "$(dirname "$0")" && pwd)"
 WASM="${WASM:-$CARPETA/target/wasm32v1-none/release/umbral.wasm}"
 WASM_ESPERADO="${WASM_ESPERADO:?Falta WASM_ESPERADO: el sha256 del wasm verificado (ver docs/contrato.md)}"
@@ -94,6 +98,9 @@ decir "UMBRAL en $RED · RPC $RPC · admin $ADMIN · tesoro $TESORO · registro 
 if [ "$RED" = mainnet ] && [ "$TESORO" = "$ADMIN" ]; then
   decir "AVISO: el tesoro es la misma cuenta que el admin. En la red principal conviene separarlos (TESORO=G...)."
 fi
+if [ "$RED" = mainnet ] && [ -z "$FIRMANTES" ]; then
+  decir "AVISO: el admin queda con una sola llave. En la red principal conviene FIRMANTES=G...,G... (varias firmas)."
+fi
 if [ "$RED" = mainnet ] && [ "$PLAZO_AVISO" -lt 604800 ]; then
   decir "AVISO: el plazo de aviso es menor a 7 días ($PLAZO_AVISO s). Después de desplegar no se puede cambiar."
 fi
@@ -154,6 +161,23 @@ decir "   Saldo del artista: $(leer saldo --autor "$ADMIN" --moneda "$XLM_SAC")"
 confirmar "Cobrar el saldo del artista en XLM" "$C_COBRAR"
 invocar cobrar --autor "$ADMIN" --moneda "$XLM_SAC"
 decir "   Saldo después de cobrar: $(leer saldo --autor "$ADMIN" --moneda "$XLM_SAC")"
+
+# Último paso, porque después cada acción del admin necesita varias firmas.
+# Cada firmante pesa 1, la llave actual también, y las acciones medias y altas (las del contrato)
+# piden FIRMAS_NECESARIAS. Así robar una sola llave no alcanza para proponer ni aplicar nada.
+if [ -n "$FIRMANTES" ]; then
+  IFS=',' read -r -a LISTA_FIRMANTES <<< "$FIRMANTES"
+  if [ "${#LISTA_FIRMANTES[@]}" -lt $((FIRMAS_NECESARIAS - 1)) ]; then
+    decir "Faltan firmantes: con ${#LISTA_FIRMANTES[@]} más la llave actual no se llega a $FIRMAS_NECESARIAS firmas."; exit 1
+  fi
+  for f in "${LISTA_FIRMANTES[@]}"; do
+    [[ "$f" =~ ^G[A-Z2-7]{55}$ ]] || { decir "Firmante inválido: $f"; exit 1; }
+    confirmar "Sumar a $f como firmante del admin" "~0,00001 XLM"
+    stellar tx new set-options --source-account "$(quien)" "${EN_RED[@]}" --signer "$f" --signer-weight 1 $( [ "$SIMULAR" = 1 ] && echo --build-only ) 2> >(tee -a "$LOG" >&2) | tee -a "$LOG"
+  done
+  confirmar "Pedir $FIRMAS_NECESARIAS firmas para las acciones del admin (desde acá, una llave sola no alcanza)" "~0,00001 XLM"
+  stellar tx new set-options --source-account "$(quien)" "${EN_RED[@]}" --master-weight 1 --low-threshold 1 --med-threshold "$FIRMAS_NECESARIAS" --high-threshold "$FIRMAS_NECESARIAS" $( [ "$SIMULAR" = 1 ] && echo --build-only ) 2> >(tee -a "$LOG" >&2) | tee -a "$LOG"
+fi
 
 decir ""
 decir "Listo. Contrato $CONTRATO en $RED. Movimientos de la cuenta: $EXPLORADOR/account/$ADMIN"

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
-  <a href="https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#verifícalo-en-stellar-expert"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
   <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-150%20app%20%C2%B7%20110%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
@@ -36,9 +36,9 @@
 | | |
 |---|---|
 | **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Se mira gratis y sin cuenta |
-| Contrato principal | [`CBKBVDVM…ORHC`](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC) en la red de pruebas de Stellar |
-| Contrato de monedas "Estuve ahí" | [`CAV7E3EV…LOQH`](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH) |
-| Código verificado | El wasm en la red es idéntico al del repositorio. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
+| Contrato principal | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) en la red de pruebas de Stellar |
+| Contrato de monedas "Estuve ahí" | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) |
+| Código verificado | La versión anterior se verificó idéntica al repositorio en una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir. La del 03/12 está pendiente (ver [docs/contrato.md](docs/contrato.md#compilar-igual-que-lo-desplegado)) |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
 | Modelo de negocio en detalle | [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
@@ -205,9 +205,9 @@ Todo lo que muestra la demo pasa de verdad en la red de pruebas de Stellar. Cual
 
 | Qué se prueba | Dónde verlo |
 |---|---|
-| Cada obra, huella, apoyo y cobro | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC), pestaña History |
+| Cada obra, huella, apoyo y cobro | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72), pestaña History |
 | Una huella pagada y repartida en el mismo pago | [Comprobante](https://stellar.expert/explorer/testnet/tx/63e11a6634b0a6f2f8900169181bf7c24c1578d228ac08a74bffff69145294f8) |
-| Cada moneda entregada, firmada por la sala | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH), pestaña History |
+| Cada moneda entregada, firmada por la sala | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), pestaña History |
 | El código en la red es el del repositorio | [Corrida pública de verificación](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) |
 
 Stellar Expert muestra "Source code: Unavailable" porque no verifica el código por su cuenta. La prueba de que es el mismo está en la corrida pública. La guía completa, enlace por enlace, está en [docs/stellar-expert.md](docs/stellar-expert.md).
