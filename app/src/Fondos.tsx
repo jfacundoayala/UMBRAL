@@ -78,10 +78,10 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
           {estado.usdc === null
             ? "Elegiste pagar en dólares, pero tu cuenta todavía no los tiene habilitados."
             : "Elegiste pagar en dólares, pero tu cuenta no tiene saldo en dólares."}{" "}
-          Para probar, lo más fácil es pagar en XLM.
+          Para probar, lo más fácil es pagar con el saldo de prueba gratis.
         </p>
         <button className="btn lleno" onClick={() => cambiarMoneda(monedaDe(XLM_ID))}>
-          Pagar en XLM
+          Pagar con saldo de prueba
         </button>
       </div>
     );

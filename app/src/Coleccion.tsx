@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
 import { usePreciosVivos } from "./preciosVivos";
-import { corta } from "./comun";
 import { RED, SELLOS_ID } from "./config";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./profundidad.css";
@@ -41,10 +40,10 @@ function useEncuentros() {
 function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   return (
     <li className="figurita">
-      <a href={`/sello/${s.id}`} draggable={false} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
+      <a href={`/sello/${s.id}`} draggable={false} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${nombreDe(e.nombre)}` : ""}`}>
         <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="figurita-sello" chico />
         <span className="figurita-num">Nº {s.id}</span>
-        <span className="figurita-titulo">{e?.nombre ?? "Estuve ahí"}</span>
+        <span className="figurita-titulo">{e ? nombreDe(e.nombre) : "Estuve ahí"}</span>
         <span className="figurita-dato">{fecha(s.momento)}</span>
       </a>
     </li>
@@ -82,7 +81,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
       <div className="form-cabeza">
         <p className="rotulo">{ajena ? "Colección" : "Mi UMBRAL"}</p>
         <h1 className="titulo">
-          {ajena ? `Dónde estuvo ${nombre ?? corta(quien!)} y qué obras acompañó` : "Los lugares donde estuviste y las obras que acompañaste"}
+          {ajena ? `Dónde estuvo ${nombre ?? "esta persona"} y qué obras acompañó` : "Los lugares donde estuviste y las obras que acompañaste"}
         </h1>
         <p className="sub">
           {ajena
@@ -146,15 +145,19 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
   );
 }
 
+/** El nombre que quedó escrito en la red ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
+ *  sin el "Ejemplo pensado para…" ni los dos puntos: en la web solo va el título. */
+export const nombreDe = (n: string) => n.replace(/^Ejemplo pensado para [^:]+:\s*/i, "").replace(/:\s*/g, ". ");
+
 /** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
 const DE_QUE_TRATO: Record<string, string> = {
-  archivo: "Una noche de puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
-  bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente miró cómo el tronco y la piedra cambiaban de forma y le dejó a cada escultor su huella y una donación.",
-  camara: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
+  archivo: "Puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
+  bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente mira cómo el tronco y la piedra cambian de forma y le deja a cada escultor su huella.",
+  camara: "Cámaras antiguas y radios a válvula. La gente trae fotos de familia y charla sobre cómo se guardaba la memoria.",
   fosil: "El paisaje del norte, el monte y sus sonidos, junto a la colección de ciencias naturales.",
   pintura: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
-  vasija: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
-  historia: "La historia del Chaco en grabados, del quebracho a las postales. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
+  vasija: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón cuentan cómo aprendieron el oficio.",
+  historia: "La historia del Chaco en grabados, del quebracho a las postales. Se imprime a mano frente al público y cada estampa lleva la firma de su autor.",
 };
 
 /** #/encuentros (y #/exposiciones): cada exposición con su moneda, cuánta gente fue al encuentro, sus obras y los NFT emitidos. */
@@ -204,9 +207,8 @@ export function Encuentros() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 className="titulo">Una visita al museo que sigue en tu celular</h1>
         <p className="sub">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en un día o en pocos días. Si vas te
-          llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. Cada
-          huella le paga al artista y al museo. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
+          Estas son las pruebas que hicimos con personas reales. Cada exposición de ejemplo tuvo su moneda y la gente que fue se la llevó. Si no podés ir,
+          mirá las obras desde acá y dejales tu huella. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares, todavía sin confirmar.
         </p>
       </div>
       {lista === null ? (
@@ -224,7 +226,7 @@ export function Encuentros() {
                   <Moneda tema={e.tema} {...identidad(e.tema)} className="encuentro-moneda" />
                   <div>
                     <p className="rotulo">{e.tema === "bienal" ? "El sueño · UMBRAL × Bienal" : "UMBRAL ABIERTO"}</p>
-                    <h2 className="h3">{e.nombre}</h2>
+                    <h2 className="h3">{nombreDe(e.nombre)}</h2>
                     <p className="encuentro-cifras">
                       <b>{e.asistentes}</b> {e.asistentes === 1 ? "persona fue" : "personas fueron"} · <b>{e.asistentes}</b>{" "}
                       {e.asistentes === 1 ? "moneda entregada" : "monedas entregadas"}
@@ -240,7 +242,7 @@ export function Encuentros() {
                       {emitidos.map((s) => (
                         <li key={s.id}>
                           <a href={`/sello/${s.id}`}>
-                            <b>#{s.id}</b> {nombres[s.cuenta] ?? corta(s.cuenta)}
+                            <b>#{s.id}</b> {nombres[s.cuenta] ?? "Alguien que fue"}
                           </a>
                         </li>
                       ))}
@@ -253,7 +255,7 @@ export function Encuentros() {
                   const num = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 2 });
                   return (
                     <p className="encuentro-recaudado">
-                      <b>{num(total)} {unidad}</b> {e.tema === "bienal" ? "donados" : "recaudados"} en {huellas} {huellas === 1 ? "huella" : "huellas"} a estas obras ·{" "}
+                      <b>{num(total)} {unidad}</b> juntados en {huellas} {huellas === 1 ? "huella" : "huellas"} a estas obras ·{" "}
                       <b>{num((total * precios.parte) / 100)} {unidad}</b> para sus artistas
                     </p>
                   );
@@ -282,7 +284,7 @@ export function Encuentros() {
                 {expuestas.length === 0 ? (
                   <p className="encuentro-obras">Todavía sin obras.</p>
                 ) : (
-                  <ul className="encuentro-galeria" aria-label={`Obras de ${e.nombre}`}>
+                  <ul className="encuentro-galeria" aria-label={`Obras de ${nombreDe(e.nombre)}`}>
                     {expuestas.map((o) => (
                       <li key={o.id}>
                         <a href={`/obra/${o.id}`}>
@@ -342,9 +344,9 @@ export function SelloPagina({ id }: { id: number }) {
     <section className="hoja sello-pagina">
       <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="sello-pagina-medalla" />
       <p className="rotulo">Moneda Estuve ahí · Nº {s.id}</p>
-      <h1 className="titulo">{e?.nombre ?? "Un UMBRAL ABIERTO"}</h1>
+      <h1 className="titulo">{e ? nombreDe(e.nombre) : "Un UMBRAL ABIERTO"}</h1>
       <p className="sub">
-        {e ? "El museo anfitrión" : <>La sala {corta(s.museo)}</>} la entregó el {fecha(s.momento)} a nombre de {corta(s.cuenta)}. Es única para esta persona y este lugar, y no se pasa a otro.
+        {e ? "El museo anfitrión" : "La sala"} la entregó el {fecha(s.momento)} a quien fue. Es única para esta persona y este lugar, y no se pasa a otro.
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
       <p className="sello-botones">

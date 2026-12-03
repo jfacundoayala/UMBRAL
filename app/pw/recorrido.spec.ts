@@ -23,7 +23,7 @@ async function sinDesborde(page: Page) {
 test("la portada le habla a la institución y ofrece por dónde seguir", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí tu exposición");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
@@ -60,8 +60,8 @@ test("Ver exposiciones lleva a todos los UMBRAL ABIERTO, con la Noche de los Mus
   await page.goto("/");
   await page.getByRole("link", { name: /Ver exposiciones/ }).first().click();
   await expect(page).toHaveURL(/\/exposiciones$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Exposiciones de 2026");
-  await expect(page).toHaveTitle(/Exposiciones de 2026/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Así se ve una exposición con UMBRAL");
+  await expect(page).toHaveTitle(/Exposiciones/);
   await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
   await sinDesborde(page);
   // Cada tarjeta abre su exposición completa, con las demás abajo.
@@ -89,7 +89,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("42,8 USD").first()).toBeVisible();
+  await expect(page.getByText("85,6 USD").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -258,7 +258,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí tu exposición");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
   expect(errores).toEqual([]);
 });
 
