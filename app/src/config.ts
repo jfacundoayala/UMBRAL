@@ -10,9 +10,9 @@ export const RED = {
   friendbot: "https://friendbot.stellar.org",
 };
 
-export const CONTRATO_ID: string = import.meta.env.VITE_CONTRATO_ID ?? "CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM";
+export const CONTRATO_ID: string = import.meta.env.VITE_CONTRATO_ID ?? "CBH2I2NESYR44FLP5IH7GW6GKX4OXW3RX7Z37HMCMZMWUT3JPPZLPDWZ";
 /** Contrato de los sellos NFT "Estuve ahí" (red de pruebas, 28/11/2026): uno único por persona y por encuentro, que no se transfiere. */
-export const SELLOS_ID: string = import.meta.env.VITE_SELLOS_ID ?? "CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4";
+export const SELLOS_ID: string = import.meta.env.VITE_SELLOS_ID ?? "CCK4XLJQRXLWW2G3GD3HEOUBUTROXY6LEZLENZZXII4FOXDTSOZYT4AU";
 export const MONEDA_ID: string = import.meta.env.VITE_MONEDA_ID ?? "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 /** El XLM como moneda del contrato. */
 export const XLM_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
-  <a href="https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CBH2I2NESYR44FLP5IH7GW6GKX4OXW3RX7Z37HMCMZMWUT3JPPZLPDWZ"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#verificalo-en-stellar-expert"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
   <a href="#calidad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-138%20app%20%C2%B7%20110%20contratos%20%C2%B7%2021%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
@@ -52,9 +52,9 @@ El sábado 28 de noviembre de 2026 los museos de Resistencia abrieron toda la no
 | | |
 |---|---|
 | **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Se mira gratis y sin cuenta |
-| Contrato | [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM) en la red de pruebas de Stellar |
+| Contrato | [`CBH2I2NE…PDWZ`](https://stellar.expert/explorer/testnet/contract/CBH2I2NESYR44FLP5IH7GW6GKX4OXW3RX7Z37HMCMZMWUT3JPPZLPDWZ) en la red de pruebas de Stellar |
 | Código verificado | El wasm en la red es idéntico al del repo. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
-| NFT "Estuve ahí" | [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), segundo contrato, con [el primer NFT emitido](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| NFT "Estuve ahí" | [`CCK4XLJQ…T4AU`](https://stellar.expert/explorer/testnet/contract/CCK4XLJQRXLWW2G3GD3HEOUBUTROXY6LEZLENZZXII4FOXDTSOZYT4AU), segundo contrato, con [el primer NFT emitido](https://stellar.expert/explorer/testnet/tx/6fd9258bbedd669110536f6dfc6be40197e7063bb6751392f8cf63f142cd9f6b) |
 | Una moneda, sin billetera | [El NFT Nº 1](https://umbralmuseo.vercel.app/#/sello/1), del UMBRAL ABIERTO de ejemplo pensado para el Archivo Histórico. Desde ahí, "Ver su colección" abre [las monedas de esa cuenta](https://umbralmuseo.vercel.app/#/coleccion/GA3QGQSDTCTZCZHVV3KHSHX2KLLOPSGDJHGV4MWVXQQKP7X35EFG44QC) y las obras que acompañó |
 | Transacciones | Cada pago y cada reparto con su comprobante en [docs/txs.md](docs/txs.md) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
@@ -152,8 +152,8 @@ Todo lo que cuenta la demo pasa de verdad en la red de pruebas de Stellar. Cualq
 | Qué se prueba | Dónde verlo | Qué vas a ver |
 |---|---|---|
 | Cada huella se paga y se reparte en el contrato | [Una huella pagada](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) | `comentar(…, CDLZ…CYSC, 100000000)`, que son 10 XLM (CDLZ…CYSC es el XLM de la red) |
-| Todo lo que pasó en el contrato principal | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM), pestaña History | Cada obra expuesta, cada huella, cada apoyo y cada cobro |
-| La sala le da la moneda a quien llegó | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), pestaña History | Cada `emitir` es una moneda, firmada por la cuenta de la sala, a nombre de la persona |
+| Todo lo que pasó en el contrato anterior (hasta el 3/12) | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM), pestaña History | Cada obra expuesta, cada huella, cada apoyo y cada cobro |
+| La sala le da la moneda a quien llegó | [Contrato de monedas anterior](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), pestaña History | Cada `emitir` es una moneda, firmada por la cuenta de la sala, a nombre de la persona |
 | La primera moneda "Estuve ahí" | [El primer emitir](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) | La moneda Nº 1 a la cuenta de quien fue |
 | Cada UMBRAL ABIERTO lo habilita UMBRAL | El mismo [historial del contrato de monedas](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4) | `habilitar(…, "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", archivo)` |
 | El código en la red es el del repo | [Corrida pública de verificación](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) | El wasm compilado desde el repo es idéntico al de la red |
@@ -181,7 +181,7 @@ Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el
 | USDC y XLM | Los pagos |
 | Stellar Wallets Kit | Cada persona elige su billetera |
 | Firma de mensajes (SEP-53) | Entrar sin contraseña y firmar gratis la placa con QR |
-| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por UMBRAL ABIERTO, con el diseño y el nombre de cada anfitrión. Cada anfitrión tiene su propio diseño, dibujado por Lucía, y cada NFT lleva su número. En la web la moneda se agarra y se gira en 3D, con su canto y su dorso. UMBRAL habilita cada uno, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 exposiciones de ejemplo, 6 UMBRAL ABIERTO pensados para el Museo de Medios, el Archivo Histórico, el MUBA, el Museo Histórico Ichoalay, el Museo del Hombre Chaqueño y el de Ciencias Naturales, y una pensada para la Bienal, con 22 obras y 29 monedas, en [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/#/umbral-abierto). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCK4XLJQ…T4AU`](https://stellar.expert/explorer/testnet/contract/CCK4XLJQRXLWW2G3GD3HEOUBUTROXY6LEZLENZZXII4FOXDTSOZYT4AU)) | Una moneda única por persona y por UMBRAL ABIERTO, con el diseño y el nombre de cada anfitrión. Cada anfitrión tiene su propio diseño, dibujado por Lucía, y cada NFT lleva su número. En la web la moneda se agarra y se gira en 3D, con su canto y su dorso. UMBRAL habilita cada uno, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 exposiciones de ejemplo, 6 UMBRAL ABIERTO pensados para el Museo de Medios, el Archivo Histórico, el MUBA, el Museo Histórico Ichoalay, el Museo del Hombre Chaqueño y el de Ciencias Naturales, y una pensada para la Bienal, con 22 obras y 29 monedas, en [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/#/umbral-abierto). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
 
 ## MVP y hoja de ruta
 

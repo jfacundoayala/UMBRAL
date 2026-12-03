@@ -2,12 +2,12 @@
 
 Red: Stellar Testnet. El USDC y el XLM usados no tienen valor real.
 
-## Contrato final (28/11/2026)
+## Contrato anterior (28/11/2026)
 
 Contrato: `CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM`
 [Ver el contrato en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM)
 
-Es el contrato que usa la app. Suma todo lo que salió de las auditorías. Los cambios sensibles van en dos pasos con un día de aviso, se puede cambiar el administrador y el tesoro, moderar una obra corta los pagos sobre ella, un artista puede salir de una muestra y solo quien fue invitado puede nombrar una sala.
+Es el contrato que usó la app hasta el 3/12/2026; desde entonces usa el contrato nuevo (ver "Exposición de demostración con el reparto 50/30/20"). Suma todo lo que salió de las auditorías. Los cambios sensibles van en dos pasos con un día de aviso, se puede cambiar el administrador y el tesoro, moderar una obra corta los pagos sobre ella, un artista puede salir de una muestra y solo quien fue invitado puede nombrar una sala.
 
 **Código verificado.** El código publicado en este repo es el que corre en la red, y cualquiera lo puede comprobar.
 
@@ -300,6 +300,17 @@ El contrato con el modelo nuevo (huella a 2 USDC, 20% para UMBRAL) está publica
 | La institución cobra 0,6 USDC | Institución | [ea18fa0e…](https://stellar.expert/explorer/testnet/tx/ea18fa0eeeae49320ef8acf9a3629b6b2448ae84a9b286c0fb8650c3e34b8d58) |
 
 Las cinco cuentas son de prueba y las creó el equipo: ninguna es de una institución ni de un artista real.
+
+### Contrato de monedas unido al contrato nuevo (3/12/2026)
+
+Contrato: [`CCK4XLJQ…T4AU`](https://stellar.expert/explorer/testnet/contract/CCK4XLJQRXLWW2G3GD3HEOUBUTROXY6LEZLENZZXII4FOXDTSOZYT4AU). Es el código de `contrato/contracts/sellos` (sha256 `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`).
+
+| Paso | Quién firma | Comprobante |
+|---|---|---|
+| Publicar el contrato de monedas | UMBRAL | [8b9cc519…](https://stellar.expert/explorer/testnet/tx/8b9cc519acc2a83dcc3b00bd795ac530cc051263848dc50f291539f36ec7b6b0) |
+| Habilitar la exposición de demostración | UMBRAL | [3319d15f…](https://stellar.expert/explorer/testnet/tx/3319d15fc7552f8e828c30b1b6b800ece76d0a2996545917aca5106225e13cb8) |
+| La institución registra a quien llegó | Institución | [ce65fa07…](https://stellar.expert/explorer/testnet/tx/ce65fa070cb55565c798a7d6f98727cf3da7ce131fd561c405c307fa92201910) |
+| La institución le da la moneda Nº 1 | Institución | [6fd9258b…](https://stellar.expert/explorer/testnet/tx/6fd9258bbedd669110536f6dfc6be40197e7063bb6751392f8cf63f142cd9f6b) |
 
 ## Lo que no está en esta lista
 

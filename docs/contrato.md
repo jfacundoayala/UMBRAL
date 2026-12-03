@@ -1,6 +1,6 @@
 # El contrato
 
-Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM).
+Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`. Desplegado en la red de pruebas: [`CBH2I2NE…PDWZ`](https://stellar.expert/explorer/testnet/contract/CBH2I2NESYR44FLP5IH7GW6GKX4OXW3RX7Z37HMCMZMWUT3JPPZLPDWZ).
 
 ## Funciones y quién puede llamarlas
 
@@ -56,7 +56,7 @@ El servidor usa `HuellaDejada` para confirmar que un comprobante es el de esa hu
 
 ## Contrato de los NFT "Estuve ahí"
 
-Segundo contrato en Soroban, en `contrato/contracts/sellos/src/lib.rs`. Desplegado en la red de pruebas: [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4). Nombre "UMBRAL Estuve ahí", símbolo `ESTUVE`.
+Segundo contrato en Soroban, en `contrato/contracts/sellos/src/lib.rs`. Desplegado en la red de pruebas: [`CCK4XLJQ…T4AU`](https://stellar.expert/explorer/testnet/contract/CCK4XLJQRXLWW2G3GD3HEOUBUTROXY6LEZLENZZXII4FOXDTSOZYT4AU). Nombre "UMBRAL Estuve ahí", símbolo `ESTUVE`.
 
 Emite una moneda única por persona y por encuentro presencial. Prueba que esa persona estuvo, por eso no se transfiere. No guarda salas ni registros propios: los lee del contrato principal.
 
