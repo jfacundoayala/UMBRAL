@@ -52,14 +52,15 @@ describe("rutas", () => {
 });
 
 describe("qué obras se ven en la colección", () => {
-  it("se ven las del contrato final, desde el 28/11 a las 11:30 UTC", () => {
-    expect(enElCielo({ id: OBRA_CON_SELLO, recibido: "2026-11-28T11:34:36Z" })).toBe(true);
-    expect(enElCielo({ id: "a".repeat(64), recibido: "2026-11-29T00:00:00Z" })).toBe(true);
+  it("se ven las del contrato vigente, desde el 03/12 a las 08:02 UTC", () => {
+    expect(enElCielo({ id: OBRA_CON_SELLO, recibido: "2026-12-03T08:12:49Z" })).toBe(true);
+    expect(enElCielo({ id: "a".repeat(64), recibido: "2026-12-04T00:00:00Z" })).toBe(true);
   });
 
   it("no se ven los ensayos ni los contratos anteriores", () => {
     expect(enElCielo({ id: "f".repeat(64), recibido: "2026-11-27T12:00:00Z" })).toBe(false);
     expect(enElCielo({ id: "b".repeat(64), recibido: "2026-11-28T09:41:06Z" })).toBe(false);
+    expect(enElCielo({ id: "c".repeat(64), recibido: "2026-11-30T12:00:00Z" })).toBe(false);
   });
 });
 

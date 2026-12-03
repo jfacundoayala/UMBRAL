@@ -7,9 +7,10 @@ import { Buffer } from "node:buffer";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-const CONTRATO = Deno.env.get("UMBRAL_CONTRATO") ?? "CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM";
+// El contrato vigente y, mientras dura el cambio de sistema, el anterior: una huella vale si está pagada en cualquiera.
+const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC,CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM").split(",");
 // Cuenta cualquiera que exista en la red: solo se usa para consultar, no firma nada.
-const CUENTA_LECTURA = "GCCYPGWDNHLQBJAGIPNX5DRBB4CKMCTEQT4IK64IRSNN2IGGBO4JAB5C";
+const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -82,18 +83,25 @@ Deno.serve(async (req) => {
 
   // 2. El contrato tiene que tener esa huella, con ese autor, artista, código, padre y sala.
   const red = new rpc.Server(RPC);
-  let enRed: Record<string, unknown>;
+  let enRed: Record<string, unknown> | undefined;
+  let CONTRATO = "";
   try {
-    const tx = new TransactionBuilder(new Account(CUENTA_LECTURA, "0"), { fee: BASE_FEE, networkPassphrase: FRASE })
-      .addOperation(new Contract(CONTRATO).call("obtener", xdr.ScVal.scvBytes(Buffer.from(id, "hex"))))
-      .setTimeout(30)
-      .build();
-    const sim = await red.simulateTransaction(tx);
-    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) return responder(402, { error: "Esa huella no está pagada en la red." });
-    enRed = scValToNative(sim.result.retval);
+    for (const c of CONTRATOS) {
+      const tx = new TransactionBuilder(new Account(CUENTA_LECTURA, "0"), { fee: BASE_FEE, networkPassphrase: FRASE })
+        .addOperation(new Contract(c).call("obtener", xdr.ScVal.scvBytes(Buffer.from(id, "hex"))))
+        .setTimeout(30)
+        .build();
+      const sim = await red.simulateTransaction(tx);
+      if (rpc.Api.isSimulationSuccess(sim) && sim.result) {
+        enRed = scValToNative(sim.result.retval);
+        CONTRATO = c;
+        break;
+      }
+    }
   } catch {
     return responder(502, { error: "No se pudo consultar la red. Probá de nuevo." });
   }
+  if (!enRed) return responder(402, { error: "Esa huella no está pagada en la red." });
   const coincide =
     enRed.autor === h.autor &&
     enRed.artista === h.artista &&

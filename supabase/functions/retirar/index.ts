@@ -6,8 +6,9 @@ import { Account, BASE_FEE, Contract, rpc, scValToNative, TransactionBuilder, xd
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-const CONTRATO = Deno.env.get("UMBRAL_CONTRATO") ?? "CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM";
-const CUENTA_LECTURA = "GCCYPGWDNHLQBJAGIPNX5DRBB4CKMCTEQT4IK64IRSNN2IGGBO4JAB5C";
+// El contrato vigente y, mientras dura el cambio de sistema, el anterior.
+const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC,CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM").split(",");
+const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -37,18 +38,23 @@ Deno.serve(async (req) => {
   if (h.estado === "retirada") return responder(200, { ok: true, ya_estaba: true });
   if (h.estado !== "publicada") return responder(409, { error: "Esa huella no está publicada." });
 
-  let activa: boolean;
+  let activa: boolean | undefined;
   try {
-    const tx = new TransactionBuilder(new Account(CUENTA_LECTURA, "0"), { fee: BASE_FEE, networkPassphrase: FRASE })
-      .addOperation(new Contract(CONTRATO).call("obtener", xdr.ScVal.scvBytes(aBytes(id) as never)))
-      .setTimeout(30)
-      .build();
-    const sim = await new rpc.Server(RPC).simulateTransaction(tx);
-    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) return responder(502, { error: "No se pudo leer la huella en la red." });
-    activa = (scValToNative(sim.result.retval) as { activa: boolean }).activa;
+    for (const c of CONTRATOS) {
+      const tx = new TransactionBuilder(new Account(CUENTA_LECTURA, "0"), { fee: BASE_FEE, networkPassphrase: FRASE })
+        .addOperation(new Contract(c).call("obtener", xdr.ScVal.scvBytes(aBytes(id) as never)))
+        .setTimeout(30)
+        .build();
+      const sim = await new rpc.Server(RPC).simulateTransaction(tx);
+      if (rpc.Api.isSimulationSuccess(sim) && sim.result) {
+        activa = (scValToNative(sim.result.retval) as { activa: boolean }).activa;
+        break;
+      }
+    }
   } catch {
     return responder(502, { error: "No se pudo consultar la red. Probá de nuevo." });
   }
+  if (activa === undefined) return responder(502, { error: "No se pudo leer la huella en la red." });
   if (activa) return responder(409, { error: "En la red la huella sigue activa. Primero hay que retirarla con la billetera." });
 
   // Primero la base: si falla, los archivos siguen ahí y la ficha no queda apuntando a algo borrado.

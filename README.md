@@ -4,255 +4,264 @@
 
 <p align="center">
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
-  <a href="https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
-  <a href="#verificalo-en-stellar-expert"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-138%20app%20%C2%B7%20110%20contratos%20%C2%B7%2021%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
+  <a href="#verifícalo-en-stellar-expert"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-150%20app%20%C2%B7%20110%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL
 
-> Andá al museo. Dejá tu huella en el arte. El arte no termina cuando el artista termina su obra. Continúa en cada persona que lo vive, y con UMBRAL esa persona lo sostiene.
+> Ve al museo y deja tu huella en el arte. La obra no termina cuando el artista la termina. Sigue en cada persona que la vive, y con UMBRAL esa persona la sostiene.
 
-**El problema tiene dos caras.** A los artistas locales les falta financiamiento. Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)). En Resistencia, Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm), hay más de 600 esculturas en la calle ([Bienal del Chaco](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)) y sus autores cobraron una sola vez. Y el público mira pero no se acerca. Los museos necesitan concurrencia, y la Bienal [reunió a más de 1,6 millones de personas en 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/), que se fueron sin dejar rastro.
+**UMBRAL es una plataforma para que museos, galerías y bienales abran exposiciones que le pagan a sus artistas.** La gente entra gratis y se lleva una moneda digital única del lugar, que prueba que estuvo ahí. Quien quiere deja una huella frente a una obra, unas palabras sobre lo que sintió, y paga 2 dólares. Ese pago se reparte en el mismo momento entre el artista, la institución y UMBRAL, en un registro público que nadie puede reescribir.
 
-**La solución.** UMBRAL se ofrece a las instituciones, no a cada persona. Un museo, una galería o la Bienal arma con nosotros su UMBRAL ABIERTO y la gente entra gratis. En la puerta recibe la moneda "Estuve ahí" del lugar, que no se vende ni se transfiere. Si una obra la mueve, deja su huella, unas palabras y 1 USD que paga ella. El pago se reparte en el momento entre el artista, la institución y UMBRAL, que tiene fijo el 30%. Por ejemplo, 50% al artista, 20% a la institución y 30% a UMBRAL. La parte de la institución se acuerda en cada exposición. Sumarse no le cuesta nada y se queda con su parte, gente nueva en la sala y la lista de quiénes fueron y qué sintieron. Lo presencial es el centro. Lo virtual es la vidriera, y quien no puede ir apoya desde el celular. Todo queda registrado en Stellar, y para el público la tecnología no se nota.
-
-**UMBRAL ABIERTO.** Así se llama esa exposición. Dura al menos 5 o 6 horas, en una noche o en pocos días, con obras de uno o de varios artistas. La web muestra los seis que hubo en Resistencia entre octubre y noviembre de 2026, cada uno con su fecha, su horario, su moneda con el nombre del lugar y lo que la gente dejó frente a cada obra. La concurrencia de esos ejemplos es simulada.
-
-**UMBRAL × Bienal, el sueño.** La Bienal es otra cosa, más grande. Durante sus días, cada persona que pasa frente a una escultura puede dejar su huella y una donación para quien la talla, desde el predio o desde cualquier país. La mayor parte llega directo al escultor.
-
-**Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio
-
-## La Noche de los Museos, un UMBRAL ABIERTO de toda la ciudad
-
-El sábado 28 de noviembre de 2026 los museos de Resistencia abrieron toda la noche. Hubo salas llenas, familias y talleres. En la web la mostramos como un UMBRAL ABIERTO más, con una sola moneda para toda la ciudad. Las fotos son reales, de esa noche. La gente ya va a los museos, y con UMBRAL cada visita deja una moneda para quien fue, una huella que le paga al artista y la lista de quiénes vinieron para el museo.
-
-<p align="center">
-  <img src="app/public/noche/noche-1.webp" alt="Familias y chicos frente a una impresora 3D" width="32%" />
-  <img src="app/public/noche/noche-2.webp" alt="Una sala de ciencias naturales, llena" width="32%" />
-  <img src="app/public/noche/noche-3.webp" alt="Un taller abierto, con las mesas completas" width="32%" />
-</p>
+**Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio · Hecho en Resistencia, Chaco, Argentina
 
 ## En una mirada
 
-| Criterio | Dónde está |
+| | |
 |---|---|
-| Problema | Arriba, con fuentes. A los artistas les falta financiamiento y a los museos, gente |
-| Modelo | [Modelo de negocio](#modelo-de-negocio). El cliente es la institución. El público entra gratis y paga su huella (1 USD). UMBRAL tiene fijo el 30%, la institución acuerda su parte y el artista recibe el resto. Sumarse no cuesta nada |
-| Integración con Stellar | [Por qué blockchain](#por-qué-blockchain). Dos contratos en Soroban, pagos en USDC y XLM, firma de mensajes (SEP-53) |
-| Validación | [Validación con personas de afuera](#validación-con-personas-de-afuera) |
-| Impacto | [Impacto](#impacto) |
-| Innovación | La moneda "Estuve ahí" que solo da el museo cara a cara, y el pago que llega al artista en la misma transacción |
-| Lo que funciona hoy y lo que sigue | [MVP y hoja de ruta](#mvp-y-hoja-de-ruta) |
-| Verificación en la red | [Verificalo en Stellar Expert](#verificalo-en-stellar-expert). Cada huella, cada moneda y cada reparto con su comprobante público |
-| Seguridad | [Auditoría con Stellar Raven](docs/auditorias/2026-11-28-stellar-raven.md) y [Cómo usamos Stellar Raven](#cómo-usamos-stellar-raven) |
+| **Qué es** | Exposiciones presenciales con moneda de asistencia gratuita y micro-mecenazgo al artista. [Qué es](#qué-es) |
+| **Problema** | Los artistas cobran poco o una sola vez, los museos necesitan público e ingresos, y el público se va sin dejar rastro. [El problema](#el-problema) |
+| **Cliente ideal** | Museos públicos y privados, galerías, centros culturales y la Bienal de las Esculturas. [Cliente ideal](#cliente-ideal) |
+| **Diferencia** | Reparto automático y público al artista, moneda gratis que prueba la visita, sin app ni registro. [En qué nos diferenciamos](#en-qué-nos-diferenciamos) |
+| **Incentivos** | [Para el público](#qué-gana-el-público), [para la institución](#qué-gana-la-institución) y [para el artista](#qué-gana-el-artista) |
+| **Modelo** | UMBRAL se queda con el 30% dentro de una exposición y el 20% fuera de ella. [Por qué ese porcentaje](#por-qué-umbral-se-queda-con-el-20-o-el-30) |
+| **Stellar** | Dos contratos en Soroban, pagos en USDC, firma de mensajes (SEP-53). [Por qué Stellar](#por-qué-stellar) |
+| **Verificación** | Cada pago, reparto y moneda con su comprobante público. [Verifícalo en Stellar Expert](#verifícalo-en-stellar-expert) |
+| **Seguridad** | [Auditoría del 3/12 con Stellar Raven](docs/auditorias/2026-12-03-auditoria-stellar.md) y [revisiones anteriores](docs/auditorias/) |
 
 ## Links
 
 | | |
 |---|---|
 | **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Se mira gratis y sin cuenta |
-| Contrato | [`CBE4RP5R…J4ZM`](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM) en la red de pruebas de Stellar |
-| Código verificado | El wasm en la red es idéntico al del repo. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
-| NFT "Estuve ahí" | [`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), segundo contrato, con [el primer NFT emitido](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
-| Una moneda, sin billetera | [El NFT Nº 1](https://umbralmuseo.vercel.app/#/sello/1), del UMBRAL ABIERTO de ejemplo pensado para el Archivo Histórico. Desde ahí, "Ver su colección" abre [las monedas de esa cuenta](https://umbralmuseo.vercel.app/#/coleccion/GA3QGQSDTCTZCZHVV3KHSHX2KLLOPSGDJHGV4MWVXQQKP7X35EFG44QC) y las obras que acompañó |
-| Transacciones | Cada pago y cada reparto con su comprobante en [docs/txs.md](docs/txs.md) |
+| Contrato principal | [`CBKBVDVM…ORHC`](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC) en la red de pruebas de Stellar |
+| Contrato de monedas "Estuve ahí" | [`CAV7E3EV…LOQH`](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH) |
+| Código verificado | El wasm en la red es idéntico al del repositorio. [Corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir |
+| Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
-| Modelo de negocio | Precios, repartos, diferencias y hoja de ruta en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
-| Qué es, para la Bienal y los museos | [umbralmuseo.vercel.app/#/que-es](https://umbralmuseo.vercel.app/#/que-es), el modelo contado para un anfitrión |
-| Auditoría con Stellar Raven | Los dos contratos revisados punto por punto con la guía de seguridad de Raven, en [docs/auditorias/2026-11-28-stellar-raven.md](docs/auditorias/2026-11-28-stellar-raven.md) |
-| Validación | Entrevistas del 28/11, sin nombres, en [docs/validacion.md](docs/validacion.md) |
+| Modelo de negocio en detalle | [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
+| Para la Bienal y los museos | [umbralmuseo.vercel.app/que-es](https://umbralmuseo.vercel.app/que-es) |
 
-## Para quién es
+## Qué es
 
-El cliente es la institución, un museo, una galería o la Bienal, que arma su UMBRAL ABIERTO. Los usuarios son el público común, y a ellos los invitamos a ir, a llevarse la moneda y a apoyar a los artistas locales. El público entra gratis y paga su huella. Empezamos en Resistencia, Chaco, la ciudad de las esculturas.
+Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**, una exposición presencial y corta, abierta a quien quiera ir.
 
-| Quién | Qué gana |
-|---|---|
-| **Museos de Resistencia** (primera pata). Pensado para el Museo de Medios, el MUBA René Brusau, el Museo Histórico Ichoalay, el Archivo Histórico Monseñor José Alumni, el Museo del Hombre Chaqueño Ertivio Acosta y el Museo de Ciencias Naturales Augusto Schulz | Gente nueva. Arman su UMBRAL ABIERTO gratis para el público y ven quiénes fueron y qué dijeron frente a cada obra. No pagan la huella de cada persona. Más adelante podrán pagar la comisión de la red de cada huella, que está en la hoja de ruta |
-| **Galerías de arte** | Suman público con su propio UMBRAL ABIERTO. Lo que deja la gente sostiene a los artistas |
-| **La Bienal de Resistencia**, de la Fundación Urunday (el cliente grande) | El sueño. Que el público de la Bienal deje su huella y una donación a cada escultor |
-| **Escultores y artistas** | Financiamiento. Cobran la mayor parte de cada huella, mientras la obra sigue en la calle o en la sala |
-| **Público** | Ser parte. Entra gratis y en cada UMBRAL ABIERTO al que va se lleva gratis un NFT único a su nombre, la moneda "Estuve ahí" con el diseño del lugar, numerada, que no se vende ni se transfiere, y arma su colección. Su nombre queda junto a la obra, como al pie de una escultura |
-
-Está pensado para ellos. Los ejemplos son de la red de pruebas, pensados para esos lugares. Los museos provinciales de la ciudad, según el [Instituto de Cultura del Chaco](https://cultura.chaco.gob.ar/noticia-museos-provinciales-2024-06-14-10-26).
-
-| Museo | Dirección |
-|---|---|
-| Museo de Bellas Artes René Brusau (MUBA) | Casa de las Culturas, Marcelo T. de Alvear y Mitre, 3er piso |
-| Museo de Ciencias Naturales Augusto Schulz | Pellegrini 802 |
-| Museo del Hombre Chaqueño Ertivio Acosta | Juan B. Justo 280 |
-| Museo Histórico Regional Ichoalay | Necochea 456 |
-| Museo de Medios de Comunicación Raúl D. Berneri | Carlos Pellegrini 213 |
-| Casa Museo Luis Geraldi | Santa Fe 3100, Villa Elba |
-| Museo Casa Jardín Botánico Augusto Schulz | Colonia Benítez |
-
-## Qué hace
-
-1. **El museo arma su UMBRAL ABIERTO** y abre su sala en el contrato. Es presencial, gratis y abierto a quien quiera ir.
-2. **Quien llega muestra su código** y la sala registra la llegada, cara a cara. Con esa firma le emite gratis su **NFT "Estuve ahí"**, una moneda con el diseño del lugar, única para esa persona y ese UMBRAL ABIERTO, numerada, que no se vende ni se transfiere y queda en "Mi colección". Cada UMBRAL ABIERTO lo habilita UMBRAL en el contrato.
-3. **Deja su huella** frente a la obra, unas palabras sobre lo que sintió. La paga cada persona, 1 USD (USDC, o 10 XLM en la red de pruebas). Se reparte en el mismo pago entre el artista, la institución y UMBRAL.
+1. **La gente entra gratis.** En la puerta muestra un código y la sala le entrega la moneda **"Estuve ahí"** del lugar. Es única para esa persona y esa exposición, está numerada, no se vende ni se transfiere, y queda en su colección.
+2. **Frente a una obra, deja su huella.** Unas palabras sobre lo que sintió, por 2 dólares que paga ella.
+3. **El pago se reparte en el acto.** Por ejemplo, 50% al artista, 20% a la institución y 30% a UMBRAL. El artista nunca recibe menos del 30%.
 4. **Su nombre queda junto a la obra**, en la ficha y en la placa, en "Acompañaron esta obra".
-5. **El artista cobra** su parte cuando quiere, directo a su billetera, sin pedir permiso.
+5. **El artista cobra su parte cuando quiere**, directo a su cuenta, sin pedir permiso a nadie.
 
-Cada UMBRAL ABIERTO se ve en la página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones), con su moneda, cuánta gente fue y sus obras. Fuera de cada UMBRAL ABIERTO, la web es la vidriera: cualquiera mira gratis y quien no puede ir apoya desde el celular, dejando su huella por 1 USDC. Una escultura en la calle también la recibe con una placa con QR, firmada por quien expuso la obra.
+Lo presencial es el centro. La web es la vidriera, y quien no puede ir apoya desde el celular. Para el público la tecnología no se nota: no ve palabras técnicas y no instala nada para mirar.
 
-**Mirá una moneda, sin billetera**
+## El problema
 
-1. Entrá a [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) y elegí una.
-2. En "Quiénes fueron y su moneda", tocá un número. Se abre ese NFT, con su UMBRAL ABIERTO, la sala que lo emitió y la fecha.
-3. Tocá "Ver su colección" y aparecen las monedas de esa persona y las obras que acompañó.
+**Los artistas cobran poco, y muchas veces una sola vez.**
+- Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)).
+- Resistencia, Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm), tiene más de 600 esculturas en la calle ([Bienal del Chaco](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)). Sus autores cobraron una sola vez, aunque la obra se sigue mirando todos los días.
 
-**Probalo en 1 minuto, con billetera**
+**Los museos necesitan público e ingresos propios.**
+- En la encuesta de ICOM de 2020, el 82,6% de los museos esperaba reducir programas y el 12,8% temía cerrar para siempre ([ICOM](https://icom.museum/en/?p=38553)).
+- La entrada gratuita trae gente pero no deja ingresos, y el museo no sabe quién fue ni qué sintió.
 
-1. Entrá a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) y abrí una obra.
-2. Escribí tu huella y tocá "Entrar con billetera".
-3. Elegí la billetera de Stellar que uses. Si no tenés ninguna, elegí Albedo, que funciona en el navegador sin instalar nada. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
-4. Firmá. Tu huella aparece en el hilo de huellas de la obra, con su comprobante.
+**El público mira y se va sin dejar rastro.**
+- La Bienal de 2026 [reunió a más de 1,6 millones de personas](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). Ninguna tuvo una forma simple de apoyar directamente al escultor que estaba mirando.
+
+## Cliente ideal
+
+**El cliente es la institución, no cada persona.** La institución trae el público, el lugar y las obras. UMBRAL le pone la moneda, el cobro y el reparto.
+
+| Cliente | Por qué le sirve |
+|---|---|
+| **Museos públicos chicos y medianos** | Entrada gratuita, presupuesto ajustado, necesidad de público nuevo y de mostrar resultados. Pensado primero para los museos de Resistencia: MUBA René Brusau, Museo de Medios, Museo Histórico Ichoalay, Archivo Histórico, Museo del Hombre Chaqueño y Museo de Ciencias Naturales |
+| **Galerías y centros culturales** | Suman público con su propia exposición y les dan a sus artistas un ingreso además de la venta |
+| **La Bienal de las Esculturas** (Fundación Urunday) | El cliente grande. Millones de visitantes frente a escultores que tallan en vivo |
+| **Eventos de toda una ciudad** | Como La Noche de los Museos del 28/11/2026 en Resistencia, con una sola moneda para todos los museos |
+
+## Qué gana el público
+
+- **Entra gratis** y se lleva un recuerdo propio de cada lugar: la moneda con el diseño del museo, numerada y a su nombre.
+- **Arma su colección** de lugares a los que fue. Es una constancia de presencia que no se compra.
+- **Su nombre queda junto a la obra**, como al pie de una escultura. Es parte de la historia de esa obra.
+- **Sabe a dónde va su plata.** Antes de pagar ve el reparto, y después cualquiera lo puede comprobar.
+- **Hoja de ruta.** La moneda va a abrir beneficios: prioridad en la próxima exposición, descuentos en comercios de la zona y votar qué obra se financia.
+
+## Qué gana la institución
+
+- **No paga nada para sumarse.** UMBRAL cobra solo una parte de lo que la gente decide pagar.
+- **Hasta el 40% de cada huella** durante su exposición, en el mismo pago y sin facturar a nadie.
+- **Público nuevo** que vuelve para sumar monedas a su colección.
+- **Sabe quién fue y qué sintió frente a cada obra.** Hoy esa información se pierde.
+- **Rinde cuentas sin esfuerzo.** Cada peso queda en un registro público, útil frente a socios, patrocinadores y el Estado.
+
+## Qué gana el artista
+
+- **Cobra cada vez que alguien deja su huella**, no una sola vez.
+- **Nunca menos del 30%** dentro de una exposición, y el 80% fuera de ella. El piso lo garantiza el contrato y el artista firma viendo su porcentaje.
+- **Cobra cuando quiere**, sin intermediarios que retengan el dinero.
+- **Recibe las palabras** de quienes se emocionaron con su obra.
+
+## En qué nos diferenciamos
+
+| | Qué ofrece | Qué le falta frente a UMBRAL |
+|---|---|---|
+| **Smartify** | App de guía de museos, gratis para el visitante, con guías pagas de 0,99 a 2,99 USD | No publica cuánto recibe el museo y no le paga al artista |
+| **Bloomberg Connects** | Guía gratuita para el museo y el visitante, financiada por una fundación | No genera ingresos para el museo ni para el artista |
+| **Donaciones con QR o tarjeta** | El visitante dona en la sala | La donación va a la institución. El artista no cobra y el donante no queda nombrado |
+| **POAP y similares** | Insignia de asistencia a un evento | No tiene pago ni reparto. Pide billetera cripto |
+| **Stellar Passport, IRL** | Pasaporte de eventos y lealtad cultural sobre Stellar | No reparten el pago entre artista e institución |
+| **Plataformas de NFT de arte** | Venta de obras digitales | Venden la obra. UMBRAL no vende la obra ni la moneda |
+
+**Lo que solo junta UMBRAL:**
+1. Moneda de asistencia gratis, que solo entrega el museo cara a cara.
+2. Un mensaje pagado de 2 dólares, que es micro-mecenazgo y no propina anónima.
+3. Reparto automático y público, con piso del 30% para el artista.
+4. Sin app y sin registro para mirar.
+
+Fuentes de la tabla: [Smartify](https://smartify.org/partners/about), [Bloomberg Connects](https://www.bloombergconnects.org/faq) y el directorio de proyectos financiados por el Stellar Community Fund.
 
 ## Modelo de negocio
 
-El cliente es la institución, un museo, una galería o la Bienal, que arma el UMBRAL ABIERTO y trae la gente. El público entra gratis y cada persona paga su propia huella.
-
 | Quién | Qué paga | Qué recibe |
 |---|---|---|
-| Quien va al UMBRAL ABIERTO | Entra gratis y paga su huella (1 USD) | La moneda "Estuve ahí" y su nombre junto a la obra |
-| La institución (museo, galería o encuentro) | Nada. Sumarse es una colaboración | Su parte de cada huella, que se acuerda en cada exposición (por ejemplo 20%), gente nueva y la lista de quiénes fueron y qué dijeron frente a cada obra |
-| El artista | Nada. Entra a través de una institución | El resto de cada huella (por ejemplo 50%), en el mismo pago |
-| Quien no puede ir | Su huella desde el celular (1 USD) o un apoyo libre | Su nombre junto a la obra |
-| UMBRAL | | El 30% de cada huella, fijo, en la misma transacción |
+| Quien va al UMBRAL ABIERTO | Entra gratis. Si quiere, paga su huella (2 USD) | La moneda "Estuve ahí" y su nombre junto a la obra |
+| La institución | Nada | Hasta el 40% de cada huella, público nuevo y la lista de quiénes fueron |
+| El artista | Nada | El resto de cada huella, nunca menos del 30%, en el mismo pago |
+| Quien no puede ir | Su huella desde el celular (2 USD) | Su nombre junto a la obra |
+| UMBRAL | | El 30% en una exposición, el 20% fuera de ella |
 
-En la Bienal, el sueño, la gente deja una donación a cada escultor. Si el 1% del público de 2026 donara 1 USD, serían 16.000 donaciones y, con el reparto de ejemplo, 8.000 USD directo a los escultores. El detalle, con precios y diferencias, está en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md).
+**Ejemplo con una huella de 2 dólares en una exposición:** 1 USD al artista, 0,40 USD a la institución y 0,60 USD a UMBRAL. Fuera de una exposición, 1,60 USD al artista y 0,40 USD a UMBRAL.
+
+**Escala.** Si el 1% del público de la Bienal de 2026 dejara una huella, serían 16.000 huellas y 32.000 USD, de los cuales 16.000 USD irían directo a los escultores con el reparto del ejemplo.
+
+### Por qué UMBRAL se queda con el 20 o el 30%
+
+**1. Está por debajo de lo que se lleva hoy un intermediario del arte.**
+
+| Intermediario | Cuánto se queda | Fuente |
+|---|---|---|
+| Galería de arte | Entre 40% y 60% de cada venta, con 50% como lo más común | [Hyperallergic](https://hyperallergic.com/1034068/its-time-rethink-the-50-50-split-with-art-galleries/) |
+| Bandcamp | 15% en ventas digitales, más el procesamiento del pago | [Bandcamp](https://get.bandcamp.help/hc/en-us/articles/23020665520663) |
+| Kickstarter | 5%, más 3% a 5% de procesamiento | [Kickstarter](https://help.kickstarter.com/hc/en-us/articles/115005028634-What-are-the-fees) |
+| **UMBRAL** | **30% en una exposición, de los que hasta 40 puntos van a la institución aparte. 20% fuera de ella** | El contrato |
+
+La comparación justa es contra todo lo que se lleva el intermediario. En una galería, el artista se queda con la mitad. En UMBRAL se queda con el 50% en el ejemplo y nunca con menos del 30%, y además la institución cobra su parte sin que salga del bolsillo del artista.
+
+**2. En pagos chicos, el costo fijo pesa mucho.** Una huella son 2 dólares. Un cargo fijo de 0,30 USD, como el de los procesadores de tarjeta, ya es el 15% de ese pago. El 30% de UMBRAL cubre la moneda gratis que se entrega a cada visitante y no genera ingresos, los servidores, el alta y el acompañamiento de cada institución, el diseño de cada moneda y la seguridad del sistema. Sin anuncios y sin vender datos.
+
+**3. Lo que se cobra incluye la transparencia.** En galerías y plataformas el reparto se negocia o no se publica. En UMBRAL el porcentaje de cada parte está en el contrato, el artista lo firma antes de entrar y cualquiera lo puede auditar en la red.
+
+El reparto se revisa con los primeros pilotos. El detalle está en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md).
 
 ## Cómo funciona
 
 ```mermaid
 flowchart LR
   P["Persona del público<br/>entra gratis"] -->|muestra su código en la puerta| S["La sala escanea el QR"]
-  S -->|1. registra a quien llegó| U[("Contrato UMBRAL<br/>CBE4…J4ZM")]
-  S -->|2. le da su moneda| M[("Contrato de monedas<br/>CCBM…I3H4")]
+  S -->|1. registra a quien llegó| U[("Contrato UMBRAL<br/>CBKB…ORHC")]
+  S -->|2. le da su moneda| M[("Contrato de monedas<br/>CAV7…LOQH")]
   M -.->|solo a quien la sala registró| U
   M -->|moneda Estuve ahí, numerada| P
-  P -->|deja su huella y paga 1 USD| U
+  P -->|deja su huella y paga 2 USD| U
   U -->|su parte, en el mismo pago| A["Saldo del artista<br/>cobra cuando quiere"]
-  U -->|20%| B["UMBRAL"]
+  U -->|su parte| I["Institución"]
+  U -->|30%| B["UMBRAL"]
   W["La web en el celular<br/>React en Vercel"] -.->|firma con Stellar Wallets Kit| U
   W -.->|textos y fotos| D[("Base de datos")]
   U -.->|guarda el código del texto| D
 ```
 
-- **El contrato UMBRAL** cobra cada huella y la reparte en la misma transacción. Con una muestra abierta por una institución, UMBRAL se queda con el 30%, la institución con su parte acordada y el artista con el resto. Sin muestra, como en la demo de hoy, 80% al artista y 20% a UMBRAL. Guarda el saldo de cada artista, que cobra cuando quiere. Nadie retiene ese dinero y el administrador no puede tocarlo.
-- **El contrato de monedas** emite la moneda "Estuve ahí". Solo la da la cuenta de la sala, solo a quien la sala registró al llegar, una por persona y por UMBRAL ABIERTO, y no se transfiere.
-- **La web** es lo que ve el público. No usa palabras técnicas y firma con la billetera que cada uno elija.
+- **El contrato UMBRAL** cobra cada huella y la reparte en la misma transacción. Guarda el saldo de cada artista y de cada institución, que cobran cuando quieren. El administrador no puede tocar esos saldos.
+- **El contrato de monedas** entrega la moneda "Estuve ahí". Solo la entrega la cuenta de la sala, solo a quien la sala registró al llegar, una por persona y por exposición, y no se transfiere.
+- **El servidor** publica una huella solo después de comprobar en la red que está pagada y que su contenido es el que se firmó.
+- **La web** es lo que ve el público. Firma con la billetera que cada uno elija.
 
-## Verificalo en Stellar Expert
+**Pruébalo en 1 minuto.** Entra a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), abre una obra, escribe tu huella y toca "Conecta tu billetera". Si no tienes ninguna, elige Albedo, que funciona en el navegador. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
 
-Todo lo que cuenta la demo pasa de verdad en la red de pruebas de Stellar. Cualquiera lo puede abrir sin cuenta.
-
-| Qué se prueba | Dónde verlo | Qué vas a ver |
-|---|---|---|
-| Cada huella se paga y se reparte en el contrato | [Una huella pagada](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) | `comentar(…, CDLZ…CYSC, 100000000)`, que son 10 XLM (CDLZ…CYSC es el XLM de la red) |
-| Todo lo que pasó en el contrato principal | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM), pestaña History | Cada obra expuesta, cada huella, cada apoyo y cada cobro |
-| La sala le da la moneda a quien llegó | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4), pestaña History | Cada `emitir` es una moneda, firmada por la cuenta de la sala, a nombre de la persona |
-| La primera moneda "Estuve ahí" | [El primer emitir](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) | La moneda Nº 1 a la cuenta de quien fue |
-| Cada UMBRAL ABIERTO lo habilita UMBRAL | El mismo [historial del contrato de monedas](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4) | `habilitar(…, "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", archivo)` |
-| El código en la red es el del repo | [Corrida pública de verificación](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) | El wasm compilado desde el repo es idéntico al de la red |
-
-**Por qué Stellar Expert dice "Source code: Unavailable".** Stellar Expert no verifica el código por su cuenta. La prueba de que el código en la red es el de este repo está en la corrida pública de arriba, que cualquiera puede repetir.
-
-**En la demo.** Después de dar la moneda en la puerta y después de dejar una huella, la web muestra "Ver el comprobante ↗". Ese link abre la transacción en Stellar Expert.
-
-La guía completa, link por link, está en [docs/stellar-expert.md](docs/stellar-expert.md). Todos los comprobantes, uno por uno, están en [docs/txs.md](docs/txs.md).
-
-## Por qué blockchain
+## Por qué Stellar
 
 | Pregunta | Respuesta |
 |---|---|
 | ¿Quién desconfía de quién? | El artista no tiene por qué confiar en que una plataforma o un museo le liquide lo que le corresponde |
-| ¿Qué dispara algo en la red? | Dejar una huella, apoyar una obra o registrar la llegada a un UMBRAL ABIERTO. Cada una es una transacción firmada |
-| ¿Quién cobra, y cuánto? | UMBRAL tiene fijo el 30%. La institución acuerda su parte en cada muestra y el artista firma viendo el porcentaje. Nunca recibe menos del 30%. En la demo de hoy, sin muestra, el contrato reparte 80% al artista y 20% a UMBRAL |
-| ¿Qué pasa si alguien miente? | No se puede cobrar el saldo de otro, publicar sin pagar ni inventarse un NFT de un UMBRAL ABIERTO al que no fue. Una placa trucha se nota porque no está firmada |
+| ¿Qué pasa en la red? | Dejar una huella, apoyar una obra y registrar la llegada a una exposición. Cada una es una transacción firmada |
+| ¿Quién cobra y cuánto? | Está escrito en el contrato. El artista firma viendo su porcentaje y nunca recibe menos del 30% |
+| ¿Qué pasa si alguien miente? | Nadie puede cobrar el saldo de otro, publicar sin pagar ni conseguir la moneda de una exposición a la que no fue |
 
-Sin la cadena, el pago dependería de la palabra de una plataforma. Con ella, el reparto, el registro de cada huella y cada sello son públicos y nadie los reescribe. En Stellar cada acción cuesta centavos y llega en segundos, así que un pago de un dólar tiene sentido.
+Stellar cobra centavos por transacción y confirma en segundos, así que un pago de 2 dólares tiene sentido. Además tiene USDC emitido por Circle y una red de anchors para pasar de dólares digitales a moneda local en Latinoamérica.
 
-| Componente de Stellar | Para qué |
+| Componente | Para qué |
 |---|---|
-| Contrato en Soroban (soroban-sdk 30) | Registra huellas, cobra y reparte en una sola transacción |
-| USDC y XLM | Los pagos |
-| Stellar Wallets Kit | Cada persona elige su billetera |
-| Firma de mensajes (SEP-53) | Entrar sin contraseña y firmar gratis la placa con QR |
-| Segundo contrato en Soroban, los NFT "Estuve ahí" ([`CCBMAJDX…I3H4`](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)) | Una moneda única por persona y por UMBRAL ABIERTO, con el diseño y el nombre de cada anfitrión. Cada anfitrión tiene su propio diseño, dibujado por Lucía, y cada NFT lleva su número. En la web la moneda se agarra y se gira en 3D, con su canto y su dorso. UMBRAL habilita cada uno, solo la emite el museo de la sala y solo a quien la sala registró, y lo comprueba el contrato principal. No se transfiere, porque prueba que estuviste. Hay 7 exposiciones de ejemplo, 6 UMBRAL ABIERTO pensados para el Museo de Medios, el Archivo Histórico, el MUBA, el Museo Histórico Ichoalay, el Museo del Hombre Chaqueño y el de Ciencias Naturales, y una pensada para la Bienal, con 22 obras y 29 monedas, en [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/#/umbral-abierto). [El primero, emitido en la red de pruebas](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) |
+| Contrato en Soroban (soroban-sdk 30) | Cobra cada huella y la reparte en una sola transacción |
+| Segundo contrato en Soroban | La moneda "Estuve ahí", única por persona y por exposición, con el diseño de cada lugar |
+| USDC | El pago, en dólares digitales |
+| Stellar Wallets Kit | Cada persona elige su billetera, con textos en español |
+| Firma de mensajes (SEP-53) | Guardar favoritos y firmar la placa con QR sin gastar |
+
+## Verifícalo en Stellar Expert
+
+Todo lo que muestra la demo pasa de verdad en la red de pruebas de Stellar. Cualquiera lo puede abrir sin cuenta.
+
+| Qué se prueba | Dónde verlo |
+|---|---|
+| Cada obra, huella, apoyo y cobro | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC), pestaña History |
+| Una huella pagada y repartida en el mismo pago | [Comprobante](https://stellar.expert/explorer/testnet/tx/63e11a6634b0a6f2f8900169181bf7c24c1578d228ac08a74bffff69145294f8) |
+| Cada moneda entregada, firmada por la sala | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH), pestaña History |
+| El código en la red es el del repositorio | [Corrida pública de verificación](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) |
+
+Stellar Expert muestra "Source code: Unavailable" porque no verifica el código por su cuenta. La prueba de que es el mismo está en la corrida pública. La guía completa, enlace por enlace, está en [docs/stellar-expert.md](docs/stellar-expert.md).
 
 ## MVP y hoja de ruta
 
-### Funciona hoy, en la red de pruebas de Stellar
+### Funciona hoy, en la red de pruebas
 
 | Qué | Dónde se ve |
 |---|---|
 | Mirar todo gratis y sin cuenta | Portada, Obras, cada ficha y UMBRAL ABIERTO |
-| Exponer una obra (2 USDC o 20 XLM) | Subí lo tuyo |
-| Dejar una huella (1 USDC o 10 XLM). Se reparte en el mismo pago | La ficha de cada obra |
-| Apoyar con lo que quieras, con el mismo reparto | La ficha de cada obra |
-| El artista cobra su saldo cuando quiere | Mis cobros |
-| La puerta del UMBRAL ABIERTO. La sala escanea el código de quien llega, registra su llegada y le da su moneda | La pantalla de la puerta |
-| La moneda "Estuve ahí", una por persona y por UMBRAL ABIERTO, numerada, que no se transfiere. Se agarra y se gira en 3D | Inicio, Mi colección y la página de cada moneda |
-| Cada UMBRAL ABIERTO con cuánta gente fue, quiénes, qué dijeron y cuánto juntaron sus artistas | UMBRAL ABIERTO |
-| La placa con QR firmada por quien expuso la obra | La ficha de cada obra |
-| El reparto leído en vivo del contrato y un comprobante público de cada pago | Cuentas claras y Stellar Expert |
+| Exponer una obra y dejar una huella (2 USD o 20 de saldo de prueba), repartida en el mismo pago | Cada ficha |
+| Apoyar con lo que se quiera, con el mismo reparto | Cada ficha |
+| El artista cobra cuando quiere | Mis cobros |
+| La puerta de la exposición, que registra la llegada y entrega la moneda | La pantalla de la puerta |
+| La moneda "Estuve ahí", que se agarra y se gira en 3D | Mi colección y la página de cada moneda |
+| Cada exposición con cuánta gente fue, qué dijeron y cuánto juntaron sus artistas | UMBRAL ABIERTO |
+| El reparto leído en vivo del contrato | Cuentas claras |
 
 ### Hoy es de ejemplo
 
 - El dinero es de la red de pruebas. Nada se cobra con dinero real.
-- Los museos y la Bienal son ejemplos pensados para esos lugares. No hay acuerdos firmados.
-- Las 7 exposiciones, sus 22 obras y sus 29 monedas son de ejemplo.
-- La cantidad de gente que fue a cada UMBRAL ABIERTO en la portada está simulada, y la portada lo avisa. Las cifras de la página UMBRAL ABIERTO salen de la red de pruebas.
-- La moneda es un recuerdo que prueba que fuiste. No tiene precio y no se vende.
-- Hoy ninguna sala de ejemplo paga las huellas. Cada persona paga la suya.
+- Los museos y la Bienal son ejemplos pensados para esos lugares, todavía sin acuerdos firmados.
+- Las 7 exposiciones, sus obras y sus 29 monedas son de ejemplo. Las fotos de La Noche de los Museos son reales.
 
 ### Lo que sigue
 
-1. **Piloto** con un museo de Resistencia y personas reales. El Instituto de Cultura del Chaco acompaña a varios museos y nos abrió el contacto, pero el acuerdo es con cada museo, que tiene su propia identidad.
-2. **La moneda abre beneficios.** Prioridad para el próximo UMBRAL ABIERTO, descuentos en comercios de la zona y votar qué obra se financia.
-3. **Financiar entre todos una obra nueva**, con los nombres de quienes aportaron en la placa.
-4. **El sueño, la Bienal.** Durante sus días, la gente deja su huella y una donación a cada escultor.
-5. **Una edición para coleccionistas**, aparte de la moneda de quien fue. Esa sí se podría vender, y cada reventa dejaría una parte al artista y al museo. Antes, revisión legal.
-6. **El museo paga la comisión de la red** de cada huella, para que participar sea más fácil, y se entra con la huella digital del celular, sin palabras secretas.
-7. **Red principal con USDC real**, después de una auditoría externa, con la llave de administrador en varias firmas y el código publicado con build verificado.
-8. **UMBRAL ABIERTO en más ciudades, todo el país y el mundo.** Primero Corrientes, al otro lado del puente, y Mendoza, donde se hace el hackathon en el que nació UMBRAL. Después otras provincias y toda la Argentina, cada UMBRAL ABIERTO con la identidad de su lugar. Y por qué no, más adelante, museos, galerías y bienales de todo el mundo.
+1. **Piloto con un museo de Resistencia** y personas reales. El Instituto de Cultura del Chaco nos abrió el contacto con dos museos.
+2. **Entrar con la huella digital del celular** (passkeys) y comisiones pagadas por UMBRAL, para que nadie tenga que instalar una billetera.
+3. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
+4. **La moneda abre beneficios** y se puede financiar entre todos una obra nueva.
+5. **La Bienal**, con huellas a cada escultor durante sus días.
+6. **Red principal con USDC real**, después de cerrar lo pendiente de la [auditoría](docs/auditorias/2026-12-03-auditoria-stellar.md), con la llave del administrador en varias firmas y una consulta legal.
+7. **Más ciudades.** Primero Corrientes y Mendoza, después el resto del país y de Latinoamérica.
 
-**Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras. Una fracción de obra puede ser un valor negociable, y en Argentina eso lo regula la CNV.
+**Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
-## Calidad
+## Calidad y seguridad
 
-- **Contratos.** 100 pruebas del contrato principal (repartos, piso del artista, muestras, firmas, montos absurdos) y 10 del de las monedas "Estuve ahí", contra el contrato principal real (solo UMBRAL ABIERTO habilitados, solo emite el museo, solo a quien la sala registró, una por persona y por UMBRAL ABIERTO, no se transfiere).
-- **App.** 138 pruebas y 21 recorridos en el navegador, en celular y escritorio.
-- **Base de datos.** 30 pruebas de acceso. El navegador no publica sin pago ni cambia ni borra nada.
-- **Web publicada.** Revisada con Lighthouse y axe-core ([auditoría web](docs/auditorias/2026-11-28-web.md)).
-- **Seguridad.** Los dos contratos, revisados con la guía de seguridad de Stellar Raven ([auditoría con Raven](docs/auditorias/2026-11-28-stellar-raven.md)) y en una [revisión manual](docs/auditorias/2026-11-28-contrato.md).
+- **Contratos.** 100 pruebas del contrato principal (repartos, piso del artista, exposiciones, firmas, montos extremos) y 10 del de las monedas.
+- **Web.** 150 pruebas y 27 recorridos en el navegador, en celular y escritorio.
+- **Base de datos.** El navegador no puede publicar sin pago ni cambiar ni borrar nada.
+- **Auditoría del 3/12/2026** con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial de Stellar. Cubre los dos contratos, la web, el servidor y la base, y deja la lista de lo que falta antes del dinero real ([informe](docs/auditorias/2026-12-03-auditoria-stellar.md)).
+- **Revisiones anteriores** del 28/11: [con Stellar Raven](docs/auditorias/2026-11-28-stellar-raven.md), [del contrato](docs/auditorias/2026-11-28-contrato.md) y [de la web](docs/auditorias/2026-11-28-web.md).
 
 ## Validación con personas de afuera
 
-Entrevistas hechas el 28/11. No anotamos nombres, solo el rol. El registro completo y la guía para seguir probando están en [docs/validacion.md](docs/validacion.md).
+Entrevistas del 28/11. No anotamos nombres, solo el rol. El registro completo está en [docs/validacion.md](docs/validacion.md).
 
-| # | Quién (rol) | Qué pasó | Qué dijo | Qué cambiamos o confirmamos |
-|---|---|---|---|---|
-| 1 | Trabajador del Centro Cultural Leopoldo Marechal, del Instituto de Cultura del Chaco, que acompaña la Noche de los Museos | Entendió la idea y respondió muy bien. Nos pasó el contacto de quienes coordinan el Museo del Hombre Chaqueño y el Museo Indígena Chelaalapi. En el celular las imágenes se veían poco | Textual: "Todas estas instituciones pertenecen al Instituto de Cultura de la provincia del Chaco" | Fotos grandes en el celular. El Instituto acompaña a varios museos y nos abre puertas, pero cada museo tiene su nombre y su identidad, y el acuerdo es con cada uno |
-| 2 | Escultor, amigo del equipo, ganador de concursos | Charla sobre el problema y la idea | No es textual, lo contó Facundo. Le ayudaría mucho conseguir inversión. Muchos escultores que ganaron concursos la están pasando mal, él incluido. Serviría para juntar recursos económicos y visibilidad | Confirma el problema. Refuerza financiar entre todos una obra nueva y las donaciones a cada escultor en la Bienal |
-| 3 | El jurado de BAF, en la mentoría | Nos recomendó ofrecerlo a los museos y a la Bienal, no a cada persona, y que la tecnología no se note | | Cambiamos el modelo. El cliente es la institución y la web no usa palabras técnicas |
-
-## Impacto
-
-- **Artistas.** Cobran cada vez que alguien deja su huella, no una sola vez. Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte.
-- **Museos.** Ganan gente nueva y ven quiénes fueron y qué dijeron frente a cada obra.
-- **La ciudad.** Resistencia tiene más de 600 esculturas en la calle. Con la placa con QR, cada una puede recibir apoyo de quien pasa.
-- **El público.** Entra gratis, queda nombrado junto a la obra y arma su colección de lugares a los que fue.
-
-## Límites
-
-- Funciona en la red de pruebas. Nada se cobra con dinero real.
-- Los museos, las galerías y la Fundación Urunday son el cliente para el que está pensado UMBRAL. Los ejemplos son de la red de pruebas, pensados para esos lugares, y por eso sus nombres dicen "pensado para".
-- El administrador puede cambiar precios hacia adelante y proponer cambios al código, con aviso público antes de aplicarlos. Antes de la red principal, esa llave pasa a varias firmas.
-- El contenido vive en nuestra base de datos. A la red va su código SHA-256, que prueba que no se alteró.
+| Quién (rol) | Qué pasó | Qué cambiamos o confirmamos |
+|---|---|---|
+| Trabajador del Instituto de Cultura del Chaco que acompaña la Noche de los Museos | Entendió la idea, respondió muy bien y nos pasó el contacto de dos museos | Fotos más grandes en el celular. El acuerdo es con cada museo, que tiene su propia identidad |
+| Escultor ganador de concursos | Contó que muchos escultores premiados la están pasando mal y que le serviría juntar recursos y visibilidad | Confirma el problema. Refuerza las huellas a cada escultor en la Bienal |
+| Especialistas en arte y tecnología, en la mentoría del hackathon | Recomendaron ofrecerlo a museos y a la Bienal, no a cada persona, y que la tecnología no se note | Cambiamos el modelo. El cliente es la institución y la web no usa palabras técnicas |
 
 ## Cómo correrlo
 
@@ -264,25 +273,22 @@ Entrevistas hechas el 28/11. No anotamos nombres, solo el rol. El registro compl
 La base se crea con [supabase/esquema.sql](supabase/esquema.sql). Arquitectura en [docs/arquitectura.md](docs/arquitectura.md) y funciones del contrato en [docs/contrato.md](docs/contrato.md).
 
 ```
-contrato/    Contrato Soroban (Rust) y sus pruebas
+contrato/    Contratos Soroban (Rust) y sus pruebas
 app/         Web en React + Vite + TypeScript, pruebas y recorridos
 supabase/    Base de datos y funciones del servidor
-docs/        Contrato, transacciones, arquitectura, negocio, diseño y legales
+docs/        Contrato, transacciones, arquitectura, negocio, auditorías y legales
 ```
 
 ## Cómo usamos Stellar Raven
 
-[Stellar Raven](https://raven.stellar.org) nos acompañó en todo el proyecto, desde la idea hasta la auditoría.
+[Stellar Raven](https://raven.stellar.org) nos acompañó desde la idea hasta la auditoría.
 
-- **Idea y producto.** Lo consultamos para decidir qué construir sobre Stellar. De ahí salió repartir el pago dentro del contrato en la misma transacción, cobrar en USDC con montos chicos y firmar mensajes con SEP-53 para crear la placa sin gastar.
-- **Proyectos parecidos.** Analizamos qué hicieron otros proyectos de arte y de lealtad, qué funcionó y qué no. Por eso no lanzamos una moneda que cotice ni vendemos fracciones de obras.
-- **Colección 001.** Nos ayudó a ordenar la curaduría de las obras de ejemplo.
-- **Reparto.** La revisión con Raven encontró textos que decían mal el reparto de una muestra y los corregimos. En las muestras que permite el contrato, la sala se lleva hasta el 40% del pago total y el artista conserva al menos el 30% ([bitácora, punto 21](docs/diseno/bitacora.md)).
-- **Contratos.** Revisamos los dos contratos punto por punto contra la guía de seguridad de Raven, con firmas, reinicio, llamadas a otros contratos, desbordes, vencimiento de datos y bucles. Todo dio bien, y quedó la lista de lo que falta antes del dinero real ([auditoría con Raven](docs/auditorias/2026-11-28-stellar-raven.md)).
-- **Verificación pública.** Siguiendo esa guía publicamos una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que prueba que el código en la red es idéntico al del repo.
+- **Producto.** De ahí salió repartir el pago dentro del contrato en la misma transacción, cobrar en USDC con montos chicos y firmar mensajes con SEP-53.
+- **Proyectos parecidos.** Revisamos proyectos de arte, asistencia y lealtad financiados en Stellar. Por eso no lanzamos una moneda que cotice ni vendemos fracciones de obras.
+- **Auditoría del 3/12.** Revisamos los dos contratos con sus guías de seguridad, buscamos en la documentación oficial cómo pasar a la red principal (RPC, passkeys, comisiones patrocinadas, anchors, SEP-50) y comparamos con proyectos financiados por el Stellar Community Fund ([informe](docs/auditorias/2026-12-03-auditoria-stellar.md)).
 
 ## Equipo
 
-Facundo Ayala y Lucía Paz, de Resistencia, Chaco. El proceso de diseño y el cambio de rumbo hacia los museos están en la [bitácora](docs/diseno/bitacora.md) y su [continuación del 28/11](docs/diseno/bitacora-2026-11-28.md). Cuidado de las personas en los [términos de uso](docs/terminos.md) y la [política de privacidad](docs/privacidad.md).
+Facundo Ayala y Lucía Paz, de Resistencia, Chaco. Lucía dibujó cada moneda. El proceso de diseño está en la [bitácora](docs/diseno/bitacora.md). Cuidado de las personas en los [términos de uso](docs/terminos.md) y la [política de privacidad](docs/privacidad.md).
 
 © 2026 equipo UMBRAL. Todos los derechos reservados. El código se publica para revisión y evaluación. Ver [LICENSE](LICENSE).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { recortar, responder } from "../../api/obra.ts";
 
-const ID = "f23f895aa98d356b2870ec370e2b17d47ef7558592d2d7bc7a1ba13d9958b420";
+const ID = "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346";
 const ORIGEN = "https://umbralmuseo.vercel.app";
 
 /** Un fetch falso que devuelve estas filas y guarda lo que se pidió. */

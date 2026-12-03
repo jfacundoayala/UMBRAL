@@ -41,14 +41,14 @@ async function leer<T>(ruta: string): Promise<T> {
 export type Orden = "huellas" | "nuevas";
 
 /** Obras publicadas. "huellas": las más continuadas primero. "nuevas": las últimas primero. */
-/** El cielo muestra lo expuesto en el contrato final (desde el 28/11, 11:30 UTC).
+/** El cielo muestra lo expuesto en el contrato vigente (desde el 03/12, 08:02 UTC).
  *  Lo anterior (ensayos y contratos viejos) sigue en la red y se abre por su enlace;
  *  sus comprobantes están en docs/txs.md. */
-const DESDE_COLECCION = "2026-11-28T11:30:00Z";
+const DESDE_COLECCION = "2026-12-03T08:02:00Z";
 export const enElCielo = (h: Pick<Huella, "id" | "recibido">) => new Date(h.recibido) >= new Date(DESDE_COLECCION);
 
 /** La obra de prueba que muestra el sello "Estuve ahí" (encuentro en persona en la red de pruebas). */
-export const OBRA_CON_SELLO = "bd8d882f1fc3826cfdba82c3adc983be0bcd622085b5133adf6bd51acb591ce4";
+export const OBRA_CON_SELLO = "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3";
 
 /** Saca las repetidas: si dos obras tienen el mismo título y la misma firma, queda una sola, la más nueva.
  *  Así una obra sembrada dos veces nunca se ve dos veces. No cambia el orden de las que quedan. */
@@ -121,33 +121,33 @@ export const urlFoto = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/publ
 /** Miniaturas livianas (app/public/muestra, 480 px de ancho) de las obras, solo para las tarjetas.
  *  No entran en el código firmado: la ficha muestra siempre la foto firmada de Storage. */
 const MINIATURAS = new Set([
-  "091c0f2605a9d491d9a24f5f1cb267db6d8d2f908b2e7bea6a26cd29873892d7",
-  "0efbeadfaca0492159f11b7b7a877070fe3d0eb3a45cc1af212cff6a75b179cd",
-  "15aa392532c75debc079c073fe4e0bae7d54079bf6b848e08e975a276555f300",
-  "18a0cb534fc26730a976616bbb2ab71ef1c96b25c88a8552bf9199d64160c972",
-  "18b0dd405826c5306e4e58c1dcaf49b4db361d885d4d79efcdec2e5223e8649e",
-  "2338f11428e071452678cb81425a97e0f1038677a6f59edf1ae7be59f74d69bb",
-  "25209c8402b42e0fb4121663619d43ba69e55e1d31a0473142e1eeed767e6179",
-  "282c20d7ec9c9791f8b9dae715b68bbfa41dfa8adb3df23b5a6c78590e6635f9",
-  "3abac9c4ea6dd175b70f64abbd220de05e11cf89448859e10e5125219dc67a3b",
-  "55e4a1423a6e61f967359d880b941ebe79031d054b85421fe07ca29124c68b0d",
-  "5f87ba7f0a4d2d43675ed60214cafd5afd4ded768abc605204f90d46e43f6acc",
-  "64feb53715b24ceef5dd9b72b43e4653b783ddb02931cb924a6ce7551587dc11",
-  "673b6d8c445b20ac939ce10ad44a54e4fdac619876cd9c73930c8f61ef79d371",
-  "728ede139ed0b4310bf1f80758422b25312be7c1ee99a4a33a87665918652024",
-  "8a17e13813e5605d81210217329ba4ec2df0d725adba22b4826db38b65541bad",
-  "97b8a4626f1687acd8d9a065505bc6eb663498865228df4c93543f29d5512f64",
-  "a4b90b637d00f19b1a7cfc4d74285cba9dc61b595c3d587aaad5efd80c3c7e95",
-  "b4c66b59ec56fbeba57eecd4d7af28e17cb23c85c77c3ac8112343c4ab25fcd8",
-  "b613936c43920f627ca1ab8cc6fc632da475f6726f6005504222f545a5947e28",
-  "b7cc29fa73577c9674b0bcce8d086ac0f28e32b853c388b7bccab331ddc0626e",
-  "bbc4c0e86ca4c92640d8f391f4da4e8cec8d1f9faeeb93384d31bfd682dc72cd",
-  "bd8d882f1fc3826cfdba82c3adc983be0bcd622085b5133adf6bd51acb591ce4",
-  "cdc454c10ad3be0d2568e4ec62ae8d11cfffa85354da1b6c9c97a605c01f9a89",
-  "d0ab2b7ffaabb1474ce4e75d7fda57abe54cecd3fc2516520f21f3fae9141b11",
-  "dc55359be40369bbbe5ef5f9acdb8760abce17a37d9465df7b4f5382f1f4fea8",
-  "ebeaba2900afd9a6b772d87dd5810d43d2e08d98a19ef8d24af53a8e39a2bd14",
-  "f23f895aa98d356b2870ec370e2b17d47ef7558592d2d7bc7a1ba13d9958b420",
+  "c9784b9e801d0556f83314777bb4295badedec4231cd11f1ef0b1636ef3019b3",
+  "5dcf5e80c5e006fa24dfa1217cfdf709db49792157180bf0a7f85421da153bbf",
+  "04f1b66289364637a936641eccb7d5bfdd7d6dec94f8c4ef25b005be19e4850d",
+  "268d3deff8f5da8a5bd3f340a61ca5b3d6e951d1b1685422024afeb3426bd005",
+  "b442c9c47a742876b4e08b7833a53120dd51e30569840cd95726199a161ff5ca",
+  "de1536b3c1b48f18d81c6da1608716dc4c6daf2d9b9d3753581fe78f57c60b4a",
+  "139c1f11aa0ee2f44ab3e06b78e0e25984ee66acbf773ccb084deefeb6d7b185",
+  "1c5ffc0e1942ef6d932c9f0ec8c17ba4ca470bfd98dd72bd42da7b7b8e2ad61f",
+  "dfa25fbcff0b4d973a9441b1a5227e7c511672bc2c5192346c77f01e5e40a9b2",
+  "8631f39d7b5ceb3e78238d694689c73a3949e13e5d52106b59db52bcdb0be7ee",
+  "b5727d466c015e8c1b98827dfa0a68dda8c02f460572163a0d4544bf17a4c197",
+  "86f0de350f26c97a06ffe93bb688f6ad8fab4822c997926030186bcdfe381823",
+  "6881f4648edd60f8586d79e39841001844f2a2c55877039e976bcafd641a8874",
+  "073c6bf4a076b93a4391b69b717608b52a508a25684c3164432b7da92422e9ea",
+  "de947d6af4501326487877d9caca952e4e78e97128f32e8dee4f71be18f42f4f",
+  "a94b9a32091c5ec70aa52cb2e8b4aed801c7472c41a268a34222fb152371025d",
+  "99ac8e482359eaa363c85abc69785989fdb939caf7c42465fedf3d8bcf2b0625",
+  "52f62f696d21c40d049e991d72ff470c54982f781e2bf33d627bb1cff62bd470",
+  "913a8d34b99808ebc24b432a183c56df5506f7ea5304d11ffc5f4c924b7ec0a8",
+  "a1ced9254950e9714d4ecd14e2f75880ede66cb52654c5d13d1cfbb552e1bed8",
+  "d14d9696219c0f0b8b99c7843da9377e1cc24fc634d6fc44eca26153aead4c67",
+  "0a84f7abfd03e007ebd0894c405bf29720439225c4b895710d94c81f431764b3",
+  "e30f0d2a22269b026bcaf366838de88ea4a09c496fcb3fcbece903adf42ebcad",
+  "fcd207119b3a11c36082bd20d13506657500ec9276a7731f79e31f60b97f6401",
+  "29bb531d7a214d99b63d9970c2de4cdc6039e3801d1e11661f30d1a7cdc6e78f",
+  "8d59fc447fc464b3d83b2e40c033a9e57259bed49bcc76a00d1af2a8b129acf6",
+  "41139d61d747d90d945a8b56f9ccd30ba3d5d6c56c61bcdf00c799a655fe2346",
 ]);
 /** Foto para una tarjeta del cielo: la miniatura si hay, si no la foto firmada. */
 export const urlTarjeta = (id: string, ruta: string) => (MINIATURAS.has(id) ? `/muestra/${id}.webp` : urlFoto(ruta));

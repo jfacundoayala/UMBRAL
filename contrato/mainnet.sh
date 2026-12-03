@@ -27,7 +27,7 @@ PRECIO_XLM_COMENTARIO="${PRECIO_XLM_COMENTARIO:-200000}" # 0,02 XLM
 PRECIO_USDC_HUELLA="${PRECIO_USDC_HUELLA:-500000}"     # 0,05 USDC
 PRECIO_USDC_COMENTARIO="${PRECIO_USDC_COMENTARIO:-200000}" # 0,02 USDC
 
-# El mismo código que está en testnet (CBE4RP5R…J4ZM), compilado con Rust 1.100.0. No se recompila acá.
+# El mismo código que está en testnet (CBKBVDVM…ORHC), compilado con Rust 1.100.0. No se recompila acá.
 CARPETA="$(cd "$(dirname "$0")" && pwd)"
 WASM="${WASM:-$CARPETA/target/wasm32v1-none/release/umbral.wasm}"
 WASM_ESPERADO="${WASM_ESPERADO:?Falta WASM_ESPERADO: el sha256 del wasm verificado (ver docs/contrato.md)}"

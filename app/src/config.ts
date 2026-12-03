@@ -1,5 +1,5 @@
 // Datos de la red y del contrato. Nada de esto es secreto.
-// Contrato desplegado en la red de pruebas el 27/11/2026. Se puede cambiar con variables de entorno.
+// Contratos desplegados en la red de pruebas el 03/12/2026. Se puede cambiar con variables de entorno.
 export const RED = {
   nombre: "Red de pruebas de Stellar",
   rpcUrl: "https://soroban-testnet.stellar.org",
@@ -10,9 +10,9 @@ export const RED = {
   friendbot: "https://friendbot.stellar.org",
 };
 
-export const CONTRATO_ID: string = import.meta.env.VITE_CONTRATO_ID ?? "CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM";
-/** Contrato de los sellos NFT "Estuve ahí" (red de pruebas, 28/11/2026): uno único por persona y por encuentro, que no se transfiere. */
-export const SELLOS_ID: string = import.meta.env.VITE_SELLOS_ID ?? "CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4";
+export const CONTRATO_ID: string = import.meta.env.VITE_CONTRATO_ID ?? "CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC";
+/** Contrato de los sellos NFT "Estuve ahí" (red de pruebas, 03/12/2026): uno único por persona y por encuentro, que no se transfiere. */
+export const SELLOS_ID: string = import.meta.env.VITE_SELLOS_ID ?? "CAV7E3EVUUQ74JHFDRQOSUV57WRKJJC5QPSJ4IDGLM3TO57Q5WFILOQH";
 export const MONEDA_ID: string = import.meta.env.VITE_MONEDA_ID ?? "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 /** El XLM como moneda del contrato. */
 export const XLM_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
