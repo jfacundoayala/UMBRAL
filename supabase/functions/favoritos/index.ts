@@ -1,20 +1,34 @@
 // Guarda o quita un favorito. Gratis, pero solo con cuenta: la billetera firma un
 // mensaje (no una transacción, no cuesta nada) y acá se comprueba esa firma.
 // La firma nombra la acción y la huella, y vale pocos minutos (ver firma.ts).
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { StrKey } from "npm:@stellar/stellar-sdk@17";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { StrKey } from "npm:@stellar/stellar-sdk@17.5.0";
 import { firmaValida, mensajeDe, vigente, type Accion } from "./firma.ts";
 
+// Solo la web de UMBRAL (y sus vistas previas y localhost) puede llamar desde un navegador.
+// UMBRAL_ORIGENES, si está, es la lista exacta (separada por comas). Sin cabecera Origin
+// (la base, la función limpiar) se atiende igual: no es un navegador.
+const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
+const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const responder = (estado: number, cuerpo: unknown) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const origen = req.headers.get("Origin");
+  if (origen && !origenPermitido(origen)) return responder(403, { error: "Origen no permitido." });
+  const cors: Record<string, string> = origen ? { ...CORS, "Access-Control-Allow-Origin": origen, Vary: "Origin" } : CORS;
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const r = await atender(req);
+  for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
+  return r;
+});
+
+async function atender(req: Request): Promise<Response> {
   if (req.method !== "POST") return responder(405, { error: "Solo POST." });
 
   let c: Record<string, string>;
@@ -27,7 +41,7 @@ Deno.serve(async (req) => {
   if (!/^G[A-Z2-7]{55}$/.test(cuenta ?? "") || !/^[0-9a-f]{64}$/.test(huella_id ?? "") || !["guardar", "quitar"].includes(accion) || !fecha || !firma) {
     return responder(400, { error: "Faltan datos." });
   }
-  if (!vigente(fecha)) return responder(401, { error: "La firma venció. Probá de nuevo." });
+  if (!vigente(fecha)) return responder(401, { error: "La firma venció. Prueba de nuevo." });
   let clave: Uint8Array;
   try {
     clave = new Uint8Array(StrKey.decodeEd25519PublicKey(cuenta));
@@ -47,4 +61,4 @@ Deno.serve(async (req) => {
   if (!h) return responder(404, { error: "Esa huella no está publicada." });
   const { error } = await base.from("favoritos").upsert({ cuenta, huella_id }, { onConflict: "cuenta,huella_id", ignoreDuplicates: true });
   return error ? responder(500, { error: "No se pudo guardar." }) : responder(200, { ok: true });
-});
+}

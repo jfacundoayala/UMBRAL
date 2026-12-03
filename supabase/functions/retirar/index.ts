@@ -1,8 +1,8 @@
 // Refleja en la base una huella retirada en la red (por su autor o por moderación).
 // No le cree al navegador: consulta el contrato y solo actúa si allá figura inactiva.
 // Al retirar se borra el contenido y los archivos; queda el código en la red.
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { Account, BASE_FEE, Contract, rpc, scValToNative, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { Account, BASE_FEE, Contract, rpc, scValToNative, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
@@ -10,18 +10,32 @@ const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015
 const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC,CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM").split(",");
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
+// Solo la web de UMBRAL (y sus vistas previas y localhost) puede llamar desde un navegador.
+// UMBRAL_ORIGENES, si está, es la lista exacta (separada por comas). Sin cabecera Origin
+// (la base, la función limpiar) se atiende igual: no es un navegador.
+const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
+const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const responder = (estado: number, cuerpo: unknown) =>
-  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
 
 const aBytes = (hex: string) => Uint8Array.from(hex.match(/../g)!, (x) => parseInt(x, 16));
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const origen = req.headers.get("Origin");
+  if (origen && !origenPermitido(origen)) return responder(403, { error: "Origen no permitido." });
+  const cors: Record<string, string> = origen ? { ...CORS, "Access-Control-Allow-Origin": origen, Vary: "Origin" } : CORS;
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const r = await atender(req);
+  for (const [k, v] of Object.entries(cors)) r.headers.set(k, v);
+  return r;
+});
+
+async function atender(req: Request): Promise<Response> {
   if (req.method !== "POST") return responder(405, { error: "Solo POST." });
 
   let id = "";
@@ -52,7 +66,7 @@ Deno.serve(async (req) => {
       }
     }
   } catch {
-    return responder(502, { error: "No se pudo consultar la red. Probá de nuevo." });
+    return responder(502, { error: "No se pudo consultar la red. Prueba de nuevo." });
   }
   if (activa === undefined) return responder(502, { error: "No se pudo leer la huella en la red." });
   if (activa) return responder(409, { error: "En la red la huella sigue activa. Primero hay que retirarla con la billetera." });
@@ -77,4 +91,4 @@ Deno.serve(async (req) => {
   await borrar("obras", h.foto_ruta);
   await borrar("audios", h.audio_ruta);
   return responder(200, { ok: true });
-});
+}

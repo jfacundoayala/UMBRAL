@@ -13,9 +13,10 @@ set -euo pipefail
 RED="${RED:-testnet}"                  # mainnet | testnet
 CLAVE="${CLAVE:-umbral-main}"          # alias de stellar-cli que firma
 ADMIN="${ADMIN:?Falta ADMIN: la dirección pública (G...) de la cuenta $CLAVE}"
-TESORO="${TESORO:-$ADMIN}"             # adónde va la parte de UMBRAL
+TESORO="${TESORO:-$ADMIN}"             # adónde va la parte de UMBRAL (en la red principal, una cuenta aparte del admin)
 PARTE_AUTOR_BPS="${PARTE_AUTOR_BPS:-8000}"   # 80% para el artista
-PLAZO_AVISO="${PLAZO_AVISO:-259200}"         # 3 días entre proponer y aplicar un cambio sensible
+if [ "$RED" = mainnet ]; then PLAZO_DEF=604800; else PLAZO_DEF=259200; fi
+PLAZO_AVISO="${PLAZO_AVISO:-$PLAZO_DEF}"     # entre proponer y aplicar un cambio sensible: 7 días en la red principal, 3 en la de pruebas
 SIMULAR="${SIMULAR:-0}"                # 1 = simula todo y no envía nada
 CONTRATO="${CONTRATO:-}"               # si ya se desplegó, se saltean subir y desplegar
 CONFIRMAR_TODO="${CONFIRMAR_TODO:-0}"  # solo para probar en testnet sin preguntar
@@ -90,6 +91,12 @@ leer() { # leer <función> [args...]: solo lectura, nunca se envía
 codigo() { od -An -tx1 -N32 /dev/urandom | tr -d ' \n'; }
 
 decir "UMBRAL en $RED · RPC $RPC · admin $ADMIN · tesoro $TESORO · registro en $LOG"
+if [ "$RED" = mainnet ] && [ "$TESORO" = "$ADMIN" ]; then
+  decir "AVISO: el tesoro es la misma cuenta que el admin. En la red principal conviene separarlos (TESORO=G...)."
+fi
+if [ "$RED" = mainnet ] && [ "$PLAZO_AVISO" -lt 604800 ]; then
+  decir "AVISO: el plazo de aviso es menor a 7 días ($PLAZO_AVISO s). Después de desplegar no se puede cambiar."
+fi
 [ "$SIMULAR" = 1 ] && decir "MODO SIMULACIÓN: no se envía ninguna transacción."
 
 # 0. Controles que no gastan
@@ -140,7 +147,7 @@ if [ "$SIMULAR" = 1 ]; then
   exit 0
 fi
 
-confirmar "Continuar la obra (paga $PRECIO_XLM_COMENTARIO en XLM: 70% queda para el artista)" "el precio + $C_CONTINUAR de comisión"
+confirmar "Continuar la obra (paga $PRECIO_XLM_COMENTARIO en XLM: $((PARTE_AUTOR_BPS / 100))% queda para el artista)" "el precio + $C_CONTINUAR de comisión"
 invocar comentar --autor "$ADMIN" --digest "$D_HUELLA" --padre "$ID_OBRA" --admite_respuestas true --moneda "$XLM_SAC" --precio_max "$PRECIO_XLM_COMENTARIO"
 decir "   Saldo del artista: $(leer saldo --autor "$ADMIN" --moneda "$XLM_SAC")"
 

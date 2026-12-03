@@ -1,11 +1,11 @@
 // Puente entre las pantallas y el contrato de UMBRAL.
 // Cada acción: arma el pedido, lo simula, pide la firma a la billetera, lo manda y devuelve el comprobante.
 import { Buffer } from "buffer";
-import { Address, Keypair, rpc, scValToNative, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
+import { Address, Keypair, Networks, rpc, scValToNative, StrKey, TransactionBuilder } from "@stellar/stellar-sdk";
 import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
-import { nuevaSal, otraCuenta, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
+import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
 /** Función que firma un pedido con la billetera de la persona. `cuenta` es la cuenta que tiene que firmar. */
@@ -13,10 +13,10 @@ export type Firmar = (xdr: string, cuenta?: string) => Promise<{ signedTxXdr: st
 
 /** `false` si el pedido volvió firmado, pero por otra cuenta (la billetera cambió de cuenta después de entrar).
  *  Si no trae firmas o no se puede leer, no opina: decide la red. */
-export function firmadaPor(xdrFirmado: string, cuenta: string): boolean {
+export function firmadaPor(xdrFirmado: string, cuenta: string, frase: string = RED.frase): boolean {
   let tx: ReturnType<typeof TransactionBuilder.fromXDR>;
   try {
-    tx = TransactionBuilder.fromXDR(xdrFirmado, RED.frase);
+    tx = TransactionBuilder.fromXDR(xdrFirmado, frase);
   } catch {
     return true;
   }
@@ -37,7 +37,12 @@ export const firmarComo =
   (cuenta: string, firmar: Firmar) =>
   async (xdr: string) => {
     const firmado = await firmar(xdr, cuenta);
-    if (!firmadaPor(firmado.signedTxXdr, cuenta)) throw otraCuenta(cuenta);
+    if (!firmadaPor(firmado.signedTxXdr, cuenta)) {
+      // Firmó la cuenta correcta, pero para otra red: la billetera no avisó en qué red estaba.
+      const otras = [Networks.PUBLIC, Networks.TESTNET].filter((f) => f !== RED.frase);
+      if (otras.some((f) => firmadaPor(firmado.signedTxXdr, cuenta, f))) throw otraRed();
+      throw otraCuenta(cuenta);
+    }
     return firmado;
   };
 
@@ -143,7 +148,7 @@ export function enPalabras(e: unknown): Error {
   const texto = e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e);
   const m = texto.match(/Error\(Contract, #(\d+)\)/);
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
-  if (/^Tu billetera está en otra cuenta/.test(texto)) return e as Error;
+  if (/^Tu billetera está en otra (cuenta|red)/.test(texto)) return e as Error;
   if (/tx_?bad_?auth/i.test(texto)) return new Error("Tu billetera firmó con otra cuenta. Cambia a la cuenta con la que entraste y prueba de nuevo.");
   if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta todavía no tiene dólares digitales. Elige pagar con saldo de prueba arriba y vuelve a intentar.");
   if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, toca "Cargar saldo gratis" arriba.');
@@ -169,20 +174,42 @@ type Vigia = { onSubmitted?: (r?: { hash?: string }) => void };
  *  quien llama lo guarda ahí, así no se pierde si se cierra la pestaña durante la espera. */
 export type AlEnviar = (hash: string) => void;
 
+const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** La red contestó "intenta más tarde": no tomó la acción, así que se puede reenviar la misma firmada. */
+export const redOcupada = (e: unknown) => /"status":\s*"TRY_AGAIN_LATER"/.test(e instanceof Error ? e.message : String(e));
+
+/** Manda y, si la red está ocupada, reenvía la misma acción ya firmada (no se vuelve a firmar)
+ *  con espera creciente: 2, 4 y 8 segundos. */
+export async function mandarConEspera<T>(mandar: () => Promise<T>, yaSalio: () => boolean, pausa: (ms: number) => Promise<unknown> = esperar): Promise<T> {
+  for (let intento = 0; ; intento++) {
+    try {
+      return await mandar();
+    } catch (e) {
+      if (yaSalio() || !redOcupada(e) || intento >= 3) throw e;
+      await pausa(2000 * 2 ** intento);
+    }
+  }
+}
+
 async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado> }>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
   let enviado: Enviado;
   // El comprobante se conoce apenas sale la acción, antes de saber si salió bien.
   let mandada = "";
   try {
     const tx = await armar(); // acá se simula: si el contrato va a rechazar, falla antes de firmar
-    enviado = await tx.signAndSend({
-      watcher: {
-        onSubmitted: (r) => {
-          mandada = r?.hash ?? "";
-          if (mandada) alEnviar?.(mandada);
-        },
-      },
-    });
+    // Si la red está ocupada se reenvía: signAndSend no vuelve a pedir la firma si ya está firmada.
+    enviado = await mandarConEspera(
+      () =>
+        tx.signAndSend({
+          watcher: {
+            onSubmitted: (r) => {
+              mandada = r?.hash ?? "";
+              if (mandada) alEnviar?.(mandada);
+            },
+          },
+        }),
+      () => mandada !== "",
+    );
   } catch (e) {
     // Si ya se mandó, cualquier error en la espera (red cortada, "Load failed" en Safari, 503…)
     // no es un rechazo: puede haberse cobrado. Se anota para no perder la huella.
@@ -249,7 +276,14 @@ export async function apoyar(cuenta: string, firmar: Firmar, idHex: string, mont
 /** El artista retira lo que juntó. */
 export async function cobrar(cuenta: string, firmar: Firmar, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
-  return enviar(() => c.cobrar({ autor: cuenta, moneda }));
+  return enviar(
+    () => c.cobrar({ autor: cuenta, moneda }),
+    undefined,
+    (e) =>
+      /trustline|TrustlineMissing|#13\b/i.test(e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e))
+        ? new Error("Para cobrar en dólares digitales, tu cuenta primero tiene que aceptarlos. Agrégalos en tu billetera y vuelve a intentar.")
+        : enPalabras(e),
+  );
 }
 
 /** Cuánto tiene para cobrar una cuenta, en unidades enteras. No pide firma. */
