@@ -41,7 +41,7 @@ function useEncuentros() {
 function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   return (
     <li className="figurita">
-      <a href={`/sello/${s.id}`} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
+      <a href={`/sello/${s.id}`} draggable={false} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
         <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="figurita-sello" chico />
         <span className="figurita-num">Nº {s.id}</span>
         <span className="figurita-titulo">{e?.nombre ?? "Estuve ahí"}</span>
