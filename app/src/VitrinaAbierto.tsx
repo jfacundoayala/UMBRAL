@@ -6,8 +6,8 @@
 // Son ejemplos pensados para estos lugares, no exposiciones confirmadas, y la gente que fue a cada uno está
 // simulada para mostrar cómo se vería con concurrencia real (lo dice la web). El Instituto de Cultura no va:
 // no es un museo, acompaña a los museos, que tienen su nombre y su identidad.
-import type { MouseEvent } from "react";
 import { identidad } from "./anfitriones";
+import { srcsetNoche } from "./comun";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 
@@ -139,11 +139,33 @@ export const ABIERTOS: Abierto[] = [
   },
 ];
 
-/** La vitrina de arriba muestra seis, en dos filas de tres. El Archivo Histórico y Ciencias Naturales van solo en la lista de abajo. */
-const EN_VITRINA = ABIERTOS.filter((a) => a.tema !== "archivo" && a.tema !== "fosil");
+/** Las fotos de la ficha: las de la noche si las tiene, si no las de sus obras (las que tienen foto). */
+export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.filter((o) => !o.sinFoto).map((o) => `/muestra/${o.id}.webp`));
 
-/** Las fotos de la ficha: las de la noche si las tiene, si no las de sus obras. */
-export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.map((o) => `/muestra/${o.id}.webp`));
+/** Las fotos de la Noche vienen en tres anchos. Las de las obras, en uno solo y liviano. */
+const anchos = (src: string) => {
+  const n = /\/noche\/noche-([123])\.webp$/.exec(src)?.[1];
+  return n ? srcsetNoche(Number(n) as 1 | 2 | 3) : undefined;
+};
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** "Sábado 21 de noviembre de 2026" → el día siguiente a ese, para saber si ya pasó. */
+function terminaEl(fecha?: string) {
+  const m = /(\d{1,2}) de ([a-z]+) de (\d{4})/i.exec(fecha ?? "");
+  const mes = m ? MESES.indexOf(m[2].toLowerCase()) : -1;
+  return m && mes >= 0 ? new Date(Number(m[3]), mes, Number(m[1]) + 1) : undefined;
+}
+const yaFue = (a: Abierto) => {
+  const fin = terminaEl(a.fecha);
+  return fin ? fin.getTime() <= Date.now() : false;
+};
+/** "21 nov" para la etiqueta de la tarjeta. */
+const fechaCorta = (fecha?: string) => {
+  const fin = terminaEl(fecha);
+  if (!fin) return "";
+  const dia = new Date(fin.getTime() - 86400000);
+  return `${dia.getDate()} ${MESES[dia.getMonth()].slice(0, 3)}`;
+};
 
 /** "4 obras de 4 artistas", "3 obras de un artista". */
 export function cuantas(obras: Obra[]) {
@@ -156,54 +178,123 @@ const fueronTexto = (n: number) => `${n.toLocaleString("es-AR")} ${n === 1 ? "pe
 
 const anclaDe = (tema: string) => `abierto-${tema}`;
 
-/** Baja hasta el UMBRAL ABIERTO de esa ficha, sin cambiar la ruta. */
-function bajarA(tema: string) {
-  return (e: MouseEvent<HTMLAnchorElement>) => {
-    const destino = document.getElementById(anclaDe(tema));
-    if (!destino) return;
-    e.preventDefault();
-    destino.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  };
-}
-
-/** La vitrina de la primera pantalla: cada UMBRAL ABIERTO con tres de sus obras y su moneda. */
-export function VitrinaAbierto() {
+/** Una tarjeta de la grilla: la foto, la moneda apoyada en la esquina, la fecha y el museo. */
+function Tarjeta({ a }: { a: Abierto }) {
+  const foto = fotosDe(a)[0];
+  const paso = yaFue(a);
   return (
-    <div className="vitrina" aria-labelledby="vitrina-titulo">
-      <p className="vitrina-rotulo" id="vitrina-titulo">
-        UMBRAL ABIERTO <span>Ejemplos pensados para estos lugares</span>
-      </p>
-      <ul className="vitrina-grilla">
-        {EN_VITRINA.map((a) => (
-          <li key={a.tema}>
-            <a className={`vitrina-ficha${a.suenio ? " vitrina-ficha-suenio" : ""}`} href={`#/exposiciones?ver=${a.tema}`} onClick={bajarA(a.tema)}>
-              <span className="vitrina-arriba">
-                {/* Varias obras de la exposición: una grande y dos chicas. */}
-                <span className="vitrina-fotos">
-                  {fotosDe(a).slice(0, 3).map((src) => (
-                    <img key={src} src={src} alt="" width="480" height="360" />
-                  ))}
-                </span>
-                <span className="vitrina-moneda" aria-hidden="true">
-                  <Moneda tema={a.tema} {...identidad(a.tema)} chico />
-                </span>
-              </span>
-              <span className="vitrina-museo">{a.suenio ? "El sueño · la Bienal" : a.lugar}</span>
-              <span className="vitrina-titulo">{a.titulo}</span>
-              <span className="vitrina-cuantas">
-                {a.fueron ? `${fueronTexto(a.fueron)} · ` : ""}
-                {a.fotos ? "Fotos reales de esa noche" : cuantas(a.obras)}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li>
+      <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`}>
+        <span className="expo-foto">
+          {foto && <img src={foto} srcSet={anchos(foto)} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="480" height="360" loading="lazy" />}
+          <span className="expo-estado">{a.suenio ? "Lo que soñamos" : paso ? `Ya fue · ${fechaCorta(a.fecha)}` : fechaCorta(a.fecha)}</span>
+          <span className="expo-moneda" aria-hidden="true">
+            <Moneda tema={a.tema} {...identidad(a.tema)} chico />
+          </span>
+        </span>
+        <span className="expo-lugar">{a.suenio ? "La Bienal" : a.lugar}</span>
+        <span className="expo-titulo">{a.titulo}</span>
+        <span className="expo-cuantas">
+          {a.fueron ? `${fueronTexto(a.fueron)} · ` : ""}
+          {a.fotos ? "Fotos reales de esa noche" : cuantas(a.obras)}
+        </span>
+      </a>
+    </li>
   );
 }
 
-/** Cada UMBRAL ABIERTO con su moneda, de qué se trata y sus obras adentro, cada una con su cartela. */
-export function SalasAbiertas() {
+/** Una exposición abierta: su moneda grande, de qué se trató y sus obras, cada una con su cartela. */
+function Sala({ a }: { a: Abierto }) {
+  return (
+    <article id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
+      <div className="sala-datos">
+        {/* Grande y sin el modo chico: al darla vuelta se lee ESTUVE AHÍ en el dorso. */}
+        <span className="sala-moneda">
+          <Moneda tema={a.tema} {...identidad(a.tema)} />
+        </span>
+        <p className="sala-lugar">{a.suenio ? "El sueño · UMBRAL × Bienal" : a.lugar}</p>
+        <h2 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h2>
+        <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
+        <p className="sala-trato">{a.trato}</p>
+        {a.fueron && (
+          <p className="sala-fueron">
+            <b>{a.fueron.toLocaleString("es-AR")}</b> personas fueron y cada una se llevó su moneda, la constancia de que estuvo ahí.
+          </p>
+        )}
+        {!a.fotos && <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>}
+        {!a.fotos && (
+          <a className="enlace-tocable" href="/umbral-abierto">
+            Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+      {a.fotos ? (
+        <ul className="sala-obras sala-fotos" aria-label={`Fotos de ${a.titulo}`}>
+          {a.fotos.map(([src, pie]) => (
+            <li key={src}>
+              <img src={src} srcSet={anchos(src)} sizes="(max-width: 560px) 46vw, 300px" alt={pie} width="480" height="480" loading="lazy" />
+              <span className="sala-cartela">
+                <span>{pie}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="sala-obras" aria-label={`Obras de ${a.titulo}`}>
+          {a.obras.map((o) => (
+            <li key={o.id}>
+              <a href={`/obra/${o.id}`}>
+                {o.sinFoto ? (
+                  <span className="sala-sin-foto" aria-hidden="true">{o.titulo}</span>
+                ) : (
+                  <img src={`/muestra/${o.id}.webp`} alt="" width="480" height="480" loading="lazy" />
+                )}
+                <span className="sala-cartela">
+                  <b>{o.titulo}</b>
+                  <span>{o.de}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
+
+/** Lo que viene: la Bienal 2028 y el lugar para la próxima exposición. */
+function LoQueViene() {
+  return (
+    <aside className="expo-viene" aria-labelledby="expo-viene-titulo">
+      <p className="sala-lugar">Lo que viene</p>
+      <h2 id="expo-viene-titulo">La próxima puede ser en tu museo.</h2>
+      <p>Las de 2026 ya pasaron. En 2028 la Bienal cumple 40 años y la fecha todavía no se anunció.</p>
+      <a className="btn lleno" href="/instituciones">
+        Abrí tu exposición <span aria-hidden="true">→</span>
+      </a>
+    </aside>
+  );
+}
+
+/** Todas las exposiciones en una grilla. Con ?ver=<tema>, esa exposición completa y las demás abajo. */
+export function SalasAbiertas({ ver }: { ver?: string }) {
+  const elegida = ABIERTOS.find((a) => a.tema === ver);
+  if (elegida) {
+    return (
+      <section className="salas" aria-label={elegida.titulo}>
+        <a className="volver" href="/exposiciones">
+          ← Todas las exposiciones
+        </a>
+        <Sala a={elegida} />
+        <h2 className="expo-otras">Otras exposiciones</h2>
+        <ul className="expo-grilla">
+          {ABIERTOS.filter((a) => a !== elegida).map((a) => (
+            <Tarjeta key={a.tema} a={a} />
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section className="salas" aria-labelledby="salas-titulo">
       <div className="salas-cabeza">
@@ -212,64 +303,15 @@ export function SalasAbiertas() {
         <p className="sub">Entrar es gratis. Mirá las obras, llevate la moneda si vas y dejá tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">
           Son ejemplos. La gente que fue está simulada para mostrar cómo se vería.{" "}
-          <a href="#/umbral-abierto">Ver quiénes fueron y qué dejaron →</a>
+          <a href="/umbral-abierto">Ver quiénes fueron y qué dejaron →</a>
         </p>
       </div>
-      {ABIERTOS.map((a) => (
-        <article key={a.tema} id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
-          <div className="sala-datos">
-            {/* Grande y sin el modo chico: al darla vuelta se lee ESTUVE AHÍ en el dorso. */}
-            <span className="sala-moneda">
-              <Moneda tema={a.tema} {...identidad(a.tema)} />
-            </span>
-            <p className="rotulo">{a.suenio ? "El sueño · UMBRAL × Bienal" : `UMBRAL ABIERTO · ${a.lugar}`}</p>
-            <h3 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h3>
-            <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
-            <p className="sala-trato">{a.trato}</p>
-            {a.fueron && (
-              <p className="sala-fueron">
-                <b>{a.fueron.toLocaleString("es-AR")}</b> personas fueron y cada una se llevó su moneda, la constancia de que estuvo ahí.
-              </p>
-            )}
-            {!a.fotos && <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>}
-            {!a.fotos && (
-              <a className="enlace-tocable" href="#/umbral-abierto">
-                Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
-              </a>
-            )}
-          </div>
-          {a.fotos ? (
-            <ul className="sala-obras sala-fotos" aria-label={`Fotos de ${a.titulo}`}>
-              {a.fotos.map(([src, pie]) => (
-                <li key={src}>
-                  <img src={src} alt={pie} width="480" height="480" loading="lazy" />
-                  <span className="sala-cartela">
-                    <span>{pie}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-          <ul className="sala-obras" aria-label={`Obras de ${a.titulo}`}>
-            {a.obras.map((o) => (
-              <li key={o.id}>
-                <a href={`#/obra/${o.id}`}>
-                  {o.sinFoto ? (
-                    <span className="sala-sin-foto" aria-hidden="true">{o.titulo}</span>
-                  ) : (
-                    <img src={`/muestra/${o.id}.webp`} alt="" width="480" height="480" loading="lazy" />
-                  )}
-                  <span className="sala-cartela">
-                    <b>{o.titulo}</b>
-                    <span>{o.de}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          )}
-        </article>
-      ))}
+      <ul className="expo-grilla">
+        {ABIERTOS.map((a) => (
+          <Tarjeta key={a.tema} a={a} />
+        ))}
+      </ul>
+      <LoQueViene />
     </section>
   );
 }

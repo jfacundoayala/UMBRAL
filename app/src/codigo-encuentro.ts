@@ -9,4 +9,4 @@ export function cuentaDeCodigo(texto: string): string | null {
   return m ? m[0] : null;
 }
 
-export const enlaceMiCodigo = (sala?: string) => `${location.origin}${location.pathname}#/codigo${sala ? `?sala=${sala}` : ""}`;
+export const enlaceMiCodigo = (sala?: string) => `${location.origin}/codigo${sala ? `?sala=${sala}` : ""}`;

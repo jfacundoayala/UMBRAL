@@ -40,6 +40,15 @@ describe("rutas", () => {
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}?desde=placa&f=ABCD`)).toMatchObject({ placa: { firma: "abcd" } });
     expect(rutaDe(`#/obra/${OBRA_CON_SELLO}?f=ABCD`)).toMatchObject({ placa: undefined });
   });
+
+  it("lee las direcciones comunes igual que las viejas con #", () => {
+    expect(rutaDe("/")).toEqual({ pantalla: "portada" });
+    expect(rutaDe("/exposiciones?ver=camara")).toEqual({ pantalla: "exposiciones", ver: "camara" });
+    expect(rutaDe("/instituciones")).toEqual({ pantalla: "instituciones" });
+    expect(rutaDe("/sello/3")).toEqual(rutaDe("#/sello/3"));
+    expect(rutaDe(`/obra/${OBRA_CON_SELLO}?desde=placa&f=ABCD`)).toEqual(rutaDe(`#/obra/${OBRA_CON_SELLO}?desde=placa&f=ABCD`));
+    expect(rutaDe(`/abrir?sala=${SALA}`)).toEqual({ pantalla: "abrir", sala: SALA });
+  });
 });
 
 describe("qué obras se ven en la colección", () => {
