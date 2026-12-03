@@ -11,11 +11,11 @@ Facundo Ayala y Lucía Paz, equipo UMBRAL.
 | Dato | Para qué |
 |---|---|
 | La cuenta pública de tu billetera de Stellar | Saber quién expuso cada obra, quién le dejó su huella o un aporte y a quién le corresponde cobrar |
-| El nombre que elegís mostrar | Mostrarlo junto a tu huella. También aparece junto a tus monedas "Estuve ahí" y en tu colección |
-| Los textos, fotos y audios que publicás | Mostrarlos en UMBRAL |
-| Tus favoritos | Mostrártelos cuando entrás con tu billetera |
-| Un código cifrado de la dirección desde la que guardás un borrador, nunca la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
-| Tu opinión, si completás "Contanos qué te pareció" (qué sos, cómo te fue, qué cambiarías y, si querés, un apodo) | Mejorar UMBRAL. Solo si marcás la casilla, citarte en la entrega del hackatón. No se guarda tu cuenta |
+| El nombre que eliges mostrar | Mostrarlo junto a tu huella. También aparece junto a tus monedas "Estuve ahí" y en tu colección |
+| Los textos, fotos y audios que publicas | Mostrarlos en UMBRAL |
+| Tus favoritos | Mostrártelos cuando entras con tu billetera |
+| Un código cifrado de la dirección desde la que guardas un borrador, nunca la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
+| Tu opinión, si completas "Cuéntanos qué te pareció" (qué eres, cómo te fue, qué cambiarías y, si quieres, un apodo) | Mejorar UMBRAL. Solo si marcas la casilla, citarte en la entrega del hackatón. No se guarda tu cuenta |
 
 No pedimos correo, teléfono, documento ni contraseña. No usamos tus datos para publicidad ni los vendemos.
 
@@ -28,20 +28,20 @@ Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuen
 - Si vas a un encuentro presencial y el museo te da la moneda, en la red queda tu cuenta, la sala, el museo que la emitió y el momento. No guarda tu nombre ni ningún otro dato tuyo.
 - La moneda es pública y no se puede borrar, ni por nosotros ni por el museo. Tampoco se vende ni se transfiere.
 - Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección #/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
-- El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retirás esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
-- Para que el museo te registre, mostrás un QR con tu cuenta pública. No pide ni guarda otros datos.
+- El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retiras esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
+- Para que el museo te registre, muestras un QR con tu cuenta pública. No pide ni guarda otros datos.
 
 ## Dónde se guardan
 
-En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptás que tus datos se guarden ahí.
+En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptas que tus datos se guarden ahí.
 
 ## Cuánto tiempo
 
-Mientras tu huella esté publicada. Si la retirás, borramos el contenido y los archivos. Los borradores que no se pagaron se borran solos a los 7 días.
+Mientras tu huella esté publicada. Si la retiras, borramos el contenido y los archivos. Los borradores que no se pagaron se borran solos a los 7 días.
 
 ## Tus derechos
 
-Podés pedir ver, corregir o borrar tus datos escribiéndonos. Para borrar una huella también podés retirarla vos desde la app.
+Puedes pedir ver, corregir o borrar tus datos escribiéndonos. Para borrar una huella también puedes retirarla tú desde la app.
 
 El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326.
 
