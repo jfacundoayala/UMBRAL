@@ -213,7 +213,7 @@ function Sala({ a }: { a: Abierto }) {
           <Moneda tema={a.tema} {...identidad(a.tema)} />
         </span>
         <p className="sala-lugar">{a.suenio ? "El sueño · UMBRAL × Bienal" : a.lugar}</p>
-        <h2 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h2>
+        <h1 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h1>
         <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
         <p className="sala-trato">{a.trato}</p>
         {a.fueron && (

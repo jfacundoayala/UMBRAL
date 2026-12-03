@@ -38,10 +38,10 @@
 .sala-fueron { margin: 0 0 8px; font-size: 16px; color: var(--tinta); }
 .sala-fueron b { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1; color: var(--petroleo); margin-right: 2px; }
 .sala-lugar { margin: 0; font-size: 16px; font-weight: 600; color: var(--petroleo); }
-.sala-datos h2 { margin: 6px 0 8px; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; }
+.sala-datos h1, .sala-datos h2 { margin: 6px 0 8px; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; }
 .sala-trato { margin: 0 0 10px; font-size: 16.5px; color: var(--tinta); }
 .sala-cuantas { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--tenue); }
-.sala-suenio .sala-datos h2 { font-style: italic; }
+.sala-suenio .sala-datos h1 { font-style: italic; }
 .sala-obras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
 .sala-obras a { display: block; color: var(--tinta); text-decoration: none; }
 .sala-obras img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; background: var(--mineral); box-shadow: 0 1px 2px rgba(33, 30, 25, .08), 0 10px 22px rgba(33, 30, 25, .12); transition: transform .25s ease, box-shadow .25s ease; }
