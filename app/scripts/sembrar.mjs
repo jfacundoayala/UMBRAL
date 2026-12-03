@@ -468,6 +468,6 @@ await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
 });
 
 console.log(`\n${fallas.length ? "Incompleto" : "Listo"}: ${hechas} de ${total} sembradas en ${CONTRATO_ID}. El mapa id viejo → id nuevo quedó en privado/siembra/.`);
-if (fallas.length) console.log(`Fallaron ${fallas.length} (volvé a correr el mismo comando: sigue donde quedó):\n${fallas.map((f) => `  - ${f}`).join("\n")}`);
+if (fallas.length) console.log(`Fallaron ${fallas.length} (vuelve a correr el mismo comando: sigue donde quedó):\n${fallas.map((f) => `  - ${f}`).join("\n")}`);
 await vite.close();
 process.exit(fallas.length ? 1 : 0);

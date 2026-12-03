@@ -44,11 +44,11 @@ export function armarContacto(r: Respuestas): Contacto | string {
   const contacto = limpio(r.contacto);
   const cuando = limpio(r.cuando) || null;
   const mensaje = limpio(r.mensaje) || null;
-  if (!lugar) return "Contanos el nombre del lugar.";
-  if (!r.tipo) return "Elegí qué tipo de lugar es.";
-  if (!ciudad) return "Contanos en qué ciudad está.";
-  if (!contacto) return "Dejanos un correo o un teléfono para responderte.";
-  if (!contactoValido(contacto)) return "Revisá el correo o el teléfono. El teléfono va con código de área.";
+  if (!lugar) return "Cuéntanos el nombre del lugar.";
+  if (!r.tipo) return "Elige qué tipo de lugar es.";
+  if (!ciudad) return "Cuéntanos en qué ciudad está.";
+  if (!contacto) return "Déjanos un correo o un teléfono para responderte.";
+  if (!contactoValido(contacto)) return "Revisa el correo o el teléfono. El teléfono va con código de área.";
   if (lugar.length > LARGO_CORTO || ciudad.length > LARGO_CORTO || (cuando?.length ?? 0) > LARGO_CORTO) return `El lugar, la ciudad y la fecha pueden tener hasta ${LARGO_CORTO} letras.`;
   if (contacto.length > LARGO_CONTACTO) return `El contacto puede tener hasta ${LARGO_CONTACTO} letras.`;
   if ((mensaje?.length ?? 0) > LARGO_MENSAJE) return `El mensaje puede tener hasta ${LARGO_MENSAJE} letras.`;

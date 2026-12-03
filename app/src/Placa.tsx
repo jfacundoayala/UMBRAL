@@ -84,9 +84,9 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
         {!sesion.cuenta ? (
           <button className="btn lleno" onClick={() => sesion.entrar()}>Entrar con la cuenta de la obra</button>
         ) : esSuya ? (
-          <button className="btn lleno" disabled={ocupado} onClick={() => firmarPlaca(sesion.cuenta!)}>{ocupado ? "Confirmá en tu cuenta…" : "Crear la placa"}</button>
+          <button className="btn lleno" disabled={ocupado} onClick={() => firmarPlaca(sesion.cuenta!)}>{ocupado ? "Confirma en tu cuenta…" : "Crear la placa"}</button>
         ) : (
-          <p className="error">Esta obra la expuso otra cuenta ({corta(obra.autor)}). Entrá con esa cuenta para crear su placa.</p>
+          <p className="error">Esta obra la expuso otra cuenta ({corta(obra.autor)}). Entra con esa cuenta para crear su placa.</p>
         )}
         {error && <p className="error" role="alert">{error}</p>}
       </section>
@@ -98,7 +98,7 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
       <div className="placa-acciones no-imprimir">
         <button className="volver" onClick={() => ir(`/obra/${id}`)}>← Volver a la obra</button>
         <p className="sub">
-          Imprimila y pegala al lado de la obra: en la calle, en una plaza o en una sala. Quien la tiene enfrente escanea el código y deja su huella desde el celular.
+          Imprímela y pégala al lado de la obra: en la calle, en una plaza o en una sala. Quien la tiene enfrente escanea el código y deja su huella desde el celular.
         </p>
         <button className="btn lleno" onClick={() => window.print()}>Imprimir la placa</button>
       </div>
@@ -112,10 +112,10 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
         <h1 className="placa-titulo">{obra.titulo}</h1>
         {obra.nombre && <p className="placa-autor">{obra.nombre}</p>}
         <div className="placa-qr" role="img" aria-label="Código QR para ver la obra y sus huellas" dangerouslySetInnerHTML={{ __html: qr }} />
-        <p className="placa-llamado">Descubrí lo que no se ve</p>
-        <p className="placa-letra">Escaneá y explorá sus huellas</p>
+        <p className="placa-llamado">Descubre lo que no se ve</p>
+        <p className="placa-letra">Escanea y explora sus huellas</p>
         <hr className="placa-raya corta" />
-        <p className="placa-libre">Mirar es libre. No necesitás una cuenta.</p>
+        <p className="placa-libre">Mirar es libre. No necesitas una cuenta.</p>
         {quienesAcompanaron(huellas, obra.autor).length > 0 && (
           <p className="placa-acompanaron">
             <span>Acompañaron esta obra</span> {listaCorta(quienesAcompanaron(huellas, obra.autor), 10)}

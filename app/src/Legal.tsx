@@ -60,7 +60,7 @@ function Markdown({ texto }: { texto: string }) {
       }
       const [cabeza, ...cuerpo] = filas;
       bloques.push(
-        <p className="tabla-pista" key={`p${i}`} aria-hidden="true">Deslizá la tabla hacia el costado para ver todo →</p>,
+        <p className="tabla-pista" key={`p${i}`} aria-hidden="true">Desliza la tabla hacia el costado para ver todo →</p>,
         // Se puede enfocar para moverla con las flechas del teclado.
         <div className="tabla" key={i} tabIndex={0} role="region" aria-label="Tabla (se desliza hacia el costado)">
           <table>

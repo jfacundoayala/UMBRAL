@@ -53,7 +53,7 @@ export default function Portada() {
         <div className="lp-hero-texto">
           <p className="lp-ceja">Para museos, galerías y encuentros artísticos</p>
           <h1>
-            Abrí una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
+            Abre una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
           </h1>
           <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 2 dólares y tu institución se queda una parte.</p>
           <div className="lp-botones">
@@ -106,7 +106,7 @@ export default function Portada() {
       </section>
 
       <section className="lp-fotos lp-sube" aria-label="Fotos de la Noche de los Museos">
-        <img src="/noche/noche-1.webp" srcSet={srcsetNoche(1)} sizes="(max-width: 900px) 58vw, 58vw" alt="Familias y chicos frente a una impresora 3D" width="1200" height="900" loading="lazy" />
+        <img src="/noche/noche-1.webp" srcSet={srcsetNoche(1)} sizes="(max-width: 900px) 58vw, 58vw" alt="Familias y niños frente a una impresora 3D" width="1200" height="900" loading="lazy" />
         <img src="/noche/noche-3.webp" srcSet={srcsetNoche(3)} sizes="42vw" alt="Un taller abierto, con las mesas completas" width="1200" height="900" loading="lazy" />
         <p>
           La gente ya va. <em>Con UMBRAL, vuelve.</em>

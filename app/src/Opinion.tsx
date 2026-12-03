@@ -43,14 +43,14 @@ export function Opinion({ desde }: { desde: Desde }) {
   return (
     <section className="hoja opinion">
       <div className="form-cabeza">
-        <h1 className="titulo">Contanos qué te pareció</h1>
+        <h1 className="titulo">Cuéntanos qué te pareció</h1>
         <p className="sub">
-          Es opcional y toma un minuto. No pide que entres ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcás la casilla del final, para citarte en la entrega del hackatón. No escribas tu correo, teléfono ni documento.
+          Es opcional y toma un minuto. No pide que entres ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcas la casilla del final, para citarte en la entrega del hackatón. No escribas tu correo, teléfono ni documento.
         </p>
       </div>
       <form className="form-pasos opinion-form" onSubmit={enviar}>
         <fieldset className="derechos tarjetas-derechos">
-          <legend>1. ¿Qué sos?</legend>
+          <legend>1. ¿Qué eres?</legend>
           {ROLES.map(([valor, texto]) => (
             <label key={valor} className="opcion-derecho">
               <input type="radio" name="rol" value={valor} checked={rol === valor} onChange={() => setRol(valor)} required />

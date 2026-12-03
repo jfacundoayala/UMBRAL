@@ -8,13 +8,13 @@ export default function AvisoPlaca({ firmada, obra }: { firmada: boolean | null;
   if (!firmada) {
     return (
       <p className="aviso-placa falsa" role="alert">
-        Esta placa no está firmada por la cuenta que expuso la obra. Puede ser falsa o de otra obra: no pagues si no confiás en ella.
+        Esta placa no está firmada por la cuenta que expuso la obra. Puede ser falsa o de otra obra: no pagues si no confías en ella.
       </p>
     );
   }
   return (
     <p className="aviso-placa" role="status">
-      ✓ Placa auténtica, creada por la cuenta que expuso esta obra ({corta(obra.autor)}). Fijate que el código <b>{codigoCorto(obra.id)}</b> y el título sean los de la placa y la obra que tenés enfrente. Contá qué te hace sentir.
+      ✓ Placa auténtica, creada por la cuenta que expuso esta obra ({corta(obra.autor)}). Comprueba que el código <b>{codigoCorto(obra.id)}</b> y el título sean los de la placa y la obra que tienes enfrente. Cuenta qué te hace sentir.
     </p>
   );
 }

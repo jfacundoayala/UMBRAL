@@ -266,7 +266,7 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
       ref={caja}
       className={`movible ${zoom ? "movible-zoom" : ""} ${vuelta ? `movible-vuelta vuelta-${forma}` : ""} ${className}`}
       style={vuelta ? ({ "--grosor": `${grosor}px` } as CSSProperties) : undefined}
-      title={zoom ? (vuelta ? "Arrastrala para darla vuelta. Doble clic para acercar." : "Arrastrala para girarla. Doble clic para acercar.") : undefined}
+      title={zoom ? (vuelta ? "Arrástrala para darle la vuelta. Doble clic para acercar." : "Arrástrala para girarla. Doble clic para acercar.") : undefined}
       onDragStart={(e) => e.preventDefault()}
       onClickCapture={(e) => {
         // Si fue un arrastre, no es un clic: no abre la obra.

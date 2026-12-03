@@ -75,7 +75,7 @@ export async function enLaRedDePruebas(): Promise<boolean | null> {
 export const firmar: Firmar = async (xdr, cuenta) => {
   if (modoPrueba) return firmarDePrueba(xdr);
   if ((await enLaRedDePruebas()) === false) {
-    throw new Error("Tu billetera está en otra red. Cambiala a la red de pruebas (Testnet) y volvé a intentar.");
+    throw new Error("Tu billetera está en otra red. Cámbiala a la red de pruebas (Testnet) y vuelve a intentar.");
   }
   const { signedTxXdr, signerAddress } = await StellarWalletsKit.signTransaction(xdr, { networkPassphrase: RED.frase, ...(cuenta ? { address: cuenta } : {}) });
   if (cuenta && signerAddress && signerAddress !== cuenta) throw otraCuenta(cuenta);

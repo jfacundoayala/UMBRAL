@@ -47,8 +47,8 @@ const limpio = (t: string) => {
 
 /** Lo que va a la base, o un mensaje si falta algo. Sin apodo no se cita a nadie. */
 export function armarOpinion(r: Respuestas): Opinion | string {
-  if (!r.rol) return "Contanos qué sos: artista, museo o sala, o público.";
-  if (!r.pudo) return "Contanos si pudiste dejar tu huella.";
+  if (!r.rol) return "Cuéntanos qué eres: artista, museo o sala, o público.";
+  if (!r.pudo) return "Cuéntanos si pudiste dejar tu huella.";
   const costo = limpio(r.costo);
   const cambiaria = limpio(r.cambiaria);
   const apodo = limpio(r.apodo);

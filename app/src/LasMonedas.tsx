@@ -78,7 +78,7 @@ export function LasMonedas() {
             >
               Darla vuelta <span aria-hidden="true">↻</span>
             </button>
-            <p className="lp-mo-pista">O arrastrala. Atrás lleva el Nº {numero}.</p>
+            <p className="lp-mo-pista">O arrástrala. Atrás lleva el Nº {numero}.</p>
           </div>
 
           <div className="lp-mo-ficha">

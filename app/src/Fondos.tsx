@@ -52,7 +52,7 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
       setMensaje("Listo, tu cuenta ya tiene saldo para probar.");
       setVuelta((v) => v + 1);
     } catch {
-      setMensaje("No se pudieron cargar los fondos ahora. Probá de nuevo en un rato.");
+      setMensaje("No se pudieron cargar los fondos ahora. Prueba de nuevo en un rato.");
     } finally {
       setCargando(false);
     }

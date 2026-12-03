@@ -46,15 +46,15 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
   return (
     <dialog ref={ref} className="paso-billetera" aria-labelledby="pb-titulo" onClose={alCerrar} onClick={(e) => e.target === ref.current && ref.current?.close()}>
       <h2 id="pb-titulo" className="h3">Entrar a UMBRAL</h2>
-      <p>Entrás con tu billetera de Stellar. Elegí la que ya usás.</p>
+      <p>Entras con tu billetera de Stellar. Elige la que ya usas.</p>
       <div className="pb-botones">
         <button className="btn lleno" onClick={() => alElegir()}>Elegir mi billetera</button>
       </div>
       <p className="pb-nota">
-        ¿No tenés ninguna?{" "}
-        <button className="pb-enlace" onClick={() => alElegir("albedo")}>Creá una con Albedo</button>. Es gratis, sale en un minuto y no hay que instalar nada.
+        ¿No tienes ninguna?{" "}
+        <button className="pb-enlace" onClick={() => alElegir("albedo")}>Crea una con Albedo</button>. Es gratis, toma un minuto y no hay que instalar nada.
       </p>
-      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entrás aparece el botón arriba.</p>
+      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entras aparece el botón arriba.</p>
       <button className="pb-cerrar" aria-label="Cerrar" onClick={() => ref.current?.close()}>×</button>
     </dialog>
   );
@@ -95,7 +95,7 @@ export default function App() {
       // Cerrar la ventana de billeteras no es un error.
       const texto = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
       if (!/clos|cancel|reject|denied|dismiss/i.test(texto)) {
-        setAviso("No se pudo entrar. Probá de nuevo. Si usás Freighter, fijate que esté en Testnet.");
+        setAviso("No se pudo entrar. Prueba de nuevo. Si usas Freighter, revisa que esté en Testnet.");
       }
       return null;
     }
@@ -150,7 +150,7 @@ export default function App() {
             <button className="btn" onClick={() => billetera().then((b) => b.salir()).then(() => setCuenta(null))}>Salir</button>
           </span>
         ) : (
-          <a className="btn lleno" href="/instituciones">Abrí tu exposición</a>
+          <a className="btn lleno" href="/instituciones">Abre tu exposición</a>
         )}
       </header>
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
@@ -185,7 +185,7 @@ export default function App() {
         <a href="/cuentas">Cuentas claras</a>
         <a href="/terminos">Términos</a>
         <a href="/privacidad">Privacidad</a>
-        <a href="/opinion">Contanos qué te pareció</a>
+        <a href="/opinion">Cuéntanos qué te pareció</a>
       </footer>
     </>
   );

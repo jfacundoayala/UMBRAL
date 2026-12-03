@@ -67,7 +67,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
     red()
       .then((u) => (u.haySellos() ? u.sellosDe(cuenta) : []))
       .then((l) => vivo && setSellos(l))
-      .catch(() => vivo && (setSellos([]), setError("No pudimos leer tus monedas. Probá de nuevo en un rato.")));
+      .catch(() => vivo && (setSellos([]), setError("No pudimos leer tus monedas. Prueba de nuevo en un rato.")));
     acompanadasPor(cuenta)
       .then((l) => vivo && setObras(l))
       .catch(() => vivo && setObras([]));
@@ -92,7 +92,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
       {!quien ? (
         <div className="entrar-para">
-          <p className="sub">Tu colección está guardada en tu cuenta. Entrá para verla.</p>
+          <p className="sub">Tu colección está guardada en tu cuenta. Entra para verla.</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
           <p className="sub"><a href="/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a></p>
         </div>
@@ -103,7 +103,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
             <p>Cargando…</p>
           ) : sellos.length === 0 ? (
             <p className="sub">
-              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un UMBRAL ABIERTO, mostrá <a href="/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
+              {ajena ? "Todavía no tiene ninguna." : "Todavía no tienes ninguna."} Ve a un UMBRAL ABIERTO, muestra <a href="/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
               <a href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>.
             </p>
           ) : (
@@ -123,7 +123,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
               {ajena ? (
                 <>Todavía no dejó ninguna huella. <a className="enlace-tocable" href="/obras">Ver las obras</a></>
               ) : (
-                <>Todavía no dejaste ninguna huella. <a className="enlace-tocable" href="/obras">Mirá las obras</a> y dejale la tuya a la que te toque.</>
+                <>Todavía no dejaste ninguna huella. <a className="enlace-tocable" href="/obras">Mira las obras</a> y déjale la tuya a la que te toque.</>
               )}
             </p>
           ) : (
@@ -207,8 +207,8 @@ export function Encuentros() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 className="titulo">Una visita al museo que sigue en tu celular</h1>
         <p className="sub">
-          Estas son las pruebas que hicimos con personas reales. Cada exposición de ejemplo tuvo su moneda y la gente que fue se la llevó. Si no podés ir,
-          mirá las obras desde acá y dejales tu huella. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares, todavía sin confirmar.
+          Estas son las pruebas que hicimos con personas reales. Cada exposición de ejemplo tuvo su moneda y la gente que fue se la llevó. Si no puedes ir,
+          mira las obras desde aquí y déjales tu huella. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares, todavía sin confirmar.
         </p>
       </div>
       {lista === null ? (

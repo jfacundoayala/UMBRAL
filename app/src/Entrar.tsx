@@ -29,7 +29,7 @@ export function Entrar({ sesion }: { sesion: Sesion }) {
       <section className="entrar-pag">
         <p className="rotulo">Mi UMBRAL</p>
         <h1 className="titulo">Tus monedas, tus huellas y lo que cobraron tus obras.</h1>
-        <p className="entrar-nota">Entrá con tu cuenta para verlo. Es gratis y sale en un minuto.</p>
+        <p className="entrar-nota">Entra con tu cuenta para verlo. Es gratis y toma un minuto.</p>
         <p className="entrar-botones">
           <button className="btn lleno" onClick={() => void sesion.entrar()}>Entrar con mi cuenta</button>
           <a className="btn" href="/exposiciones">Ver exposiciones</a>
