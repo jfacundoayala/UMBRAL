@@ -373,11 +373,26 @@ export async function encuentros(): Promise<DatosEncuentro[]> {
   return todos.filter((e): e is DatosEncuentro => e !== null).reverse();
 }
 
-/** Todos los NFT emitidos, del primero al último (hasta 300). Sirve para el historial de encuentros. No pide firma. */
+/** Los ids a leer: los últimos `tope` emitidos, del más nuevo al más viejo, en tandas de `tanda`. */
+export function tandasDeIds(total: number, tope = 300, tanda = 20): number[][] {
+  const desde = Math.max(1, total - tope + 1);
+  const ids: number[] = [];
+  for (let id = total; id >= desde; id--) ids.push(id);
+  const tandas: number[][] = [];
+  for (let i = 0; i < ids.length; i += tanda) tandas.push(ids.slice(i, i + tanda));
+  return tandas;
+}
+
+/** Los últimos 300 NFT emitidos, ordenados del primero al último. Sirve para el historial de encuentros.
+ *  Se leen desde los más nuevos, de a 20 pedidos por vez para no saturar la red. No pide firma. */
 export async function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
-  const total = Math.min(Number((await sellos().total()).result), 300);
-  const todos = await Promise.all(Array.from({ length: total }, (_, i) => selloNft(i + 1)));
-  return todos.filter((s): s is SelloNft & { cuenta: string } => s !== null);
+  const total = Number((await sellos().total()).result) || 0;
+  const leidos: (SelloNft & { cuenta: string })[] = [];
+  for (const tanda of tandasDeIds(total)) {
+    const l = await Promise.all(tanda.map((id) => selloNft(id)));
+    for (const s of l) if (s) leidos.push(s);
+  }
+  return leidos.sort((a, b) => a.id - b.id);
 }
 
 /** Los NFT de una cuenta, del primero al último. No pide firma. */
