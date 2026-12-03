@@ -152,7 +152,7 @@ export function enPalabras(e: unknown): Error {
   if (/failed to fetch|networkerror|timeout|timed out|ECONN|load failed/i.test(texto)) return new Error("No pudimos conectarnos. Revisa tu conexión y prueba de nuevo en un minuto.");
   if (/Error\(|HostError|simulat|xdr|wasm|invoke/i.test(texto) || texto.length > 160) {
     console.error(e);
-    return new Error("No se pudo completar la acción. Prueba de nuevo; si vuelve a pasar, avísanos.");
+    return new Error("No se pudo completar la acción. Prueba de nuevo. Si vuelve a pasar, avísanos.");
   }
   return e instanceof Error ? e : new Error(texto);
 }
@@ -353,14 +353,14 @@ export async function emitirSello(museo: string, firmar: Firmar, salaHex: string
   const recibo = await enviarSello(() => c.emitir({ sala: Buffer.from(salaHex, "hex"), cuenta }));
   // El número se lee de la red después de emitir: otra sala pudo emitir en el medio.
   const id = await selloEn(salaHex, cuenta);
-  if (id === null) throw new Error("La red no muestra el NFT todavía. Revisa el comprobante en un minuto.");
+  if (id === null) throw new Error("La moneda todavía no aparece. Revisa el comprobante en un minuto.");
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 
 /** Los errores del contrato de sellos, en palabras. Tienen sus propios números, distintos de los del contrato principal. */
 const ERRORES_SELLOS: Record<number, string> = {
-  1: "Esa cuenta ya tiene el NFT de este encuentro.",
-  4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no emite NFT. El registro sí quedó hecho.",
+  1: "Esa persona ya tiene la moneda de este encuentro.",
+  4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no entrega moneda. El registro sí quedó hecho.",
   5: "Esa sala no existe.",
   6: "La sala todavía no registró a esa persona.",
 };
