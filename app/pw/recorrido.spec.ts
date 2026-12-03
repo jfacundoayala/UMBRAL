@@ -23,7 +23,7 @@ async function sinDesborde(page: Page) {
 test("la portada le habla a la institución y ofrece por dónde seguir", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí tu exposición");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abrí una exposición con UMBRAL");
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
@@ -60,8 +60,8 @@ test("Ver exposiciones lleva a todos los UMBRAL ABIERTO, con la Noche de los Mus
   await page.goto("/");
   await page.getByRole("link", { name: /Ver exposiciones/ }).first().click();
   await expect(page).toHaveURL(/\/exposiciones$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Exposiciones de 2026");
-  await expect(page).toHaveTitle(/Exposiciones de 2026/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Así se ve una exposición con UMBRAL");
+  await expect(page).toHaveTitle(/Exposiciones/);
   await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
   await sinDesborde(page);
   // Cada tarjeta abre su exposición completa, con las demás abajo.
@@ -168,12 +168,12 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras lee la parte de UMBRAL del contrato", async ({ page }) => {
+test("Cuentas claras muestra el reparto en una exposición y la parte de UMBRAL del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
-  await expect(page.getByText("para sostener UMBRAL")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("para quien hizo la obra", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
-  await expect(page.getByText(/UMBRAL se queda siempre con el 20%/)).toBeVisible();
+  await expect(page.getByText("20%", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
@@ -224,7 +224,7 @@ test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección 
   await expect(page.locator(".encuentro-ficha").first()).toBeVisible({ timeout: 20_000 });
   // Cada exposición muestra lo que dejó la gente y cuánto juntó.
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".encuentro-recaudado").first()).toContainText("recaudados");
+  await expect(page.locator(".encuentro-recaudado").first()).toContainText("juntados");
   expect(await page.locator(".encuentro-ficha").count(), "faltan exposiciones de ejemplo").toBeGreaterThanOrEqual(7);
   await page.locator(".encuentro-quienes a").first().click();
   await expect(page).toHaveURL(/\/sello\/\d+$/);

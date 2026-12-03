@@ -8,7 +8,7 @@ import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
 
 const GANA = [
-  ["Cobra", "Una parte de cada huella, en el momento."],
+  ["Cobra", "Una parte de cada huella, al instante."],
   ["Convoca", "Gente nueva que vuelve por la próxima moneda."],
   ["Conoce", "Quién fue y qué sintió frente a cada obra."],
 ] as const;
@@ -16,8 +16,8 @@ const GANA = [
 const PASOS = [
   ["Entrada libre", "Nadie paga por mirar."],
   ["Un código en la sala", "Da la moneda de tu lugar."],
-  ["Un código en cada obra", "Para dejar la huella, 2 dólares."],
-  ["Todos cobran", "En el mismo pago."],
+  ["Un código en cada obra", "La huella, 2 dólares."],
+  ["Todos cobran", "Cada uno su parte, al instante."],
 ] as const;
 
 const PRENSA = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
@@ -53,9 +53,9 @@ export default function Portada() {
         <div className="lp-hero-texto">
           <p className="lp-ceja">Para museos, galerías y encuentros artísticos</p>
           <h1>
-            Abrí tu exposición. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
+            Abrí una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
           </h1>
-          <p className="lp-bajada">Entrada gratis, una moneda de tu lugar y una huella en cada obra. Sumarse no cuesta nada.</p>
+          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 2 dólares y tu institución se queda una parte.</p>
           <div className="lp-botones">
             <a className="btn lleno lp-btn" href="/instituciones">
               Quiero abrir mi exposición <span aria-hidden="true">→</span>
@@ -84,7 +84,7 @@ export default function Portada() {
           </p>
           <p className="lp-ficha lp-ficha-b" aria-hidden="true">
             <b>+1 huella</b>
-            <span>El artista ya cobró</span>
+            <span>El artista ya tiene su parte</span>
           </p>
           <p className="lp-pie-foto">La Noche de los Museos · Resistencia, 28 de noviembre de 2026</p>
         </div>
@@ -130,14 +130,14 @@ export default function Portada() {
 
       <section className="lp-bloque lp-sube" aria-labelledby="lp-reparto">
         <h2 id="lp-reparto" className="lp-h2">
-          Cada huella se reparte <em>en el momento.</em>
+          Cada huella se reparte <em>sola, en el mismo pago.</em>
         </h2>
         <div className="lp-barra" role="img" aria-label={`Por ejemplo, ${R.artista}% para el artista, ${R.institucion}% para la institución y ${R.umbral}% para UMBRAL`}>
           <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
           <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
         </div>
-        <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos en cada exposición.</p>
+        <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos.</p>
       </section>
 
       <LasMonedas />
@@ -157,7 +157,7 @@ export default function Portada() {
           </h2>
           <p>Más de 1,6 millones de personas fueron en 2026.</p>
           <p className="lp-cuenta">
-            <b>{diasHasta2028()}</b> días para 2028. Todavía sin fecha.
+            <b>{diasHasta2028()}</b> días para 2028.
           </p>
           <Puntos />
           <a className="lp-enlace" href={PRENSA} target="_blank" rel="noopener noreferrer">

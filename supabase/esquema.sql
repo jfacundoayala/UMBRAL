@@ -216,6 +216,10 @@ grant execute on function privado.texto_permitido(text) to anon, authenticated;
 -- Cuántos borradores esperando pago tiene una cuenta en la última hora. Un
 -- borrador no es una huella: nadie lo ve y no se publica sin pago. Con 5 se
 -- frena, para que nadie llene la base de borradores.
+-- OJO: este límite solo por cuenta dejaba frenar a un tercero (la cuenta la
+-- escribe el navegador sin firma). Lo reemplaza la sección "Límites de pagos y
+-- seguridad (28/11/2026)", parte A: cuenta por cuenta Y por origen del pedido,
+-- más un tope por origen. Esa sección borra esta función.
 create or replace function privado.pendientes_de(p_autor text)
 returns integer
 language sql

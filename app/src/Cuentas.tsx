@@ -2,15 +2,15 @@
 import { useEffect, useState } from "react";
 import { obras } from "./base";
 import { CONTRATO_ID, RED } from "./config";
-import { corta, MONEDAS, plata } from "./comun";
+import { MONEDAS, nombreMoneda, plata } from "./comun";
 import { preciosVigentes, repartoVigente } from "./umbral";
 
 type Precio = { codigo: string; huella: bigint; continuar: bigint };
 
 const AVISOS: { fecha: string; texto: string }[] = [
-  { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001: objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
+  { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
   { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
-  { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el % de cada obra y sumar firma de varias personas." },
+  { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el porcentaje de cada obra y pedir la firma de varias personas para cualquier cambio." },
 ];
 
 export function Cuentas() {
@@ -38,19 +38,25 @@ export function Cuentas() {
       <p className="sub">Todo lo que se paga en UMBRAL queda escrito en un registro público. Esto no lo escribimos a mano, se lee en vivo de ese registro.</p>
       {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Probá de nuevo en un rato.</p>}
 
+      <h2 className="h3">En la exposición de una institución</h2>
+      <div className="cuentas-reparto">
+        <div><b>20%</b><span>para sostener UMBRAL</span></div>
+        <div><b>Hasta 40%</b><span>para la institución, lo que se acuerde</span></div>
+        <div><b>El resto</b><span>para quien hizo la obra, nunca menos del 30%</span></div>
+      </div>
+      <p>Pasa solo si el artista acepta la exposición con su firma. Mirar es gratis. Por ejemplo: 50% el artista, 30% la institución y 20% UMBRAL.</p>
+      <p><b>Por qué el 20%.</b> UMBRAL pone la plataforma, el registro público, la moneda de cada exposición con su diseño, los códigos de cada obra, el panel de la institución y el acompañamiento el día del evento.</p>
+      <h2 className="h3">Una obra fuera de una exposición</h2>
       <div className="cuentas-reparto">
         <div><b>{umbral}</b><span>para sostener UMBRAL</span></div>
-        <div><b>El resto</b><span>para quien hizo la obra y, en una exposición, la institución</span></div>
+        <div><b>El resto</b><span>para quien hizo la obra</span></div>
       </div>
-      <p>Así se reparte cada huella y cada aporte. Mirar es gratis. UMBRAL se queda siempre con el 20%. Si la obra entra en una exposición con fecha, la institución recibe la parte que se publicó (hasta 40%) y el artista el resto. Por ejemplo: 50% el artista, 30% la institución y 20% UMBRAL. Pasa solo si el artista lo acepta con su firma.</p>
-
-      <p><b>Por qué el 20%.</b> UMBRAL pone la plataforma, el registro público, la moneda de cada exposición con su diseño, los códigos de cada obra, el panel de la institución y el acompañamiento el día del evento.</p>
 
       {precios.length > 0 && (
         <ul className="cuentas-lista">
           {precios.map((p) => (
             <li key={p.codigo}>
-              {p.codigo === "USDC" ? "Precio, en dólares" : `Si pagás con ${p.codigo}`}: exponer una obra, <b>{plata(p.huella, p.codigo)}</b> · dejar una huella, <b>{plata(p.continuar, p.codigo)}</b>
+              {nombreMoneda(p.codigo)} · exponer una obra <b>{plata(p.huella, p.codigo)}</b> · dejar una huella <b>{plata(p.continuar, p.codigo)}</b>
             </li>
           ))}
         </ul>
@@ -59,9 +65,9 @@ export function Cuentas() {
         <p>Hoy hay <b>{numeros.obras}</b> obras en la colección y <b>{numeros.huellas}</b> huellas publicadas.</p>
       )}
       <p className="cuentas-enlaces">
-        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ({corta(CONTRATO_ID)}) ↗</a>
+        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ↗</a>
         {reparto && (
-          <a href={`${RED.explorador}/account/${reparto.tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ({corta(reparto.tesoro)}) ↗</a>
+          <a href={`${RED.explorador}/account/${reparto.tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ↗</a>
         )}
       </p>
 
@@ -81,7 +87,7 @@ export function Cuentas() {
       </ul>
 
       <h2 className="h3">Lo que todavía puede cambiar (y cómo lo vamos a cerrar)</h2>
-      <p>Hoy UMBRAL puede cambiar el % general, siempre entre 30% y 100%, y actualizar el código del sistema. Cada uno de esos cambios se publica antes y recién se puede aplicar 1 día después. Los precios y la moderación no tienen plazo. Lo contamos acá para que no haya sorpresas. Todavía firma una sola cuenta: antes de la red real va a hacer falta la firma de varias personas, y el % va a quedar fijo en cada obra desde que se expone.</p>
+      <p>Hoy UMBRAL puede cambiar la parte general del artista, siempre entre 30% y 100%, y mejorar el sistema. Cada uno de esos cambios se avisa antes y recién se puede aplicar un día después. Los precios y la moderación no tienen plazo. Lo contamos acá para que no haya sorpresas. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.</p>
 
       <h2 className="h3">Avisos</h2>
       <ul className="cuentas-avisos">

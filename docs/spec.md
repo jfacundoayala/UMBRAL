@@ -8,7 +8,7 @@ Cada cambio se anota al final, con fecha y motivo.
 ## Núcleo: lo que no se contradice
 
 1. Leer es gratis y sin cuenta, siempre.
-2. Entrar al UMBRAL ABIERTO y llevarse la moneda es gratis. Dejar una huella se paga, 1 USD, y la paga cada persona.
+2. Entrar al UMBRAL ABIERTO y llevarse la moneda es gratis. Dejar una huella se paga, 2 USD, y la paga cada persona.
 3. El artista que expuso la obra cobra su parte de cada huella en el mismo pago: todo menos el 20% de UMBRAL y, si hay exposición, la parte de la institución. El público no cobra. El museo no paga la huella de cada persona, a lo sumo pagará la comisión de la red (hoja de ruta).
 4. El dinero de cada artista queda anotado a su nombre en el contrato y lo retira él, sin pedirnos permiso.
 5. A la red va un código del contenido, nunca el contenido.

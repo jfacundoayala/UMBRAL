@@ -1,6 +1,9 @@
 // El pedido de una institución que quiere abrir su exposición con UMBRAL.
 // Se guarda en la tabla `contactos`, que el navegador solo puede llenar, no leer. Lo revisa Facundo.
 
+/** El correo de UMBRAL para que una institución escriba directo. Vacío hasta que exista: así no se muestra. */
+export const CORREO_UMBRAL = "";
+
 export type Tipo = "museo" | "galeria" | "encuentro" | "otro";
 
 export const TIPOS: [Tipo, string][] = [

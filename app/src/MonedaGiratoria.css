@@ -33,14 +33,14 @@
 .sala-moneda .moneda-giro-vaiven { animation-duration: 6.5s; }
 /* El destello: una franja de luz que cruza la cara cada tanto, como metal recién pulido. */
 .moneda-giro .cara-frente::after { content: ""; position: absolute; inset: 2.8%; border-radius: 50%; pointer-events: none;
-  background: linear-gradient(115deg, transparent 36%, rgba(255, 252, 240, .18) 43%, rgba(255, 255, 255, .7) 48.5%, rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, .7) 51.5%, rgba(255, 252, 240, .18) 57%, transparent 64%) no-repeat;
-  background-size: 320% 100%; background-position: 130% 0; animation: mo-destello 5.5s ease-in-out infinite; }
-.moneda-giro-chica .cara-frente::after { animation-duration: 6.5s; animation-delay: 1.2s; }
-@keyframes mo-destello { 0%, 62% { background-position: 130% 0; } 82%, 100% { background-position: -30% 0; } }
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 250, 236, .08) 42%, rgba(255, 250, 236, .32) 50%, rgba(255, 250, 236, .08) 58%, transparent 66%) no-repeat;
+  background-size: 320% 100%; background-position: 130% 0; animation: mo-destello 8s ease-in-out infinite; }
+.moneda-giro-chica .cara-frente::after { animation-duration: 9s; animation-delay: 1.5s; }
+@keyframes mo-destello { 0%, 70% { background-position: 130% 0; } 88%, 100% { background-position: -30% 0; } }
 /* Más relieve: la cara un poco más contrastada y una sombra que la despega. */
-.moneda-giro .cara-frente > svg, .moneda-giro .cara-frente > .moneda { filter: contrast(1.08) saturate(1.12) brightness(1.03); }
+.moneda-giro .cara-frente > svg, .moneda-giro .cara-frente > .moneda { filter: contrast(1.05) saturate(1.06); }
 @media (prefers-reduced-motion: reduce) {
-  .moneda-giro .cara-frente::after { animation: none; background-position: 70% 0; opacity: .6; }
+  .moneda-giro .cara-frente::after { animation: none; opacity: 0; }
   .moneda-giro-vaiven, .moneda-giro::after { animation: none; }
   .moneda-giro-vaiven { transform: rotateY(-14deg) rotateX(4deg); }
 }
