@@ -184,7 +184,7 @@ function Tarjeta({ a }: { a: Abierto }) {
   const paso = yaFue(a);
   return (
     <li>
-      <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`}>
+      <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`} draggable={false}>
         <span className="expo-foto">
           {foto && <img src={foto} srcSet={anchos(foto)} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="480" height="360" loading="lazy" />}
           <span className="expo-estado">{a.suenio ? "Lo que soñamos" : paso ? `Ya fue · ${fechaCorta(a.fecha)}` : fechaCorta(a.fecha)}</span>

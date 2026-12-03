@@ -319,9 +319,8 @@ main .qe-portada { display: block; }
 .lp-mo-lista button[aria-pressed="true"] small { color: rgba(255, 255, 255, .82); }
 
 .lp-mo-panel { background: var(--superficie); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: stretch; padding: clamp(24px, 4vw, 56px); }
-.lp-mo-pieza { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: clamp(28px, 4vw, 48px) 16px; background: radial-gradient(circle at 50% 40%, rgba(240, 205, 130, .55) 0%, rgba(232, 196, 120, .18) 32%, transparent 58%), radial-gradient(circle at 50% 38%, #4a463e 0%, #2b2823 55%, var(--tinta) 100%); color: var(--marfil); }
-.lp-mo-pieza .moneda-giro { width: min(320px, 100%); margin-bottom: 18px; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .5)) contrast(1.06) saturate(1.1); }
-.lp-mo-pieza .moneda-giro-brillo { opacity: 1; }
+.lp-mo-pieza { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: clamp(28px, 4vw, 48px) 16px; background: radial-gradient(circle at 50% 40%, rgba(232, 200, 136, .28) 0%, rgba(232, 196, 120, .08) 32%, transparent 58%), radial-gradient(circle at 50% 38%, #4a463e 0%, #2b2823 55%, var(--tinta) 100%); color: var(--marfil); }
+.lp-mo-pieza .moneda-giro { width: min(320px, 100%); margin-bottom: 18px; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .5)); }
 .lp-mo-vuelta { padding: 10px 20px; border: 1px solid var(--marfil); border-radius: 999px; background: transparent; color: var(--marfil); font: inherit; font-size: 16px; cursor: pointer; }
 .lp-mo-vuelta:hover { background: var(--marfil); color: var(--tinta); }
 .lp-mo-vuelta:focus-visible { outline: 2px solid var(--marfil); outline-offset: 3px; }
