@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-red%20de%20pruebas-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#verifícalo-en-stellar-expert"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-150%20app%20%C2%B7%20110%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-158%20app%20%C2%B7%20121%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL
@@ -21,8 +21,9 @@
 
 | | |
 |---|---|
-| **Qué es** | Exposiciones presenciales con moneda de asistencia gratuita y micro-mecenazgo al artista. [Qué es](#qué-es) |
+| **Solución** | Exposiciones presenciales con moneda de asistencia gratuita y micro-mecenazgo al artista. [La solución](#la-solución) |
 | **Problema** | Los artistas cobran poco o una sola vez, los museos necesitan público e ingresos, y el público se va sin dejar rastro. [El problema](#el-problema) |
+| **Arquitectura** | Web en React, dos contratos en Soroban y una base con funciones de servidor. [Arquitectura](#arquitectura) |
 | **Cliente ideal** | Museos públicos y privados, galerías, centros culturales y la Bienal de las Esculturas. [Cliente ideal](#cliente-ideal) |
 | **Diferencia** | Reparto automático y público al artista, moneda gratis que prueba la visita, sin app ni registro. [En qué nos diferenciamos](#en-qué-nos-diferenciamos) |
 | **Incentivos** | [Para el público](#qué-gana-el-público), [para la institución](#qué-gana-la-institución) y [para el artista](#qué-gana-el-artista) |
@@ -35,7 +36,9 @@
 
 | | |
 |---|---|
-| **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Se mira gratis y sin cuenta |
+| **App en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Se mira gratis y sin cuenta |
+| **Video de la demo** | Se suma el link el día de la entrega |
+| Repositorio | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral) |
 | Contrato principal | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) en la red de pruebas de Stellar |
 | Contrato de monedas "Estuve ahí" | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) |
 | Código verificado | La versión anterior se verificó idéntica al repositorio en una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir. La del 03/12 está pendiente (ver [docs/contrato.md](docs/contrato.md#compilar-igual-que-lo-desplegado)) |
@@ -44,7 +47,7 @@
 | Modelo de negocio en detalle | [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
 | Para la Bienal y los museos | [umbralmuseo.vercel.app/que-es](https://umbralmuseo.vercel.app/que-es) |
 
-## Qué es
+## La solución
 
 Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**, una exposición presencial y corta, abierta a quien quiera ir.
 
@@ -155,13 +158,13 @@ La comparación justa es contra todo lo que se lleva el intermediario. En una ga
 
 El reparto se revisa con los primeros pilotos. El detalle está en [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md).
 
-## Cómo funciona
+## Arquitectura
 
 ```mermaid
 flowchart LR
   P["Persona del público<br/>entra gratis"] -->|muestra su código en la puerta| S["La sala escanea el QR"]
-  S -->|1. registra a quien llegó| U[("Contrato UMBRAL<br/>CBKB…ORHC")]
-  S -->|2. le da su moneda| M[("Contrato de monedas<br/>CAV7…LOQH")]
+  S -->|1. registra a quien llegó| U[("Contrato UMBRAL<br/>CDYP…HK72")]
+  S -->|2. le da su moneda| M[("Contrato de monedas<br/>CBHT…ZIGB")]
   M -.->|solo a quien la sala registró| U
   M -->|moneda Estuve ahí, numerada| P
   P -->|deja su huella y paga 2 USD| U
@@ -247,8 +250,8 @@ Stellar Expert muestra "Source code: Unavailable" porque no verifica el código 
 
 ## Calidad y seguridad
 
-- **Contratos.** 100 pruebas del contrato principal (repartos, piso del artista, exposiciones, firmas, montos extremos) y 10 del de las monedas.
-- **Web.** 150 pruebas y 27 recorridos en el navegador, en celular y escritorio.
+- **Contratos.** 103 pruebas del contrato principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de las monedas.
+- **Web.** 158 pruebas y 27 recorridos en el navegador, en celular y escritorio.
 - **Base de datos.** El navegador no puede publicar sin pago ni cambiar ni borrar nada.
 - **Auditoría del 3/12/2026** con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial de Stellar. Cubre los dos contratos, la web, el servidor y la base, y deja la lista de lo que falta antes del dinero real ([informe](docs/auditorias/2026-12-03-auditoria-stellar.md)).
 - **Revisiones anteriores** del 28/11: [con Stellar Raven](docs/auditorias/2026-11-28-stellar-raven.md), [del contrato](docs/auditorias/2026-11-28-contrato.md) y [de la web](docs/auditorias/2026-11-28-web.md).
@@ -265,12 +268,34 @@ Entrevistas del 28/11. No anotamos nombres, solo el rol. El registro completo es
 
 ## Cómo correrlo
 
+**Requisitos:** Node 22 o más nuevo, Rust con el destino `wasm32v1-none` (la versión la fija `contrato/rust-toolchain.toml`) y [stellar-cli](https://developers.stellar.org/docs/tools/cli) 30 si quieres compilar o desplegar los contratos.
+
+**1. La web, contra los contratos ya desplegados en la red de pruebas.** No hace falta configurar nada: `app/src/config.ts` trae la red, los contratos y la base pública por defecto.
+
 ```bash
-(cd contrato && cargo test)               # 110 pruebas de los dos contratos
-(cd app && npm install && npm run dev)
+cd app
+npm install
+npm run dev        # http://localhost:5173
+npm test           # 158 pruebas
+npm run build      # compila y revisa la política de seguridad
+npx playwright install chromium && npm run e2e:web   # 27 recorridos en el navegador
 ```
 
-La base se crea con [supabase/esquema.sql](supabase/esquema.sql). Arquitectura en [docs/arquitectura.md](docs/arquitectura.md) y funciones del contrato en [docs/contrato.md](docs/contrato.md).
+Para apuntar a otros contratos o a otra base, crea `app/.env.local` con `VITE_CONTRATO_ID`, `VITE_SELLOS_ID`, `VITE_MONEDA_ID`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_CLAVE_PUBLICA`.
+
+**2. Los contratos.**
+
+```bash
+cd contrato
+cargo test                     # 121 pruebas de los dos contratos
+stellar contract build --locked
+```
+
+Cómo desplegarlos e inicializarlos está en [docs/contrato.md](docs/contrato.md), y el paso a la red principal en [docs/mainnet.md](docs/mainnet.md) y [contrato/mainnet.sh](contrato/mainnet.sh).
+
+**3. La base y el servidor (opcional, para tener tu propia copia).** Crea un proyecto en Supabase, corre [supabase/esquema.sql](supabase/esquema.sql) y despliega las funciones de `supabase/functions/` (`publicar`, `retirar`, `limpiar`, `favoritos`) con `supabase functions deploy`. Las funciones leen `UMBRAL_CONTRATOS`, `UMBRAL_RPC` y `UMBRAL_FRASE` si quieres cambiar de red.
+
+Más detalle de las piezas en [docs/arquitectura.md](docs/arquitectura.md).
 
 ```
 contrato/    Contratos Soroban (Rust) y sus pruebas

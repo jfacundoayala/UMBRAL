@@ -5,10 +5,10 @@
 | Pieza | Dónde está | Qué hace | Estado |
 |---|---|---|---|
 | Contrato principal | `contrato/contracts/umbral/` | Cobra, reparte y registra cada huella. Registra las salas de cada museo y a quien llegó a sus encuentros | Hecho, desplegado en la red de pruebas |
-| Contrato de los NFT "Estuve ahí" | `contrato/contracts/sellos/` | Emite la moneda de cada encuentro presencial, una por persona. No se vende ni se transfiere | Hecho, desplegado en la red de pruebas. Entre los dos, 110 pruebas |
-| App | `app/` | Las pantallas reales: portada, Obras, Exposiciones, la ficha de cada obra, exponer, dejar y continuar huellas, apoyar, Mi colección, cobrar y la pantalla del encuentro | Hecha, 138 pruebas y 21 recorridos en el navegador, publicada |
+| Contrato de los NFT "Estuve ahí" | `contrato/contracts/sellos/` | Emite la moneda de cada encuentro presencial, una por persona. No se vende ni se transfiere | Hecho, desplegado en la red de pruebas. Entre los dos, 121 pruebas |
+| App | `app/` | Las pantallas reales: portada, Obras, Exposiciones, la ficha de cada obra, exponer, dejar y continuar huellas, apoyar, Mi colección, cobrar y la pantalla del encuentro | Hecha, 158 pruebas y 27 recorridos en el navegador, publicada |
 | Base de datos | `supabase/esquema.sql` | Guarda textos, fotos, audios y favoritos. A la red solo va un código | Hecha y probada |
-| Servidor | `supabase/functions/` | `publicar` comprueba el pago en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma | Hecho y probado |
+| Servidor | `supabase/functions/` | `publicar` comprueba el pago en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma; `limpiar` borra borradores sin pagar | Hecho y probado |
 | Documentos | `README.md`, `docs/` | Presentación, especificación, evidencia, cuidado | Al día |
 
 ## Quién usa cada parte
