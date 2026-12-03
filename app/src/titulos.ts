@@ -26,7 +26,7 @@ const PRIVADAS: Ruta["pantalla"][] = ["abrir", "cobrar", "codigo", "puerta", "pl
 
 export function aplicarTitulo(ruta: Ruta) {
   let titulo = TITULOS[ruta.pantalla];
-  if (ruta.pantalla === "exposiciones") titulo = ABIERTOS.find((a) => a.tema === ruta.ver)?.titulo ?? "Exposiciones de 2026";
+  if (ruta.pantalla === "exposiciones") titulo = ABIERTOS.find((a) => a.tema === ruta.ver)?.titulo ?? "Exposiciones";
   document.title = titulo ? `${titulo} · ${MARCA}` : `${MARCA} — Más allá de lo tangible`;
 
   let canonica = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');

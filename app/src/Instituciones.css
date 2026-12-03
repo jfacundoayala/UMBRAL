@@ -87,3 +87,10 @@
   .inst-barra { flex-direction: column; }
   .inst-barra span { flex-grow: 0 !important; }
 }
+
+/* Quiénes somos: dos personas con su inicial, su nombre y qué hace cada una. */
+.inst-somos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.inst-somos li { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; padding: 16px; border: 1px solid var(--mineral); border-radius: 12px; }
+.inst-somos b { font-size: 18px; }
+.inst-somos span:last-child { grid-column: 2; color: var(--tenue); font-size: 16px; }
+.inst-inicial { grid-row: span 2; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--petroleo); color: var(--sobre-acento); font-size: 22px; font-weight: 600; }

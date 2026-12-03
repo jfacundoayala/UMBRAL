@@ -4,7 +4,7 @@ import type { Sesion } from "./Pantallas";
 import Fondos from "./Fondos";
 import Portada from "./Portada";
 import { Instituciones } from "./Instituciones";
-import { XLM_ID } from "./config";
+import { MONEDA_ID } from "./config";
 import "./App.css";
 import "./Celular.css";
 import "./Renovada.css";
@@ -64,7 +64,7 @@ export default function App() {
   const ruta = useRuta();
   useEffect(() => aplicarTitulo(ruta), [ruta]);
   const [cuenta, setCuenta] = useState<string | null>(null);
-  const [moneda, setMoneda] = useState<Moneda>(() => monedaDe(localStorage.getItem(CLAVE_MONEDA) ?? XLM_ID));
+  const [moneda, setMoneda] = useState<Moneda>(() => monedaDe(localStorage.getItem(CLAVE_MONEDA) ?? MONEDA_ID));
   const [aviso, setAviso] = useState("");
   // El paso propio de billetera, abierto: quien pidió entrar espera la cuenta (o null si se cierra).
   const [paso, setPaso] = useState<{ resolver: (c: string | null) => void } | null>(null);
@@ -132,6 +132,7 @@ export default function App() {
   return (
     <>
       <aside className="aviso" aria-label="Aviso">Es una demostración. No se usa dinero real.</aside>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header>
         <a className="marca" href="/" aria-label="UMBRAL, inicio">
           <Isotipo className="marca-iso" grosor={1.4} />
@@ -155,7 +156,7 @@ export default function App() {
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
       {aviso && <p className="aviso-error" role="alert">{aviso}</p>}
       {cuenta && <Fondos key={cuenta} cuenta={cuenta} moneda={moneda} cambiarMoneda={cambiarMoneda} />}
-      <main>
+      <main id="contenido" tabIndex={-1}>
         <Suspense fallback={<section className="hoja"><p>Cargando…</p></section>}>
         {ruta.pantalla === "portada" && <Portada />}
         {ruta.pantalla === "cielo" && <Cielo />}

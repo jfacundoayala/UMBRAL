@@ -145,7 +145,7 @@ export function enPalabras(e: unknown): Error {
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
   if (/^Tu billetera está en otra cuenta/.test(texto)) return e as Error;
   if (/tx_?bad_?auth/i.test(texto)) return new Error("Tu billetera firmó con otra cuenta. Cambiá a la cuenta con la que entraste y probá de nuevo.");
-  if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta no tiene USDC habilitado. Elegí pagar en XLM arriba y volvé a intentar.");
+  if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta todavía no tiene dólares digitales. Elegí pagar con saldo de prueba arriba y volvé a intentar.");
   if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, tocá "Cargar saldo gratis" arriba.');
   if (/account not found|does not exist|\b404\b/i.test(texto)) return new Error('Tu cuenta todavía no está activa. Tocá "Cargar saldo gratis" arriba y volvé a intentar.');
   if (/declin|reject|cancel|denied|closed|dismiss/i.test(texto)) return new Error("Cancelaste la confirmación. No se cobró nada.");
@@ -303,6 +303,24 @@ export async function repartoVigente(): Promise<{ autor: number; tesoro: string 
   const c = cliente();
   const [parte, tesoro] = await Promise.all([c.parte_autor(), c.tesoro()]);
   return { autor: Number(parte.result) / 100, tesoro: String(tesoro.result) };
+}
+
+import type { RepartoObra } from "./reparto";
+
+/** Cómo se reparte hoy una huella a esta obra, en %. Si la obra está en una exposición en curso que su
+ *  artista aceptó, entra la institución: UMBRAL el 30%, la institución su parte y el artista el resto
+ *  (nunca menos del 30%). Si no, el reparto general (80% el artista). No pide firma. */
+export async function repartoDeObra(salaHex: string | null, artista: string): Promise<RepartoObra> {
+  const general = await repartoVigente();
+  const fuera = { artista: general.autor, institucion: 0, umbral: 100 - general.autor };
+  if (!salaHex) return fuera;
+  const sala = Buffer.from(salaHex, "hex");
+  const [m, acepto] = await Promise.all([cliente().muestra({ sala }), cliente().acepto_muestra({ sala, artista })]);
+  const muestra = m.result;
+  const ahora = Date.now() / 1000;
+  if (!muestra || !acepto.result || muestra.parte_sala_bps <= 0 || ahora < Number(muestra.desde) || ahora > Number(muestra.hasta)) return fuera;
+  const institucion = muestra.parte_sala_bps / 100;
+  return { artista: Math.max(100 - 30 - institucion, 30), institucion, umbral: 30 };
 }
 
 // ---------- Sellos NFT "Estuve ahí" ----------
