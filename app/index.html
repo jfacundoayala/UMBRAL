@@ -28,6 +28,28 @@
     <link rel="preload" href="/fuentes/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fuentes/instrument-serif-italica.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://umbralmuseo.vercel.app/#organizacion",
+            "name": "UMBRAL",
+            "url": "https://umbralmuseo.vercel.app",
+            "logo": "https://umbralmuseo.vercel.app/icono-512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://umbralmuseo.vercel.app/#sitio",
+            "name": "UMBRAL",
+            "url": "https://umbralmuseo.vercel.app",
+            "inLanguage": "es-AR",
+            "publisher": { "@id": "https://umbralmuseo.vercel.app/#organizacion" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
