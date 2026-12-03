@@ -4,8 +4,8 @@
 //    Si no está pagada, se borran sus archivos y después la fila.
 // 2. Archivos que no usa ninguna huella (subidos hace más de un día): se borran.
 // No recibe datos del navegador: decide todo leyendo la base y la red.
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { Account, BASE_FEE, Contract, rpc, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { Account, BASE_FEE, Contract, rpc, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";

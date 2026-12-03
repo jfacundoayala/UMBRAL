@@ -9,7 +9,7 @@ vi.mock("../achicar", () => ({ achicarFoto: vi.fn() }));
 import { publicar } from "../base";
 import { pagarYPublicar } from "../acciones";
 import { anotar } from "../pendientes";
-import { enPalabras, firmadaPor, firmarComo, PagoSinConfirmar, RechazadaPorLaRed } from "../umbral";
+import { enPalabras, firmadaPor, firmarComo, mandarConEspera, PagoSinConfirmar, RechazadaPorLaRed } from "../umbral";
 
 const CLAVE = "umbral-pendientes";
 const ID = "a".repeat(64);
@@ -137,6 +137,15 @@ describe("la billetera firma con la cuenta que entró", () => {
     expect(billetera).toHaveBeenCalledWith(expect.any(String), c);
   });
 
+  it("si la cuenta firmó para otra red, lo dice (y no culpa a la cuenta)", async () => {
+    const tx = pedido();
+    const enPrincipal = TransactionBuilder.fromXDR(tx.toXDR(), Networks.PUBLIC);
+    enPrincipal.sign(mia);
+    const billetera = vi.fn(async () => ({ signedTxXdr: enPrincipal.toXDR() }));
+    await expect(firmarComo(mia.publicKey(), billetera)(tx.toXDR())).rejects.toThrow(/otra red.*red de pruebas/);
+    expect(enPalabras(new Error("Tu billetera está en otra red. Cámbiala.")).message).toBe("Tu billetera está en otra red. Cámbiala.");
+  });
+
   it("deja pasar la firma correcta", async () => {
     const xdr = firmadoPor(mia);
     await expect(firmarComo(mia.publicKey(), async () => ({ signedTxXdr: xdr }))(pedido().toXDR())).resolves.toEqual({ signedTxXdr: xdr });
@@ -147,5 +156,36 @@ describe("la billetera firma con la cuenta que entró", () => {
     expect(enPalabras(new Error(aviso)).message).toBe(aviso);
     expect(enPalabras(new Error('{"errorResult":"tx_bad_auth"}')).message).toMatch(/firmó con otra cuenta/);
     expect(enPalabras(new Error("txBadAuth")).message).toMatch(/firmó con otra cuenta/);
+  });
+});
+
+describe("si la red está ocupada se reenvía la misma acción", () => {
+  const ocupada = new Error(`Sending the transaction to the network failed!
+{
+  "status": "TRY_AGAIN_LATER"
+}`);
+  const sinPausa = async () => {};
+
+  it("reintenta hasta que la red la toma", async () => {
+    const mandar = vi.fn().mockRejectedValueOnce(ocupada).mockRejectedValueOnce(ocupada).mockResolvedValue("listo");
+    await expect(mandarConEspera(mandar, () => false, sinPausa)).resolves.toBe("listo");
+    expect(mandar).toHaveBeenCalledTimes(3);
+  });
+
+  it("espera cada vez más y se rinde a los tres reintentos", async () => {
+    const pausas: number[] = [];
+    const mandar = vi.fn().mockRejectedValue(ocupada);
+    await expect(mandarConEspera(mandar, () => false, async (ms) => void pausas.push(ms))).rejects.toBe(ocupada);
+    expect(pausas).toEqual([2000, 4000, 8000]);
+    expect(mandar).toHaveBeenCalledTimes(4);
+  });
+
+  it("no reenvía otros errores ni lo que ya salió", async () => {
+    const otro = vi.fn().mockRejectedValue(new Error("Error(Contract, #14)"));
+    await expect(mandarConEspera(otro, () => false, sinPausa)).rejects.toThrow("#14");
+    expect(otro).toHaveBeenCalledTimes(1);
+    const salio = vi.fn().mockRejectedValue(ocupada);
+    await expect(mandarConEspera(salio, () => true, sinPausa)).rejects.toBe(ocupada);
+    expect(salio).toHaveBeenCalledTimes(1);
   });
 });
