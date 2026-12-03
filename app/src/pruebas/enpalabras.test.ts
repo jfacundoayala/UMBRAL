@@ -18,12 +18,12 @@ describe("enPalabras", () => {
   });
 
   it("contrato #13 (trustline) y #10 (saldo)", () => {
-    expect(msg(new Error("Error(Contract, #13)"))).toMatch(/USDC habilitado/);
+    expect(msg(new Error("Error(Contract, #13)"))).toMatch(/todavía no tiene dólares digitales/);
     expect(msg(new Error("Error(Contract, #10)"))).toMatch(/saldo/);
   });
 
   it("trustline faltante", () => {
-    expect(msg(new Error("trustline entry is missing for account"))).toMatch(/USDC habilitado/);
+    expect(msg(new Error("trustline entry is missing for account"))).toMatch(/todavía no tiene dólares digitales/);
   });
 
   it("saldo insuficiente", () => {

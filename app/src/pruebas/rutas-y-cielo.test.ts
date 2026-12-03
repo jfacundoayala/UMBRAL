@@ -65,7 +65,7 @@ describe("qué obras se ven en la colección", () => {
 
 describe("montos", () => {
   it("se leen en castellano, con coma decimal", () => {
-    expect(plata(80_000_000n, "XLM")).toBe("8 XLM");
+    expect(plata(80_000_000n, "XLM")).toBe("8 en saldo de prueba");
     expect(plata(21_000_000n, "USDC")).toBe("2,1 USD");
   });
 });
