@@ -67,7 +67,7 @@ export async function continuarHuella(cuenta: string, obra: Huella, padre: strin
   avance("Guardando tu texto…");
   // La huella hereda la sala de la obra (si la obra llegó invitada por una sala, la base lo exige).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
-  avance("Firmá en tu billetera…");
+  avance("Firma en tu billetera…");
   const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar), avance);
   return { ...recibo, id };
 }
@@ -87,7 +87,7 @@ export async function abrirObra(
   // La foto se achica antes de calcular su código: lo que se hashea es exactamente lo que se sube.
   if (archivos.foto) avance("Preparando la foto…");
   const foto = archivos.foto ? await achicarFoto(archivos.foto) : null;
-  if (foto && foto.size > PESO_MAX) throw new Error("La foto pesa demasiado y no pudimos achicarla. Probá con otra de hasta 5 MB.");
+  if (foto && foto.size > PESO_MAX) throw new Error("La foto pesa demasiado y no pudimos achicarla. Prueba con otra de hasta 5 MB.");
   // El código de cada archivo entra en el documento: así no se pueden cambiar sin que se note.
   const completo: Documento = {
     ...doc,
@@ -107,7 +107,7 @@ export async function abrirObra(
     avance("Subiendo el audio…");
     await subirArchivo("audios", audio_ruta, audio);
   }
-  avance("Firmá en tu billetera…");
+  avance("Firma en tu billetera…");
   const recibo = await pagarYPublicar(id, (alEnviar) => dejarHuella(cuenta, firmar, completo, precio, moneda, sala, alEnviar), avance);
   return { ...recibo, id };
 }

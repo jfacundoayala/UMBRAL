@@ -81,7 +81,7 @@ export function MonedaGiratoria({ tema, className = "", chico = false, anfitrion
   const g = grosor ?? (chico ? 7 : 16);
   const estilo = { "--mo-canto-a": c[1], "--mo-canto-b": c[2], "--mo-canto-c": c[3] } as CSSProperties;
   return (
-    <span className={`moneda-giro ${chico ? "moneda-giro-chica" : ""} ${className}`} style={estilo} title="Arrastrala para darla vuelta">
+    <span className={`moneda-giro ${chico ? "moneda-giro-chica" : ""} ${className}`} style={estilo} title="Arrástrala para darle la vuelta">
       <span className="moneda-giro-vaiven">
         <Movible forma="moneda" grosor={g} capas={Math.max(12, Math.round(g * 1.5))} className="moneda-giro-pieza" dorso={<Dorso tema={tema} chico={chico} numero={numero} tono={tono} anfitrion={anfitrion} />}>
           <Moneda tema={tema} chico={chico} anfitrion={anfitrion} tono={tono} numero={numero} />

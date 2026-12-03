@@ -20,7 +20,7 @@ const RAIZ = join(APP, "..");
 const CONTRATO = process.env.UMBRAL_CONTRATO ?? "";
 const ARCHIVO_MAPA = process.argv.find((a) => a.startsWith("--mapa="))?.slice(7) ?? join(RAIZ, "privado", "siembra", `mapa-${CONTRATO}.json`);
 if (!existsSync(ARCHIVO_MAPA)) {
-  console.error(`No está el mapa de la siembra: ${ARCHIVO_MAPA}\nPasá UMBRAL_CONTRATO (el contrato sembrado) o --mapa=<ruta>.`);
+  console.error(`No está el mapa de la siembra: ${ARCHIVO_MAPA}\nPasa UMBRAL_CONTRATO (el contrato sembrado) o --mapa=<ruta>.`);
   process.exit(1);
 }
 

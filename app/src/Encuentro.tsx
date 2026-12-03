@@ -32,7 +32,7 @@ function useQr(texto: string | null) {
 function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
   return (
     <div className="entrar-para">
-      <p className="sub">Para {para.replace(/\.$/, "")}, entrá a UMBRAL.</p>
+      <p className="sub">Para {para.replace(/\.$/, "")}, entra a UMBRAL.</p>
       <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
     </div>
   );
@@ -45,11 +45,11 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Mi código para el UMBRAL ABIERTO</h1>
-        <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean y recibís la moneda de este UMBRAL ABIERTO, que prueba que estuviste.</p>
+        <p className="sub">Muéstraselo a la sala cuando llegues. Lo escanean y recibes la moneda de este UMBRAL ABIERTO, que prueba que estuviste.</p>
       </div>
       {!sesion.cuenta ? (
         <div className="entrar-para">
-          <p className="sub">Tu código identifica tu cuenta. Entrá para mostrarlo al llegar.</p>
+          <p className="sub">Tu código identifica tu cuenta. Entra para mostrarlo al llegar.</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
         </div>
       ) : (
@@ -95,7 +95,7 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
         };
         mirar();
       } catch {
-        if (vivo) setError("No pudimos abrir la cámara. Pegá la cuenta abajo.");
+        if (vivo) setError("No pudimos abrir la cámara. Pega la cuenta abajo.");
       }
     })();
     return () => {
@@ -174,7 +174,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     <section className="hoja encuentro">
       <div className="form-cabeza">
         <h1 className="titulo">Registrar a quien llega</h1>
-        <p className="sub">Escaneá el código de quien llegó. Queda registrado que estuvo y recibe la moneda única de este UMBRAL ABIERTO.</p>
+        <p className="sub">Escanea el código de quien llegó. Queda registrado que estuvo y recibe la moneda única de este UMBRAL ABIERTO.</p>
       </div>
       {museo === undefined ? (
         <p>Cargando…</p>
@@ -190,12 +190,12 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
             {camara ? <Camara alLeer={alLeer} /> : conDetector() && <button className="btn" onClick={() => setCamara(true)}>Escanear con la cámara</button>}
             <label className="campo">
               <span>Cuenta de quien llegó</span>
-              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pegala acá (empieza con G)" autoComplete="off" spellCheck={false} />
+              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pégala aquí (empieza con G)" autoComplete="off" spellCheck={false} />
             </label>
             {texto && !leido && <p className="error">Eso no parece un código de UMBRAL.</p>}
             <p>
               <button className="btn lleno" disabled={!leido || ocupado} onClick={invitar}>
-                {ocupado ? "Confirmá en tu cuenta…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
+                {ocupado ? "Confirma en tu cuenta…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
               </button>
             </p>
             <div role="status" aria-live="polite">

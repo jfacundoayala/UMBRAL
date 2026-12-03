@@ -128,14 +128,14 @@ const ERRORES: Record<number, string> = {
   4: "Esa huella no admite más huellas encima.",
   5: "Esa moneda no está aceptada.",
   6: "El monto tiene que ser mayor que cero.",
-  7: "No tenés nada para cobrar.",
+  7: "No tienes nada para cobrar.",
   8: "Solo quien dejó la huella puede retirarla.",
   11: "El monto es demasiado grande.",
   12: "Esa sala no existe.",
   15: "Esa muestra no es válida o ya cerró.",
   16: "El fondo de la sala no alcanza.",
-  20: "Esa sala todavía no registró tu llegada. Podés dejar tu obra sin nombrar la sala.",
-  14: "El precio cambió mientras decidías. Volvé a intentar para ver el precio nuevo.",
+  20: "Esa sala todavía no registró tu llegada. Puedes dejar tu obra sin nombrar la sala.",
+  14: "El precio cambió mientras decidías. Vuelve a intentar para ver el precio nuevo.",
 };
 
 export function enPalabras(e: unknown): Error {
@@ -144,15 +144,15 @@ export function enPalabras(e: unknown): Error {
   const m = texto.match(/Error\(Contract, #(\d+)\)/);
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
   if (/^Tu billetera está en otra cuenta/.test(texto)) return e as Error;
-  if (/tx_?bad_?auth/i.test(texto)) return new Error("Tu billetera firmó con otra cuenta. Cambiá a la cuenta con la que entraste y probá de nuevo.");
-  if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta todavía no tiene dólares digitales. Elegí pagar con saldo de prueba arriba y volvé a intentar.");
-  if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, tocá "Cargar saldo gratis" arriba.');
-  if (/account not found|does not exist|\b404\b/i.test(texto)) return new Error('Tu cuenta todavía no está activa. Tocá "Cargar saldo gratis" arriba y volvé a intentar.');
+  if (/tx_?bad_?auth/i.test(texto)) return new Error("Tu billetera firmó con otra cuenta. Cambia a la cuenta con la que entraste y prueba de nuevo.");
+  if (/trustline|TrustlineMissing|#13\b/i.test(texto)) return new Error("Tu cuenta todavía no tiene dólares digitales. Elige pagar con saldo de prueba arriba y vuelve a intentar.");
+  if (/balance is not sufficient|insufficient|underfunded|#10\b/i.test(texto)) return new Error('No te alcanza el saldo. Si tu cuenta es nueva, toca "Cargar saldo gratis" arriba.');
+  if (/account not found|does not exist|\b404\b/i.test(texto)) return new Error('Tu cuenta todavía no está activa. Toca "Cargar saldo gratis" arriba y vuelve a intentar.');
   if (/declin|reject|cancel|denied|closed|dismiss/i.test(texto)) return new Error("Cancelaste la confirmación. No se cobró nada.");
-  if (/failed to fetch|networkerror|timeout|timed out|ECONN|load failed/i.test(texto)) return new Error("No pudimos conectarnos. Revisá tu conexión y probá de nuevo en un minuto.");
+  if (/failed to fetch|networkerror|timeout|timed out|ECONN|load failed/i.test(texto)) return new Error("No pudimos conectarnos. Revisa tu conexión y prueba de nuevo en un minuto.");
   if (/Error\(|HostError|simulat|xdr|wasm|invoke/i.test(texto) || texto.length > 160) {
     console.error(e);
-    return new Error("No se pudo completar la acción. Probá de nuevo; si vuelve a pasar, avisanos.");
+    return new Error("No se pudo completar la acción. Prueba de nuevo; si vuelve a pasar, avísanos.");
   }
   return e instanceof Error ? e : new Error(texto);
 }
@@ -194,7 +194,7 @@ async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia
   const estado = enviado.getTransactionResponse?.status;
   // Solo FAILED es un rechazo seguro. Sin respuesta o NOT_FOUND, la red todavía no decidió.
   if (estado === "FAILED") {
-    throw new RechazadaPorLaRed(`La red rechazó la acción. Podés ver el detalle en ${RED.explorador}/tx/${hash}`);
+    throw new RechazadaPorLaRed(`La red rechazó la acción. Puedes ver el detalle en ${RED.explorador}/tx/${hash}`);
   }
   if (estado !== "SUCCESS") throw new PagoSinConfirmar(hash);
   return comprobante(hash);
@@ -353,7 +353,7 @@ export async function emitirSello(museo: string, firmar: Firmar, salaHex: string
   const recibo = await enviarSello(() => c.emitir({ sala: Buffer.from(salaHex, "hex"), cuenta }));
   // El número se lee de la red después de emitir: otra sala pudo emitir en el medio.
   const id = await selloEn(salaHex, cuenta);
-  if (id === null) throw new Error("La red no muestra el NFT todavía. Revisá el comprobante en un minuto.");
+  if (id === null) throw new Error("La red no muestra el NFT todavía. Revisa el comprobante en un minuto.");
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 

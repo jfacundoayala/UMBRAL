@@ -33,7 +33,7 @@ export function Pared({ obras, nObras, nHuellas }: { obras: Obra[]; nObras: numb
             "Las obras de la sala"
           )}
         </h2>
-        <p className="pared-bajada">Tocá una obra y entrá a verla.</p>
+        <p className="pared-bajada">Toca una obra y entra a verla.</p>
       </div>
       {colgadas.length > 0 && (
         <ul className="pared">

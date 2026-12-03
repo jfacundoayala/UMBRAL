@@ -37,7 +37,7 @@ export function Cuentas() {
       <p className="rotulo">Cuentas claras</p>
       <h1 className="titulo">A dónde va cada huella</h1>
       <p className="sub">Todo lo que se paga en UMBRAL queda escrito en un registro público. Esto no lo escribimos a mano, se lee en vivo de ese registro.</p>
-      {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Probá de nuevo en un rato.</p>}
+      {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Prueba de nuevo en un rato.</p>}
 
       <h2 className="h3">En la exposición de una institución</h2>
       <div className="cuentas-reparto">
@@ -87,7 +87,7 @@ export function Cuentas() {
       </ul>
 
       <h2 className="h3">Lo que todavía puede cambiar (y cómo lo vamos a cerrar)</h2>
-      <p>Hoy UMBRAL puede cambiar la parte general del artista, siempre entre 30% y 100%, y mejorar el sistema. Cada uno de esos cambios se avisa antes y recién se puede aplicar un día después. Los precios y la moderación no tienen plazo. Lo contamos acá para que no haya sorpresas. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.</p>
+      <p>Hoy UMBRAL puede cambiar la parte general del artista, siempre entre 30% y 100%, y mejorar el sistema. Cada uno de esos cambios se avisa antes y solo se puede aplicar un día después. Los precios y la moderación no tienen plazo. Lo contamos aquí para que no haya sorpresas. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.</p>
 
       <h2 className="h3">Avisos</h2>
       <ul className="cuentas-avisos">

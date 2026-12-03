@@ -587,7 +587,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
       className={`mapa mapa-3d${agarrada ? " agarrada" : ""}${angosta ? " angosta" : ""}`}
       viewBox={`${-alcance} ${-alcance} ${alcance * 2} ${alcance * 2}`}
       role="group"
-      aria-label="Hilo de huellas de la obra. Arrastralo o usá las flechas para girarlo. Con Tab entrás a las huellas y con las flechas pasás de una a otra."
+      aria-label="Hilo de huellas de la obra. Arrástralo o usa las flechas para girarlo. Con Tab entras a las huellas y con las flechas pasas de una a otra."
       tabIndex={0}
       onFocus={alEnfocar}
       onBlur={alDesenfocar}
@@ -624,7 +624,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
       {resto.filter((v) => v.z >= 0).map((v) => dibujarPunto(v))}
       {rotulo}
       <text className="pista" x={0} y={alcance - 10 * k} style={{ fontSize: 9.5 * k }} aria-hidden="true">
-        Arrastrá para girar
+        Arrastra para girar
       </text>
     </svg>
   );

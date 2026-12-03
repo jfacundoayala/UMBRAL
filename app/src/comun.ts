@@ -22,7 +22,7 @@ export function plata(minimas: bigint, codigo: string) {
 // Las uniones invisibles (U+2060) evitan que la cuenta se parta en dos renglones en el "…".
 export const corta = (cuenta: string) => `${cuenta.slice(0, 4)}⁠…⁠${cuenta.slice(-4)}`;
 export const enlaceTx = (hash: string) => `${RED.explorador}/tx/${hash}`;
-export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Probá de nuevo.");
+export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Prueba de nuevo.");
 
 /** Rutas como direcciones comunes (/exposiciones), así los buscadores leen cada página.
  *  Los enlaces viejos con "#/" (QR impresos, el token_uri de los sellos) siguen andando: se pasan a la nueva. */

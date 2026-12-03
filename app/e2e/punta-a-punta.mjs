@@ -26,7 +26,7 @@ const CANDIDATOS = [
   "/usr/bin/chromium",
 ].filter(Boolean);
 const EDGE = CANDIDATOS.find((r) => existsSync(r));
-if (!EDGE) throw new Error("No encontré Edge ni Chrome: indicá la ruta en UMBRAL_NAVEGADOR.");
+if (!EDGE) throw new Error("No encontré Edge ni Chrome: indica la ruta en UMBRAL_NAVEGADOR.");
 const PERFIL = join(tmpdir(), "umbral-e2e-perfil");
 rmSync(PERFIL, { recursive: true, force: true });
 const PUERTO = Number(process.env.UMBRAL_PUERTO_CDP ?? 9333);

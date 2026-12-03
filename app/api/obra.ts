@@ -41,7 +41,7 @@ export function tarjeta(origen: string, id: string, obra: Obra | null): string {
 <meta name="description" content="${d}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="UMBRAL">
-<meta property="og:locale" content="es_AR">
+<meta property="og:locale" content="es_LA">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
 <meta property="og:image" content="${i}">

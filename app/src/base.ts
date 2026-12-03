@@ -34,7 +34,7 @@ const CAMPOS = "id,digest,tx_hash,autor,artista,moneda,padre,sala,estado,nombre,
 
 async function leer<T>(ruta: string): Promise<T> {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, { headers: CABECERAS });
-  if (!r.ok) throw new Error("No pudimos leer las obras. Probá de nuevo en un rato.");
+  if (!r.ok) throw new Error("No pudimos leer las obras. Prueba de nuevo en un rato.");
   return r.json() as Promise<T>;
 }
 
@@ -163,8 +163,8 @@ export async function enviarOpinion(o: Opinion): Promise<void> {
   });
   if (r.ok) return;
   const e = (await r.json().catch(() => ({}))) as { code?: string };
-  if (e.code === "42501") throw new Error("No pudimos guardarla. Puede tener una palabra que no admitimos. Cambiá el texto y probá de nuevo.");
-  throw new Error("No pudimos guardar tu opinión. Probá de nuevo en un rato.");
+  if (e.code === "42501") throw new Error("No pudimos guardarla. Puede tener una palabra que no admitimos. Cambia el texto y prueba de nuevo.");
+  throw new Error("No pudimos guardar tu opinión. Prueba de nuevo en un rato.");
 }
 
 /** Guarda el pedido de una institución. Como las opiniones, el navegador solo puede escribirlo. */
@@ -176,8 +176,8 @@ export async function enviarContacto(c: Contacto): Promise<void> {
   });
   if (r.ok) return;
   const e = (await r.json().catch(() => ({}))) as { code?: string };
-  if (e.code === "42501") throw new Error("No pudimos guardarlo. Puede tener una palabra que no admitimos. Cambiá el texto y probá de nuevo.");
-  throw new Error("No pudimos enviar el pedido. Probá de nuevo en un rato.");
+  if (e.code === "42501") throw new Error("No pudimos guardarlo. Puede tener una palabra que no admitimos. Cambia el texto y prueba de nuevo.");
+  throw new Error("No pudimos enviar el pedido. Prueba de nuevo en un rato.");
 }
 
 export async function guardarBorrador(
@@ -210,11 +210,11 @@ export async function guardarBorrador(
   if (e.code === "42501") {
     throw new Error(
       fila.padre
-        ? "No pudimos guardar tu texto. Puede tener una palabra que no admitimos, o dejaste muchos borradores sin pagar en la última hora. Cambiá el texto o esperá un rato."
-        : "No pudimos guardar tu obra. Si dejaste muchos borradores sin pagar en la última hora, esperá un rato.",
+        ? "No pudimos guardar tu texto. Puede tener una palabra que no admitimos, o dejaste muchos borradores sin pagar en la última hora. Cambia el texto o espera un rato."
+        : "No pudimos guardar tu obra. Si dejaste muchos borradores sin pagar en la última hora, espera un rato.",
     );
   }
-  throw new Error("No pudimos guardar el borrador. Revisá los datos y volvé a intentar.");
+  throw new Error("No pudimos guardar el borrador. Revisa los datos y vuelve a intentar.");
 }
 
 /** Sube la foto o el audio del borrador. Tiene que estar el borrador antes. */
@@ -229,8 +229,8 @@ export async function subirArchivo(deposito: "obras" | "audios", ruta: string, a
   if (/already exists|Duplicate/i.test(t)) return;
   throw new Error(
     deposito === "obras"
-      ? "No pudimos subir la foto. Probá con otra (JPG, PNG o WEBP, hasta 5 MB)."
-      : "No pudimos subir el audio. Probá con otro (MP3, M4A, WEBM u OGG, hasta 5 MB).",
+      ? "No pudimos subir la foto. Prueba con otra (JPG, PNG o WEBP, hasta 5 MB)."
+      : "No pudimos subir el audio. Prueba con otro (MP3, M4A, WEBM u OGG, hasta 5 MB).",
   );
 }
 
@@ -286,5 +286,5 @@ export async function borrarRetirada(id: string): Promise<void> {
     // 409: la red todavía la ve activa; puede ser demora, se reintenta.
     if (r.status === 400 || r.status === 404) break;
   }
-  throw new Error(`La huella quedó retirada en la red, pero no se pudo borrar su contenido: ${ultimo}. Volvé a intentar.`);
+  throw new Error(`La huella quedó retirada en la red, pero no se pudo borrar su contenido: ${ultimo}. Vuelve a intentar.`);
 }
