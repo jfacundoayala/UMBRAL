@@ -41,7 +41,7 @@ function useEncuentros() {
 function Figurita({ s, e }: { s: SelloNft; e?: DatosEncuentro }) {
   return (
     <li className="figurita">
-      <a href={`#/sello/${s.id}`} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
+      <a href={`/sello/${s.id}`} aria-label={`Moneda Estuve ahí número ${s.id}${e ? `, ${e.nombre}` : ""}`}>
         <Moneda tema={e?.tema ?? ""} {...identidad(e?.tema)} {...{ numero: s.id }} className="figurita-sello" chico />
         <span className="figurita-num">Nº {s.id}</span>
         <span className="figurita-titulo">{e?.nombre ?? "Estuve ahí"}</span>
@@ -95,7 +95,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
         <div className="entrar-para">
           <p className="sub">Tu colección está guardada en tu cuenta. Entrá para verla.</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
-          <p className="sub"><a href="#/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a></p>
+          <p className="sub"><a href="/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a></p>
         </div>
       ) : (
         <>
@@ -104,8 +104,8 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
             <p>Cargando…</p>
           ) : sellos.length === 0 ? (
             <p className="sub">
-              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un UMBRAL ABIERTO, mostrá <a href="#/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
-              <a href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>.
+              {ajena ? "Todavía no tiene ninguna." : "Todavía no tenés ninguna."} Andá a un UMBRAL ABIERTO, mostrá <a href="/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
+              <a href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>.
             </p>
           ) : (
             <ul className="album">
@@ -122,16 +122,16 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
           ) : obras.length === 0 ? (
             <p className="sub">
               {ajena ? (
-                <>Todavía no dejó ninguna huella. <a className="enlace-tocable" href="#/obras">Ver las obras</a></>
+                <>Todavía no dejó ninguna huella. <a className="enlace-tocable" href="/obras">Ver las obras</a></>
               ) : (
-                <>Todavía no dejaste ninguna huella. <a className="enlace-tocable" href="#/obras">Mirá las obras</a> y dejale la tuya a la que te toque.</>
+                <>Todavía no dejaste ninguna huella. <a className="enlace-tocable" href="/obras">Mirá las obras</a> y dejale la tuya a la que te toque.</>
               )}
             </p>
           ) : (
             <ul className="acompane">
               {obras.map(({ huella, obra }) => (
                 <li key={huella.id}>
-                  <a href={`#/obra/${huella.raiz ?? huella.id}`}>
+                  <a href={`/obra/${huella.raiz ?? huella.id}`}>
                     <b>{obra?.titulo ?? "Una obra"}</b>
                     {obra?.nombre && <span> de {obra.nombre}</span>}
                   </a>
@@ -202,9 +202,9 @@ export function Encuentros() {
     <section className="hoja encuentros">
       <div className="form-cabeza">
         <p className="rotulo">UMBRAL ABIERTO</p>
-        <h1 className="titulo">Una noche en el museo que sigue en tu celular</h1>
+        <h1 className="titulo">Una visita al museo que sigue en tu celular</h1>
         <p className="sub">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en una noche o en pocos días. Si vas te
+          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en un día o en pocos días. Si vas te
           llevás una moneda única con el diseño del lugar y tu nombre queda junto a la obra. Si no podés ir, mirá las obras desde acá y dejales tu huella. Cada
           huella le paga al artista y al museo. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares.
         </p>
@@ -239,7 +239,7 @@ export function Encuentros() {
                     <ul>
                       {emitidos.map((s) => (
                         <li key={s.id}>
-                          <a href={`#/sello/${s.id}`}>
+                          <a href={`/sello/${s.id}`}>
                             <b>#{s.id}</b> {nombres[s.cuenta] ?? corta(s.cuenta)}
                           </a>
                         </li>
@@ -266,7 +266,7 @@ export function Encuentros() {
                         const obra = expuestas.find((o) => o.id === h.padre);
                         return (
                           <li key={h.id}>
-                            <a href={`#/obra/${h.padre}`}>
+                            <a href={`/obra/${h.padre}`}>
                               <q>{h.texto}</q>
                               <span>
                                 {h.nombre && h.nombre !== "—" ? h.nombre : "Alguien que fue"}
@@ -285,7 +285,7 @@ export function Encuentros() {
                   <ul className="encuentro-galeria" aria-label={`Obras de ${e.nombre}`}>
                     {expuestas.map((o) => (
                       <li key={o.id}>
-                        <a href={`#/obra/${o.id}`}>
+                        <a href={`/obra/${o.id}`}>
                           {o.foto_ruta ? <img src={urlTarjeta(o.id, o.foto_ruta)} alt="" loading="lazy" /> : <span className="encuentro-sinfoto" aria-hidden="true" />}
                           <span className="encuentro-obra-titulo">{o.titulo}</span>
                           {o.nombre && <span className="encuentro-obra-de">{o.nombre}</span>}
@@ -334,7 +334,7 @@ export function SelloPagina({ id }: { id: number }) {
     return (
       <section className="hoja">
         <h1 className="titulo">Esa moneda no existe</h1>
-        <p><a href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a></p>
+        <p><a href="/umbral-abierto">Ver los UMBRAL ABIERTO</a></p>
       </section>
     );
   }
@@ -351,8 +351,8 @@ export function SelloPagina({ id }: { id: number }) {
         <a className="btn" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">
           Ver el comprobante público ↗
         </a>{" "}
-        <a className="btn" href={`#/coleccion/${s.cuenta}`}>Ver su colección</a>{" "}
-        <a className="btn" href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>
+        <a className="btn" href={`/coleccion/${s.cuenta}`}>Ver su colección</a>{" "}
+        <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
     </section>
   );

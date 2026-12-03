@@ -39,7 +39,7 @@ export function Pared({ obras, nObras, nHuellas }: { obras: Obra[]; nObras: numb
         <ul className="pared">
           {colgadas.map((o) => (
             <li key={o.id}>
-              <a className="cuadro" href={`#/obra/${o.id}`}>
+              <a className="cuadro" href={`/obra/${o.id}`}>
                 <span className="cuadro-marco" style={{ aspectRatio: formato(o.id) }}>
                   <img
                     src={urlTarjeta(o.id, o.foto_ruta ?? "")}

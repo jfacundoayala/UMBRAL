@@ -21,7 +21,8 @@ export const corta = (cuenta: string) => `${cuenta.slice(0, 4)}⁠…⁠${cuenta
 export const enlaceTx = (hash: string) => `${RED.explorador}/tx/${hash}`;
 export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Probá de nuevo.");
 
-/** Rutas con "#", así anda en cualquier hosting estático sin configurar nada. */
+/** Rutas como direcciones comunes (/exposiciones), así los buscadores leen cada página.
+ *  Los enlaces viejos con "#/" (QR impresos, el token_uri de los sellos) siguen andando: se pasan a la nueva. */
 export type Ruta =
   | { pantalla: "portada" }
   | { pantalla: "perdida" }
@@ -50,13 +51,19 @@ function placaDe(consulta: string) {
   return q.get("desde") === "placa" ? { firma: (q.get("f") ?? "").toLowerCase() } : undefined;
 }
 
-function leerRuta(): Ruta {
-  return rutaDe(location.hash);
+/** La dirección de esta página, con su consulta. Si llegó un enlace viejo con "#/", vale lo de después del #. */
+export function direccionActual() {
+  return location.hash.startsWith("#/") ? location.hash.slice(1) : location.pathname + location.search;
 }
 
-/** Lee una ruta de la parte del enlace que va después del #. Los datos que no son válidos se descartan. */
-export function rutaDe(hash: string): Ruta {
-  const [camino, consulta = ""] = hash.replace(/^#\/?/, "").split("?");
+function leerRuta(): Ruta {
+  if (location.hash.startsWith("#/")) history.replaceState(null, "", direccionActual());
+  return rutaDe(direccionActual());
+}
+
+/** Lee una ruta de una dirección ("/obra/<id>", o la vieja "#/obra/<id>"). Los datos que no son válidos se descartan. */
+export function rutaDe(direccion: string): Ruta {
+  const [camino, consulta = ""] = direccion.replace(/^#?\/?/, "").split("?");
   const partes = camino.split("/");
   if (partes[0] === "obras" || partes[0] === "cielo") return { pantalla: "cielo" };
   if (partes[0] === "obra" && partes[1]) {
@@ -93,6 +100,12 @@ export function rutaDe(hash: string): Ruta {
   return partes[0] ? { pantalla: "perdida" } : { pantalla: "portada" };
 }
 
+/** Aviso interno de que la dirección cambió sin recargar la página. */
+const CAMBIO = "umbral:ruta";
+
+/** Archivos y servicios que no son pantallas de la app: esos enlaces se abren como siempre. */
+const NO_ES_PANTALLA = /^\/(api|o|assets|muestra|noche|monedas|para-quien|portada|fuentes)\/|\.[a-z0-9]{2,5}$/i;
+
 export function useRuta(): Ruta {
   const [ruta, setRuta] = useState(leerRuta);
   useEffect(() => {
@@ -100,15 +113,45 @@ export function useRuta(): Ruta {
       setRuta(leerRuta());
       window.scrollTo(0, 0);
     };
-    window.addEventListener("hashchange", cambio);
-    return () => window.removeEventListener("hashchange", cambio);
+    // Un enlace viejo escrito a mano con "#/" en la misma pestaña.
+    const conNumeral = () => {
+      if (location.hash.startsWith("#/")) cambio();
+    };
+    // Los enlaces de la app cambian de pantalla sin recargar.
+    const clic = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const href = a.getAttribute("href") ?? "";
+      if (!href.startsWith("/") || href.startsWith("//")) return;
+      const url = new URL(a.href);
+      if (url.origin !== location.origin || NO_ES_PANTALLA.test(url.pathname)) return;
+      e.preventDefault();
+      ir(url.pathname + url.search);
+    };
+    window.addEventListener("popstate", cambio);
+    window.addEventListener("hashchange", conNumeral);
+    window.addEventListener(CAMBIO, cambio);
+    document.addEventListener("click", clic);
+    return () => {
+      window.removeEventListener("popstate", cambio);
+      window.removeEventListener("hashchange", conNumeral);
+      window.removeEventListener(CAMBIO, cambio);
+      document.removeEventListener("click", clic);
+    };
   }, []);
   return ruta;
 }
 
+/** Va a otra pantalla de la app: "/obras", "/obra/<id>". */
 export const ir = (destino: string) => {
-  location.hash = destino;
+  const d = destino.startsWith("/") ? destino : `/${destino}`;
+  if (d !== location.pathname + location.search) history.pushState(null, "", d);
+  window.dispatchEvent(new Event(CAMBIO));
 };
+
+/** Las tres fotos de la Noche de los Museos vienen en tres anchos: el navegador baja la que le alcanza. */
+export const srcsetNoche = (n: 1 | 2 | 3) => `/noche/noche-${n}-480.webp 480w, /noche/noche-${n}-800.webp 800w, /noche/noche-${n}.webp 1200w`;
 
 /** Cuenta palabras como lo hace la base (separadas por espacios). */
 export const palabras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);

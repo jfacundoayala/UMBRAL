@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { corta, monedaDe, useRuta, type Moneda, type Ruta } from "./comun";
+import { corta, monedaDe, useRuta, type Moneda } from "./comun";
 import type { Sesion } from "./Pantallas";
 import Fondos from "./Fondos";
 import Portada from "./Portada";
+import { Instituciones } from "./Instituciones";
 import { XLM_ID } from "./config";
 import "./App.css";
 import "./Celular.css";
 import "./Renovada.css";
 import { Isotipo } from "./Isotipo";
+import { aplicarTitulo } from "./titulos";
 
 const CLAVE_MONEDA = "umbral-moneda";
 
@@ -28,7 +30,7 @@ const Puerta = lazy(() => import("./Encuentro").then((m) => ({ default: m.Puerta
 const Coleccion = lazy(() => import("./Coleccion").then((m) => ({ default: m.Coleccion })));
 const SelloPagina = lazy(() => import("./Coleccion").then((m) => ({ default: m.SelloPagina })));
 const Encuentros = lazy(() => import("./Coleccion").then((m) => ({ default: m.Encuentros })));
-const Instituciones = lazy(() => import("./Instituciones").then((m) => ({ default: m.Instituciones })));
+// Instituciones va con la portada: es la página para los museos y no tiene que esperar otra descarga.
 const Exposiciones = lazy(() => import("./Exposiciones").then((m) => ({ default: m.Exposiciones })));
 const Entrar = lazy(() => import("./Entrar").then((m) => ({ default: m.Entrar })));
 
@@ -58,29 +60,9 @@ function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => 
   );
 }
 
-const TITULO_BASE = "UMBRAL — Más allá de lo tangible";
-const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
-  cielo: "Obras expuestas",
-  obra: "Obra",
-  placa: "Placa de la obra",
-  abrir: "Exponer una obra",
-  cobrar: "Mis cobros",
-  cuentas: "Cuentas claras",
-  "que-es": "Qué es UMBRAL",
-  terminos: "Términos de uso",
-  privacidad: "Privacidad",
-  opinion: "Contanos qué te pareció",
-  coleccion: "Mi colección",
-  encuentros: "Exposiciones",
-  exposiciones: "Exposiciones",
-  instituciones: "Para instituciones",
-  entrar: "Entrar",
-  sello: "Moneda Estuve ahí",
-  perdida: "No encontramos esa dirección",
-};
-
 export default function App() {
   const ruta = useRuta();
+  useEffect(() => aplicarTitulo(ruta), [ruta]);
   const [cuenta, setCuenta] = useState<string | null>(null);
   const [moneda, setMoneda] = useState<Moneda>(() => monedaDe(localStorage.getItem(CLAVE_MONEDA) ?? XLM_ID));
   const [aviso, setAviso] = useState("");
@@ -145,10 +127,6 @@ export default function App() {
   }
 
   const sesion: Sesion = { cuenta, moneda, cambiarMoneda, entrar: alEntrar };
-  useEffect(() => {
-    const nombre = TITULOS[ruta.pantalla];
-    document.title = nombre ? `${nombre} · UMBRAL` : TITULO_BASE;
-  }, [ruta.pantalla]);
 
   const activa = (p: string) => (ruta.pantalla === p ? "page" : undefined);
 
@@ -156,14 +134,14 @@ export default function App() {
     <>
       <aside className="aviso" aria-label="Aviso">Es una demostración. No se usa dinero real.</aside>
       <header>
-        <a className="marca" href="#/" aria-label="UMBRAL, inicio">
+        <a className="marca" href="/" aria-label="UMBRAL, inicio">
           <Isotipo className="marca-iso" grosor={1.4} />
           <span>UMBRAL</span>
         </a>
         <nav>
-          <a href="#/exposiciones" aria-current={ruta.pantalla === "exposiciones" || ruta.pantalla === "encuentros" ? "page" : undefined}>Exposiciones</a>
-          <a href="#/instituciones" aria-current={activa("instituciones")}>Para instituciones</a>
-          <a href="#/entrar" aria-current={ruta.pantalla === "entrar" || ruta.pantalla === "cobrar" || (ruta.pantalla === "coleccion" && !ruta.cuenta) ? "page" : undefined}>{cuenta ? "Mi UMBRAL" : "Entrar"}</a>
+          <a href="/exposiciones" aria-current={ruta.pantalla === "exposiciones" || ruta.pantalla === "encuentros" ? "page" : undefined}>Exposiciones</a>
+          <a href="/instituciones" aria-current={activa("instituciones")}>Para instituciones</a>
+          <a href="/entrar" aria-current={ruta.pantalla === "entrar" || ruta.pantalla === "cobrar" || (ruta.pantalla === "coleccion" && !ruta.cuenta) ? "page" : undefined}>{cuenta ? "Mi UMBRAL" : "Entrar"}</a>
         </nav>
         <span className="hueco" />
         {cuenta ? (
@@ -172,7 +150,7 @@ export default function App() {
             <button className="btn" onClick={() => billetera().then((b) => b.salir()).then(() => setCuenta(null))}>Salir</button>
           </span>
         ) : (
-          <a className="btn lleno" href="#/instituciones">Abrí tu exposición</a>
+          <a className="btn lleno" href="/instituciones">Abrí tu exposición</a>
         )}
       </header>
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
@@ -185,7 +163,7 @@ export default function App() {
           <section className="hoja">
             <h1>No encontramos esa dirección</h1>
             <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
-            <p><a className="btn lleno" href="#/">Ir al inicio</a> <a className="btn" href="#/exposiciones">Ver exposiciones</a></p>
+            <p><a className="btn lleno" href="/">Ir al inicio</a> <a className="btn" href="/exposiciones">Ver exposiciones</a></p>
           </section>
         )}
         {ruta.pantalla === "cielo" && <Cielo />}
@@ -209,12 +187,12 @@ export default function App() {
       </main>
       <footer className="pie">
         <span>UMBRAL · Resistencia, Chaco</span>
-        <a href="#/que-es">Qué es UMBRAL</a>
-        <a href="#/obras">Todas las obras</a>
-        <a href="#/cuentas">Cuentas claras</a>
-        <a href="#/terminos">Términos</a>
-        <a href="#/privacidad">Privacidad</a>
-        <a href="#/opinion">Contanos qué te pareció</a>
+        <a href="/que-es">Qué es UMBRAL</a>
+        <a href="/obras">Todas las obras</a>
+        <a href="/cuentas">Cuentas claras</a>
+        <a href="/terminos">Términos</a>
+        <a href="/privacidad">Privacidad</a>
+        <a href="/opinion">Contanos qué te pareció</a>
       </footer>
     </>
   );

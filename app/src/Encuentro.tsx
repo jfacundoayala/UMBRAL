@@ -59,7 +59,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           <p className="sub">Es tu código público. Con él nadie puede mover nada de tu cuenta.</p>
           {sala && (
             <p>
-              <a className="btn lleno" href={`#/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
+              <a className="btn lleno" href={`/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
             </p>
           )}
         </>
@@ -196,7 +196,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
-                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`#/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
+                  {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}
               {error && <p className="error">{error}</p>}
