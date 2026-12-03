@@ -4,7 +4,7 @@
 // 3. Quien la sala registró expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
 import { useEffect, useRef, useState } from "react";
 import { corta, mensajeError } from "./comun";
-import { cuentaDeCodigo, enlaceMiCodigo } from "./codigo-encuentro";
+import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import type { Sesion } from "./Pantallas";
 import type { Firmar } from "./umbral";
 import "./Formularios.css";
@@ -113,7 +113,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const [texto, setTexto] = useState("");
   const [camara, setCamara] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const [hecho, setHecho] = useState<{ cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean } | null>(null);
+  const [hecho, setHecho] = useState<Llegada | null>(null);
   const [error, setError] = useState("");
   const qrSala = useQr(enlaceMiCodigo(sala));
 
@@ -146,15 +146,22 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     setOcupado(true);
     try {
       const umbral = await red();
-      // Si ya estaba registrada (y no usó el registro), no se registra de nuevo: solo falta su NFT.
-      const ya = (await umbral.invitacion(sala, leido)).invitada;
-      const enlace = ya ? null : (await umbral.invitar(sesion.cuenta, firmar, sala, leido)).enlace;
-      setHecho({ cuenta: leido, enlace, nft: null });
-      // Segunda firma: el NFT único de este UMBRAL ABIERTO, a nombre de quien llegó.
-      if (umbral.haySellos() && (await umbral.encuentro(sala))) {
-        const n = await umbral.emitirSello(sesion.cuenta, firmar, sala, leido);
-        setHecho({ cuenta: leido, enlace, nft: n.id, yaLoTenia: n.yaLoTenia });
-      }
+      const yo = sesion.cuenta;
+      // Si ya tiene la moneda de este encuentro no se la registra de nuevo (sería otra obra gratis).
+      const final = await registrarLlegada(
+        {
+          haySellos: umbral.haySellos,
+          encuentro: umbral.encuentro,
+          selloEn: umbral.selloEn,
+          invitacion: (s, c) => umbral.invitacion(s, c),
+          invitar: (s, c) => umbral.invitar(yo, firmar, s, c),
+          emitirSello: (s, c) => umbral.emitirSello(yo, firmar, s, c),
+        },
+        sala,
+        leido,
+        setHecho,
+      );
+      setHecho(final);
       setTexto("");
     } catch (e) {
       setError(mensajeError(e));
@@ -192,7 +199,11 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
               </button>
             </p>
             <div role="status" aria-live="polite">
-              {hecho && (
+              {hecho?.repetida ? (
+                <p className="estado publicada">
+                  {corta(hecho.cuenta)} ya tenía su moneda de este UMBRAL ABIERTO (<a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>). No se la registra de nuevo.
+                </p>
+              ) : hecho && (
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}

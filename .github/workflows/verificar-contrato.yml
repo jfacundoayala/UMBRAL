@@ -12,23 +12,37 @@ on:
         description: "O el hash del wasm ya subido a la red"
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   verificar:
     runs-on: ubuntu-latest
     steps:
       - uses: stellar/stellar-cli@v30.0.1
       - name: Instalar el plugin de verificación
-        run: cargo install --locked --git https://github.com/stellar-experimental/stellar-contract-verify-plugin
+        # Fijado por commit (el repo no tiene etiquetas): el último de main al 03/12/2026, del 27/08/2026.
+        run: cargo install --locked --git https://github.com/stellar-experimental/stellar-contract-verify-plugin --rev 798ca7cf3c7af1cee2c523a9999557517d864db8
       - name: Verificar
         shell: bash
+        # Los datos del formulario entran como variables, no pegados en el script.
+        env:
+          CONTRATO: ${{ inputs.contrato }}
+          WASM_HASH: ${{ inputs.wasm_hash }}
         run: |
+          if [ -n "$CONTRATO" ]; then
+            [[ "$CONTRATO" =~ ^C[A-Z2-7]{55}$ ]] || { echo "El id del contrato no tiene la forma C… (56 caracteres)."; exit 1; }
+            ARG="--id $CONTRATO"
+          else
+            [[ "$WASM_HASH" =~ ^[0-9a-f]{64}$ ]] || { echo "Falta el id del contrato o el hash del wasm (64 caracteres hex)."; exit 1; }
+            ARG="--wasm-hash $WASM_HASH"
+          fi
           # La imagen compila con el usuario 1000 y el plugin arma una carpeta privada:
           # se corre el plugin con un usuario de ese mismo número para que el contenedor pueda leerla.
           sudo cp "$(command -v stellar)" "$(command -v stellar-contract-verify)" /usr/local/bin/
           id -u 1000 >/dev/null 2>&1 || sudo useradd --uid 1000 --create-home verificador
           USUARIO="$(id -nu 1000)"
           sudo usermod -aG docker "$USUARIO"
-          if [ -n "${{ inputs.contrato }}" ]; then ARG="--id ${{ inputs.contrato }}"; else ARG="--wasm-hash ${{ inputs.wasm_hash }}"; fi
           sudo -u "$USUARIO" -H sg docker -c "cd ~ && stellar contract verify $ARG --network testnet --trust --verbose" 2>&1 | tee salida.txt
           grep -E "Verified|Source SHA-256|Build image" salida.txt >> "$GITHUB_STEP_SUMMARY"
           grep -q "Verified" salida.txt
