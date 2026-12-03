@@ -4,8 +4,8 @@ import { armarOpinion, LARGO_APODO, LARGO_TEXTO, type Respuestas } from "../opin
 const base: Respuestas = { desde: "huella", rol: "publico", pudo: "si", costo: "", cambiaria: "", apodo: "", citar: false };
 
 describe("armarOpinion", () => {
-  it("pide qué sos y si pudo dejar la huella", () => {
-    expect(armarOpinion({ ...base, rol: null })).toMatch(/qué sos/);
+  it("pide qué eres y si pudo dejar la huella", () => {
+    expect(armarOpinion({ ...base, rol: null })).toMatch(/qué eres/);
     expect(armarOpinion({ ...base, pudo: null })).toMatch(/pudiste/);
   });
 

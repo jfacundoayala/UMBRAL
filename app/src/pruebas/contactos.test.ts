@@ -20,7 +20,7 @@ describe("el pedido de una institución", () => {
     expect(contactoValido("+54 362 444-5555")).toBe(true);
     expect(contactoValido("4445555")).toBe(false);
     expect(contactoValido("hola@museo")).toBe(false);
-    expect(armarContacto({ ...BIEN, contacto: "cualquier cosa" })).toMatch(/Revisá/);
+    expect(armarContacto({ ...BIEN, contacto: "cualquier cosa" })).toMatch(/Revisa/);
   });
 
   it("no deja pasar textos largos", () => {

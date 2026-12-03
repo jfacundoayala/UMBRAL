@@ -14,7 +14,7 @@ describe("enPalabras", () => {
 
   it("contrato #1 y #7 con su texto", () => {
     expect(msg(new Error("Error(Contract, #1)"))).toBe("Ya dejaste esta huella.");
-    expect(msg(new Error("Error(Contract, #7)"))).toBe("No tenés nada para cobrar.");
+    expect(msg(new Error("Error(Contract, #7)"))).toBe("No tienes nada para cobrar.");
   });
 
   it("contrato #13 (trustline) y #10 (saldo)", () => {
