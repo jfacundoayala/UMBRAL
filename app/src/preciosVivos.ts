@@ -6,7 +6,7 @@ import { MONEDAS, plata } from "./comun";
 
 export type PreciosVivos = { exponer: string; huella: string; parte: number };
 
-/** Respaldo fijo: los valores del modelo vigente (huella a 2 USD, 20% para UMBRAL). */
+/** Respaldo fijo: los valores que rigen (la huella pasa a 2 USD en diciembre de 2026). */
 export const DE_HOY: PreciosVivos = { exponer: "2 USD", huella: "2 USD", parte: 80 };
 
 let ultimo: PreciosVivos | null = null;

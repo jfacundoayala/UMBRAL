@@ -6,8 +6,7 @@ import { ir } from "./comun";
 import { urlTarjeta } from "./base";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./profundidad.css";
-import { usePreciosVivos } from "./preciosVivos";
-import { REPARTO_EJEMPLO as R } from "./reparto";
+import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./QueEs.css";
 
 const foto = (id: string, ext = "webp") => urlTarjeta(id, `${id}/foto.${ext}`);
@@ -64,12 +63,10 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 ];
 
 export function QueEs() {
-  const precios = usePreciosVivos();
-  // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola donación.
-  const porHuella = Number.parseFloat(precios.huella) || 1;
-  const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USD";
-  const donaciones = 16_000;
-  const juntado = donaciones * porHuella;
+  // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola huella.
+  const unidad = "USD";
+  const huellas = 16_000;
+  const juntado = huellas * PRECIO_HUELLA_USD;
   const n = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
   const bajar = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -153,8 +150,8 @@ export function QueEs() {
             <p className="rotulo">El sueño · UMBRAL × Bienal</p>
             <h2 id="qe-bienal-t">La Bienal Internacional de Escultura del Chaco</h2>
             <p className="qe-texto">
-              Cada dos años el Parque 2 de Febrero se vuelve un taller a cielo abierto. Escultores de todo el mundo tallan frente al público y la ciudad entera va a
-              verlos. Soñamos con que, en esos días, cada persona pueda dejarle a cada escultor su huella y una donación.
+              Cada dos años el Parque 2 de Febrero se vuelve un taller al aire libre. Escultores de todo el mundo tallan frente al público y la ciudad entera va a
+              verlos. Soñamos con que, en esos días, cada persona pueda dejarle a cada escultor su huella.
             </p>
           </div>
           <figure className="qe-bienal-foto">
@@ -178,15 +175,15 @@ export function QueEs() {
         <h3 className="qe-sub">Lo que le ofrecemos</h3>
         <ol className="qe-oferta">
           <li>
-            <b>Cada escultor recibe donaciones.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y una donación, y la mayor parte le
-            llega en el momento, también después de que la obra queda en la calle.
+            <b>Cada escultor recibe huellas.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y la mayor parte queda a su nombre en
+            el mismo pago, también después de que la obra queda en la calle.
           </li>
           <li>
             <b>Una moneda por cada día.</b> Cada jornada tiene su moneda propia, con el nombre de la Bienal en el borde. Quien va todos los días junta la colección
             completa.
           </li>
           <li>
-            <b>El mundo dona desde el celular.</b> Los 147 países que la siguen por redes pueden apoyar a cada escultor sin viajar.
+            <b>El mundo apoya desde el celular.</b> Desde los 147 países que la siguen por redes se puede dejar una huella a cada escultor sin viajar.
           </li>
           <li>
             <b>La Bienal ve todo en vivo.</b> Cuántas personas fueron, qué sintieron frente a cada obra y cuánto recibió cada escultor.
@@ -198,11 +195,11 @@ export function QueEs() {
         <div className="qe-cuenta">
           <p className="rotulo">Una cuenta de ejemplo</p>
           <p>
-            Si solo el 1% de quienes fueron en 2026 donara {precios.huella}, serían <b>{n(donaciones)} donaciones</b>. Juntarían{" "}
+            Si solo el 1% de quienes fueron en 2026 dejara una huella de {PRECIO_HUELLA_USD} dólares, serían <b>{n(huellas)} huellas</b>. Juntarían{" "}
             <b>
               {n(juntado)} {unidad}
             </b>{" "}
-            y <b>{n((juntado * R.artista) / 100)} {unidad}</b> llegarían directo a los escultores.
+            y <b>{n((juntado * R.artista) / 100)} {unidad}</b> serían para los escultores.
           </p>
         </div>
         <p className="qe-botones">
@@ -236,7 +233,7 @@ export function QueEs() {
           <li>
             <span className="qe-icono" aria-hidden="true">{R.umbral}%</span>
             <b>El reparto es automático</b>
-            <span>El artista y el museo cobran su parte en el mismo pago. UMBRAL se queda con el {R.umbral}%. Nadie retiene ni liquida a mano.</span>
+            <span>En cada exposición, el pago se reparte solo. El artista y el museo tienen su parte a su nombre al instante y la retiran cuando quieren. UMBRAL se queda con el {R.umbral}%.</span>
           </li>
           <li>
             <span className="qe-icono" aria-hidden="true">
@@ -275,7 +272,7 @@ export function QueEs() {
         <h2 id="qe-modelo">El público entra gratis. Su huella le paga al artista.</h2>
         <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
-            <b>{precios.huella}</b>
+            <b>{PRECIO_HUELLA_USD} dólares</b>
             <span>cada huella. Por ejemplo, {R.artista}% al artista, {R.institucion}% al museo y {R.umbral}% a UMBRAL</span>
           </li>
           <li>
@@ -284,11 +281,11 @@ export function QueEs() {
           </li>
           <li>
             <b>En la Bienal</b>
-            <span>la gente dona a cada escultor. La mayor parte es para quien talla</span>
+            <span>la gente deja su huella a cada escultor. La mayor parte es para quien talla</span>
           </li>
           <li>
             <b>{R.umbral}%</b>
-            <span>de cada huella para UMBRAL, siempre igual. Así nos sostenemos</span>
+            <span>de cada huella en una exposición para UMBRAL. Así nos sostenemos</span>
           </li>
         </ul>
         <p className="qe-camino">Resistencia → sus museos → la Bienal → los museos de todo el país → afuera</p>
@@ -299,8 +296,8 @@ export function QueEs() {
         <h2 id="qe-validacion">Validación</h2>
         <ul className="qe-lista">
           <li>
-            <b>El jurado de BAF</b> nos recomendó ofrecerlo a los museos y a la Bienal, no a cada persona, y que la tecnología no se note. Cambiamos el modelo por
-            eso.
+            <b>Especialistas en arte y tecnología</b> nos recomendaron ofrecerlo a los museos y a la Bienal, no a cada persona, y que la tecnología no se note.
+            Cambiamos el modelo por eso.
           </li>
           <li>
             <b>Un trabajador de la cultura del Chaco</b> que acompaña la Noche de los Museos respondió muy bien y nos pasó el contacto de dos museos para

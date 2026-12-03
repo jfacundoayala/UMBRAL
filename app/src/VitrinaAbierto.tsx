@@ -25,7 +25,7 @@ export const ABIERTOS: Abierto[] = [
     fecha: "Sábado 28 de noviembre de 2026",
     lugar: "Museos de Resistencia",
     titulo: "La Noche de los Museos",
-    trato: "Los museos de la ciudad abrieron sus puertas toda la noche. Hubo salas llenas, familias y talleres. Así se vio ese UMBRAL ABIERTO, con una sola moneda para toda la ciudad.",
+    trato: "Los museos de la ciudad abrieron sus puertas toda la noche. Hubo salas llenas, familias y talleres. Con UMBRAL, toda la ciudad tendría una sola moneda para esa noche.",
     obras: [],
     fotos: [
       ["/noche/noche-1.webp", "Familias y chicos frente a una impresora 3D"],
@@ -36,11 +36,10 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "camara",
     horario: "de 18 a 24 hs (6 horas)",
-    fecha: "Sábado 21 de noviembre de 2026",
     fueron: 120,
     lugar: "Museo de Medios",
     titulo: "Cámaras y radio",
-    trato: "Una noche entre cámaras antiguas y radios a válvula. La gente trajo fotos de familia y charló sobre cómo se guardaba la memoria.",
+    trato: "Cámaras antiguas y radios a válvula. La gente trae fotos de familia y charla sobre cómo se guardaba la memoria.",
     obras: [
       { id: "8a17e13813e5605d81210217329ba4ec2df0d725adba22b4826db38b65541bad", titulo: "Quietos para la foto", de: "Hernán" },
       { id: "bbc4c0e86ca4c92640d8f391f4da4e8cec8d1f9faeeb93384d31bfd682dc72cd", titulo: "Los chicos y los tambores, 1908", de: "Marcela" },
@@ -51,11 +50,10 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "vasija",
     horario: "de 17 a 23 hs (6 horas)",
-    fecha: "Sábado 14 de noviembre de 2026",
     fueron: 86,
     lugar: "Museo del Hombre Chaqueño",
     titulo: "Manos del monte",
-    trato: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón contaron cómo aprendieron el oficio.",
+    trato: "Cestería, tejido y telar del Chaco. Las manos que trabajan la palma y el algodón cuentan cómo aprendieron el oficio.",
     obras: [
       { id: "673b6d8c445b20ac939ce10ad44a54e4fdac619876cd9c73930c8f61ef79d371", titulo: "Cestería de palma", de: "Ana Galarza" },
       { id: "cdc454c10ad3be0d2568e4ec62ae8d11cfffa85354da1b6c9c97a605c01f9a89", titulo: "Guarda del mediodía", de: "Inés Cabrera" },
@@ -66,7 +64,6 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "pintura",
     horario: "de 18 a 24 hs (6 horas)",
-    fecha: "Sábado 7 de noviembre de 2026",
     fueron: 143,
     lugar: "Museo de Bellas Artes René Brusau",
     titulo: "Pintura chaqueña",
@@ -80,11 +77,10 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "historia",
     horario: "de 17 a 22 hs (5 horas)",
-    fecha: "Sábado 31 de octubre de 2026",
     fueron: 97,
     lugar: "Museo Histórico Ichoalay",
     titulo: "Postales del Chaco",
-    trato: "La historia del Chaco en grabados, del quebracho a las postales. Se imprimió a mano frente al público y cada estampa llevó la firma de su autor.",
+    trato: "La historia del Chaco en grabados, del quebracho a las postales. Se imprime a mano frente al público y cada estampa lleva la firma de su autor.",
     obras: [
       { id: "3abac9c4ea6dd175b70f64abbd220de05e11cf89448859e10e5125219dc67a3b", titulo: "El dorso de la postal", de: "Aldo" },
       { id: "64feb53715b24ceef5dd9b72b43e4653b783ddb02931cb924a6ce7551587dc11", titulo: "Quebracho al atardecer", de: "Graciela Ferreyra" },
@@ -96,11 +92,10 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "archivo",
     horario: "de 18 a 23 hs (5 horas)",
-    fecha: "Sábado 24 de octubre de 2026",
     fueron: 72,
     lugar: "Archivo Histórico",
     titulo: "Cartas de puertas abiertas",
-    trato: "Una noche de puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
+    trato: "Puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
     obras: [
       { id: "0efbeadfaca0492159f11b7b7a877070fe3d0eb3a45cc1af212cff6a75b179cd", titulo: "Cuando las puertas quedaban abiertas", de: "Marta Ríos" },
       { id: "55e4a1423a6e61f967359d880b941ebe79031d054b85421fe07ca29124c68b0d", titulo: "Carta a quienes todavía no llegaron", de: "Victoria Acosta" },
@@ -111,7 +106,6 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "fosil",
     horario: "de 17 a 23 hs (6 horas)",
-    fecha: "Sábado 17 de octubre de 2026",
     fueron: 64,
     lugar: "Museo de Ciencias Naturales",
     titulo: "El monte y sus sonidos",
@@ -129,7 +123,7 @@ export const ABIERTOS: Abierto[] = [
     horario: "Todos los días de la Bienal · de 10 a 22",
     lugar: "Bienal",
     titulo: "Tallar en vivo",
-    trato: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público, y la gente dejándole a cada uno su huella y una donación.",
+    trato: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público, y la gente dejándole a cada uno su huella.",
     suenio: true,
     obras: [
       { id: "f23f895aa98d356b2870ec370e2b17d47ef7558592d2d7bc7a1ba13d9958b420", titulo: "Entre raíces", de: "Julián Romero" },
@@ -155,10 +149,6 @@ function terminaEl(fecha?: string) {
   const mes = m ? MESES.indexOf(m[2].toLowerCase()) : -1;
   return m && mes >= 0 ? new Date(Number(m[3]), mes, Number(m[1]) + 1) : undefined;
 }
-const yaFue = (a: Abierto) => {
-  const fin = terminaEl(a.fecha);
-  return fin ? fin.getTime() <= Date.now() : false;
-};
 /** "21 nov" para la etiqueta de la tarjeta. */
 const fechaCorta = (fecha?: string) => {
   const fin = terminaEl(fecha);
@@ -173,21 +163,18 @@ export function cuantas(obras: Obra[]) {
   return `${obras.length} ${obras.length === 1 ? "obra" : "obras"} de ${artistas === 1 ? "un artista" : `${artistas} artistas`}`;
 }
 
-/** "120 personas fueron". */
-const fueronTexto = (n: number) => `${n.toLocaleString("es-AR")} ${n === 1 ? "persona fue" : "personas fueron"}`;
 
 const anclaDe = (tema: string) => `abierto-${tema}`;
 
 /** Una tarjeta de la grilla: la foto, la moneda apoyada en la esquina, la fecha y el museo. */
 function Tarjeta({ a }: { a: Abierto }) {
   const foto = fotosDe(a)[0];
-  const paso = yaFue(a);
   return (
     <li>
-      <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`}>
+      <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`} draggable={false}>
         <span className="expo-foto">
           {foto && <img src={foto} srcSet={anchos(foto)} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="480" height="360" loading="lazy" />}
-          <span className="expo-estado">{a.suenio ? "Lo que soñamos" : paso ? `Ya fue · ${fechaCorta(a.fecha)}` : fechaCorta(a.fecha)}</span>
+          <span className="expo-estado">{a.suenio ? "Lo que soñamos" : a.fotos ? `Fotos reales · ${fechaCorta(a.fecha)}` : "Ejemplo"}</span>
           <span className="expo-moneda" aria-hidden="true">
             <Moneda tema={a.tema} {...identidad(a.tema)} chico />
           </span>
@@ -195,7 +182,7 @@ function Tarjeta({ a }: { a: Abierto }) {
         <span className="expo-lugar">{a.suenio ? "La Bienal" : a.lugar}</span>
         <span className="expo-titulo">{a.titulo}</span>
         <span className="expo-cuantas">
-          {a.fueron ? `${fueronTexto(a.fueron)} · ` : ""}
+          {a.fueron ? `Así se vería con ${a.fueron.toLocaleString("es-AR")} personas · ` : ""}
           {a.fotos ? "Fotos reales de esa noche" : cuantas(a.obras)}
         </span>
       </a>
@@ -212,21 +199,16 @@ function Sala({ a }: { a: Abierto }) {
         <span className="sala-moneda">
           <Moneda tema={a.tema} {...identidad(a.tema)} />
         </span>
-        <p className="sala-lugar">{a.suenio ? "El sueño · UMBRAL × Bienal" : a.lugar}</p>
-        <h2 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h2>
+        <p className="sala-lugar">{a.suenio ? "El sueño · UMBRAL × Bienal" : a.fotos ? a.lugar : `Ejemplo pensado para el ${a.lugar}`}</p>
+        <h1 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h1>
         <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
         <p className="sala-trato">{a.trato}</p>
         {a.fueron && (
           <p className="sala-fueron">
-            <b>{a.fueron.toLocaleString("es-AR")}</b> personas fueron y cada una se llevó su moneda, la constancia de que estuvo ahí.
+            Si van <b>{a.fueron.toLocaleString("es-AR")}</b> personas, cada una se lleva su moneda, la constancia de que estuvo ahí.
           </p>
         )}
         {!a.fotos && <p className="sala-cuantas">{cuantas(a.obras)}{a.fueron ? "" : " · una moneda para quien vaya"}</p>}
-        {!a.fotos && (
-          <a className="enlace-tocable" href="/umbral-abierto">
-            Ver quiénes fueron y qué dejaron <span aria-hidden="true">→</span>
-          </a>
-        )}
       </div>
       {a.fotos ? (
         <ul className="sala-obras sala-fotos" aria-label={`Fotos de ${a.titulo}`}>
@@ -268,7 +250,7 @@ function LoQueViene() {
     <aside className="expo-viene" aria-labelledby="expo-viene-titulo">
       <p className="sala-lugar">Lo que viene</p>
       <h2 id="expo-viene-titulo">La próxima puede ser en tu museo.</h2>
-      <p>Las de 2026 ya pasaron. En 2028 la Bienal cumple 40 años y la fecha todavía no se anunció.</p>
+      <p>En 2028 la Bienal cumple 40 años. La fecha todavía no se anunció.</p>
       <a className="btn lleno" href="/instituciones">
         Abrí tu exposición <span aria-hidden="true">→</span>
       </a>
@@ -299,11 +281,11 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
     <section className="salas" aria-labelledby="salas-titulo">
       <div className="salas-cabeza">
         <p className="rotulo">Los UMBRAL ABIERTO</p>
-        <h1 id="salas-titulo" className="titulo">Exposiciones de 2026</h1>
+        <h1 id="salas-titulo" className="titulo">Así se ve una exposición con UMBRAL</h1>
         <p className="sub">Entrar es gratis. Mirá las obras, llevate la moneda si vas y dejá tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">
-          Son ejemplos. La gente que fue está simulada para mostrar cómo se vería.{" "}
-          <a href="/umbral-abierto">Ver quiénes fueron y qué dejaron →</a>
+          Son ejemplos pensados para museos de Resistencia, todavía sin confirmar. La Noche de los Museos sí pasó y sus fotos son reales.{" "}
+          <a href="/umbral-abierto">Ver las pruebas que hicimos →</a>
         </p>
       </div>
       <ul className="expo-grilla">
