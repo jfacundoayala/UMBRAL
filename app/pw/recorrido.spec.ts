@@ -168,13 +168,13 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras lee el 80/20 del contrato", async ({ page }) => {
+test("Cuentas claras muestra el reparto en una exposición y el 80/20 del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
-  await expect(page.getByText("para quien hizo la obra")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("para quien hizo la obra", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("80%", { exact: true })).toBeVisible();
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
-  await expect(page.getByText(/UMBRAL se queda con el 30%/)).toBeVisible();
+  await expect(page.getByText("30%", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
@@ -225,7 +225,7 @@ test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección 
   await expect(page.locator(".encuentro-ficha").first()).toBeVisible({ timeout: 20_000 });
   // Cada exposición muestra lo que dejó la gente y cuánto juntó.
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator(".encuentro-recaudado").first()).toContainText("recaudados");
+  await expect(page.locator(".encuentro-recaudado").first()).toContainText("juntados");
   expect(await page.locator(".encuentro-ficha").count(), "faltan exposiciones de ejemplo").toBeGreaterThanOrEqual(7);
   await page.locator(".encuentro-quienes a").first().click();
   await expect(page).toHaveURL(/\/sello\/\d+$/);
