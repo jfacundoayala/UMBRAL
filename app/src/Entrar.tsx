@@ -32,7 +32,7 @@ export function Entrar({ sesion }: { sesion: Sesion }) {
         <p className="entrar-nota">Entrá con tu cuenta para verlo. Es gratis y sale en un minuto.</p>
         <p className="entrar-botones">
           <button className="btn lleno" onClick={() => void sesion.entrar()}>Entrar con mi cuenta</button>
-          <a className="btn" href="#/exposiciones">Ver exposiciones</a>
+          <a className="btn" href="/exposiciones">Ver exposiciones</a>
         </p>
       </section>
     );
@@ -49,7 +49,7 @@ export function Entrar({ sesion }: { sesion: Sesion }) {
             <ul className="mis-obras-lista">
               {obras.map((o) => (
                 <li key={o.id}>
-                  <a href={`#/obra/${o.id}`}>
+                  <a href={`/obra/${o.id}`}>
                     {o.foto_ruta ? <img src={urlTarjeta(o.id, o.foto_ruta)} alt="" loading="lazy" /> : <span className="mis-obras-sinfoto" aria-hidden="true" />}
                     <b>{o.titulo ?? "Sin título"}</b>
                     <span>

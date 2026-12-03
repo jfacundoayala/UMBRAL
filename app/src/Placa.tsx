@@ -11,7 +11,7 @@ import { Isotipo } from "./Isotipo";
 import { listaCorta, quienesAcompanaron } from "./Acompanaron";
 import "./Placa.css";
 
-const enlacePlaca = (id: string, firma: string) => `${location.origin}/#/obra/${id}?desde=placa&f=${firma}`;
+const enlacePlaca = (id: string, firma: string) => `${location.origin}/obra/${id}?desde=placa&f=${firma}`;
 
 export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
   const [obra, setObra] = useState<Huella | null | undefined>(undefined);

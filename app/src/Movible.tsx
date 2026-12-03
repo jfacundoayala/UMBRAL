@@ -34,7 +34,18 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
 
   useEffect(() => {
     const el = caja.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Sin movimiento: el botón de afuera igual la da vuelta, de una vez.
+      let deEspaldas = false;
+      const girar = () => {
+        if (!vuelta) return;
+        deEspaldas = !deEspaldas;
+        el.style.transform = deEspaldas ? "rotateY(180deg)" : "";
+      };
+      el.addEventListener("darvuelta", girar);
+      return () => el.removeEventListener("darvuelta", girar);
+    }
     // Estado: giro (rx, ry), desliz (tx, ty) y sus velocidades. "meta" es hacia dónde vuelve el resorte.
     // "cara" es el ángulo de la cara que queda al frente: 0 el frente, 180 el dorso (y sus vueltas).
     let cara = 0;
@@ -217,6 +228,15 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
       e.preventDefault();
       aumentar(s.zMeta * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
     };
+    /** Un botón de afuera la da vuelta sin arrastrar (evento "darvuelta"). */
+    const darVuelta = () => {
+      if (!vuelta) return;
+      cara += 180;
+      s.metaX = 0;
+      s.metaY = cara;
+      despertar();
+    };
+    el.addEventListener("darvuelta", darVuelta);
     if (zoom) {
       el.addEventListener("dblclick", dobleClic);
       el.addEventListener("wheel", rueda, { passive: false });
@@ -237,6 +257,7 @@ export function Movible({ children, className = "", zoom = false, dorso, forma =
       el.removeEventListener("pointercancel", soltar);
       el.removeEventListener("dblclick", dobleClic);
       el.removeEventListener("wheel", rueda);
+      el.removeEventListener("darvuelta", darVuelta);
     };
   }, [zoom, vuelta]);
 

@@ -59,7 +59,7 @@ function useAccion() {
 }
 
 /** Después de dejar una huella: invitación chica a contar cómo fue. */
-const OPINAR = <a className="opinar" href="#/opinion?desde=huella">Contanos qué te pareció</a>;
+const OPINAR = <a className="opinar" href="/opinion?desde=huella">Contanos qué te pareció</a>;
 
 function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: string; opinar?: boolean }) {
   return (
@@ -192,7 +192,7 @@ export function Cielo() {
       <h1 className="titulo">Obras expuestas</h1>
       <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo, una galería o la Bienal. Tocá una para verla y dejarle tu huella.</p>
       <p>
-        <a className="btn" href="#/umbral-abierto">Ver los UMBRAL ABIERTO</a>
+        <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
       {error && <p className="error">{error}</p>}
       {!lista && !error && <p>Cargando las obras…</p>}
@@ -207,7 +207,7 @@ export function Cielo() {
       <ul className="obras">
         {lista?.map((o, i) => (
           <li key={o.id}>
-            <a href={`#/obra/${o.id}`} className="tarjeta">
+            <a href={`/obra/${o.id}`} className="tarjeta">
               {o.foto_ruta ? (
                 <Movible>
                 <img
@@ -347,7 +347,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           <div>
             {abiertoDe(obra.id) && (
               <p className="rotulo">
-                <a href="#/umbral-abierto">UMBRAL ABIERTO · {abiertoDe(obra.id)!.lugar}</a>
+                <a href="/umbral-abierto">UMBRAL ABIERTO · {abiertoDe(obra.id)!.lugar}</a>
               </p>
             )}
             <h1 className="titulo">{obra.estado === "retirada" ? "Obra retirada" : obra.titulo}</h1>
@@ -381,7 +381,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           <section className="caja aviso-anterior">
             <h2 className="h3">Una obra de una versión anterior</h2>
             <p>Esta obra quedó guardada de una versión anterior del museo. Se puede mirar, pero ya no recibe huellas.</p>
-            <p><a href="#/obras">Ver las obras de hoy</a></p>
+            <p><a href="/obras">Ver las obras de hoy</a></p>
           </section>
         )}
       </aside>
@@ -464,7 +464,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       {esObra && h.estado === "publicada" && <Compartir id={h.id} titulo={h.titulo} />}
       {placa && (
         <p className="placa-oferta">
-          ¿La hiciste vos? <a href={`#/placa/${h.id}`}>Imprimí una placa con QR para ponerla al lado de la obra</a>.
+          ¿La hiciste vos? <a href={`/placa/${h.id}`}>Imprimí una placa con QR para ponerla al lado de la obra</a>.
         </p>
       )}
       {esObra && h.estado !== "retirada" && <RepartoFicha nombre={h.nombre} />}
@@ -519,7 +519,7 @@ function RepartoFicha({ nombre }: { nombre: string | null }) {
       <p>
         <b>{autor.toLocaleString("es-AR")}%</b> para {nombre || "quien hizo la obra"}, al momento. <b>{(100 - autor).toLocaleString("es-AR")}%</b> para sostener UMBRAL. Es automático, nadie lo cambia a mano.
       </p>
-      <a href="#/cuentas">Ver las cuentas claras</a>
+      <a href="/cuentas">Ver las cuentas claras</a>
     </div>
   );
 }
@@ -993,7 +993,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
               : `Llegaste desde la sala de ${corta(inv.museo)}. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
           {inv?.museo && sesion.cuenta && !pagaLaSala && (
             <>
-              {" "}Si estás en la sala, <a href={`#/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
+              {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
             </>
           )}
         </p>
@@ -1065,7 +1065,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                 ))}
                 <small>
                   Una foto tomada en la calle no alcanza. Una escultura o un mural en la vía pública sigue teniendo autor. Si aparecen personas que se reconocen, tienen que haber dado su consentimiento.{" "}
-                  <a className="enlace-tocable" href="#/terminos" target="_blank" rel="noopener noreferrer">Leer los términos</a>
+                  <a className="enlace-tocable" href="/terminos" target="_blank" rel="noopener noreferrer">Leer los términos</a>
                 </small>
               </fieldset>
             </Paso>
