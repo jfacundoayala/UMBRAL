@@ -51,12 +51,24 @@ Deno.serve(async (req) => {
   }
   if (activa) return responder(409, { error: "En la red la huella sigue activa. Primero hay que retirarla con la billetera." });
 
-  if (h.foto_ruta) await base.storage.from("obras").remove([h.foto_ruta]);
-  if (h.audio_ruta) await base.storage.from("audios").remove([h.audio_ruta]);
+  // Primero la base: si falla, los archivos siguen ahí y la ficha no queda apuntando a algo borrado.
   const { error } = await base
     .from("huellas")
     .update({ estado: "retirada", nombre: "—", titulo: null, descripcion: null, texto: null, foto_ruta: null, audio_ruta: null, enlace: null })
     .eq("id", id);
   if (error) return responder(500, { error: "No se pudo actualizar la base." });
+
+  // Después los archivos. Si borrar falla, la huella ya figura retirada: se anota y se sigue.
+  const borrar = async (balde: string, ruta: string | null) => {
+    if (!ruta) return;
+    try {
+      const { error: e } = await base.storage.from(balde).remove([ruta]);
+      if (e) console.error(`retirar: no se pudo borrar ${balde}/${ruta}: ${e.message}`);
+    } catch (e) {
+      console.error(`retirar: no se pudo borrar ${balde}/${ruta}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+  await borrar("obras", h.foto_ruta);
+  await borrar("audios", h.audio_ruta);
   return responder(200, { ok: true });
 });
