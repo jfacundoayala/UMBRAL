@@ -154,7 +154,7 @@ Despliegue, base de datos y funciones del servidor: [`docs/contrato.md`](docs/co
 |---|---|
 | Los dos contratos en Soroban, con cada pago, reparto y moneda en testnet | El dinero: es de la red de pruebas, nada se cobra con dinero real |
 | El reparto en la misma transacción y el piso del 30% para el artista | Las 7 exposiciones, sus obras y sus 29 monedas |
-| La moneda "Estuve ahí" entregada por la cuenta de la sala | Los museos y la Bienal: pensados para esos lugares, todavía sin acuerdos firmados |
+| La moneda "Estuve ahí" entregada por la cuenta de la sala | Los museos y la Bienal: exposiciones pensadas para esos lugares, listas para el piloto |
 | Las entrevistas con el Instituto de Cultura y un escultor | La concurrencia que muestran las exposiciones |
 
 ## Contratos en testnet
@@ -180,6 +180,11 @@ app/         Web en React + Vite + TypeScript, pruebas y recorridos
 supabase/    Base de datos y funciones del servidor que comprueban cada pago en la red
 docs/        Contrato, transacciones, arquitectura, negocio, auditorías, validación y legales
 ```
+
+## Límites
+
+- **Hoy corre en la red de pruebas de Stellar.** Cada pago, reparto y moneda pasa de verdad en la red, con dinero de prueba.
+- **Las exposiciones de la demo son de ejemplo**, pensadas para museos reales de Resistencia. El primero llega con el piloto.
 
 ## Lo que ya está resuelto para la red principal
 
