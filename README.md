@@ -13,7 +13,7 @@
 
 > Ve al museo y deja tu huella en el arte. La obra no termina cuando el artista la termina. Sigue en cada persona que la vive, y con UMBRAL esa persona la sostiene.
 
-**UMBRAL es una plataforma para que museos, galerías y bienales abran exposiciones que le pagan a sus artistas.** La gente entra gratis y se lleva una moneda digital única del lugar, que prueba que estuvo ahí. Quien quiere deja una huella frente a una obra, unas palabras sobre lo que sintió, y paga 2 dólares. Ese pago se reparte en el mismo momento entre el artista, la institución y UMBRAL, en un registro público que nadie puede reescribir.
+**UMBRAL es una plataforma para que museos, galerías y bienales abran exposiciones que le pagan a sus artistas.** La gente entra gratis y se lleva una moneda digital única del lugar, que prueba que estuvo ahí. Quien quiere deja una huella frente a una obra, unas palabras sobre lo que sintió, y paga 5 dólares. Ese pago se reparte en el mismo momento entre el artista, la institución y UMBRAL, en un registro público que nadie puede reescribir.
 
 **Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio · Hecho en Resistencia, Chaco, Argentina
 
@@ -52,7 +52,7 @@
 Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**, una exposición presencial y corta, abierta a quien quiera ir.
 
 1. **La gente entra gratis.** En la puerta muestra un código y la sala le entrega la moneda **"Estuve ahí"** del lugar. Es única para esa persona y esa exposición, está numerada, no se vende ni se transfiere, y queda en su colección.
-2. **Frente a una obra, deja su huella.** Unas palabras sobre lo que sintió, por 2 dólares que paga ella.
+2. **Frente a una obra, deja su huella.** Unas palabras sobre lo que sintió, por 5 dólares que paga ella.
 3. **El pago se reparte en el acto.** Por ejemplo, 50% al artista, 20% a la institución y 30% a UMBRAL. El artista nunca recibe menos del 30%.
 4. **Su nombre queda junto a la obra**, en la ficha y en la placa, en "Acompañaron esta obra".
 5. **El artista cobra su parte cuando quiere**, directo a su cuenta, sin pedir permiso a nadie.
@@ -119,7 +119,7 @@ Lo presencial es el centro. La web es la vidriera, y quien no puede ir apoya des
 
 **Lo que solo junta UMBRAL:**
 1. Moneda de asistencia gratis, que solo entrega el museo cara a cara.
-2. Un mensaje pagado de 2 dólares, que es micro-mecenazgo y no propina anónima.
+2. Un mensaje pagado de 5 dólares, que es micro-mecenazgo y no propina anónima.
 3. Reparto automático y público, con piso del 30% para el artista.
 4. Sin app y sin registro para mirar.
 
@@ -129,15 +129,26 @@ Fuentes de la tabla: [Smartify](https://smartify.org/partners/about), [Bloomberg
 
 | Quién | Qué paga | Qué recibe |
 |---|---|---|
-| Quien va al UMBRAL ABIERTO | Entra gratis. Si quiere, paga su huella (2 USD) | La moneda "Estuve ahí" y su nombre junto a la obra |
-| La institución | Nada | Hasta el 40% de cada huella, público nuevo y la lista de quiénes fueron |
-| El artista | Nada | El resto de cada huella, nunca menos del 30%, en el mismo pago |
-| Quien no puede ir | Su huella desde el celular (2 USD) | Su nombre junto a la obra |
+| Quien va al UMBRAL ABIERTO | Entra gratis. Si quiere, paga su huella (5 USD), una por cada obra | La moneda "Estuve ahí" y su nombre junto a la obra |
+| La institución | Nada | El 35% de cada huella, público nuevo y la lista de quiénes fueron |
+| El artista | Nada | El 35% de cada huella, en el mismo pago |
+| Quien no puede ir | Su huella desde el celular (5 USD) | Su nombre junto a la obra |
 | UMBRAL | | El 30% en una exposición, el 20% fuera de ella |
 
-**Ejemplo con una huella de 2 dólares en una exposición:** 1 USD al artista, 0,40 USD a la institución y 0,60 USD a UMBRAL. Fuera de una exposición, 1,60 USD al artista y 0,40 USD a UMBRAL.
+**Ejemplo con una huella de 5 dólares en una exposición:** 1,75 USD a la institución, 1,75 USD al artista y 1,50 USD a UMBRAL. Fuera de una exposición, 4 USD al artista y 1 USD a UMBRAL.
 
-**Escala.** Si el 1% del público de la Bienal de 2026 dejara una huella, serían 16.000 huellas y 32.000 USD, de los cuales 16.000 USD irían directo a los escultores con el reparto del ejemplo.
+**Lo que deja un UMBRAL ABIERTO** (huellas de 5 USD, 35% institución, 35% artistas, 30% UMBRAL):
+
+| Huellas | Institución | Artistas | UMBRAL | Total |
+|---|---|---|---|---|
+| 50 | 87,5 USD | 87,5 USD | 75 USD | 250 USD |
+| 100 | 175 USD | 175 USD | 150 USD | 500 USD |
+| 200 | 350 USD | 350 USD | 300 USD | 1.000 USD |
+| 500 | 875 USD | 875 USD | 750 USD | 2.500 USD |
+
+Una persona puede dejar varias huellas, una por cada obra que le mueve algo.
+
+**Escala.** Si el 1% del público de la Bienal de 2026 dejara una huella, serían 16.000 huellas y 80.000 USD, de los cuales 28.000 USD irían directo a los escultores y 28.000 USD a la Bienal.
 
 ### Por qué UMBRAL se queda con el 20 o el 30%
 
@@ -152,7 +163,7 @@ Fuentes de la tabla: [Smartify](https://smartify.org/partners/about), [Bloomberg
 
 La comparación justa es contra todo lo que se lleva el intermediario. En una galería, el artista se queda con la mitad. En UMBRAL se queda con el 50% en el ejemplo y nunca con menos del 30%, y además la institución cobra su parte sin que salga del bolsillo del artista.
 
-**2. En pagos chicos, el costo fijo pesa mucho.** Una huella son 2 dólares. Un cargo fijo de 0,30 USD, como el de los procesadores de tarjeta, ya es el 15% de ese pago. El 30% de UMBRAL cubre la moneda gratis que se entrega a cada visitante y no genera ingresos, los servidores, el alta y el acompañamiento de cada institución, el diseño de cada moneda y la seguridad del sistema. Sin anuncios y sin vender datos.
+**2. En pagos chicos, el costo fijo pesa mucho.** Una huella son 5 dólares. Un cargo fijo de 0,30 USD más un porcentaje, como el de los procesadores de tarjeta, se come cerca del 10% de ese pago. El 30% de UMBRAL cubre la moneda gratis que se entrega a cada visitante y no genera ingresos, los servidores, el alta y el acompañamiento de cada institución, el diseño de cada moneda y la seguridad del sistema. Sin anuncios y sin vender datos.
 
 **3. Lo que se cobra incluye la transparencia.** En galerías y plataformas el reparto se negocia o no se publica. En UMBRAL el porcentaje de cada parte está en el contrato, el artista lo firma antes de entrar y cualquiera lo puede auditar en la red.
 
@@ -167,7 +178,7 @@ flowchart LR
   S -->|2. le da su moneda| M[("Contrato de monedas<br/>CBHT…ZIGB")]
   M -.->|solo a quien la sala registró| U
   M -->|moneda Estuve ahí, numerada| P
-  P -->|deja su huella y paga 2 USD| U
+  P -->|deja su huella y paga 5 USD| U
   U -->|su parte, en el mismo pago| A["Saldo del artista<br/>cobra cuando quiere"]
   U -->|su parte| I["Institución"]
   U -->|30%| B["UMBRAL"]
@@ -192,7 +203,7 @@ flowchart LR
 | ¿Quién cobra y cuánto? | Está escrito en el contrato. El artista firma viendo su porcentaje y nunca recibe menos del 30% |
 | ¿Qué pasa si alguien miente? | Nadie puede cobrar el saldo de otro, publicar sin pagar ni conseguir la moneda de una exposición a la que no fue |
 
-Stellar cobra centavos por transacción y confirma en segundos, así que un pago de 2 dólares tiene sentido. Además tiene USDC emitido por Circle y una red de anchors para pasar de dólares digitales a moneda local en Latinoamérica.
+Stellar cobra centavos por transacción y confirma en segundos, así que un pago de 5 dólares tiene sentido. Además tiene USDC emitido por Circle y una red de anchors para pasar de dólares digitales a moneda local en Latinoamérica.
 
 | Componente | Para qué |
 |---|---|
@@ -222,7 +233,7 @@ Stellar Expert muestra "Source code: Unavailable" porque no verifica el código 
 | Qué | Dónde se ve |
 |---|---|
 | Mirar todo gratis y sin cuenta | Portada, Obras, cada ficha y UMBRAL ABIERTO |
-| Exponer una obra y dejar una huella (2 USD o 20 de saldo de prueba), repartida en el mismo pago | Cada ficha |
+| Exponer una obra (2 USD o 20 de saldo de prueba) y dejar una huella (5 USD o 50 de saldo de prueba), repartida en el mismo pago | Cada ficha |
 | Apoyar con lo que se quiera, con el mismo reparto | Cada ficha |
 | El artista cobra cuando quiere | Mis cobros |
 | La puerta de la exposición, que registra la llegada y entrega la moneda | La pantalla de la puerta |

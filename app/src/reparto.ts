@@ -2,10 +2,14 @@
 // institución con la parte que se acuerda con cada una y el artista con el resto (nunca menos del 30%).
 // Fuera de una exposición, el 80% es del artista y el 20% de UMBRAL. Así lo hace el contrato de la red
 // de pruebas (abrir_muestra, aceptar_muestra y cobrar_y_repartir).
-export const REPARTO_EJEMPLO = { artista: 50, institucion: 20, umbral: 30 } as const;
+// El acuerdo de base con cada institución: 35% para ella, 35% para el artista y 30% para UMBRAL.
+export const REPARTO_EJEMPLO = { artista: 35, institucion: 35, umbral: 30 } as const;
 
 /** Lo que cuesta dejar una huella, en dólares. */
-export const PRECIO_HUELLA_USD = 2;
+export const PRECIO_HUELLA_USD = 5;
+
+/** Cuántas huellas se muestran en el modelo de lo que deja un UMBRAL ABIERTO. */
+export const MODELO_HUELLAS = [50, 100, 200, 500] as const;
 
 export type RepartoObra = { artista: number; institucion: number; umbral: number };
 

@@ -5,6 +5,7 @@ import { identidad } from "./anfitriones";
 import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
+import { ModeloHuellas } from "./ModeloHuellas";
 
 const GANA = [
   ["Cobra", "Una parte de cada huella, al instante."],
@@ -15,7 +16,7 @@ const GANA = [
 const PASOS = [
   ["Entrada libre", "Nadie paga por mirar."],
   ["Un QR en la sala", "Da la moneda de tu lugar."],
-  ["Un QR en cada obra", "La huella, 2 dólares."],
+  ["Un QR en cada obra", "La huella, 5 dólares."],
   ["Todos cobran", "Cada uno su parte, al instante."],
 ] as const;
 
@@ -54,7 +55,7 @@ export default function Portada() {
           <h1>
             Abre una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
           </h1>
-          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 2 dólares y tu institución se queda una parte.</p>
+          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 5 dólares y tu institución se queda el 35%.</p>
           <div className="lp-botones">
             <a className="btn lleno lp-btn" href="/instituciones">
               Quiero abrir mi exposición <span aria-hidden="true">→</span>
@@ -123,12 +124,12 @@ export default function Portada() {
         <h2 id="lp-reparto" className="lp-h2">
           Cada huella se reparte <em>sola, en el mismo pago.</em>
         </h2>
-        <div className="lp-barra" role="img" aria-label={`Por ejemplo, ${R.artista}% para el artista, ${R.institucion}% para la institución y ${R.umbral}% para UMBRAL`}>
-          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
+        <div className="lp-barra" role="img" aria-label={`${R.institucion}% para la institución, ${R.artista}% para el artista y ${R.umbral}% para UMBRAL`}>
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
+          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
           <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
         </div>
-        <p className="lp-nota">Es un ejemplo. Tu parte la acordamos juntos.</p>
+        <ModeloHuellas corto />
       </section>
 
       <LasMonedas />

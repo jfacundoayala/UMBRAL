@@ -1,0 +1,15 @@
+.modelo-huellas { margin-top: 28px; overflow-x: auto; }
+.modelo-huellas table { width: 100%; border-collapse: collapse; font-size: 17px; background: color-mix(in srgb, var(--marfil) 92%, white); }
+.modelo-huellas caption { text-align: left; font-family: var(--serif); font-size: clamp(22px, 2.2vw, 28px); padding: 0 0 12px; }
+.modelo-huellas th, .modelo-huellas td { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--niebla); white-space: nowrap; }
+.modelo-huellas thead th { font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); white-space: normal; }
+.modelo-huellas th:first-child { text-align: left; }
+.modelo-huellas tbody th { font-family: var(--serif); font-weight: 400; font-size: 24px; }
+.modelo-huellas .mh-fuerte { color: var(--petroleo); font-weight: 600; }
+.modelo-huellas thead .mh-fuerte { color: var(--petroleo); }
+.mh-nota { margin: 12px 0 0; color: var(--tenue); font-size: 16px; }
+@media (max-width: 700px) {
+  .modelo-huellas table { font-size: 15px; }
+  .modelo-huellas th, .modelo-huellas td { padding: 10px 8px; }
+  .modelo-huellas tbody th { font-size: 20px; }
+}

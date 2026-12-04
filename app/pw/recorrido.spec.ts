@@ -50,7 +50,7 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
   await expect(page.locator(".lp-mo-lista li")).toHaveCount(7);
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -87,9 +87,9 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await page.goto("/#/instituciones");
   await expect(page).toHaveURL(/\/instituciones$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
-  await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("85,6 USD").first()).toBeVisible();
+  await expect(page.getByText("374,5 USD").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
