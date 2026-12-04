@@ -787,3 +787,7 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .saltar { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--petroleo); color: var(--sobre-acento); border-radius: 8px; text-decoration: none; font-weight: 600; }
 .saltar:focus { top: 12px; }
 main:focus { outline: none; }
+
+/* La foto de la obra en su ficha (4/12): el marco se ajusta a la foto y se ve entera, sin bordes esfumados ni franjas vacías a los costados. */
+.movible-foto { width: fit-content; max-width: 100%; margin-inline: auto; -webkit-mask-image: none; mask-image: none; box-shadow: 0 14px 34px -22px rgb(25 25 25 / .45); }
+.movible-foto .foto { display: block; width: auto; height: auto; max-width: 100%; max-height: min(72vh, 640px); aspect-ratio: auto; object-fit: contain; }

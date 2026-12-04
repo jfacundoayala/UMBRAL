@@ -210,7 +210,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const porId = useMemo(() => new Map([obra, ...huellas].map((h) => [h.id, h])), [obra, huellas]);
   const angosta = useConsulta("(max-width: 560px)");
   const reducida = useConsulta("(prefers-reduced-motion: reduce)");
-  const base = angosta ? 190 : 300;
+  const base = angosta ? 150 : 215;
   const rMax = Math.max(0, ...puntos.map((p) => radioDe(p.nivel)));
   const distancia = Math.max(rMax, base) * 2.5;
   const alcance = Math.max(base * 0.9, rMax * 0.98 + 46);

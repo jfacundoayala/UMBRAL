@@ -145,6 +145,14 @@ function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
 }
 
+/** Corta un texto en la última palabra entera antes de `n` letras. */
+const recorte = (t: string, n: number) => {
+  const limpio = t.replace(/\s+/g, " ").trim();
+  if (limpio.length <= n) return limpio;
+  const corte = limpio.slice(0, n);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), n * 0.6)).replace(/[,.;:]$/, "")}…`;
+};
+
 /** Cómo se reparte hoy el pago a esta obra. Mientras se lee de la red, la frase general. */
 /** `aporte`: un aporte no pasa por la exposición, se reparte siempre como una huella fuera de ella. */
 function useRepartoDeObra(obra: Huella, aporte = false) {
@@ -384,6 +392,17 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           className={`hilo-lamina${obra.foto_ruta && obra.estado !== "retirada" ? " con-foto" : ""}`}
           style={obra.foto_ruta && obra.estado !== "retirada" ? ({ "--foto": `url("${urlTarjeta(obra.id, obra.foto_ruta)}")` } as CSSProperties) : undefined}
         >
+          {/* Notas al margen: frases de las huellas, como apuntes a lápiz en el borde de la lámina. */}
+          <ul className="hilo-notas" aria-hidden="true">
+            {huellas
+              .filter((x) => x.estado !== "retirada" && x.texto)
+              .slice(0, 4)
+              .map((x) => (
+                <li key={x.id}>
+                  “{recorte(x.texto!, 70)}”{x.nombre && <small>{x.nombre}</small>}
+                </li>
+              ))}
+          </ul>
           <Constelacion obra={obra} huellas={huellas} elegida={actual.id} elegir={setElegida} invitada={sello?.obra === obra.id} />
           <figcaption className="hilo-pie">
             <span>Hilo de huellas</span>
