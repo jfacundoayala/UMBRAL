@@ -68,3 +68,12 @@
   font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
 .hilo-pie em { font-family: var(--serif); font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--tinta); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (max-width: 560px) { .hilo-pie span:first-child { display: none; } }
+/* Notas al margen: hasta cuatro frases de las huellas en las esquinas, en cursiva y tenues, detrás del hilo. */
+.hilo-notas { list-style: none; margin: 0; padding: 0; position: absolute; inset: 22px 24px 52px; z-index: 1; pointer-events: none; }
+.hilo-notas li { position: absolute; max-width: 38%; font-family: var(--serif); font-style: italic; font-size: 15px; line-height: 1.3; color: color-mix(in srgb, var(--tinta) 55%, transparent); }
+.hilo-notas li small { display: block; margin-top: 4px; font-family: var(--sans); font-style: normal; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.hilo-notas li:nth-child(1) { top: 0; left: 0; transform: rotate(-1.5deg); }
+.hilo-notas li:nth-child(2) { top: 0; right: 0; text-align: right; transform: rotate(1.2deg); }
+.hilo-notas li:nth-child(3) { bottom: 0; left: 0; transform: rotate(1deg); }
+.hilo-notas li:nth-child(4) { bottom: 0; right: 0; text-align: right; transform: rotate(-1deg); }
+@media (max-width: 560px) { .hilo-notas li { font-size: 13px; max-width: 44%; } .hilo-notas li:nth-child(n+3) { display: none; } }
