@@ -42,8 +42,8 @@ export function Cuentas() {
       <h2 className="h3">En la exposición de una institución</h2>
       <div className="cuentas-reparto">
         <div><b>30%</b><span>para sostener UMBRAL</span></div>
-        <div><b>Hasta 40%</b><span>para la institución, lo que se acuerde</span></div>
-        <div><b>El resto</b><span>para quien hizo la obra, nunca menos del 30%</span></div>
+        <div><b>35%</b><span>para la institución</span></div>
+        <div><b>35%</b><span>para el artista</span></div>
       </div>
       <p>Pasa solo si el artista acepta la exposición con su firma. Mirar es gratis.</p>
       <h2 className="h3">Una obra fuera de una exposición</h2>

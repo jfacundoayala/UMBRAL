@@ -6,6 +6,7 @@ import { Contacto } from "./Contacto";
 import { CORREO_UMBRAL } from "./contactos";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
+import { ModeloHuellas } from "./ModeloHuellas";
 import { ABIERTOS } from "./VitrinaAbierto";
 import "./Instituciones.css";
 
@@ -25,7 +26,7 @@ const CLIENTES = [
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
   ["Un QR en la sala principal", "Quien lo escanea se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
-  ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 2 dólares."],
+  ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 dólares. Puede dejar una en cada obra."],
   ["Cada uno tiene su parte al instante", "El pago se reparte solo entre el artista, la institución y UMBRAL. Cada uno retira lo suyo cuando quiere y queda un comprobante público."],
 ] as const;
 
@@ -43,7 +44,7 @@ const HUELLAS = POR_OBRA.reduce((s, n) => s + n, 0);
 const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
 const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
 
-/** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 2 USD. */
+/** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 5 USD. */
 function PanelEjemplo() {
   const a = ABIERTOS.find((x) => x.tema === "camara");
   const obras = (a?.obras ?? []).slice(0, 4);
@@ -163,12 +164,13 @@ export function Instituciones() {
       <section className="inst-bloque" aria-labelledby="inst-reparto">
         <p className="rotulo">El reparto de cada huella</p>
         <h2 id="inst-reparto">Un ejemplo con una huella de {PRECIO_HUELLA_USD} dólares.</h2>
-        <div className="inst-barra" role="img" aria-label={`${R.artista}% para el artista, ${R.institucion}% para la institución y ${R.umbral}% para UMBRAL`}>
-          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
+        <div className="inst-barra" role="img" aria-label={`${R.institucion}% para la institución, ${R.artista}% para el artista y ${R.umbral}% para UMBRAL`}>
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
+          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
           <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
         </div>
-        <p className="inst-nota">En cada exposición UMBRAL se queda con el {R.umbral}%. La parte de tu institución la acordamos juntos y el artista recibe el resto, nunca menos del 30%.</p>
+        <p className="inst-nota">Tu institución y el artista se llevan lo mismo, el {R.institucion}% cada uno. UMBRAL se queda con el {R.umbral}%.</p>
+        <ModeloHuellas />
       </section>
 
       <section className="inst-bloque" aria-labelledby="inst-panel">
