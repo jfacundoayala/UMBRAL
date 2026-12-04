@@ -26,6 +26,7 @@ const Placa = lazy(() => import("./Placa").then((m) => ({ default: m.Placa })));
 const Cuentas = lazy(() => import("./Cuentas").then((m) => ({ default: m.Cuentas })));
 const QueEs = lazy(() => import("./QueEs").then((m) => ({ default: m.QueEs })));
 const Legal = lazy(() => import("./Legal").then((m) => ({ default: m.Legal })));
+const Recorrido = lazy(() => import("./Recorrido").then((m) => ({ default: m.Recorrido })));
 const Opinion = lazy(() => import("./Opinion").then((m) => ({ default: m.Opinion })));
 const MiCodigo = lazy(() => import("./Encuentro").then((m) => ({ default: m.MiCodigo })));
 const Puerta = lazy(() => import("./Encuentro").then((m) => ({ default: m.Puerta })));
@@ -179,11 +180,13 @@ export default function App() {
         {ruta.pantalla === "instituciones" && <Instituciones />}
         {ruta.pantalla === "entrar" && <Entrar key={cuenta ?? ""} sesion={sesion} />}
         {ruta.pantalla === "sello" && <SelloPagina key={ruta.id} id={ruta.id} />}
+        {ruta.pantalla === "recorrido" && <Recorrido />}
         </Suspense>
       </main>
       <footer className="pie">
         <span>UMBRAL · Resistencia, Chaco</span>
         <a href="/que-es">Qué es UMBRAL</a>
+        <a href="/recorrido">Recorrido en 2 minutos</a>
         <a href="/obras">Todas las obras</a>
         <a href="/cuentas">Cuentas claras</a>
         <a href="/terminos">Términos</a>

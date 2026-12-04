@@ -45,7 +45,8 @@ export type Ruta =
   | { pantalla: "exposiciones"; ver?: string }
   | { pantalla: "instituciones" }
   | { pantalla: "entrar" }
-  | { pantalla: "sello"; id: number };
+  | { pantalla: "sello"; id: number }
+  | { pantalla: "recorrido" };
 
 /** Llegada desde la placa de una obra: #/obra/<id>?desde=placa&f=<firma>. */
 function placaDe(consulta: string) {
@@ -96,6 +97,7 @@ export function rutaDe(direccion: string): Ruta {
   if (partes[0] === "instituciones") return { pantalla: "instituciones" };
   if (partes[0] === "entrar") return { pantalla: "entrar" };
   if (partes[0] === "sello" && /^[1-9][0-9]{0,8}$/.test(partes[1] ?? "")) return { pantalla: "sello", id: Number(partes[1]) };
+  if (partes[0] === "recorrido") return { pantalla: "recorrido" };
   if (partes[0] === "terminos") return { pantalla: "terminos" };
   if (partes[0] === "privacidad") return { pantalla: "privacidad" };
   if (partes[0] === "opinion") return { pantalla: "opinion", desde: new URLSearchParams(consulta).get("desde") === "huella" ? "huella" : "pie" };

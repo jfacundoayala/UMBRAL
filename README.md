@@ -41,6 +41,7 @@
 | **Repositorio** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, código abierto con licencia MIT |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Video | Se suma el link el día de la entrega |
+| **Recorrido en 2 minutos** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**: los cuatro pasos del circuito, cada uno con la página para tocar y su comprobante público |
 | Guion de la demo | [`docs/demo-jurado.md`](docs/demo-jurado.md) |
 | Modelo de negocio | Cliente, precios, reparto y escala: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
 | Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
@@ -63,6 +64,7 @@
 | [Mi colección](https://umbralmuseo.vercel.app/coleccion) | Las monedas Estuve ahí de cada persona |
 | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) | Una moneda Estuve ahí, sin billetera |
 | [Cuentas claras](https://umbralmuseo.vercel.app/cuentas) | Precios y reparto leídos en vivo del contrato |
+| [Recorrido en 2 minutos](https://umbralmuseo.vercel.app/recorrido) | El circuito completo en cuatro pasos, con un comprobante público en cada uno |
 | [Opina](https://umbralmuseo.vercel.app/opinion) | Cuéntanos qué te pareció |
 | [Términos de uso](https://umbralmuseo.vercel.app/terminos) |  |
 | [Política de privacidad](https://umbralmuseo.vercel.app/privacidad) |  |

@@ -24,6 +24,7 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
   sello: "Una moneda Estuve ahí",
   coleccion: "Una colección de monedas",
   abrir: "Sube lo tuyo",
+  recorrido: "Recorrido en 2 minutos",
   cobrar: "Cobrar",
   codigo: "Mi código",
   placa: "La placa de una obra",
@@ -44,6 +45,7 @@ const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   cuentas: "Las cuentas de UMBRAL a la vista. Cuánto se pagó, cuánto cobró cada artista y a dónde va cada parte.",
   terminos: "Los términos de uso de UMBRAL.",
   privacidad: "Qué datos guarda UMBRAL y para qué.",
+  recorrido: "UMBRAL en 2 minutos: del museo que abre su exposición al artista que cobra, con el comprobante público de cada paso.",
 };
 
 /** Las páginas públicas con dirección fija (las del sitemap). De cada una sale un HTML propio al compilar. */
@@ -55,6 +57,7 @@ export const PAGINAS: { camino: string; pantalla: Ruta["pantalla"] }[] = [
   { camino: "/obras", pantalla: "cielo" },
   { camino: "/umbral-abierto", pantalla: "encuentros" },
   { camino: "/cuentas", pantalla: "cuentas" },
+  { camino: "/recorrido", pantalla: "recorrido" },
   { camino: "/terminos", pantalla: "terminos" },
   { camino: "/privacidad", pantalla: "privacidad" },
 ];
