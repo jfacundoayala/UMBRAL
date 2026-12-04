@@ -1001,7 +1001,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Sube lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmas desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 80%, o lo que acuerde la institución si la obra está en una exposición.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmas desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 65% de cada huella y el 80% de cada aporte, o el 35% si la obra está en la exposición de un museo.</p>
       </div>
       {sala && (
         <p className="invitacion">
