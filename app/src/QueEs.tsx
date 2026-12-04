@@ -48,7 +48,7 @@ const PROBLEMA = [
 
 const PASOS = [
   ["01", "El museo arma su UMBRAL ABIERTO", "Sube las obras de sus artistas y abre la sala al público al menos 5 o 6 horas, un día o pocos días."],
-  ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del lugar y su nombre queda junto a la obra."],
+  ["02", "La gente va y deja su huella", "Unas palabras sobre la obra. Se lleva la moneda del museo o la galería y su nombre queda junto a la obra."],
   ["03", "El artista y el museo cobran en el momento", "Cada huella se reparte en el mismo pago entre el artista, el museo y UMBRAL. Quien no puede ir apoya desde el celular."],
 ] as const;
 
@@ -216,8 +216,8 @@ export function QueEs() {
               <Moneda tema="camara" {...identidad("camara")} numero={6} />
               <Moneda tema="camara" {...identidad("camara")} numero={7} />
             </div>
-            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Mismo diseño del lugar, cada una con su número.</small>
-            <b>Una moneda única por lugar</b>
+            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Mismo diseño del museo o la galería, cada una con su número.</small>
+            <b>Una moneda única por museo o galería</b>
             <span>Solo la da el museo y solo a quien estuvo. No se vende ni se pasa a otro, por eso prueba que fuiste.</span>
           </li>
           <li>
