@@ -51,3 +51,20 @@
 /* Sin lo espacial (28/11): ni órbitas, ni esfera, ni brillo. Quedan la obra, sus huellas y el hilo que las une. */
 .mapa-3d .fondo, .mapa-3d .brillo { display: none; }
 .mapa-3d .linea { stroke: var(--tenue); stroke-width: 1.2; }
+
+/* La lámina del hilo (4/12): un papel enmarcado con la foto de la obra lavada de fondo, para que la columna no quede vacía.
+   Lenguaje de taller: pasepartú, aguada y pie de lámina. Nada espacial. */
+.hilo-lamina { position: relative; isolation: isolate; overflow: hidden; margin: 18px 0 0; padding: clamp(10px, 1.6vw, 20px) clamp(10px, 1.6vw, 20px) 0;
+  background: radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, var(--marfil) 55%, white) 0%, var(--marfil) 70%, color-mix(in srgb, var(--marfil) 88%, var(--mineral)) 100%);
+  border: 1px solid var(--mineral); box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 10px 30px -18px rgb(25 25 25 / .25); }
+/* Pasepartú: un filete fino adentro del borde. */
+.hilo-lamina::after { content: ""; position: absolute; inset: 9px; border: 1px solid color-mix(in srgb, var(--mineral) 70%, transparent); pointer-events: none; z-index: 1; }
+/* Aguada: la obra misma, en gris cálido, desenfocada y apenas visible. */
+.hilo-lamina.con-foto::before { content: ""; position: absolute; inset: -40px; z-index: -1; background-image: var(--foto); background-size: cover; background-position: center;
+  filter: grayscale(.35) sepia(.12) blur(10px) saturate(.9); opacity: .2; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+.hilo-lamina .mapa { position: relative; z-index: 2; }
+.hilo-pie { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 -2px; padding: 10px 4px 14px; border-top: 1px solid color-mix(in srgb, var(--mineral) 70%, transparent);
+  font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.hilo-pie em { font-family: var(--serif); font-style: italic; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--tinta); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 560px) { .hilo-pie span:first-child { display: none; } }
