@@ -81,7 +81,7 @@ Lo presencial es el centro. La web es la vidriera, y quien no puede ir apoya des
 | **Museos públicos chicos y medianos** | Entrada gratuita, presupuesto ajustado, necesidad de público nuevo y de mostrar resultados. Pensado primero para los museos de Resistencia: MUBA René Brusau, Museo de Medios, Museo Histórico Ichoalay, Archivo Histórico, Museo del Hombre Chaqueño y Museo de Ciencias Naturales |
 | **Galerías y centros culturales** | Suman público con su propia exposición y les dan a sus artistas un ingreso además de la venta |
 | **La Bienal de las Esculturas** (Fundación Urunday) | El cliente grande. Millones de visitantes frente a escultores que tallan en vivo |
-| **Eventos de toda una ciudad** | Como La Noche de los Museos del 28/11/2026 en Resistencia, con una sola moneda para todos los museos |
+| **Eventos de toda una ciudad** | Ferias, festivales y encuentros con muchas obras y mucho público, con una sola moneda para todo el evento |
 
 ## Qué gana el público
 
@@ -234,7 +234,7 @@ Stellar Expert muestra "Source code: Unavailable" porque no verifica el código 
 
 - El dinero es de la red de pruebas. Nada se cobra con dinero real.
 - Los museos y la Bienal son ejemplos pensados para esos lugares, todavía sin acuerdos firmados.
-- Las 7 exposiciones, sus obras y sus 29 monedas son de ejemplo. Las fotos de La Noche de los Museos son reales.
+- Las 7 exposiciones, sus obras y sus 29 monedas son de ejemplo.
 
 ### Lo que sigue
 
@@ -262,7 +262,7 @@ Entrevistas del 28/11. No anotamos nombres, solo el rol. El registro completo es
 
 | Quién (rol) | Qué pasó | Qué cambiamos o confirmamos |
 |---|---|---|
-| Trabajador del Instituto de Cultura del Chaco que acompaña la Noche de los Museos | Entendió la idea, respondió muy bien y nos pasó el contacto de dos museos | Fotos más grandes en el celular. El acuerdo es con cada museo, que tiene su propia identidad |
+| Trabajador del Instituto de Cultura del Chaco | Entendió la idea, respondió muy bien y nos pasó el contacto de dos museos | Fotos más grandes en el celular. El acuerdo es con cada museo, que tiene su propia identidad |
 | Escultor ganador de concursos | Contó que muchos escultores premiados la están pasando mal y que le serviría juntar recursos y visibilidad | Confirma el problema. Refuerza las huellas a cada escultor en la Bienal |
 | Especialistas en arte y tecnología, en la mentoría del hackathon | Recomendaron ofrecerlo a museos y a la Bienal, no a cada persona, y que la tecnología no se note | Cambiamos el modelo. El cliente es la institución y la web no usa palabras técnicas |
 

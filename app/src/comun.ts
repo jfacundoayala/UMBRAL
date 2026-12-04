@@ -152,8 +152,6 @@ export const ir = (destino: string) => {
   window.dispatchEvent(new Event(CAMBIO));
 };
 
-/** Las tres fotos de la Noche de los Museos vienen en tres anchos: el navegador baja la que le alcanza. */
-export const srcsetNoche = (n: 1 | 2 | 3) => `/noche/noche-${n}-480.webp 480w, /noche/noche-${n}-800.webp 800w, /noche/noche-${n}.webp 1200w`;
 
 /** Cuenta palabras como lo hace la base (separadas por espacios). */
 export const palabras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);

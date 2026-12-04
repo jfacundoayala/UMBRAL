@@ -49,28 +49,28 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
     }
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
-  await expect(page.locator(".lp-mo-lista li")).toHaveCount(8);
+  await expect(page.locator(".lp-mo-lista li")).toHaveCount(7);
   await expect(page.getByRole("img", { name: /50% para el artista, 20% para la institución y 30% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
 
-test("Ver exposiciones lleva a todos los UMBRAL ABIERTO, con la Noche de los Museos", async ({ page }) => {
+test("Ver exposiciones lleva a todos los UMBRAL ABIERTO", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.getByRole("link", { name: /Ver exposiciones/ }).first().click();
   await expect(page).toHaveURL(/\/exposiciones$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Así se ve una exposición con UMBRAL");
   await expect(page).toHaveTitle(/Exposiciones/);
-  await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(7);
   await sinDesborde(page);
   // Cada tarjeta abre su exposición completa, con las demás abajo.
-  await page.locator(".expo-tarjeta", { hasText: "La Noche de los Museos" }).click();
-  await expect(page).toHaveURL(/\/exposiciones\?ver=cultura$/);
-  await expect(page.locator("#abierto-cultura .sala-fotos img")).toHaveCount(3);
-  await expect(page.locator(".expo-tarjeta")).toHaveCount(7);
+  await page.locator(".expo-tarjeta", { hasText: "René Brusau" }).click();
+  await expect(page).toHaveURL(/\/exposiciones\?ver=pintura$/);
+  await expect(page.locator("#abierto-pintura")).toBeVisible();
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(6);
   await page.goBack();
-  await expect(page.locator(".expo-tarjeta")).toHaveCount(8);
+  await expect(page.locator(".expo-tarjeta")).toHaveCount(7);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
