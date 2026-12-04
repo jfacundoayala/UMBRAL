@@ -185,7 +185,8 @@ docs/        Contrato, transacciones, arquitectura, negocio, auditorías, valida
 3. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
 4. **Noches de los museos y eventos de galerías** en Resistencia, el resto del Chaco y la región NEA: Corrientes, Misiones y Formosa.
 5. **La Bienal de las Esculturas**, con un proyecto serio para la Fundación Urunday: huellas a cada escultor mientras talla en vivo.
-6. **Red principal con USDC real** y el resto de Argentina y Latinoamérica.
+6. **Los grandes polos del arte argentino:** Buenos Aires, Córdoba, Santa Fe y Mendoza, las provincias con más artistas, galerías y espacios culturales, con la red principal y USDC real.
+7. **Latinoamérica**, ciudad por ciudad, cada museo y galería con su propia moneda.
 
 **Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
