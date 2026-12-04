@@ -37,7 +37,7 @@ Más comprobantes en [txs.md](txs.md).
 
 ## Por qué dice unverified
 
-Stellar Expert muestra "Source code: Unavailable" porque no verifica el código por su cuenta. La versión anterior del contrato se verificó idéntica al repo en esta corrida pública: [Verificar contrato, corrida 46139902038](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). La versión del 03/12 todavía no se verificó así. Cualquiera la puede repetir con el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml).
+Stellar Expert muestra "Source code: Unavailable" porque no verifica el código por su cuenta. La versión anterior del contrato se verificó idéntica al repo en esta corrida pública: [Verificar contrato, corrida 46139902038](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). La versión del 03/12 se recompiló con su código fuente publicado ([release contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5)) y queda instalada el 04/12, al cumplirse el plazo de aviso; ahí se corre la misma verificación. Cualquiera la puede repetir con el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml).
 
 ## Por qué el contrato es la pieza central
 
