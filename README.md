@@ -17,6 +17,16 @@
 
 **El caso de ejemplo.** Resistencia, Chaco, es la Capital Nacional de las Esculturas ([Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): más de 600 esculturas en la calle cuyos autores cobraron una sola vez ([Bienal del Chaco](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)). Su Bienal reunió a [más de 1,6 millones de personas en 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). **Si el 1% dejara una huella, serían 80.000 dólares en USDC sobre Stellar: 28.000 para los escultores y 28.000 para la Bienal, repartidos solos y en el momento.**
 
+**La Bienal en números** ([detalle y fuentes](docs/bienal-en-numeros.md)):
+
+| | |
+|---|---|
+| Público 2026 | Más de 1,6 millones de personas, y 53,7 millones de impactos digitales en 147 países |
+| Escultores | 393 postulaciones de 70 países; 10 seleccionados de 10 países |
+| Economía (2024) | 7.000 millones de pesos de gasto directo, 100% de hoteles ocupados y 27,5% más de facturación en los rubros ligados al evento |
+| Hoteles 2026 | 90% de ocupación en Resistencia, con estadías de 5 a 7 noches |
+| Lo que cobra un escultor | 6.000 dólares de honorarios, una sola vez. Con UMBRAL, al 1% del público, serían 2.800 dólares más para cada uno |
+
 ![La portada de UMBRAL: una institución abre su exposición, la gente entra gratis con la moneda "Estuve ahí" y cada huella le paga al artista](docs/capturas/portada-2026-12.jpg)
 
 **Hackathon Sin Coordenada · FLAT 2026 (BAF × Stellar)** · Eje I · Arte, cruzado con memoria y territorio · Hecho en Resistencia, Chaco, Argentina
