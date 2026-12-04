@@ -28,8 +28,6 @@ const UMBRAL_VIDA: u32 = VIDA - DIA;
 const SEGUNDOS_DIA: u64 = 86_400;
 /// 100% en puntos básicos.
 const TOTAL_BPS: u32 = 10_000;
-/// Parte de cada apoyo voluntario que queda para Umbral (20%).
-const APOYO_UMBRAL_BPS: u32 = 2_000;
 /// Parte fija de Umbral durante una muestra en la que la sala cobra algo
 /// (30%): ahí Umbral participa armando la muestra. La sala cobra la suya y el
 /// artista, el resto. Si la sala no cobra nada, rige el reparto de siempre.
@@ -955,9 +953,10 @@ impl Umbral {
     }
 
     /// Apoyo voluntario de monto libre sobre cualquier huella activa de una
-    /// obra activa. El 80% queda a nombre del artista que abrió la obra (lo
-    /// retira con `cobrar`) y el 20% va a Umbral, que también se queda con
-    /// lo que sobra del redondeo. Quien escribió una respuesta no cobra.
+    /// obra activa. La parte del artista (`parte_autor`, la misma que en una
+    /// huella fuera de una muestra) queda a su nombre (lo retira con `cobrar`)
+    /// y el resto va a Umbral, que también se queda con lo que sobra del
+    /// redondeo. Quien escribió una respuesta no cobra.
     pub fn apoyar(
         env: Env,
         quien: Address,
@@ -976,7 +975,8 @@ impl Umbral {
 
         // Primero la parte del artista; el redondeo queda del lado de Umbral,
         // como en el resto del contrato.
-        let para_artista = Self::parte_de(monto, TOTAL_BPS - APOYO_UMBRAL_BPS)?;
+        let bps_artista: u32 = env.storage().instance().get(&Clave::ParteAutor).unwrap();
+        let para_artista = Self::parte_de(monto, bps_artista)?;
         let para_umbral = monto - para_artista;
         let cliente = token::TokenClient::new(&env, &moneda);
         if para_artista > 0 {
