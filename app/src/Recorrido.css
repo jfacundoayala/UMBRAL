@@ -1,0 +1,13 @@
+/* Recorrido en 2 minutos (Recorrido.tsx) */
+.recorrido { max-width: 960px; }
+.recorrido h1 em { font-style: italic; color: var(--petroleo); }
+.recorrido-pasos { list-style: none; margin: clamp(24px, 4vw, 48px) 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; background: var(--mineral); border: 1px solid var(--mineral); }
+.recorrido-pasos li { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; max-width: none; box-sizing: border-box; gap: clamp(16px, 3vw, 40px); padding: clamp(20px, 3vw, 36px); background: var(--superficie); }
+.recorrido-n { font-family: var(--serif); font-size: clamp(36px, 4vw, 56px); line-height: 1; color: var(--petroleo); }
+.recorrido-pasos h2 { font-size: clamp(24px, 2.6vw, 34px); margin: 0 0 8px; }
+.recorrido-pasos p { margin: 0 0 14px; max-width: 46em; color: var(--tenue); font-size: 17px; line-height: 1.5; }
+.recorrido-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.recorrido-pasos .recorrido-enlaces { margin: 0; }
+.recorrido-prueba { font-size: 15px; color: var(--petroleo); text-underline-offset: 3px; }
+.recorrido-cierre { padding-top: 8px; }
+.recorrido-cierre > p { max-width: 46em; }

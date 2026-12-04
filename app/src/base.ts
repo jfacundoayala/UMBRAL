@@ -103,7 +103,8 @@ export async function obrasDe(cuenta: string): Promise<Huella[]> {
 /** Las obras expuestas en una sala (un encuentro). */
 export async function obrasDeSala(sala: string): Promise<Huella[]> {
   if (!/^[0-9a-f]{64}$/.test(sala)) return [];
-  return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
+  const lista = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
+  return lista.filter((h) => !deLasPruebas(h));
 }
 
 /** Las huellas con texto que la gente le dejó a estas obras, de la más nueva a la más vieja. */

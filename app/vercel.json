@@ -6,7 +6,7 @@
   "rewrites": [
     { "source": "/o/:id", "destination": "/api/obra?id=:id" },
     { "source": "/api/sello/:id", "destination": "/api/sello?id=:id" },
-    { "source": "/:pagina(exposiciones|instituciones|que-es|obras|umbral-abierto|cuentas|terminos|privacidad)", "destination": "/:pagina/index.html" },
+    { "source": "/:pagina(exposiciones|instituciones|que-es|obras|umbral-abierto|cuentas|recorrido|terminos|privacidad)", "destination": "/:pagina/index.html" },
     { "source": "/(obra|sello|coleccion|cielo|encuentros|exposiciones|instituciones|que-es|obras|umbral-abierto|cuentas|terminos|privacidad)/(.*)", "destination": "/app.html" },
     { "source": "/(cielo|encuentros|coleccion|obra|sello)", "destination": "/app.html" },
     { "source": "/(abrir|cobrar|codigo|entrar|opinion|placa|puerta)", "destination": "/privada.html" },
