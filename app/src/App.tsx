@@ -11,6 +11,7 @@ import "./Renovada.css";
 import { Isotipo } from "./Isotipo";
 import { FondoTaller } from "./FondoTaller";
 import { aplicarTitulo } from "./titulos";
+import { Cargando } from "./Cargando";
 
 const CLAVE_MONEDA = "umbral-moneda";
 
@@ -159,7 +160,7 @@ export default function App() {
       {aviso && <p className="aviso-error" role="alert">{aviso}</p>}
       {cuenta && <Fondos key={cuenta} cuenta={cuenta} moneda={moneda} cambiarMoneda={cambiarMoneda} />}
       <main id="contenido" tabIndex={-1}>
-        <Suspense fallback={<section className="hoja"><p>Cargando…</p></section>}>
+        <Suspense fallback={<Cargando hoja />}>
         {ruta.pantalla === "portada" && <Portada />}
         {ruta.pantalla === "cielo" && <Cielo />}
         {ruta.pantalla === "obra" && <Ficha key={ruta.id} id={ruta.id} sesion={sesion} desdePlaca={ruta.placa} dejar={ruta.dejar} />}

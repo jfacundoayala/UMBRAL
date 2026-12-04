@@ -10,6 +10,7 @@ import { codigoCorto, firmaEnHex, mensajePlaca } from "./placa-firma";
 import { Isotipo } from "./Isotipo";
 import { listaCorta, quienesAcompanaron } from "./Acompanaron";
 import "./Placa.css";
+import { Cargando } from "./Cargando";
 
 const enlacePlaca = (id: string, firma: string) => `${location.origin}/obra/${id}?desde=placa&f=${firma}`;
 
@@ -59,7 +60,7 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
     }
   }
 
-  if (obra === undefined) return <section className="hoja"><p>Cargando…</p></section>;
+  if (obra === undefined) return <Cargando hoja />;
   if (!obra || obra.estado === "retirada") {
     return (
       <section className="hoja">

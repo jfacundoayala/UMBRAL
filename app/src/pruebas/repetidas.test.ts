@@ -1,6 +1,6 @@
 // Una obra nunca se ve dos veces, ni en El cielo ni en la tira de la portada.
 import { describe, expect, it } from "vitest";
-import { sinRepetidas } from "../base";
+import { deLasPruebas, sinRepetidas } from "../base";
 import { idsDePortada, OBRAS_DE_PORTADA } from "../portadaObras";
 
 const obra = (id: string, titulo: string, nombre: string, recibido: string) => ({ id: id.repeat(64), titulo, nombre, recibido });
@@ -89,5 +89,14 @@ describe("la tira de la portada", () => {
     const dobles = [...entradas, { disciplina: "Arte", titulo: "entre raíces" }];
     const ids = idsDePortada(dobles, [{ id: "c".repeat(64), titulo: "Entre raíces" }]);
     expect([...ids.values()]).toEqual(["c".repeat(64)]);
+  });
+});
+
+describe("deLasPruebas", () => {
+  it("reconoce las obras que firman las pruebas automáticas", () => {
+    expect(deLasPruebas({ nombre: "Artista de prueba" })).toBe(true);
+    expect(deLasPruebas({ nombre: " visitante de prueba " })).toBe(true);
+    expect(deLasPruebas({ nombre: "Inés Cabrera" })).toBe(false);
+    expect(deLasPruebas({ nombre: null })).toBe(false);
   });
 });

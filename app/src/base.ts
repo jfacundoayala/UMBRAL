@@ -62,10 +62,14 @@ export function sinRepetidas<T extends Pick<Huella, "id" | "titulo" | "nombre" |
   return lista.filter((h) => gana.get(clave(h)) === h);
 }
 
+/** Las obras que crean las pruebas automáticas (npm run e2e) firman así. Siguen en la red y en docs/txs.md,
+ *  pero no se muestran en la colección pública. */
+export const deLasPruebas = (h: Pick<Huella, "nombre">) => /^(artista|visitante) de prueba$/i.test((h.nombre ?? "").trim());
+
 export async function obras(orden: Orden): Promise<Huella[]> {
   const o = orden === "huellas" ? "respuestas_publicadas.desc,recibido.desc" : "recibido.desc";
   const todas = await leer<Huella[]>(`obras_con_conteo?select=${CAMPOS}&order=${o}&limit=200`);
-  return sinRepetidas(todas.filter(enElCielo));
+  return sinRepetidas(todas.filter((h) => enElCielo(h) && !deLasPruebas(h)));
 }
 
 /** El nombre con el que firmó cada cuenta alguna vez (si firmó con nombre). Para mostrar quiénes fueron a un encuentro. */

@@ -23,6 +23,11 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
   obra: "Una obra",
   sello: "Una moneda Estuve ahí",
   coleccion: "Una colección de monedas",
+  abrir: "Sube lo tuyo",
+  cobrar: "Cobrar",
+  codigo: "Mi código",
+  placa: "La placa de una obra",
+  puerta: "Registrar a quien llega",
 };
 
 const DESCRIPCION_PORTADA =
