@@ -131,6 +131,7 @@
         }
       ]
     ],
+    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M",
@@ -223,7 +224,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5"
                     },
                     {
-                      "i128": "24000000"
+                      "i128": "9000000"
                     }
                   ]
                 }
@@ -243,7 +244,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"
                     },
                     {
-                      "i128": "6000000"
+                      "i128": "21000000"
                     }
                   ]
                 }
@@ -298,7 +299,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5"
                     },
                     {
-                      "i128": "8000000"
+                      "i128": "3000000"
                     }
                   ]
                 }
@@ -318,7 +319,7 @@
                       "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"
                     },
                     {
-                      "i128": "2000000"
+                      "i128": "7000000"
                     }
                   ]
                 }
@@ -666,7 +667,7 @@
               },
               "durability": "persistent",
               "val": {
-                "i128": "32000000"
+                "i128": "12000000"
               }
             }
           },
@@ -815,7 +816,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "58000000"
+                      "i128": "78000000"
                     }
                   },
                   {
@@ -1023,7 +1024,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "32000000"
+                      "i128": "12000000"
                     }
                   },
                   {

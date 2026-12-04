@@ -145,21 +145,22 @@ fn repetir_un_identificador_falla_y_no_cobra_dos_veces() {
 }
 
 #[test]
-fn apoyar_es_voluntario_y_reparte_80_al_artista_y_20_a_umbral() {
+fn apoyar_es_voluntario_y_reparte_como_una_huella_fuera_de_muestra() {
     let m = mundo();
+    let parte = m.c.parte_autor() as i128;
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.apoyar(&m.caro, &m.c.id_de(&m.ana, &h(&m.env, 101)), &m.moneda, &APOYO);
 
     assert_eq!(m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))).apoyos, 1);
-    assert_eq!(m.c.saldo(&m.ana, &m.moneda), APOYO * 80 / 100);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), APOYO * parte / 10_000);
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - APOYO);
-    // Umbral se queda con el 20% del apoyo.
-    assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + APOYO * 20 / 100);
+    // Umbral se queda con el resto del apoyo.
+    assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + APOYO - APOYO * parte / 10_000);
 
     // Se puede apoyar más de una vez.
     m.c.apoyar(&m.caro, &m.c.id_de(&m.ana, &h(&m.env, 101)), &m.moneda, &XLM);
     assert_eq!(m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))).apoyos, 2);
-    assert_eq!(m.c.saldo(&m.ana, &m.moneda), (APOYO + XLM) * 80 / 100);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), APOYO * parte / 10_000 + XLM * parte / 10_000);
 }
 
 #[test]
@@ -187,7 +188,8 @@ fn el_autor_cobra_lo_que_junto() {
     m.c.comentar(&m.beto, &h(&m.env, 102), &m.c.id_de(&m.ana, &h(&m.env, 101)), &true, &m.moneda, &MAX);
     m.c.apoyar(&m.caro, &m.c.id_de(&m.ana, &h(&m.env, 101)), &m.moneda, &APOYO);
 
-    let juntado = P_COMENTARIO * 30 / 100 + APOYO * 80 / 100;
+    let parte = m.c.parte_autor() as i128;
+    let juntado = P_COMENTARIO * parte / 10_000 + APOYO * parte / 10_000;
     let antes = m.tk.balance(&m.ana);
     assert_eq!(m.c.cobrar(&m.ana, &m.moneda), juntado);
     assert_eq!(m.tk.balance(&m.ana), antes + juntado);
@@ -1968,7 +1970,8 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
 
 #[test]
 fn en_un_apoyo_el_redondeo_queda_del_lado_de_umbral() {
-    let m = mundo();
+    // Con la parte del artista en 80%: el apoyo se reparte como una huella.
+    let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     // 7 unidades: el 80% es 5,6. El artista recibe 5 y Umbral 2.
@@ -1986,7 +1989,8 @@ fn en_un_apoyo_el_redondeo_queda_del_lado_de_umbral() {
 
 #[test]
 fn un_apoyo_de_una_sola_unidad_no_falla_y_va_entero_a_umbral() {
-    let m = mundo();
+    // Con la parte del artista en 80%: el apoyo se reparte como una huella.
+    let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.apoyar(&m.caro, &obra, &m.moneda, &1);
