@@ -74,4 +74,7 @@ Las [guías de presupuesto del SCF](https://stellar.gitbook.io/scf-handbook/scf-
 
 ## Qué viene después
 
-Con el piloto medido, pedimos la auditoría al Audit Bank y preparamos el Build Award del Stellar Community Fund para llevar UMBRAL a la Bienal de las Esculturas y a más museos de Argentina y Latinoamérica.
+- **La Bienal de las Esculturas.** Con este financiamiento llegamos a la Fundación Urunday, que organiza la Bienal, con un proyecto serio: contratos listos, un piloto medido en un museo y la identidad del proyecto terminada. Es lo que necesitamos para proponerles UMBRAL en la próxima Bienal, con huellas a cada escultor mientras talla en vivo frente a más de un millón de personas.
+- **Noches de los museos y eventos de galerías.** Son las fechas en que más gente sale a ver arte en una sola noche, y cada museo o galería puede tener su UMBRAL ABIERTO con su propia moneda.
+- **De Resistencia al Chaco y al NEA.** Después del piloto, sumamos museos y galerías del interior del Chaco y de la región NEA de Argentina: Corrientes, Misiones y Formosa.
+- **El SCF.** Con el piloto medido, pedimos la auditoría al Audit Bank y preparamos el Build Award del Stellar Community Fund para pasar a la red principal y crecer en el resto de Argentina y Latinoamérica.

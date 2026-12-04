@@ -183,8 +183,9 @@ docs/        Contrato, transacciones, arquitectura, negocio, auditorías, valida
 1. **Piloto con un museo de Resistencia** y personas reales, con los dos contactos que abrió el Instituto de Cultura del Chaco.
 2. **Entrar con la huella digital del celular** (passkeys) y comisiones pagadas por UMBRAL, para que nadie tenga que instalar una billetera.
 3. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
-4. **La Bienal de las Esculturas**, con huellas a cada escultor mientras talla en vivo.
-5. **Red principal con USDC real** y más ciudades: Corrientes, Mendoza y después Latinoamérica.
+4. **Noches de los museos y eventos de galerías** en Resistencia, el resto del Chaco y la región NEA: Corrientes, Misiones y Formosa.
+5. **La Bienal de las Esculturas**, con un proyecto serio para la Fundación Urunday: huellas a cada escultor mientras talla en vivo.
+6. **Red principal con USDC real** y el resto de Argentina y Latinoamérica.
 
 **Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
