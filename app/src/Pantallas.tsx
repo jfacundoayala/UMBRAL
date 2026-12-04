@@ -1,6 +1,6 @@
 // Las pantallas, en el orden de la demo: portada → obras → ficha (continuar, apoyar) → abrir → cobrar.
 import { abiertoDe } from "./VitrinaAbierto";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { audioValido, fotoValida } from "./archivos";
 import { borrarRetirada, cambiarFavorito, favoritosDe, urlAudio, urlFoto, urlTarjeta, type Huella, type Orden, enElCielo } from "./base";
 import { enlaceTx, ir, mensajeError, monedaDe, MONEDAS, nombreMoneda, palabras, plata, type Moneda } from "./comun";
@@ -379,7 +379,18 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             ? "Todavía no tiene huellas. Deja la primera y cuenta qué sentiste al verla."
             : `${huellas.length} ${huellas.length === 1 ? "huella" : "huellas"}. La obra está en el centro y cada huella sale de aquella a la que responde. Toca cualquiera para leerla y dejarle tu huella.`}
         </p>
-        <Constelacion obra={obra} huellas={huellas} elegida={actual.id} elegir={setElegida} invitada={sello?.obra === obra.id} />
+        {/* El hilo va en una lámina: la foto de la obra, lavada y desenfocada, hace de fondo, como un boceto sobre su propia imagen. */}
+        <figure
+          className={`hilo-lamina${obra.foto_ruta && obra.estado !== "retirada" ? " con-foto" : ""}`}
+          style={obra.foto_ruta && obra.estado !== "retirada" ? ({ "--foto": `url("${urlTarjeta(obra.id, obra.foto_ruta)}")` } as CSSProperties) : undefined}
+        >
+          <Constelacion obra={obra} huellas={huellas} elegida={actual.id} elegir={setElegida} invitada={sello?.obra === obra.id} />
+          <figcaption className="hilo-pie">
+            <span>Hilo de huellas</span>
+            <em>{obra.estado === "retirada" ? "Obra retirada" : obra.titulo}</em>
+            <span>{huellas.length} {huellas.length === 1 ? "huella" : "huellas"}</span>
+          </figcaption>
+        </figure>
         {obra.estado !== "retirada" && <Acompanaron obra={obra} huellas={huellas} />}
       </div>
       <aside>
