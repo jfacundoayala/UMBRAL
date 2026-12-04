@@ -146,18 +146,20 @@ function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
 }
 
 /** Cómo se reparte hoy el pago a esta obra. Mientras se lee de la red, la frase general. */
-function useRepartoDeObra(obra: Huella) {
+/** `aporte`: un aporte no pasa por la exposición, se reparte siempre como una huella fuera de ella. */
+function useRepartoDeObra(obra: Huella, aporte = false) {
   const [r, setR] = useState<RepartoObra | null>(null);
+  const sala = aporte ? null : obra.sala;
   useEffect(() => {
     let vivo = true;
     red()
-      .then((u) => u.repartoDeObra(obra.sala, obra.artista || obra.autor))
+      .then((u) => u.repartoDeObra(sala, obra.artista || obra.autor))
       .then((x) => vivo && setR(x))
       .catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [obra.sala, obra.artista, obra.autor]);
+  }, [sala, obra.artista, obra.autor]);
   return r ? textoReparto(r) : "La mayor parte va a quien hizo la obra.";
 }
 
@@ -702,7 +704,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
 
 function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
   const [monto, setMonto] = useState("1");
-  const reparto = useRepartoDeObra(obra);
+  const reparto = useRepartoDeObra(obra, true);
   const a = useAccion();
   const n = Number(monto.replace(",", "."));
   const valido = Number.isFinite(n) && n >= 0.01 && n <= 10_000;
@@ -1001,7 +1003,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
         <h1 className="titulo">Sube lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmas desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 65% de cada huella y el 80% de cada aporte, o el 35% si la obra está en la exposición de un museo.</p>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmas desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 65% de cada huella y de cada aporte, o el 35% de la huella si la obra está en la exposición de un museo.</p>
       </div>
       {sala && (
         <p className="invitacion">

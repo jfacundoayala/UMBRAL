@@ -10,7 +10,7 @@ import { preciosVigentes, repartoVigente } from "./umbral";
 import "./Cuentas.css";
 
 const AVISOS: { fecha: string; texto: string }[] = [
-  { fecha: "5 de diciembre de 2026", texto: "Fuera de una exposición, el artista pasa a llevarse el 65% de cada huella y UMBRAL el 35%. Lo anunciamos el 4 de diciembre, con un día de aviso. Los aportes siguen 80% y 20%." },
+  { fecha: "5 de diciembre de 2026", texto: "Fuera de una exposición, el artista pasa a llevarse el 65% de cada huella y UMBRAL el 35%. Los aportes se reparten igual. Lo anunciamos el 4 de diciembre, con un día de aviso." },
   { fecha: "4 de diciembre de 2026", texto: "La huella pasa a 5 dólares y exponer una obra a 10. En la exposición de un museo, el museo y el artista se llevan el 35% cada uno." },
   { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
   { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
