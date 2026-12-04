@@ -1,6 +1,6 @@
 // El reparto que muestra la web. En una exposición de una institución, UMBRAL se queda con el 30%, la
 // institución con la parte que se acuerda con cada una y el artista con el resto (nunca menos del 30%).
-// Fuera de una exposición, el 80% es del artista y el 20% de UMBRAL. Así lo hace el contrato de la red
+// Fuera de una exposición, el 65% es del artista y el 35% de UMBRAL (desde el 5/12/2026; se lee en vivo). Así lo hace el contrato de la red
 // de pruebas (abrir_muestra, aceptar_muestra y cobrar_y_repartir).
 // El acuerdo de base con cada institución: 35% para ella, 35% para el artista y 30% para UMBRAL.
 export const REPARTO_EJEMPLO = { artista: 35, institucion: 35, umbral: 30 } as const;

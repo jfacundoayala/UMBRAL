@@ -27,7 +27,7 @@
 | **Cliente ideal** | Museos públicos y privados, galerías, centros culturales y la Bienal de las Esculturas. [Cliente ideal](#cliente-ideal) |
 | **Diferencia** | Reparto automático y público al artista, moneda gratis que prueba la visita, sin app ni registro. [En qué nos diferenciamos](#en-qué-nos-diferenciamos) |
 | **Incentivos** | [Para el público](#qué-gana-el-público), [para la institución](#qué-gana-la-institución) y [para el artista](#qué-gana-el-artista) |
-| **Modelo** | UMBRAL se queda con el 30% dentro de una exposición y el 20% fuera de ella. [Por qué ese porcentaje](#por-qué-umbral-se-queda-con-el-20-o-el-30) |
+| **Modelo** | UMBRAL se queda con el 30% dentro de una exposición y el 35% fuera de ella (desde el 5/12/2026). [Por qué ese porcentaje](#por-qué-umbral-se-queda-con-el-20-o-el-30) |
 | **Stellar** | Dos contratos en Soroban, pagos en USDC, firma de mensajes (SEP-53). [Por qué Stellar](#por-qué-stellar) |
 | **Verificación** | Cada pago, reparto y moneda con su comprobante público. [Verifícalo en Stellar Expert](#verifícalo-en-stellar-expert) |
 | **Seguridad** | [Auditoría del 3/12 con Stellar Raven](docs/auditorias/2026-12-03-auditoria-stellar.md) y [revisiones anteriores](docs/auditorias/) |
@@ -53,7 +53,7 @@ Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**, una ex
 
 1. **La gente entra gratis.** En la puerta muestra un código y la sala le entrega la moneda **"Estuve ahí"** del lugar. Es única para esa persona y esa exposición, está numerada, no se vende ni se transfiere, y queda en su colección.
 2. **Frente a una obra, deja su huella.** Unas palabras sobre lo que sintió, por 5 dólares que paga ella.
-3. **El pago se reparte en el acto.** Por ejemplo, 50% al artista, 20% a la institución y 30% a UMBRAL. El artista nunca recibe menos del 30%.
+3. **El pago se reparte en el acto.** En una exposición, 35% a la institución, 35% al artista y 30% a UMBRAL. El artista nunca recibe menos del 30%.
 4. **Su nombre queda junto a la obra**, en la ficha y en la placa, en "Acompañaron esta obra".
 5. **El artista cobra su parte cuando quiere**, directo a su cuenta, sin pedir permiso a nadie.
 
@@ -102,7 +102,7 @@ Lo presencial es el centro. La web es la vidriera, y quien no puede ir apoya des
 ## Qué gana el artista
 
 - **Cobra cada vez que alguien deja su huella**, no una sola vez.
-- **Nunca menos del 30%** dentro de una exposición, y el 80% fuera de ella. El piso lo garantiza el contrato y el artista firma viendo su porcentaje.
+- **Nunca menos del 30%** dentro de una exposición, y el 65% fuera de ella. El piso lo garantiza el contrato y el artista firma viendo su porcentaje.
 - **Cobra cuando quiere**, sin intermediarios que retengan el dinero.
 - **Recibe las palabras** de quienes se emocionaron con su obra.
 
@@ -133,9 +133,9 @@ Fuentes de la tabla: [Smartify](https://smartify.org/partners/about), [Bloomberg
 | La institución | Nada | El 35% de cada huella, público nuevo y la lista de quiénes fueron |
 | El artista | Nada | El 35% de cada huella, en el mismo pago |
 | Quien no puede ir | Su huella desde el celular (5 USD) | Su nombre junto a la obra |
-| UMBRAL | | El 30% en una exposición, el 20% fuera de ella |
+| UMBRAL | | El 30% en una exposición, el 35% fuera de ella |
 
-**Ejemplo con una huella de 5 dólares en una exposición:** 1,75 USD a la institución, 1,75 USD al artista y 1,50 USD a UMBRAL. Fuera de una exposición, 4 USD al artista y 1 USD a UMBRAL.
+**Ejemplo con una huella de 5 dólares en una exposición:** 1,75 USD a la institución, 1,75 USD al artista y 1,50 USD a UMBRAL. Fuera de una exposición, 3,25 USD al artista y 1,75 USD a UMBRAL (desde el 5/12/2026; hasta entonces, 80% y 20%).
 
 **Lo que deja un UMBRAL ABIERTO** (huellas de 5 USD, 35% institución, 35% artistas, 30% UMBRAL):
 
@@ -159,7 +159,7 @@ Una persona puede dejar varias huellas, una por cada obra que le mueve algo.
 | Galería de arte | Entre 40% y 60% de cada venta, con 50% como lo más común | [Hyperallergic](https://hyperallergic.com/1034068/its-time-rethink-the-50-50-split-with-art-galleries/) |
 | Bandcamp | 15% en ventas digitales, más el procesamiento del pago | [Bandcamp](https://get.bandcamp.help/hc/en-us/articles/23020665520663) |
 | Kickstarter | 5%, más 3% a 5% de procesamiento | [Kickstarter](https://help.kickstarter.com/hc/en-us/articles/115005028634-What-are-the-fees) |
-| **UMBRAL** | **30% en una exposición, de los que hasta 40 puntos van a la institución aparte. 20% fuera de ella** | El contrato |
+| **UMBRAL** | **30% en una exposición, de los que hasta 40 puntos van a la institución aparte. 35% fuera de ella** | El contrato |
 
 La comparación justa es contra todo lo que se lleva el intermediario. En una galería, el artista se queda con la mitad. En UMBRAL se queda con el 50% en el ejemplo y nunca con menos del 30%, y además la institución cobra su parte sin que salga del bolsillo del artista.
 

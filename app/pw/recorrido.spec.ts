@@ -168,13 +168,14 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras muestra el reparto en una exposición y el 80/20 del contrato", async ({ page }) => {
+test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella, leído del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
   await expect(page.getByText("Si eres artista", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("10 dólares", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("80%", { exact: true })).toBeVisible();
-  await expect(page.getByText("20%", { exact: true })).toBeVisible();
+  // Fuera de una exposición: 80/20 hasta el 5/12/2026 y 65/35 después (se lee en vivo del contrato).
+  await expect(page.getByText(/^(80|65)%$/).first()).toBeVisible();
+  await expect(page.getByText(/^(20|35)%$/).first()).toBeVisible();
   await expect(page.getByText("30%", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
   await sinDesborde(page);
