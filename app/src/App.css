@@ -791,3 +791,10 @@ main:focus { outline: none; }
 /* La foto de la obra en su ficha (4/12): el marco se ajusta a la foto y se ve entera, sin bordes esfumados ni franjas vacías a los costados. */
 .movible-foto { width: fit-content; max-width: 100%; margin-inline: auto; -webkit-mask-image: none; mask-image: none; box-shadow: 0 14px 34px -22px rgb(25 25 25 / .45); }
 .movible-foto .foto { display: block; width: auto; height: auto; max-width: 100%; max-height: min(72vh, 640px); aspect-ratio: auto; object-fit: contain; }
+
+/* Aviso de carga con el isotipo girando (Cargando.tsx) */
+.cargando { display: inline-flex; align-items: center; gap: 12px; color: var(--tenue); opacity: 0; animation: cargando-entra .3s ease .25s forwards; }
+.cargando svg { animation: cargando-gira 2.4s linear infinite; }
+@keyframes cargando-entra { to { opacity: 1; } }
+@keyframes cargando-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cargando svg { animation: none; } }

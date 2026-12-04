@@ -8,6 +8,7 @@ import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "
 import type { Sesion } from "./Pantallas";
 import type { Firmar } from "./umbral";
 import "./Formularios.css";
+import { Cargando } from "./Cargando";
 
 const red = () => import("./umbral");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
@@ -177,7 +178,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
         <p className="sub">Escanea el código de quien llegó. Queda registrado que estuvo y recibe la moneda única de este UMBRAL ABIERTO.</p>
       </div>
       {museo === undefined ? (
-        <p>Cargando…</p>
+        <Cargando />
       ) : museo === null ? (
         <p className="error">Esa sala no existe.</p>
       ) : !sesion.cuenta ? (

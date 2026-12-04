@@ -11,6 +11,7 @@ import { identidad } from "./anfitriones";
 import type { Sesion } from "./Pantallas";
 import type { DatosEncuentro, SelloNft } from "./umbral";
 import "./Formularios.css";
+import { Cargando } from "./Cargando";
 
 const red = () => import("./umbral");
 
@@ -100,7 +101,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
         <>
           <h2 className="h3">Estuve ahí</h2>
           {sellos === null ? (
-            <p>Cargando…</p>
+            <Cargando />
           ) : sellos.length === 0 ? (
             <p className="sub">
               {ajena ? "Todavía no tiene ninguna." : "Todavía no tienes ninguna."} Ve a un UMBRAL ABIERTO, muestra <a href="/codigo">tu código</a> al llegar y el museo te da la moneda.{" "}
@@ -117,7 +118,7 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
           <h2 className="h3">{ajena ? "Obras que acompañó" : "Obras que acompañaste"}</h2>
           {obras === null ? (
-            <p>Cargando…</p>
+            <Cargando />
           ) : obras.length === 0 ? (
             <p className="sub">
               {ajena ? (
@@ -212,7 +213,7 @@ export function Encuentros() {
         </p>
       </div>
       {lista === null ? (
-        <p>Cargando…</p>
+        <Cargando />
       ) : lista.length === 0 ? (
         <p className="sub">Todavía no hay exposiciones.</p>
       ) : (
@@ -331,7 +332,7 @@ export function SelloPagina({ id }: { id: number }) {
     };
   }, [id]);
 
-  if (s === undefined) return <section className="hoja"><p>Cargando…</p></section>;
+  if (s === undefined) return <Cargando hoja />;
   if (s === null) {
     return (
       <section className="hoja">

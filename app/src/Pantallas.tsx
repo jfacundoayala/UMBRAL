@@ -18,6 +18,7 @@ import { SelloVivo } from "./SelloVivo";
 import { Acompanaron } from "./Acompanaron";
 import { esObraFisica } from "./fisica";
 import { constelacionPrimero, obrasPrimero, ORDEN_INICIAL } from "./adelanto";
+import { Cargando } from "./Cargando";
 
 // Lo que habla con la red (stellar-sdk y la billetera) se baja recién cuando hace falta:
 // el cielo y la ficha se dibujan sin esperarlo.
@@ -222,7 +223,7 @@ export function Cielo() {
         <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
       {error && <p className="error">{error}</p>}
-      {!lista && !error && <p>Cargando las obras…</p>}
+      {!lista && !error && <Cargando texto="Cargando las obras…" />}
       {lista?.length === 0 && (
         <div className="vacio">
           <p>Todavía no hay obras. La primera puede ser la tuya.</p>
@@ -329,7 +330,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
   }, [dejar, cargada]);
 
   if (error) return <section className="hoja"><p className="error">{error}</p></section>;
-  if (!datos) return <section className="hoja"><p>Buscando la obra…</p></section>;
+  if (!datos) return <Cargando hoja texto="Buscando la obra…" />;
   const { obra, huellas } = datos;
   if (!obra) {
     return (
