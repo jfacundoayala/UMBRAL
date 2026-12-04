@@ -15,8 +15,8 @@ const GANA = [
 
 const PASOS = [
   ["Entrada libre", "Nadie paga por mirar."],
-  ["Un código en la sala", "Da la moneda de tu lugar."],
-  ["Un código en cada obra", "La huella, 2 dólares."],
+  ["Un QR en la sala", "Da la moneda de tu lugar."],
+  ["Un QR en cada obra", "La huella, 2 dólares."],
   ["Todos cobran", "Cada uno su parte, al instante."],
 ] as const;
 
@@ -115,7 +115,7 @@ export default function Portada() {
 
       <section className="lp-bloque lp-sube" aria-labelledby="lp-como">
         <h2 id="lp-como" className="lp-h2">
-          En la sala, dos códigos. <em>Nada más.</em>
+          En la sala, dos QR. <em>Nada más.</em>
         </h2>
         <ol className="lp-pasos">
           {PASOS.map(([t, x], i) => (
