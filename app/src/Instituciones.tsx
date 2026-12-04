@@ -12,7 +12,7 @@ import "./Instituciones.css";
 
 const GANA = [
   ["Cobra su parte de cada huella", "Cada vez que alguien deja su huella frente a una obra, una parte queda a nombre de la institución en el mismo pago. La retira cuando quiere, sin facturar."],
-  ["Gente nueva que vuelve", "Quien va se lleva la moneda del lugar y quiere juntar la próxima. La comunidad crece con cada exposición."],
+  ["Gente nueva que vuelve", "Quien va se lleva la moneda de tu museo o galería y quiere juntar la próxima. La comunidad crece con cada exposición."],
   ["Sabe quién fue y qué sintió", "La lista de quiénes fueron y lo que dijeron frente a cada obra. Para mostrarle a quien te apoya y para armar la próxima."],
 ] as const;
 
@@ -107,7 +107,7 @@ export function Instituciones() {
             Una exposición abierta en tu museo. <em>Esto es lo que queda.</em>
           </h1>
           <ul className="inst-hero-cifras">
-            <li><b>120</b><span>personas se llevaron la moneda de tu lugar</span></li>
+            <li><b>120</b><span>personas se llevaron la moneda de tu museo o galería</span></li>
             <li><b>{HUELLAS}</b><span>huellas frente a las obras</span></li>
             <li><b>{usd(parte(HUELLAS, R.institucion))}</b><span>para tu institución</span></li>
           </ul>
@@ -203,7 +203,7 @@ export function Instituciones() {
 
       <section className="inst-bloque inst-contacto" id="contacto" aria-labelledby="inst-contacto-t">
         <p className="rotulo">Abre tu exposición</p>
-        <h2 id="inst-contacto-t">Cuéntanos de tu lugar y te escribimos.</h2>
+        <h2 id="inst-contacto-t">Cuéntanos de tu museo o galería y te escribimos.</h2>
         <Contacto />
         <p className="inst-nota">
           ¿Quieres saber más? <a href="/que-es">Por qué UMBRAL, con datos</a>.

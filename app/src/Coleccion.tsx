@@ -85,8 +85,8 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
         </h1>
         <p className="sub">
           {ajena
-            ? "Cada moneda es un UMBRAL ABIERTO al que fue esta cuenta, con el diseño de ese lugar. No se vende ni se pasa a otro. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
-            : "Cada UMBRAL ABIERTO al que vas te deja una moneda única a tu nombre, con el diseño de ese lugar. No se vende ni se pasa a otro, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
+            ? "Cada moneda es un UMBRAL ABIERTO al que fue esta cuenta, con el diseño de ese museo o galería. No se vende ni se pasa a otro. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
+            : "Cada UMBRAL ABIERTO al que vas te deja una moneda única a tu nombre, con el diseño de ese museo o galería. No se vende ni se pasa a otro, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
         </p>
       </div>
 
@@ -346,7 +346,7 @@ export function SelloPagina({ id }: { id: number }) {
       <p className="rotulo">Moneda Estuve ahí · Nº {s.id}</p>
       <h1 className="titulo">{e ? nombreDe(e.nombre) : "Un UMBRAL ABIERTO"}</h1>
       <p className="sub">
-        {e ? "El museo anfitrión" : "La sala"} la entregó el {fecha(s.momento)} a quien fue. Es única para esta persona y este lugar, y no se pasa a otro.
+        {e ? "El museo anfitrión" : "La sala"} la entregó el {fecha(s.momento)} a quien fue. Es única para esta persona y este museo o galería, y no se pasa a otro.
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
       <p className="sello-botones">

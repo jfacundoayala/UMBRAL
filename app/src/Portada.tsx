@@ -8,16 +8,16 @@ import { REPARTO_EJEMPLO as R } from "./reparto";
 import { ModeloHuellas } from "./ModeloHuellas";
 
 const GANA = [
-  ["Cobra", "Una parte de cada huella, al instante."],
+  ["Cobra", "Parte de cada huella, al instante."],
   ["Convoca", "Gente nueva que vuelve por la próxima moneda."],
   ["Conoce", "Quién fue y qué sintió frente a cada obra."],
 ] as const;
 
 const PASOS = [
-  ["Entrada libre", "Nadie paga por mirar."],
-  ["Un QR en la sala", "Da la moneda de tu lugar."],
+  ["Entrada libre", "Mirar es gratis."],
+  ["Un QR en la sala", "Da la moneda de tu museo o galería."],
   ["Un QR en cada obra", "La huella, 5 dólares."],
-  ["Todos cobran", "Cada uno su parte, al instante."],
+  ["Todos cobran", "Cada uno su parte, ya."],
 ] as const;
 
 const PRENSA = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
@@ -55,7 +55,7 @@ export default function Portada() {
           <h1>
             Abre una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
           </h1>
-          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu lugar. Cada huella vale 5 dólares y tu institución se queda el 35%.</p>
+          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu museo o galería. Cada huella vale 5 dólares y tu institución gana el 35%.</p>
           <div className="lp-botones">
             <a className="btn lleno lp-btn" href="/instituciones">
               Quiero abrir mi exposición <span aria-hidden="true">→</span>

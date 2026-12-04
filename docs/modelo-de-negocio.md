@@ -105,7 +105,7 @@ Cada obra física lleva su placa con QR, y quien la escanea ve su hilo de huella
 
 ## Hoja de ruta
 
-Qué funciona hoy en la red de pruebas y qué es de ejemplo está en el [README](../README.md#mvp-y-hoja-de-ruta). En la portada, además, la gente que fue a cada UMBRAL ABIERTO está simulada (120, 86, 143…) para mostrar cómo se vería con concurrencia real, y la web lo aclara. En la red quedan solo las monedas que emitimos de verdad. Cómo llegamos hasta acá está en la [evolución de la idea](evolucion-de-la-idea.md).
+Qué funciona hoy en la red de pruebas y qué es de ejemplo está en el [README](../README.md#real-vs-de-ejemplo). En la portada, además, la gente que fue a cada UMBRAL ABIERTO está simulada (120, 86, 143…) para mostrar cómo se vería con concurrencia real, y la web lo aclara. En la red quedan solo las monedas que emitimos de verdad. Cómo llegamos hasta acá está en la [evolución de la idea](evolucion-de-la-idea.md).
 
 ### Lo que sigue
 
