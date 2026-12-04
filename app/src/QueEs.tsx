@@ -300,7 +300,7 @@ export function QueEs() {
             Cambiamos el modelo por eso.
           </li>
           <li>
-            <b>Un trabajador de la cultura del Chaco</b> que acompaña la Noche de los Museos respondió muy bien y nos pasó el contacto de dos museos para
+            <b>Un trabajador de la cultura del Chaco</b> respondió muy bien y nos pasó el contacto de dos museos para
             seguir. En el celular se veían pocas imágenes, y agrandamos las fotos.
           </li>
           <li>

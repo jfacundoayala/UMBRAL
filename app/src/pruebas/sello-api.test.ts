@@ -8,10 +8,10 @@ const sello = { cuenta: "GA", sala: SALA, museo: "GMUSEO", momento: 1_796_287_37
 describe("datos de una moneda Estuve ahí", () => {
   it("arma nombre, imagen del tema y rasgos", async () => {
     let vuelta = 0;
-    const r = await responder("https://umbral.test/api/sello?id=3", async () => (vuelta++ === 0 ? [sello] : [{ nombre: "Noche de museos", tema: "camara" }]));
+    const r = await responder("https://umbral.test/api/sello?id=3", async () => (vuelta++ === 0 ? [sello] : [{ nombre: "Encuentro de prueba", tema: "camara" }]));
     expect(r.status).toBe(200);
     const d = await r.json();
-    expect(d.name).toBe("Estuve ahí · Noche de museos");
+    expect(d.name).toBe("Estuve ahí · Encuentro de prueba");
     expect(d.image).toBe("https://umbral.test/monedas/camara.webp");
     expect(d.external_url).toBe("https://umbral.test/sello/3");
     expect(d.attributes).toContainEqual({ trait_type: "Fecha", value: "2026-12-03" });

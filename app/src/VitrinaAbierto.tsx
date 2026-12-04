@@ -7,32 +7,16 @@
 // simulada para mostrar cómo se vería con concurrencia real (lo dice la web). El Instituto de Cultura no va:
 // no es un museo, acompaña a los museos, que tienen su nombre y su identidad.
 import { identidad } from "./anfitriones";
-import { srcsetNoche } from "./comun";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 
 type Obra = { id: string; titulo: string; de: string; sinFoto?: boolean };
-/** Fotos reales de la noche: [archivo, pie]. Las lleva un UMBRAL ABIERTO que muestra la sala en vez de obras. */
+/** Fotos reales de un encuentro: [archivo, pie]. Las lleva un UMBRAL ABIERTO que muestra la sala en vez de obras. */
 type Foto = readonly [string, string];
 type Abierto = { tema: string; lugar: string; titulo: string; trato: string; horario: string; fecha?: string; obras: Obra[]; fotos?: readonly Foto[]; fueron?: number; suenio?: boolean };
 
 /** Cada UMBRAL ABIERTO con sus obras. La primera obra es la que va grande en la vitrina. */
 export const ABIERTOS: Abierto[] = [
-  {
-    // La Noche de los Museos del 28/11/2026 en Resistencia. Las fotos son reales, de esa noche (uso público).
-    tema: "cultura",
-    horario: "Toda la noche, en varios museos de la ciudad a la vez",
-    fecha: "Sábado 28 de noviembre de 2026",
-    lugar: "Museos de Resistencia",
-    titulo: "La Noche de los Museos",
-    trato: "Los museos de la ciudad abrieron sus puertas toda la noche. Hubo salas llenas, familias y talleres. Con UMBRAL, toda la ciudad tendría una sola moneda para esa noche.",
-    obras: [],
-    fotos: [
-      ["/noche/noche-1.webp", "Familias y niños frente a una impresora 3D"],
-      ["/noche/noche-2.webp", "Una sala de ciencias naturales, llena"],
-      ["/noche/noche-3.webp", "Un taller abierto, con las mesas completas"],
-    ],
-  },
   {
     tema: "camara",
     horario: "de 18 a 24 hs (6 horas)",
@@ -133,14 +117,9 @@ export const ABIERTOS: Abierto[] = [
   },
 ];
 
-/** Las fotos de la ficha: las de la noche si las tiene, si no las de sus obras (las que tienen foto). */
+/** Las fotos de la ficha: las del encuentro si las tiene, si no las de sus obras (las que tienen foto). */
 export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.filter((o) => !o.sinFoto).map((o) => `/muestra/${o.id}.webp`));
 
-/** Las fotos de la Noche vienen en tres anchos. Las de las obras, en uno solo y liviano. */
-const anchos = (src: string) => {
-  const n = /\/noche\/noche-([123])\.webp$/.exec(src)?.[1];
-  return n ? srcsetNoche(Number(n) as 1 | 2 | 3) : undefined;
-};
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** "Sábado 21 de noviembre de 2026" → el día siguiente a ese, para saber si ya pasó. */
@@ -173,7 +152,7 @@ function Tarjeta({ a }: { a: Abierto }) {
     <li>
       <a className={`expo-tarjeta${a.suenio ? " expo-suenio" : ""}`} href={`/exposiciones?ver=${a.tema}`} draggable={false}>
         <span className="expo-foto">
-          {foto && <img src={foto} srcSet={anchos(foto)} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="480" height="360" loading="lazy" />}
+          {foto && <img src={foto} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 400px" alt="" width="480" height="360" loading="lazy" />}
           <span className="expo-estado">{a.suenio ? "Lo que soñamos" : a.fotos ? `Fotos reales · ${fechaCorta(a.fecha)}` : "Ejemplo"}</span>
           <span className="expo-moneda" aria-hidden="true">
             <Moneda tema={a.tema} {...identidad(a.tema)} chico />
@@ -183,7 +162,7 @@ function Tarjeta({ a }: { a: Abierto }) {
         <span className="expo-titulo">{a.titulo}</span>
         <span className="expo-cuantas">
           {a.fueron ? `Así se vería con ${a.fueron.toLocaleString("es-AR")} personas · ` : ""}
-          {a.fotos ? "Fotos reales de esa noche" : cuantas(a.obras)}
+          {a.fotos ? "Fotos reales del encuentro" : cuantas(a.obras)}
         </span>
       </a>
     </li>
@@ -214,7 +193,7 @@ function Sala({ a }: { a: Abierto }) {
         <ul className="sala-obras sala-fotos" aria-label={`Fotos de ${a.titulo}`}>
           {a.fotos.map(([src, pie]) => (
             <li key={src}>
-              <img src={src} srcSet={anchos(src)} sizes="(max-width: 560px) 46vw, 300px" alt={pie} width="480" height="480" loading="lazy" />
+              <img src={src} sizes="(max-width: 560px) 46vw, 300px" alt={pie} width="480" height="480" loading="lazy" />
               <span className="sala-cartela">
                 <span>{pie}</span>
               </span>
@@ -284,7 +263,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
         <h1 id="salas-titulo" className="titulo">Así se ve una exposición con UMBRAL</h1>
         <p className="sub">Entrar es gratis. Mira las obras, llévate la moneda si vas y deja tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">
-          Son ejemplos pensados para museos de Resistencia, todavía sin confirmar. La Noche de los Museos sí pasó y sus fotos son reales.{" "}
+          Son ejemplos pensados para museos de Resistencia, todavía sin confirmar.{" "}
           <a href="/umbral-abierto">Ver las pruebas que hicimos →</a>
         </p>
       </div>

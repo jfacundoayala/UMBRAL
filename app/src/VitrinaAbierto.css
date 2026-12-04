@@ -83,7 +83,7 @@
 .como-obras small { display: block; margin-top: 2px; font-size: 12px; letter-spacing: .06em; color: var(--petroleo, #3B3D28); }
 @media (min-width: 1100px) { .como-obras { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Portada: la Noche de los Museos del 28/11, la gente ya va. */
+/* Fotos reales de un encuentro. */
 .noche { padding: clamp(40px, 6vw, 80px) var(--margen); border-top: 1px solid var(--mineral); }
 .noche h2 { margin: 6px 0 12px; }
 .noche-texto { max-width: 64ch; font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
@@ -92,7 +92,7 @@
 .noche-fotos span { display: block; margin-top: 8px; font-size: 14px; color: var(--tenue); }
 @media (max-width: 760px) { .noche-fotos { grid-template-columns: 1fr; } }
 
-/* La Noche de los Museos: fotos reales en vez de obras, sin link. */
+/* Un encuentro con fotos reales en vez de obras, sin link. */
 .sala-fotos img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
 
 /* Portada, cierre: el pedido centrado. */

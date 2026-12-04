@@ -2,7 +2,6 @@
 // Qué gana, cómo funciona en la sala, el reparto de ejemplo, un panel con datos simulados y el pedido.
 // Sin palabras técnicas. La parte de la institución se acuerda con cada una: acá va solo un ejemplo.
 import { identidad } from "./anfitriones";
-import { srcsetNoche } from "./comun";
 import { Contacto } from "./Contacto";
 import { CORREO_UMBRAL } from "./contactos";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
@@ -19,7 +18,7 @@ const GANA = [
 const CLIENTES = [
   { tema: "camara", titulo: "Museos", texto: "Un día o pocos días con sus colecciones y artistas invitados." },
   { tema: "pintura", titulo: "Galerías de arte", texto: "Cada muestra con su moneda y sus artistas cobrando desde el primer día." },
-  { tema: "cultura", titulo: "Encuentros artísticos", texto: "Ferias, noches de museos y festivales con muchas obras y mucho público." },
+  { tema: "archivo", titulo: "Encuentros artísticos", texto: "Ferias, festivales y encuentros con muchas obras y mucho público." },
   { tema: "bienal", titulo: "La Bienal de las Esculturas", texto: "El sueño. Primero sumamos varios museos y después vamos por ella." },
 ] as const;
 
@@ -118,8 +117,8 @@ export function Instituciones() {
           </p>
         </div>
         <figure className="inst-portada-foto">
-          <img src="/noche/noche-3.webp" srcSet={srcsetNoche(3)} sizes="(max-width: 900px) 92vw, 620px" alt="Un taller abierto, con las mesas completas" width="1200" height="900" fetchPriority="high" />
-          <figcaption>La Noche de los Museos · Resistencia, 28 de noviembre de 2026</figcaption>
+          <img src="/para-quien/salas.webp" sizes="(max-width: 900px) 92vw, 620px" alt="Gente recorriendo una sala de museo, frente a las pinturas" width="1200" height="800" fetchPriority="high" />
+          <figcaption>Una sala de museo · Foto: <a href="https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(26131420309).jpg">Secretaría de Cultura de la Nación</a>, CC BY-SA 2.0</figcaption>
         </figure>
       </header>
 

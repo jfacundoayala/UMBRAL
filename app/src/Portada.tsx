@@ -2,7 +2,6 @@
 // Un título, una línea y dos botones. Después, una idea por bloque. Quien va a mirar entra por Exposiciones.
 // No espera a la red: todo lo de esta pantalla está escrito acá. Los estilos están en Renovada.css.
 import { identidad } from "./anfitriones";
-import { srcsetNoche } from "./comun";
 import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
@@ -67,26 +66,25 @@ export default function Portada() {
         </div>
         <div className="lp-hero-foto">
           <img
-            src="/noche/noche-2.webp"
-            srcSet={srcsetNoche(2)}
+            src="/para-quien/salas.webp"
             sizes="(max-width: 900px) 92vw, 620px"
-            alt="Una sala de museo llena de gente en la Noche de los Museos de Resistencia"
+            alt="Gente recorriendo una sala de museo, frente a las pinturas"
             width="1200"
-            height="900"
+            height="800"
             fetchPriority="high"
           />
           <span className="lp-hero-moneda" aria-hidden="true">
-            <Moneda tema="cultura" {...identidad("cultura")} chico />
+            <Moneda tema="pintura" {...identidad("pintura")} chico />
           </span>
           <p className="lp-ficha lp-ficha-a" aria-hidden="true">
             <b>Estuve ahí</b>
-            <span>Moneda Nº 27 · Resistencia</span>
+            <span>La moneda del MUBA</span>
           </p>
           <p className="lp-ficha lp-ficha-b" aria-hidden="true">
             <b>+1 huella</b>
             <span>El artista ya tiene su parte</span>
           </p>
-          <p className="lp-pie-foto">La Noche de los Museos · Resistencia, 28 de noviembre de 2026</p>
+          <p className="lp-pie-foto">Una sala de museo · Foto: <a href="https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(26131420309).jpg">Secretaría de Cultura de la Nación</a>, CC BY-SA 2.0</p>
         </div>
       </section>
 
@@ -105,13 +103,6 @@ export default function Portada() {
         </ul>
       </section>
 
-      <section className="lp-fotos lp-sube" aria-label="Fotos de la Noche de los Museos">
-        <img src="/noche/noche-1.webp" srcSet={srcsetNoche(1)} sizes="(max-width: 900px) 58vw, 58vw" alt="Familias y niños frente a una impresora 3D" width="1200" height="900" loading="lazy" />
-        <img src="/noche/noche-3.webp" srcSet={srcsetNoche(3)} sizes="42vw" alt="Un taller abierto, con las mesas completas" width="1200" height="900" loading="lazy" />
-        <p>
-          La gente ya va. <em>Con UMBRAL, vuelve.</em>
-        </p>
-      </section>
 
       <section className="lp-bloque lp-sube" aria-labelledby="lp-como">
         <h2 id="lp-como" className="lp-h2">
