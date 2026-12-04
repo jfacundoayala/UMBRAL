@@ -8,6 +8,9 @@ export const REPARTO_EJEMPLO = { artista: 35, institucion: 35, umbral: 30 } as c
 /** Lo que cuesta dejar una huella, en dólares. */
 export const PRECIO_HUELLA_USD = 5;
 
+/** Lo que cuesta exponer una obra, en dólares. */
+export const PRECIO_EXPONER_USD = 10;
+
 /** Cuántas huellas se muestran en el modelo de lo que deja un UMBRAL ABIERTO. */
 export const MODELO_HUELLAS = [50, 100, 200, 500] as const;
 

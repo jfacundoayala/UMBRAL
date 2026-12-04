@@ -1,0 +1,38 @@
+/* Cuentas claras (ver Cuentas.tsx). */
+.cuentas { max-width: 980px; }
+.cuentas .sub { max-width: 46em; }
+.cuentas h2.h3 { font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); font-weight: 400; margin: 48px 0 16px; }
+.cuentas-chico { color: var(--tenue); font-size: 16.5px; margin: 10px 0 0; }
+
+.cuentas-roles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.cuentas-roles li { max-width: none; background: color-mix(in srgb, var(--marfil) 70%, white); border-top: 3px solid var(--petroleo); padding: 22px 22px 24px; }
+.cuentas-roles li:nth-child(2) { border-color: var(--bronce); }
+.cuentas-roles li:nth-child(3) { border-color: var(--oliva-mineral); }
+.cuentas-roles p { margin: 0; }
+.cuentas-rol { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.cuentas-cifra { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.4vw, 56px); line-height: 1; letter-spacing: -.02em; color: var(--petroleo); margin: 14px 0 12px; }
+
+.cuentas-caso { margin: 0 0 26px; }
+.cuentas-caso h3 { font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); margin: 0 0 10px; }
+.cuentas-barra { display: flex; gap: 2px; min-height: 128px; }
+.cuentas-barra > span { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 16px 18px; min-width: 0; background: var(--petroleo); color: #fff; }
+.cuentas-barra > span:nth-child(2) { background: var(--bronce); color: var(--tinta); }
+.cuentas-barra > span:nth-child(3) { background: var(--mineral); color: var(--tinta); }
+.cuentas-caso:nth-of-type(2) .cuentas-barra > span:nth-child(2) { background: var(--mineral); }
+.cuentas-barra b { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.4vw, 60px); line-height: .9; letter-spacing: -.02em; }
+.cuentas-barra > span > span { font-size: 15.5px; }
+
+.cuentas-prueba { border-left: 2px solid var(--bronce); padding: 4px 0 4px 14px; color: var(--tenue); font-size: 16.5px; margin: 28px 0; }
+.cuentas-enlaces { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.cuentas-reglas { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.cuentas-reglas li { padding-left: 26px; position: relative; }
+.cuentas-reglas li::before { content: "✓"; position: absolute; left: 0; color: var(--petroleo); font-weight: 600; }
+.cuentas-avisos { list-style: none; padding: 0; }
+.cuentas-avisos li { border-left: 2px solid var(--petroleo); padding: 2px 0 2px 12px; margin-bottom: 12px; }
+.cuentas-avisos span { display: block; font-size: 15.5px; color: var(--tenue); }
+
+@media (max-width: 760px) {
+  .cuentas-roles, .cuentas-reglas { grid-template-columns: 1fr; }
+  .cuentas-barra { flex-direction: column; min-height: 0; }
+  .cuentas-barra > span { flex-grow: 0 !important; flex-direction: row; align-items: baseline; gap: 12px; padding: 14px 16px; }
+}

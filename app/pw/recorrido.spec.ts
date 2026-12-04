@@ -89,7 +89,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("374,5 USD").first()).toBeVisible();
+  await expect(page.getByText("374,5 dólares").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -171,7 +171,8 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
 test("Cuentas claras muestra el reparto en una exposición y el 80/20 del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
-  await expect(page.getByText("para quien hizo la obra", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Si eres artista", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("10 dólares", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("80%", { exact: true })).toBeVisible();
   await expect(page.getByText("20%", { exact: true })).toBeVisible();
   await expect(page.getByText("30%", { exact: true })).toBeVisible();

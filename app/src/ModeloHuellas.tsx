@@ -3,7 +3,7 @@
 import { MODELO_HUELLAS, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./ModeloHuellas.css";
 
-const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
+const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} dólares`;
 
 /** `corto`: solo lo de la institución, para la portada, que tiene que leerse rápido. */
 export function ModeloHuellas({ corto = false }: { corto?: boolean }) {

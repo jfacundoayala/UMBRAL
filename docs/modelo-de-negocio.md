@@ -14,12 +14,12 @@ La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no ti
 |---|---|---|---|---|
 | Mirar y guardar favoritos | Gratis | — | — | — |
 | Entrar al UMBRAL ABIERTO y llevarse la moneda "Estuve ahí" | Gratis | — | — | — |
-| Exponer una obra | 2 USDC | — | 100% | — |
+| Exponer una obra (lo paga el artista; si lo invita un museo, lo paga el museo) | 10 USDC | — | 100% | — |
 | Dejar una huella frente a una obra (la paga cada persona) | 5 USDC | 80% | 20% | — |
 | Apoyar | Libre | 80% | 20% | — |
 | Huella durante una exposición de una institución | 5 USDC | 35% (el contrato nunca baja del 30%) | 30% | 35% (el contrato permite hasta 40%) |
 
-- **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (20 por exponer y 50 por cada huella), que se ajusta a mano.
+- **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (100 por exponer y 50 por cada huella), que se ajusta a mano.
 - **Quien va entra gratis y paga su propia huella.** La colaboración del museo con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y la persona recibe gratis su NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Si deja una huella sobre una obra, la paga ella (5 USDC) y el 80% llega al artista en el momento. Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (una cámara, una vasija, un rostro tallado, una rama, unas cartas, una hoja, arcos de piedra) y el nombre del anfitrión. Cada NFT lleva su número, y al darlo vuelta dice "Estuve ahí". El museo, a lo sumo, paga la comisión de la red de cada huella para que participar sea más fácil. Eso está en la [hoja de ruta](#lo-que-sigue) y no funciona en la demo.
 - **El público paga su huella y no cobra.** Cobra el artista que expuso la obra. El museo no paga la huella de cada persona.
 - **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje. Sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), el reparto sigue siendo 80% y 20%.
@@ -37,7 +37,7 @@ La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no ti
 
 Una persona puede dejar varias huellas, una por cada obra que le mueve algo.
 
-**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: dentro de una exposición, 525 USDC para la institución, 525 USDC para los artistas y 450 USDC para UMBRAL. Fuera de una exposición, 1.200 USDC para los artistas y 300 USDC para UMBRAL, más 60 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
+**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: dentro de una exposición, 525 USDC para la institución, 525 USDC para los artistas y 450 USDC para UMBRAL. Fuera de una exposición, 1.200 USDC para los artistas y 300 USDC para UMBRAL, más 300 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
 
 ## Qué ve el museo
 

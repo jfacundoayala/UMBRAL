@@ -42,7 +42,7 @@ const POR_OBRA = [72, 58, 47, 37];
 const HUELLAS = POR_OBRA.reduce((s, n) => s + n, 0);
 /** Lo que se junta con n huellas para una parte del reparto (en %). */
 const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
-const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USD`;
+const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} dólares`;
 
 /** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 5 USD. */
 function PanelEjemplo() {

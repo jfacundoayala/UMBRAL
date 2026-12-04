@@ -14,9 +14,9 @@ export const nombreMoneda = (codigo: string) => (codigo === "USDC" ? "Dólar dig
 /** Un monto en unidades mínimas, para leer: "1" o "2,50". */
 export function plata(minimas: bigint, codigo: string) {
   const n = Number(minimas) / Number(UNIDAD);
-  // En pantalla nunca van siglas técnicas: el USDC vale un dólar y el XLM es el saldo de prueba.
+  // En pantalla nunca van siglas: el dólar digital vale un dólar y el XLM es el saldo de prueba.
   const cifra = n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
-  return codigo === "USDC" ? `${cifra} USD` : `${cifra} en saldo de prueba`;
+  return codigo === "USDC" ? `${cifra} ${n === 1 ? "dólar" : "dólares"}` : `${cifra} en saldo de prueba`;
 }
 
 // Las uniones invisibles (U+2060) evitan que la cuenta se parta en dos renglones en el "…".

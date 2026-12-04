@@ -140,7 +140,7 @@ function usePrecios(moneda: string) {
   return { precios, conocidos: precios ?? guardados, enUsdc, error: fallo === moneda && !precios };
 }
 
-/** "2 USD", o "2 USD (20 en saldo de prueba)" si se paga con otra moneda: primero el precio en dólares, después lo que sale de la cuenta. */
+/** "5 dólares", o "5 dólares (50 en saldo de prueba)" si se paga con otra moneda: primero el precio en dólares, después lo que sale de la cuenta. */
 function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
 }
@@ -725,7 +725,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       <div className="fila">
         <label className="monto">
           <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo === "USDC" ? "dólares" : "saldo de prueba"}`} />
-          <span>{sesion.moneda.codigo === "USDC" ? "USD" : "de prueba"}</span>
+          <span>{sesion.moneda.codigo === "USDC" ? "dólares" : "de prueba"}</span>
         </label>
         {sesion.cuenta ? (
           <button className="btn lleno" disabled={!valido || a.ocupado}>

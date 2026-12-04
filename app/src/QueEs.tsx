@@ -64,7 +64,7 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 
 export function QueEs() {
   // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola huella.
-  const unidad = "USD";
+  const unidad = "dólares";
   const huellas = 16_000;
   const juntado = huellas * PRECIO_HUELLA_USD;
   const n = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
