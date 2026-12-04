@@ -16,7 +16,7 @@ La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no ti
 | Entrar al UMBRAL ABIERTO y llevarse la moneda "Estuve ahí" | Gratis | — | — | — |
 | Exponer una obra (lo paga el artista; si lo invita un museo, lo paga el museo) | 10 USDC | — | 100% | — |
 | Dejar una huella frente a una obra, fuera de una exposición (la paga cada persona) | 5 USDC | 65% (80% hasta el 5/12/2026) | 35% | — |
-| Apoyar (aporte libre, sin texto) | Libre | 80% | 20% (fijo en el contrato) | — |
+| Apoyar (aporte libre, sin texto) | Libre | 65% (igual que la huella fuera de una exposición) | 35% | — |
 | Huella durante una exposición de una institución | 5 USDC | 35% (el contrato nunca baja del 30%) | 30% | 35% (el contrato permite hasta 40%) |
 
 - **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (100 por exponer y 50 por cada huella), que se ajusta a mano.
@@ -83,7 +83,7 @@ UMBRAL no es un marketplace ni un museo virtual para mirar. **No vende obras: ve
 |---|---|---|---|---|
 | Qué se paga | La obra, una vez | Nada, o una entrada | Apoyo a la persona | Continuar una obra concreta |
 | Sirve para arte que no se vende (escultura en la calle, mural) | No | Solo para mirarlo | No queda ligado a la obra | **Sí: es el caso central** |
-| Qué recibe el artista | Una venta | Nada | Propinas | **65% de cada huella y 80% de cada apoyo, al momento** (35% si está en la exposición de un museo; nunca bajo 30%) |
+| Qué recibe el artista | Una venta | Nada | Propinas | **65% de cada huella y de cada apoyo, al momento** (35% si está en la exposición de un museo; nunca bajo 30%) |
 | Qué queda de quien participa | Un dueño | Una visita | Un pago | **Su palabra, firmada y unida a la obra** |
 
 1. **El arte de la calle empieza a cobrar.** Una escultura en una plaza no tiene comprador. Con la **placa con QR** pegada al lado, quien la tiene enfrente escanea, deja su huella desde el celular y el 65% va a quien la hizo.

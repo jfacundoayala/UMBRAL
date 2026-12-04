@@ -266,7 +266,7 @@ export async function continuar(cuenta: string, firmar: Firmar, padreHex: string
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Apoyo voluntario, en unidades enteras de la moneda (por ejemplo 2 = 2 USDC). El 80% va al artista de la obra. */
+/** Apoyo voluntario, en unidades enteras de la moneda (por ejemplo 2 = 2 USDC). Se reparte como una huella fuera de una exposición (la parte del artista se lee del contrato). */
 export async function apoyar(cuenta: string, firmar: Firmar, idHex: string, monto: number, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
   const enMinimas = BigInt(Math.round(monto * 100)) * (UNIDAD / 100n);
@@ -343,7 +343,7 @@ import type { RepartoObra } from "./reparto";
 
 /** Cómo se reparte hoy una huella a esta obra, en %. Si la obra está en una exposición en curso que su
  *  artista aceptó, entra la institución: UMBRAL el 30%, la institución su parte y el artista el resto
- *  (nunca menos del 30%). Si no, el reparto general (80% el artista). No pide firma. */
+ *  (nunca menos del 30%). Si no, el reparto general (65% el artista desde el 5/12/2026). No pide firma. */
 export async function repartoDeObra(salaHex: string | null, artista: string): Promise<RepartoObra> {
   const general = await repartoVigente();
   const fuera = { artista: general.autor, institucion: 0, umbral: 100 - general.autor };
