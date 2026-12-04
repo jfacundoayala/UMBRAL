@@ -32,7 +32,7 @@
 | Video | Se suma el link el día de la entrega |
 | Guion de la demo | [`docs/demo-jurado.md`](docs/demo-jurado.md) |
 | Modelo de negocio | Cliente, precios, reparto y escala: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
-| Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado |
+| Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
 
 ## Qué hace
 
@@ -196,4 +196,4 @@ docs/        Contrato, transacciones, arquitectura, negocio, auditorías, valida
 
 Facundo Ayala (desarrollo) y Lucía Paz (diseño y arte), de Resistencia, Chaco. Lucía dibujó cada moneda; el proceso está en la [bitácora](docs/diseno/bitacora.md). Cuidado de las personas en los [términos de uso](docs/terminos.md) y la [política de privacidad](docs/privacidad.md).
 
-© 2026 equipo UMBRAL. Todos los derechos reservados. El código se publica para revisión y evaluación. Ver [LICENSE](LICENSE).
+**Código abierto con [licencia MIT](LICENSE).** Úsalo, cópialo y mejóralo. Solo el logo de UMBRAL queda reservado ([LOGO.md](LOGO.md)).
