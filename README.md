@@ -41,7 +41,7 @@
 | Repositorio | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral) |
 | Contrato principal | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) en la red de pruebas de Stellar |
 | Contrato de monedas "Estuve ahí" | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) |
-| Código verificado | La versión anterior se verificó idéntica al repositorio en una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir. La del 03/12 está pendiente (ver [docs/contrato.md](docs/contrato.md#compilar-igual-que-lo-desplegado)) |
+| Código verificado | La versión anterior se verificó idéntica al repositorio en una [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) que cualquiera puede repetir. La versión del 03/12 se recompiló con su código fuente publicado ([release contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5)) y queda instalada el 04/12, al cumplirse el plazo de aviso de 24 horas (ver [docs/contrato.md](docs/contrato.md#compilar-igual-que-lo-desplegado)) |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Guion de la demo | [docs/demo-jurado.md](docs/demo-jurado.md) |
 | Modelo de negocio en detalle | [docs/modelo-de-negocio.md](docs/modelo-de-negocio.md) |
