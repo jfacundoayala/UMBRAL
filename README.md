@@ -38,11 +38,34 @@
 | **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**: portada para instituciones → [exposiciones UMBRAL ABIERTO](https://umbralmuseo.vercel.app/umbral-abierto) → ficha de cada obra con su huella → [Cuentas claras](https://umbralmuseo.vercel.app/cuentas), con el reparto leído en vivo del contrato. Se mira gratis y sin cuenta |
 | Contratos | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) y **monedas "Estuve ahí"** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), en Soroban, testnet. Código verificable (SEP-58): [corrida pública](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) y releases [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) |
 | Demo en la red | [Se abre una exposición](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) → [la sala entrega la primera moneda](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e) → [una huella pagada y repartida en el mismo pago](https://stellar.expert/explorer/testnet/tx/63e11a6634b0a6f2f8900169181bf7c24c1578d228ac08a74bffff69145294f8) → [el artista cobra](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33). Guía enlace por enlace: [`docs/stellar-expert.md`](docs/stellar-expert.md). Todas las transacciones: [`docs/txs.md`](docs/txs.md) |
+| **Repositorio** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, código abierto con licencia MIT |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Video | Se suma el link el día de la entrega |
 | Guion de la demo | [`docs/demo-jurado.md`](docs/demo-jurado.md) |
 | Modelo de negocio | Cliente, precios, reparto y escala: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
 | Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
+
+### Todas las páginas de la demo
+
+| Página | Qué muestra |
+|---|---|
+| [La portada](https://umbralmuseo.vercel.app/) | Para museos, galerías y encuentros artísticos |
+| [Para instituciones](https://umbralmuseo.vercel.app/instituciones) | Qué gana un museo o una galería, con el modelo de 50 a 500 huellas |
+| [Qué es UMBRAL](https://umbralmuseo.vercel.app/que-es) | La idea completa, para museos y la Bienal |
+| [Exposiciones](https://umbralmuseo.vercel.app/exposiciones) | Las exposiciones UMBRAL ABIERTO |
+| [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/umbral-abierto) | Cada exposición con su gente, sus monedas y lo que juntaron sus artistas |
+| [Todas las obras](https://umbralmuseo.vercel.app/obras) | La colección completa |
+| [Una obra con sus huellas](https://umbralmuseo.vercel.app/obra/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3) | La ficha de una obra, con su hilo de huellas |
+| [La placa con QR](https://umbralmuseo.vercel.app/placa/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3) | La placa que va al lado de la obra en la sala |
+| [Exponer una obra](https://umbralmuseo.vercel.app/abrir) | El artista sube su obra |
+| [Entrar](https://umbralmuseo.vercel.app/entrar) | Conectar la billetera y ver tu UMBRAL |
+| [Mis cobros](https://umbralmuseo.vercel.app/cobrar) | El artista retira lo que juntó |
+| [Mi colección](https://umbralmuseo.vercel.app/coleccion) | Las monedas Estuve ahí de cada persona |
+| [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) | Una moneda Estuve ahí, sin billetera |
+| [Cuentas claras](https://umbralmuseo.vercel.app/cuentas) | Precios y reparto leídos en vivo del contrato |
+| [Opina](https://umbralmuseo.vercel.app/opinion) | Cuéntanos qué te pareció |
+| [Términos de uso](https://umbralmuseo.vercel.app/terminos) |  |
+| [Política de privacidad](https://umbralmuseo.vercel.app/privacidad) |  |
 
 ## Qué hace
 
