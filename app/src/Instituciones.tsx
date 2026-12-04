@@ -25,8 +25,8 @@ const CLIENTES = [
 
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
-  ["Un código en la sala principal", "Quien lo escanea se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
-  ["Un código en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 2 dólares."],
+  ["Un QR en la sala principal", "Quien lo escanea se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
+  ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 2 dólares."],
   ["Cada uno tiene su parte al instante", "El pago se reparte solo entre el artista, la institución y UMBRAL. Cada uno retira lo suyo cuando quiere y queda un comprobante público."],
 ] as const;
 
@@ -149,7 +149,7 @@ export function Instituciones() {
 
       <section className="inst-bloque" aria-labelledby="inst-como">
         <p className="rotulo">Cómo funciona</p>
-        <h2 id="inst-como">En la sala, dos códigos. Nada más.</h2>
+        <h2 id="inst-como">En la sala, dos QR. Nada más.</h2>
         <ol className="inst-pasos">
           {PASOS.map(([t, x], i) => (
             <li key={t}>
