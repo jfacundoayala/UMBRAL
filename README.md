@@ -233,7 +233,7 @@ Stellar Expert muestra "Source code: Unavailable" porque no verifica el código 
 | Qué | Dónde se ve |
 |---|---|
 | Mirar todo gratis y sin cuenta | Portada, Obras, cada ficha y UMBRAL ABIERTO |
-| Exponer una obra (2 USD o 20 de saldo de prueba) y dejar una huella (5 USD o 50 de saldo de prueba), repartida en el mismo pago | Cada ficha |
+| Exponer una obra (10 USD o 100 de saldo de prueba) y dejar una huella (5 USD o 50 de saldo de prueba), repartida en el mismo pago | Cada ficha |
 | Apoyar con lo que se quiera, con el mismo reparto | Cada ficha |
 | El artista cobra cuando quiere | Mis cobros |
 | La puerta de la exposición, que registra la llegada y entrega la moneda | La pantalla de la puerta |

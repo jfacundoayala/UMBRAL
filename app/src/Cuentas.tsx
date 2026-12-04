@@ -1,93 +1,155 @@
-// Cuentas claras: el reparto y las reglas, leídos en vivo de la red, y los avisos fechados.
+// Cuentas claras: cuánto cuesta cada cosa, quién lo paga y a dónde va. Los precios y la parte del artista
+// fuera de una exposición se leen en vivo del contrato; mientras llegan (o si la red no contesta) se
+// muestran los valores que rigen hoy.
 import { useEffect, useState } from "react";
 import { obras } from "./base";
-import { CONTRATO_ID, RED } from "./config";
-import { MONEDAS, nombreMoneda, plata } from "./comun";
+import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
+import { plata } from "./comun";
+import { PRECIO_EXPONER_USD, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { preciosVigentes, repartoVigente } from "./umbral";
-
-type Precio = { codigo: string; huella: bigint; continuar: bigint };
+import "./Cuentas.css";
 
 const AVISOS: { fecha: string; texto: string }[] = [
+  { fecha: "4 de diciembre de 2026", texto: "La huella pasa a 5 dólares y exponer una obra a 10. En la exposición de un museo, el museo y el artista se llevan el 35% cada uno." },
   { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
   { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
   { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el porcentaje de cada obra y pedir la firma de varias personas para cualquier cambio." },
 ];
 
+/** "1 dólar", "1,75 dólares". */
+const dolares = (x: number) =>
+  `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
+const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
+
 export function Cuentas() {
-  const [reparto, setReparto] = useState<{ autor: number; tesoro: string } | null>(null);
-  const [precios, setPrecios] = useState<Precio[]>([]);
+  const [autor, setAutor] = useState(80);
+  const [tesoro, setTesoro] = useState<string | null>(null);
+  const [precio, setPrecio] = useState({ huella: PRECIO_HUELLA_USD, exponer: PRECIO_EXPONER_USD });
+  const [prueba, setPrueba] = useState<{ huella: bigint; exponer: bigint } | null>(null);
   const [numeros, setNumeros] = useState<{ obras: number; huellas: number } | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    repartoVigente().then(setReparto).catch(() => setError(true));
-    Promise.all(MONEDAS.map((m) => preciosVigentes(m.id).then((p) => ({ codigo: m.codigo, ...p }))))
-      .then(setPrecios)
+    repartoVigente()
+      .then((r) => {
+        setAutor(r.autor);
+        setTesoro(r.tesoro);
+      })
       .catch(() => setError(true));
+    preciosVigentes(MONEDA_ID)
+      .then((p) => setPrecio({ huella: aNumero(p.continuar), exponer: aNumero(p.huella) }))
+      .catch(() => setError(true));
+    preciosVigentes(XLM_ID)
+      .then((p) => setPrueba({ huella: p.continuar, exponer: p.huella }))
+      .catch(() => undefined);
     obras("nuevas")
       .then((o) => setNumeros({ obras: o.length, huellas: o.reduce((s, h) => s + (h.respuestas_publicadas ?? 0), 0) }))
       .catch(() => setError(true));
   }, []);
 
-  const autor = reparto ? `${reparto.autor.toLocaleString("es-AR")}%` : "…";
-  const umbral = reparto ? `${(100 - reparto.autor).toLocaleString("es-AR")}%` : "…";
+  const h = precio.huella;
+  const enMuestra = [
+    { quien: "el museo", pct: R.institucion },
+    { quien: "el artista", pct: R.artista },
+    { quien: "UMBRAL", pct: R.umbral },
+  ];
+  const enColeccion = [
+    { quien: "quien hizo la obra", pct: autor },
+    { quien: "UMBRAL", pct: 100 - autor },
+  ];
 
   return (
-    <section className="hoja angosta cuentas">
+    <section className="hoja cuentas">
       <p className="rotulo">Cuentas claras</p>
-      <h1 className="titulo">A dónde va cada huella</h1>
-      <p className="sub">Todo lo que se paga en UMBRAL queda escrito en un registro público. Esto no lo escribimos a mano, se lee en vivo de ese registro.</p>
-      {error && <p className="aviso-error" role="alert">No pudimos leer todo de la red. Prueba de nuevo en un rato.</p>}
+      <h1 className="titulo">Cuánto cuesta y a dónde va</h1>
+      <p className="sub">
+        En UMBRAL se paga con dólares digitales: cada uno vale un dólar. Cada pago queda en un registro público que
+        cualquiera puede revisar, y los precios de esta página se leen en vivo de ese registro.
+      </p>
+      {error && <p className="aviso-error" role="alert">No pudimos leer todo del registro. Te mostramos los valores de hoy; prueba de nuevo en un rato.</p>}
 
-      <h2 className="h3">En la exposición de una institución</h2>
-      <div className="cuentas-reparto">
-        <div><b>30%</b><span>para sostener UMBRAL</span></div>
-        <div><b>35%</b><span>para la institución</span></div>
-        <div><b>35%</b><span>para el artista</span></div>
-      </div>
-      <p>Pasa solo si el artista acepta la exposición con su firma. Mirar es gratis.</p>
-      <h2 className="h3">Una obra fuera de una exposición</h2>
-      <div className="cuentas-reparto">
-        <div><b>{autor}</b><span>para quien hizo la obra</span></div>
-        <div><b>{umbral}</b><span>para sostener UMBRAL</span></div>
-      </div>
+      <h2 className="h3">Quién paga qué</h2>
+      <ul className="cuentas-roles">
+        <li>
+          <p className="cuentas-rol">Si eres artista</p>
+          <b className="cuentas-cifra">{dolares(precio.exponer)}</b>
+          <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público y su placa con QR.</p>
+          <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
+        </li>
+        <li>
+          <p className="cuentas-rol">Si vas a mirar</p>
+          <b className="cuentas-cifra">Gratis</b>
+          <p>Entrar, mirar y llevarte la moneda Estuve ahí.</p>
+          <p className="cuentas-chico">Si una obra te mueve algo, dejas tu huella: unas palabras y {dolares(h)}.</p>
+        </li>
+        <li>
+          <p className="cuentas-rol">Si eres un museo</p>
+          <b className="cuentas-cifra">Gratis</b>
+          <p>Sumarte no cuesta nada.</p>
+          <p className="cuentas-chico">Te llevas el {R.institucion}% de cada huella que dejan en tu exposición.</p>
+        </li>
+      </ul>
 
-      {precios.length > 0 && (
-        <ul className="cuentas-lista">
-          {precios.map((p) => (
-            <li key={p.codigo}>
-              {nombreMoneda(p.codigo)} · exponer una obra <b>{plata(p.huella, p.codigo)}</b> · dejar una huella <b>{plata(p.continuar, p.codigo)}</b>
-            </li>
+      <h2 className="h3">A dónde van los {dolares(h)} de cada huella</h2>
+      <div className="cuentas-caso">
+        <h3>En la exposición de un museo</h3>
+        <div className="cuentas-barra" role="img" aria-label={enMuestra.map((p) => `${p.pct}% para ${p.quien}`).join(", ")}>
+          {enMuestra.map((p) => (
+            <span key={p.quien} style={{ flexGrow: p.pct }}>
+              <b>{p.pct}%</b>
+              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+            </span>
           ))}
-        </ul>
+        </div>
+        <p className="cuentas-chico">El museo pone la sala y trae a la gente, por eso se lleva lo mismo que el artista. Solo pasa si el artista acepta la exposición con su firma.</p>
+      </div>
+      <div className="cuentas-caso">
+        <h3>En la colección, fuera de una exposición</h3>
+        <div className="cuentas-barra" role="img" aria-label={enColeccion.map((p) => `${p.pct}% para ${p.quien}`).join(", ")}>
+          {enColeccion.map((p) => (
+            <span key={p.quien} style={{ flexGrow: p.pct }}>
+              <b>{p.pct}%</b>
+              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+            </span>
+          ))}
+        </div>
+        <p className="cuentas-chico">Cuando alguien deja su huella en tu obra desde la web, sin exposición de por medio.</p>
+      </div>
+      <p className="cuentas-chico">
+        Los {dolares(precio.exponer)} de exponer una obra van completos a UMBRAL: sostienen la web, el registro y la moneda que se regala a cada visitante.
+      </p>
+
+      {prueba && (
+        <p className="cuentas-prueba">
+          Esto es una demostración: también puedes pagar con saldo de prueba, que es gratis. Exponer una obra cuesta {plata(prueba.exponer, "XLM")} y dejar una huella {plata(prueba.huella, "XLM")}.
+        </p>
       )}
+
       {numeros && (
         <p>Hoy hay <b>{numeros.obras}</b> obras en la colección y <b>{numeros.huellas}</b> huellas publicadas.</p>
       )}
       <p className="cuentas-enlaces">
         <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ↗</a>
-        {reparto && (
-          <a href={`${RED.explorador}/account/${reparto.tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ↗</a>
+        {tesoro && (
+          <a href={`${RED.explorador}/account/${tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ↗</a>
         )}
       </p>
 
-      <h2 className="h3">Quién paga qué</h2>
-      <ul>
-        <li><b>El público</b> mira gratis. Si una obra lo toca, deja su huella o le da un aporte.</li>
-        <li><b>Las salas</b> organizan encuentros en persona, abiertos a quien quiera ir. Al llegar, la sala registra tu visita y tu huella lleva el sello Estuve ahí.</li>
-        <li><b>Cada obra</b> puede tener su placa con QR, con el sello de quien la expuso, para poner al lado de la pieza. Conecta el objeto con su registro público.</li>
-      </ul>
-
       <h2 className="h3">Reglas que se cumplen solas</h2>
-      <ul>
+      <ul className="cuentas-reglas">
         <li>Lo que junta un artista solo lo retira el artista, con su firma.</li>
         <li>El fondo de una sala solo lo retira su museo.</li>
-        <li>Nadie puede meter una obra en una muestra sin que el artista acepte.</li>
+        <li>Nadie puede meter una obra en una exposición sin que el artista acepte.</li>
         <li>La parte del artista nunca baja del 30%.</li>
       </ul>
 
-      <h2 className="h3">Lo que todavía puede cambiar (y cómo lo vamos a cerrar)</h2>
-      <p>Hoy UMBRAL puede cambiar la parte general del artista, siempre entre 30% y 100%, y mejorar el sistema. Cada uno de esos cambios se avisa antes y solo se puede aplicar un día después. Los precios y la moderación no tienen plazo. Lo contamos aquí para que no haya sorpresas. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.</p>
+      <h2 className="h3">Lo que todavía puede cambiar</h2>
+      <p>
+        Hoy UMBRAL puede cambiar la parte del artista fuera de una exposición, siempre entre 30% y 100%, y mejorar el sistema.
+        Esos cambios se avisan antes y recién se aplican un día después. Los precios se pueden cambiar en el momento y siempre
+        se anuncian aquí abajo. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias
+        firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.
+      </p>
 
       <h2 className="h3">Avisos</h2>
       <ul className="cuentas-avisos">
