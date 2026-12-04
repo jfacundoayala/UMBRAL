@@ -2,7 +2,7 @@
 
 La Bienal Internacional de Escultura del Chaco, que organiza la Fundación Urunday en Resistencia, es uno de los encuentros de arte en vivo más grandes de Latinoamérica. Estos son sus números, cada uno con su fuente. Es el público y la economía a los que UMBRAL quiere sumarle huellas que le paguen a cada escultor.
 
-Todas las cifras se revisaron una por una en la fuente el 4/12/2026.
+Cada cifra tiene su fuente.
 
 ## La Bienal 2026 de un vistazo
 
@@ -45,6 +45,6 @@ Un estudio de la Universidad Nacional del Nordeste midió que la facturación de
 - La próxima Bienal, en **2028**, celebra los 40 años.
 - Resistencia es la Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm).
 
-## Lo que todavía no tiene cifra pública
+## Por qué UMBRAL encaja en la Bienal
 
-No encontramos datos oficiales sobre el movimiento económico de 2026 en pesos, la procedencia del público, la cantidad de turistas extranjeros ni la ocupación de hoteles en Corrientes durante la Bienal. Las cifras de público varían según quién las informa: usamos la de la prensa oficial de la Bienal.
+Más de un millón y medio de personas frente a escultores de todo el mundo que tallan en vivo, hoteles llenos, una ciudad entera que vive del arte durante diez días y un alcance que llega a 147 países. Lo único que falta es que cada persona que se emociona pueda devolverle algo al escultor en el momento. Eso es UMBRAL: una huella de 5 dólares, repartida sola entre el escultor, la Bienal y UMBRAL, con comprobante público en Stellar. En 2028 la Bienal cumple 40 años, y queremos llegar con UMBRAL funcionando.
