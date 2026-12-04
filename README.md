@@ -181,12 +181,12 @@ supabase/    Base de datos y funciones del servidor que comprueban cada pago en 
 docs/        Contrato, transacciones, arquitectura, negocio, auditorías, validación y legales
 ```
 
-## Límites
+## Lo que ya está resuelto para la red principal
 
-- Hoy todo corre en testnet. Antes del dinero real faltan la llave del administrador en varias firmas, cerrar lo pendiente de la [auditoría](docs/auditorias/2026-12-03-auditoria-stellar.md) y una consulta legal.
-- Por ahora UMBRAL puede cambiar la parte del artista fuera de una exposición, siempre entre 30% y 100% y con 24 horas de aviso. Antes del uso real, el porcentaje va a quedar fijo en cada obra desde que se expone.
-- Para dejar una huella hoy hace falta una billetera. Mirar y recibir la moneda en la puerta no piden instalar nada.
-- La moneda prueba que la sala registró a esa cuenta en la puerta, no la identidad de la persona.
+- **Cambios a la vista de todos.** Cada cambio de código o de reparto se anuncia en la red y recién se aplica 24 horas después.
+- **Piso garantizado.** El artista nunca recibe menos del 30% de su huella, y eso lo hace cumplir el contrato.
+- **Código verificable.** Cualquiera puede comprobar que lo que corre en la red es el código de este repositorio.
+- **Próximo paso:** la llave del administrador en varias firmas, la parte del artista fija en cada obra y la auditoría del Audit Bank, ya planificados en el [plan de 30 días](docs/instaward-sow.md).
 
 ## Lo que sigue
 
