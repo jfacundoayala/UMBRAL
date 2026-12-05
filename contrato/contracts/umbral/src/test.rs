@@ -751,6 +751,7 @@ fn durante_la_muestra_la_continuacion_reparte_50_20_30() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     assert_eq!(m.c.muestra(&sala), Some(Muestra { numero: 1, desde: 1_000, hasta: 1_000 + 7 * DIA_S, parte_sala_bps: 2_000 }));
 
@@ -774,6 +775,7 @@ fn antes_y_despues_de_la_muestra_el_reparto_es_el_de_siempre() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &(1_000 + DIA_S), &(1_000 + 2 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &(1_000 + DIA_S), &(1_000 + 2 * DIA_S), &2_000);
 
     // Todavía no empezó.
@@ -794,6 +796,7 @@ fn la_muestra_no_cambia_las_obras_de_afuera_ni_el_apoyo() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
 
     // Una obra que no es de la sala: 80 y 20, como siempre.
@@ -814,6 +817,7 @@ fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
@@ -915,6 +919,7 @@ fn la_parte_de_la_sala_se_elige_en_cada_muestra_con_tope_de_40() {
     );
     // Un museo de mucho peso: 40% sala, 30% artista, 30% Umbral.
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
@@ -929,6 +934,7 @@ fn una_muestra_con_la_sala_al_0_es_como_no_tener_muestra() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &0);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &0);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
@@ -952,12 +958,14 @@ fn sin_la_firma_del_artista_la_muestra_no_le_cambia_el_reparto() {
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
 
     // Que acepte otro artista no cambia nada para Ana.
+    m.c.aprobar_artista(&sala, &m.caro);
     m.c.aceptar_muestra(&m.caro, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     m.c.comentar(&m.beto, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * (USDC * 8 / 10));
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
 
     // Cuando Ana acepta, vale desde ahí en adelante.
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
     m.c.comentar(&m.beto, &h(&m.env, 104), &obra, &true, &m.moneda, &USDC);
@@ -977,6 +985,7 @@ fn el_artista_acepta_solo_el_porcentaje_que_vio_y_solo_esa_muestra() {
     assert_eq!(m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &1_000), Err(Ok(Error::PorcentajeInvalido)));
     // Vio otras fechas: tampoco vale.
     assert_eq!(m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000), Err(Ok(Error::MuestraInvalida)));
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
 
     // Termina esa muestra y la sala abre otra con 40%: el acuerdo viejo no sirve.
@@ -1007,6 +1016,7 @@ fn una_muestra_nueva_con_la_misma_fecha_de_inicio_pide_otra_firma() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 100), &0);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 100), &0);
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + 200);
     // Misma fecha de inicio, otro porcentaje: el acuerdo viejo no sirve.
@@ -1396,6 +1406,7 @@ fn el_museo_cierra_su_muestra_y_el_reparto_vuelve_al_de_siempre() {
     let yo = m.c.address.clone();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + DIA_S);
 
@@ -1653,6 +1664,7 @@ fn muestra_y_acuerdo_viven_al_menos_hasta_el_fin_de_la_muestra() {
     let hasta = ahora + 170 * DIA_S;
     m.env.ledger().with_mut(|l| l.timestamp = ahora);
     m.c.abrir_muestra(&sala, &ahora, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &ahora, &hasta, &2_000);
     let ttl = |m: &Mundo, clave: &Clave| m.env.as_contract(&m.c.address, || m.env.storage().persistent().get_ttl(clave));
     let muestra = Clave::Muestra(sala.clone());
@@ -1685,6 +1697,7 @@ fn comentar_durante_la_muestra_renueva_muestra_acuerdo_y_sala() {
     let (m, _museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
     let ttl = |m: &Mundo, clave: &Clave| m.env.as_contract(&m.c.address, || m.env.storage().persistent().get_ttl(clave));
     let claves = [
@@ -1709,6 +1722,7 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
     let hasta = 1_000 + 7 * DIA_S;
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
     m.env.ledger().with_mut(|l| l.timestamp = 2_000);
     m.c.cerrar_muestra(&museo, &sala);
@@ -1725,6 +1739,7 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000),
         Err(Ok(Error::MuestraInvalida))
     );
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &2, &1_000, &hasta, &2_000);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10 + USDC * 5 / 10);
@@ -1874,6 +1889,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
     // La acepta (aunque no haya empezado) y ya puede; paga ella.
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &(1_000 + DIA_S), &(1_000 + 3 * DIA_S), &2_000);
     assert!(!m.c.dejar_huella(&m.ana, &h(&m.env, 102), &true, &m.moneda, &MAX, &Some(sala.clone())));
     assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - P_HUELLA);
@@ -1899,6 +1915,7 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     let yo = m.c.address.clone();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
@@ -1926,6 +1943,7 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
     // Puede volver a aceptar la misma muestra.
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
 }
@@ -1940,6 +1958,7 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
     assert_eq!(m.c.try_salir_de_muestra(&m.ana, &sala), Err(Ok(Error::MuestraInvalida)));
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
     // Beto no tiene acuerdo, aunque Ana sí.
     assert_eq!(m.c.try_salir_de_muestra(&m.beto, &sala), Err(Ok(Error::MuestraInvalida)));
@@ -2080,6 +2099,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     // Un precio impar, para que haya redondeo: 1 USDC y 3 unidades.
     let precio = USDC + 3;
@@ -2202,6 +2222,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     // Lo mismo para una artista con muestra aceptada e invitación.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
     m.c.invitar(&sala, &m.ana);
     assert!(!m.c.dejar_huella(&m.ana, &h(&m.env, 102), &true, &m.moneda, &MAX, &Some(sala.clone())));
@@ -2319,4 +2340,53 @@ fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone()));
     assert!(!m.c.invitada(&sala, &m.ana));
     assert!(m.c.registrada(&sala, &m.ana));
+}
+
+
+// La muestra de una sala: solo entra el artista que el museo aprobó.
+
+#[test]
+fn sin_aprobacion_del_museo_no_se_acepta_la_muestra() {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 0);
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &3_500);
+    assert!(!m.c.aprobado(&sala, &m.caro));
+    assert_eq!(
+        m.c.try_aceptar_muestra(&m.caro, &sala, &1, &1_000, &(1_000 + DIA_S), &3_500),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert!(!m.c.acepto_muestra(&sala, &m.caro));
+    // Sin muestra aceptada ni invitación, tampoco puede nombrar la sala.
+    let r = m.c.try_dejar_huella(&m.caro, &h(&m.env, 251), &true, &m.moneda, &MAX, &Some(sala.clone()));
+    assert_eq!(r, Err(Ok(Error::NoAutorizado)));
+
+    m.c.aprobar_artista(&sala, &m.caro);
+    assert!(m.c.aprobado(&sala, &m.caro));
+    m.c.aceptar_muestra(&m.caro, &sala, &1, &1_000, &(1_000 + DIA_S), &3_500);
+    assert!(m.c.acepto_muestra(&sala, &m.caro));
+}
+
+#[test]
+fn el_museo_entra_a_su_propia_muestra_sin_aprobarse() {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &3_500);
+    m.c.aceptar_muestra(&museo, &sala, &1, &1_000, &(1_000 + DIA_S), &3_500);
+    assert!(m.c.acepto_muestra(&sala, &museo));
+}
+
+#[test]
+fn solo_el_museo_de_la_sala_aprueba_artistas() {
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    m.c.aprobar_artista(&sala, &m.caro);
+    // La única firma que pidió fue la del museo de esa sala.
+    assert_eq!(m.env.auths().len(), 1);
+    assert_eq!(m.env.auths()[0].0, museo);
+    // Una sala que no existe no se puede aprobar.
+    assert_eq!(m.c.try_aprobar_artista(&h(&m.env, 252), &m.caro), Err(Ok(Error::SalaNoExiste)));
 }
