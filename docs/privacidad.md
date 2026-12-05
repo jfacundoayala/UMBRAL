@@ -37,7 +37,7 @@ En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptas que 
 
 ## Cuánto tiempo
 
-Mientras tu huella esté publicada. Si la retiras, borramos el contenido y los archivos. Los borradores que no se pagaron se borran solos a los 7 días.
+Mientras tu huella esté publicada. Si la retiras, borramos el contenido y los archivos. Los borradores que no se pagaron se borran solos a las 24 horas.
 
 ## Tus derechos
 

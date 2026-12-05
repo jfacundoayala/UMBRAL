@@ -40,3 +40,5 @@ jobs:
         with:
           workspaces: contrato
       - run: cargo test --locked
+      # Los snapshots de las pruebas tienen que estar al día en el repo: si cargo test los cambia, falla.
+      - run: git diff --exit-code -- contracts/*/test_snapshots && test -z "$(git status --porcelain -- contracts/*/test_snapshots)"

@@ -53,7 +53,7 @@ El servidor usa `HuellaDejada` para confirmar que un comprobante es el de esa hu
 
 ## Pruebas
 
-121 pruebas automáticas (`cd contrato && cargo test`), 103 del contrato principal y 18 del de los NFT. Las del contrato principal cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia. Las del contrato de los NFT corren contra el contrato principal real y cubren que solo se emite en encuentros habilitados y en fecha, solo lo firma el museo, solo a quien la sala registró, una por persona y encuentro, que no se transfiere ni se aprueba a terceros, y que el cambio de administrador o de código espera el plazo de aviso.
+124 pruebas automáticas (`cd contrato && cargo test`), 106 del contrato principal y 18 del de los NFT. Las del contrato principal cubren quién puede firmar cada acción, repartos, piso del artista, muestras y firmas, invitaciones y fondos, cobros (incluido un token que rechaza el pago), montos absurdos, precios que suben, unidades que no se pierden, actualizaciones y vigencia. Las del contrato de los NFT corren contra el contrato principal real y cubren que solo se emite en encuentros habilitados y en fecha, solo lo firma el museo, solo a quien la sala registró, una por persona y encuentro, que no se transfiere ni se aprueba a terceros, y que el cambio de administrador o de código espera el plazo de aviso.
 
 ## Contrato de los NFT "Estuve ahí"
 
