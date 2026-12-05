@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
 import { usePreciosVivos } from "./preciosVivos";
+import { REPARTO_EJEMPLO } from "./reparto";
 import { RED, SELLOS_ID } from "./config";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./profundidad.css";
@@ -208,7 +209,7 @@ export function Encuentros() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 className="titulo">Una visita al museo que sigue en tu celular</h1>
         <p className="sub">
-          Estas son las pruebas que hicimos con personas reales. Cada exposición de ejemplo tuvo su moneda y la gente que fue se la llevó. Si no puedes ir,
+          Así se ve un UMBRAL ABIERTO. Cada exposición de ejemplo tiene su moneda, y la gente que aparece es de prueba. Si no puedes ir,
           mira las obras desde aquí y déjales tu huella. Al final está nuestro sueño, la Bienal. Son ejemplos pensados para estos lugares, todavía sin confirmar.
         </p>
       </div>
@@ -257,7 +258,8 @@ export function Encuentros() {
                   return (
                     <p className="encuentro-recaudado">
                       <b>{num(total)} {unidad}</b> juntados en {huellas} {huellas === 1 ? "huella" : "huellas"} a estas obras ·{" "}
-                      <b>{num((total * precios.parte) / 100)} {unidad}</b> para sus artistas
+                      <b>{num((total * REPARTO_EJEMPLO.artista) / 100)} {unidad}</b> para sus artistas y{" "}
+                      <b>{num((total * REPARTO_EJEMPLO.institucion) / 100)} {unidad}</b> para el museo
                     </p>
                   );
                 })()}

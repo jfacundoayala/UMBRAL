@@ -22,7 +22,7 @@
 | | |
 |---|---|
 | Público 2026 | Más de 1,6 millones de personas, y 53,7 millones de impactos digitales en 147 países |
-| Escultores | 393 postulaciones de 70 países; 10 seleccionados de 10 países |
+| Escultores | 393 postulaciones válidas (439 inscriptas) de 70 países; 10 seleccionados de 10 países |
 | Economía (2024) | 7.000 millones de pesos de gasto directo, 100% de hoteles ocupados y 27,5% más de facturación en los rubros ligados al evento |
 | Hoteles 2026 | 90% de ocupación en Resistencia, con estadías de 5 a 7 noches |
 | Lo que cobra un escultor | 6.000 dólares de honorarios, una sola vez. Con UMBRAL, al 1% del público, serían 2.800 dólares más para cada uno |
@@ -185,7 +185,7 @@ cargo test                     # 124 pruebas de los dos contratos
 stellar contract build --locked
 ```
 
-**Pruébalo en 1 minuto.** Entra a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), abre una obra, escribe tu huella y toca "Conecta tu billetera". Si no tienes ninguna, elige Albedo, que funciona en el navegador. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
+**Pruébalo en 1 minuto.** Entra a [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), abre una obra, escribe tu huella y toca "Entrar". Si no tienes ninguna, elige Albedo, que funciona en el navegador. Si tu cuenta es nueva, la web te carga saldo de prueba gratis.
 
 Despliegue, base de datos y funciones del servidor: [`docs/contrato.md`](docs/contrato.md), [`docs/arquitectura.md`](docs/arquitectura.md) y [`docs/mainnet.md`](docs/mainnet.md).
 
@@ -232,7 +232,7 @@ docs/        El proyecto completo, contrato, transacciones, arquitectura, negoci
 - **Cambios a la vista de todos.** Cada cambio de código o de reparto se anuncia en la red y recién se aplica 24 horas después.
 - **Piso garantizado.** El artista nunca recibe menos del 30% de su huella, y eso lo hace cumplir el contrato.
 - **Código verificable.** Cualquiera puede comprobar que lo que corre en la red es el código de este repositorio.
-- **Próximo paso:** la llave del administrador en varias firmas, la parte del artista fija en cada obra y la auditoría del Audit Bank, ya planificados en el [plan de 30 días](docs/instaward-sow.md).
+- **Próximo paso:** la llave del administrador en varias firmas y la parte del artista fija en cada obra, ya planificadas en el [plan de 30 días](docs/instaward-sow.md). Después, la auditoría del Audit Bank.
 
 ## Lo que sigue
 

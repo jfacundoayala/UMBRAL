@@ -11,7 +11,7 @@ import { ABIERTOS } from "./VitrinaAbierto";
 import "./Instituciones.css";
 
 const GANA = [
-  ["Cobra su parte de cada huella", "Cada vez que alguien deja su huella frente a una obra, una parte queda a nombre de la institución en el mismo pago. La retira cuando quiere, sin facturar."],
+  ["Cobra su parte de cada huella", "Cada vez que alguien deja su huella frente a una obra, una parte queda a nombre de la institución en el mismo pago. La retira cuando quiere."],
   ["Gente nueva que vuelve", "Quien va se lleva la moneda de tu museo o galería y quiere juntar la próxima. La comunidad crece con cada exposición."],
   ["Sabe quién fue y qué sintió", "La lista de quiénes fueron y lo que dijeron frente a cada obra. Para mostrarle a quien te apoya y para armar la próxima."],
 ] as const;
@@ -25,7 +25,7 @@ const CLIENTES = [
 
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
-  ["Un QR en la sala principal", "Quien lo escanea se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
+  ["La moneda en la puerta", "Quien llega muestra su código en el celular, la sala lo escanea y se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
   ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 dólares. Puede dejar una en cada obra."],
   ["Cada uno tiene su parte al instante", "El pago se reparte solo entre el artista, la institución y UMBRAL. Cada uno retira lo suyo cuando quiere y queda un comprobante público."],
 ] as const;
@@ -181,7 +181,7 @@ export function Instituciones() {
 
       <section className="inst-bloque" aria-labelledby="inst-somos">
         <p className="rotulo">Quiénes somos</p>
-        <h2 id="inst-somos">Somos de Resistencia y trabajamos con los museos de aquí.</h2>
+        <h2 id="inst-somos">Somos de Resistencia y queremos empezar con los museos de aquí.</h2>
         <ul className="inst-somos">
           {EQUIPO.map(([nombre, hace]) => (
             <li key={nombre}>

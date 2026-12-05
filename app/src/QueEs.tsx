@@ -20,7 +20,7 @@ const PATRIMONIO_2026 =
 
 const MAGNITUD = [
   { cifra: "+1,6 millones", texto: "de personas en ocho días, en la edición 2026", fuente: "Prensa Bienal", url: PRENSA_BIENAL },
-  { cifra: "439", texto: "postulaciones de 70 países para tallar en el certamen", fuente: "Prensa Bienal", url: ESCULTORES_2026 },
+  { cifra: "439", texto: "escultores de 70 países se inscribieron para tallar en el certamen", fuente: "Prensa Bienal", url: ESCULTORES_2026 },
   { cifra: "147 países", texto: "la siguieron por sus canales, y el 82,5% desde el celular", fuente: "Prensa Bienal", url: DIGITAL_2026 },
   { cifra: "Desde 1988", texto: "y cada obra nueva queda en las calles de Resistencia", fuente: "Gobierno del Chaco", url: PATRIMONIO_2026 },
 ];
@@ -189,7 +189,7 @@ export function QueEs() {
             <b>La Bienal ve todo en vivo.</b> Cuántas personas fueron, qué sintieron frente a cada obra y cuánto recibió cada escultor.
           </li>
           <li>
-            <b>Un voto del público que nadie discute.</b> Uno por persona que estuvo, con comprobante público.
+            <b>Un voto del público que nadie discute (próximamente).</b> Uno por persona que estuvo, con comprobante público.
           </li>
         </ol>
         <div className="qe-cuenta">
@@ -209,7 +209,7 @@ export function QueEs() {
 
       <section className="qe-bloque qe-cadena" aria-labelledby="qe-cadena">
         <p className="rotulo">Por qué confiar</p>
-        <h2 id="qe-cadena">Lo que pasa en UMBRAL, nadie lo puede borrar.</h2>
+        <h2 id="qe-cadena">Lo que pasa en UMBRAL queda a la vista de todos.</h2>
         <ul className="qe-funciones">
           <li>
             <div className="qe-func-moneda">
@@ -227,7 +227,7 @@ export function QueEs() {
                 <path d="M21 4l5 5-9 9-6 1 1-6z" />
               </svg>
             </span>
-            <b>Tu nombre queda para siempre</b>
+            <b>Tu nombre queda en tu obra</b>
             <span>Cada obra queda a nombre de quien la hizo y cada huella a nombre de quien la dejó, como al pie de una escultura.</span>
           </li>
           <li>
