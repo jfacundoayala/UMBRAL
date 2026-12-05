@@ -24,7 +24,7 @@
 
 | # | Entregable | Cómo se comprueba |
 |---|---|---|
-| 1 | **Contratos listos para dinero real.** Administrador con varias firmas, parte del artista fija en cada obra desde que se expone y cambios con aviso de 24 horas | Release en GitHub con el código, pruebas que pasan en CI y transacciones en testnet con la configuración nueva |
+| 1 | **Contratos listos para dinero real.** Administrador con varias firmas, parte del artista fija en cada obra desde que se expone y cambios con aviso de 7 días en la red principal | Release en GitHub con el código, pruebas que pasan en CI y transacciones en testnet con la configuración nueva |
 | 2 | **Usar UMBRAL sin instalar una billetera.** La persona entra con la huella digital o la cara de su celular (passkeys), y UMBRAL paga el costo de red de cada operación, que son centavos, para que nadie tenga que comprar XLM antes de dejar su huella | Video del recorrido, código en el repositorio y transacciones en la red |
 | 3 | **Prueba de paso a pesos con un anchor** (SEP-24, en testnet), para que el artista y el museo vean cómo cobrarían en su moneda | Transacciones y capturas del flujo en `docs/` |
 | 4 | **Revisión de seguridad propia y correcciones**, con las guías de Soroban, como paso previo a pedir la auditoría al Audit Bank | Informe en `docs/auditorias/` y commits que cierran cada hallazgo |

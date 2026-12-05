@@ -264,7 +264,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
         <p className="sub">Entrar es gratis. Mira las obras, llévate la moneda si vas y deja tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">
           Son ejemplos pensados para museos de Resistencia, todavía sin confirmar.{" "}
-          <a href="/umbral-abierto">Ver las pruebas que hicimos →</a>
+          <a href="/umbral-abierto">Ver las exposiciones de ejemplo →</a>
         </p>
       </div>
       <ul className="expo-grilla">

@@ -10,6 +10,7 @@ import { preciosVigentes, repartoVigente } from "./umbral";
 import "./Cuentas.css";
 
 const AVISOS: { fecha: string; texto: string }[] = [
+  { fecha: "6 de diciembre de 2026", texto: "El museo elige qué artistas entran a su exposición, y la parte de UMBRAL pasa a una cuenta separada de la que administra. Lo anunciamos el 5 de diciembre, con un día de aviso." },
   { fecha: "5 de diciembre de 2026", texto: "Fuera de una exposición, el artista pasa a llevarse el 65% de cada huella y UMBRAL el 35%. Los aportes se reparten igual. Lo anunciamos el 4 de diciembre, con un día de aviso." },
   { fecha: "4 de diciembre de 2026", texto: "La huella pasa a 5 dólares y exponer una obra a 10. En la exposición de un museo, el museo y el artista se llevan el 35% cada uno." },
   { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
@@ -87,7 +88,7 @@ export function Cuentas() {
           <p className="cuentas-rol">Si eres un museo</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Sumarte no cuesta nada.</p>
-          <p className="cuentas-chico">Te llevas el {R.institucion}% de cada huella que dejan en tu exposición.</p>
+          <p className="cuentas-chico">Te llevas el {R.institucion}% de cada huella que dejan en tu exposición. Si invitas a un artista, pagas tú sus {dolares(PRECIO_EXPONER_USD)} para exponer.</p>
         </li>
       </ul>
 
