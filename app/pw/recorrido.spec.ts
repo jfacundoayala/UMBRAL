@@ -20,10 +20,10 @@ async function sinDesborde(page: Page) {
   expect(ancho, "la página se sale a lo ancho").toBeLessThanOrEqual(ventana);
 }
 
-test("la portada le habla a la institución y ofrece por dónde seguir", async ({ page }) => {
+test("la portada dice qué es en una frase y abre dos puertas", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abre una exposición con UMBRAL");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Deja tu huella");
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
@@ -50,8 +50,11 @@ test("la portada le habla a la institución y ofrece por dónde seguir", async (
   });
   await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
   await expect(page.locator(".lp-mo-lista li")).toHaveCount(7);
-  await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await sinDesborde(page);
+  // El reparto se cuenta en Qué es.
+  await page.getByRole("link", { name: /Cómo se reparte cada huella/ }).click();
+  await expect(page).toHaveURL(/\/que-es$/);
+  await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   expect(errores).toEqual([]);
 });
 
@@ -260,7 +263,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Abre una exposición con UMBRAL");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Deja tu huella");
   expect(errores).toEqual([]);
 });
 

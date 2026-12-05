@@ -3,7 +3,7 @@
 .inst h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 6px 0 24px; max-width: 22em; }
 .inst-portada { text-align: center; padding-bottom: clamp(28px, 5vw, 56px); border-bottom: 1px solid var(--mineral); }
 .inst-portada .titulo { max-width: 16em; margin: 8px auto 16px; }
-.inst-portada .titulo em { display: block; font-style: italic; color: var(--petroleo); }
+.inst-portada .titulo em { display: block; font-style: normal; color: var(--acento); }
 .inst-bajada { max-width: 34em; margin: 0 auto; font-size: 19px; color: var(--tenue); }
 .inst-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 26px 0 0; }
 .inst-bloque { padding: clamp(36px, 6vw, 64px) 0; border-bottom: 1px solid var(--mineral); }
