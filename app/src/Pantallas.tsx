@@ -186,12 +186,12 @@ function ElegirMoneda({ sesion }: { sesion: Sesion }) {
   );
 }
 
-function BotonEntrar({ sesion, texto }: { sesion: Sesion; texto: string }) {
+function BotonEntrar({ sesion, texto, boton = "Entrar" }: { sesion: Sesion; texto: string; boton?: string }) {
   return (
     <div className="pedir-cuenta">
       <p>{texto}</p>
       <button className="btn lleno" onClick={() => sesion.entrar()}>
-        Entrar
+        {boton}
       </button>
     </div>
   );
@@ -724,7 +724,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
           Firmar y pagar {precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
-        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entra a UMBRAL." />
+        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entra a UMBRAL." boton="Entrar y dejar mi huella" />
       )}
       {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
         <p className="sub">Para firmar, escribe al menos 3 letras, pon tu nombre y marca el permiso.</p>
@@ -759,7 +759,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       <div className="fila">
         <label className="monto">
           <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo === "USDC" ? "dólares" : "saldo de prueba"}`} />
-          <span>{sesion.moneda.codigo === "USDC" ? "dólares" : "de prueba"}</span>
+          <span>{sesion.moneda.codigo === "USDC" ? (Number(monto.replace(",", ".")) === 1 ? "dólar" : "dólares") : "de prueba"}</span>
         </label>
         {sesion.cuenta ? (
           <button className="btn lleno" disabled={!valido || a.ocupado}>
@@ -767,7 +767,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
           </button>
         ) : (
           <button type="button" className="btn" onClick={() => sesion.entrar()}>
-            Entrar
+            Entrar y apoyar
           </button>
         )}
       </div>
