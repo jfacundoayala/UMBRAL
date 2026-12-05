@@ -41,6 +41,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return responder(405, { error: "Solo POST." });
   const url = Deno.env.get("SUPABASE_URL")!;
   const base = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Solo la propia base la pide (tarea de cada hora, con la clave interna). Nadie de afuera.
+  const { data: interno } = await base.rpc("es_interno", { p_interno: req.headers.get("x-umbral-interno") ?? "" });
+  if (interno !== true) return responder(401, { error: "No autorizado." });
   const red = new rpc.Server(RPC);
   const informe = { revisados: 0, publicados: 0, borrados: 0, dudosos: 0, archivos: 0, errores: [] as string[] };
 

@@ -92,7 +92,7 @@ Lo usó la app hasta el 3/12/2026. Sumaba todo lo que salió de las auditorías.
 **Código verificado.** El código publicado en este repo es el que corre en la red, y cualquiera lo puede comprobar.
 
 - Código instalado (sha256): `b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd`
-- Fuente: commit `8946874`, archivo [umbral-contrato-src.tar.gz](https://github.com/jfacundoayala/umbral/releases/download/contrato-4/umbral-contrato-src.tar.gz), sha256 `8059190854b0d1c7700ed5b9f838282b2205be900ed526ab845fc13d51a4a295`
+- Fuente: commit `08b2773`, archivo [umbral-contrato-src.tar.gz](https://github.com/jfacundoayala/umbral/releases/download/contrato-4/umbral-contrato-src.tar.gz), sha256 `8059190854b0d1c7700ed5b9f838282b2205be900ed526ab845fc13d51a4a295`
 - Imagen de compilación: `ghcr.io/jfacundoayala/umbral/stellar-cli@sha256:0aa57a02467a60d940d09e5e008144f158b924e83c34051aa3ad139391ba3eda`
 - Resultado: [Verified, 42593 bytes](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). Se repite con el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml).
 

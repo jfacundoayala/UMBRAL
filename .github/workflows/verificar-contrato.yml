@@ -19,7 +19,7 @@ jobs:
   verificar:
     runs-on: ubuntu-latest
     steps:
-      - uses: stellar/stellar-cli@v30.0.1
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
       - name: Instalar el plugin de verificación
         # Fijado por commit (el repo no tiene etiquetas): el último de main al 03/12/2026, del 27/08/2026.
         run: cargo install --locked --git https://github.com/stellar-experimental/stellar-contract-verify-plugin --rev 798ca7cf3c7af1cee2c523a9999557517d864db8
