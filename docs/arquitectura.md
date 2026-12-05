@@ -14,7 +14,7 @@
 ## Quién usa cada parte
 
 - **El museo, la Bienal o la galería es el anfitrión.** Abre su sala, arma la exposición y hace el encuentro presencial y abierto. En el encuentro registra a quien llegó y le da la moneda.
-- **Artistas y público usan la interfaz.** El artista expone su obra y cobra el 80% de cada huella. El público mira gratis, deja su huella, va al encuentro y guarda sus monedas en Mi colección.
+- **Artistas y público usan la interfaz.** El artista expone su obra y cobra su parte de cada huella: 35% en la exposición de un museo y 65% fuera de una. El público mira gratis, deja su huella, va al encuentro y guarda sus monedas en Mi colección.
 - **UMBRAL** habilita cada encuentro en el contrato de los NFT, así nadie emite monedas por su cuenta.
 
 ## Carpetas

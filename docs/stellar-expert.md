@@ -25,13 +25,13 @@ Los textos y las fotos viven en una base de datos. En la red queda el código (h
 |---|---|---|
 | El contrato UMBRAL existe y se usa | [Contrato UMBRAL](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72), pestaña History | Todas las obras, huellas y pagos, uno por uno |
 | El contrato de monedas existe y se usa | [Contrato de monedas](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), pestaña History | Cada UMBRAL ABIERTO habilitado y cada moneda emitida |
-| Una huella pagada y repartida en el mismo pago | [tx 0bf30b51…](https://stellar.expert/explorer/testnet/tx/0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf) | `comentar(...)`. En la misma transacción se paga la huella, UMBRAL recibe su parte y el resto queda acreditado en el saldo del artista (evento `saldo_acreditado`) |
+| Una huella pagada y repartida en el mismo pago | [tx c86ca354…](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) | `comentar(...)` con 50 XLM de prueba (CDLZ…CYSC es el XLM nativo). En la misma transacción 17,5 van a UMBRAL (35%) y 32,5 quedan en el saldo de la artista (65%) |
 | Se habilita un UMBRAL ABIERTO | [tx 2771629a…](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) | `habilitar(...)` firmado por UMBRAL: "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", tema `archivo` |
 | La primera moneda 'Estuve ahí' | [tx d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) | `emitir(...)` firmado por el museo de la sala. La moneda Nº 1 llega a la cuenta de la persona |
 | Un apoyo a una obra | [tx 7fb45eb5…](https://stellar.expert/explorer/testnet/tx/7fb45eb5cec53bd5020c10ed0af3794695e081744410772f4901d3f8403cfd1b) | `apoyar(..., CDLZ…CYSC, 20000000)` son 2 XLM. Del contrato `CBPXN2SA…V3TP`, con la misma función |
-| El artista cobra cuando quiere | [tx 6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33) | `cobrar(GAUU…IMMB, CDLZ…CYSC)`: la artista retira su saldo de 10,5 XLM y queda en 0. Del contrato `CBPXN2SA…V3TP`, con la misma función |
+| El artista cobra cuando quiere | [tx eb193725…](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) | `cobrar(GDNB…Z5WU, CDLZ…CYSC)`: la artista retira sus 32,5 XLM de prueba y su saldo queda en 0 |
 
-Las tres primeras transacciones son de los contratos actuales. El apoyo y el cobro son de un contrato anterior, con las mismas funciones, y siguen en la red.
+Todas son de los contratos actuales, salvo el apoyo, que es de un contrato anterior con la misma función. La huella y el cobro se hicieron el 5/12/2026 con dos cuentas de demo, ya con el reparto de 65%.
 
 Más comprobantes en [txs.md](txs.md).
 

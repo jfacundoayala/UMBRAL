@@ -18,7 +18,7 @@ Solo mayores de 18 años.
 
 - Exponer una obra, dejarle una huella y darle un aporte tiene su precio en dólares. Se paga con dólares digitales (USDC) o, mientras UMBRAL funciona en la red de pruebas, con saldo de prueba (XLM). Antes de firmar se muestra el precio y cómo se reparte.
 - Cada persona paga su propia huella. Entrar y llevarse la moneda "Estuve ahí" es gratis.
-- El pago se reparte en el mismo momento. Si la obra está en la exposición de una institución y el artista lo aceptó con su firma, UMBRAL recibe el 30%, la institución la parte acordada y el artista el resto. Fuera de una exposición, el 80% queda a nombre del artista que expuso la obra y el 20% es para UMBRAL. El artista nunca recibe menos del 30%.
+- El pago se reparte en el mismo momento. Si la obra está en la exposición de una institución y el artista lo aceptó con su firma, UMBRAL recibe el 30%, la institución la parte acordada y el artista el resto. Fuera de una exposición, el 65% queda a nombre del artista que expuso la obra y el 35% es para UMBRAL. El artista nunca recibe menos del 30%.
 - Quien deja una huella paga por participar y no cobra.
 - Los pagos en la red no se pueden deshacer. UMBRAL no guarda el dinero de nadie: el artista y la institución retiran su parte cuando quieren.
 

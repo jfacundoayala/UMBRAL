@@ -23,15 +23,15 @@ const PASOS: { titulo: string; texto: string; ver: [string, string]; prueba: [st
   },
   {
     titulo: "Frente a la obra, deja su huella",
-    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} dólares, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición, la mayor parte es del artista.`,
+    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} dólares, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición: 65% al artista y 35% a UMBRAL.`,
     ver: ["Ver una obra y su hilo de huellas", OBRA],
-    prueba: ["Una huella repartida en el mismo pago", TX("0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf")],
+    prueba: ["Una huella repartida en el mismo pago", TX("c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57")],
   },
   {
     titulo: "El artista cobra cuando quiere",
     texto: "Su parte queda a su nombre desde el primer segundo. La retira él solo, sin pedirle permiso a nadie.",
     ver: ["Ver Cuentas claras", "/cuentas"],
-    prueba: ["El artista cobra", TX("6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33")],
+    prueba: ["El artista cobra", TX("eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef")],
   },
 ];
 
