@@ -91,7 +91,7 @@ export function LasMonedas() {
               </div>
               <div>
                 <dt>Cuántas hay</dt>
-                <dd>{total ? `${total} en total` : "Una por persona"}</dd>
+                <dd>{total ? `${total}, de ejemplo` : "Una por persona"}</dd>
               </div>
               <div>
                 <dt>Qué se vio</dt>
