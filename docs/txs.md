@@ -35,7 +35,15 @@ Una moneda única por persona y por UMBRAL ABIERTO, que no se transfiere.
 
 Las monedas se ven sin billetera, una por una, desde [la Nº 1](https://umbralmuseo.vercel.app/sello/1).
 
-El cobro de un artista funciona igual que en el contrato anterior, con la misma función `cobrar`: [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33), donde la artista retira su saldo y queda en 0.
+### El circuito completo con el reparto de 65% (5/12/2026)
+
+Con dos cuentas de demo de la red de pruebas, una artista y una visitante, pagando en XLM de prueba.
+
+| Paso | Qué pasa | Comprobante |
+|---|---|---|
+| La artista expone su obra | Paga 100 XLM de prueba | [f63115d3…](https://stellar.expert/explorer/testnet/tx/f63115d37af64c4c79e587fd721bfedc0f6cd8c0af0a020920fc0488490b58a9) |
+| La visitante deja su huella | Paga 50 XLM de prueba. En el mismo pago, 32,5 quedan a nombre de la artista (65%) y 17,5 van a UMBRAL (35%) | [c86ca354…](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
+| La artista cobra | Retira sus 32,5 XLM de prueba y su saldo queda en 0 | [eb193725…](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
 ### Código verificable y reparto de 65% (5/12/2026)
 
