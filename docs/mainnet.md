@@ -4,7 +4,7 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 
 ## Qué hace `contrato/mainnet.sh`
 
-1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd`, 42.593 bytes, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
+1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4ca5444`, release contrato-6, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
 2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (3 días por defecto).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
@@ -65,7 +65,7 @@ Todo se corre en Linux o WSL, desde la carpeta del repo.
 
 ```bash
 export ADMIN=G...   # la dirección PÚBLICA de umbral-main (se ve con: stellar keys address umbral-main)
-export WASM_ESPERADO=b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd
+export WASM_ESPERADO=f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4ca5444
 ```
 
 1. **Simular** (no envía nada, no usa la clave):
@@ -91,7 +91,7 @@ export WASM_ESPERADO=b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab6330
    stellar contract invoke --id C... --source-account umbral-main \
      --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015" \
      -- fijar_precios --moneda CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75 \
-     --precios '{"huella":"20000000","comentario":"10000000"}'    # 2 USDC exponer, 1 USDC continuar
+     --precios '{"huella":"100000000","comentario":"50000000"}'    # 10 USDC exponer, 5 USDC la huella
    ```
 
 Otras variables:

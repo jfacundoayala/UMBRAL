@@ -45,6 +45,24 @@ Con dos cuentas de demo de la red de pruebas, una artista y una visitante, pagan
 | La visitante deja su huella | Paga 50 XLM de prueba. En el mismo pago, 32,5 quedan a nombre de la artista (65%) y 17,5 van a UMBRAL (35%) | [c86ca354…](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
 | La artista cobra | Retira sus 32,5 XLM de prueba y su saldo queda en 0 | [eb193725…](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
+### Una exposición completa con el reparto 35/35/30 (5/12/2026)
+
+Con tres cuentas de demo de la red de pruebas (un museo, una artista y una visitante), pagando en XLM de prueba.
+
+| Paso | Qué pasa | Comprobante |
+|---|---|---|
+| El museo abre su sala | `abrir_sala`, firmado por la cuenta del museo | [6845273a…](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) |
+| UMBRAL abre la exposición | `abrir_muestra`: 30 días, con 35% para la sala | [614f8a19…](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) |
+| La artista acepta | `aceptar_muestra`: firma viendo las fechas y el 35% de la sala | [0b4cc284…](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) |
+| La artista expone su obra en la sala | `dejar_huella` con la sala | [bc100a34…](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) |
+| La visitante deja su huella | Paga 50 XLM. En el mismo pago, 17,5 quedan a nombre del museo (35%), 17,5 a nombre de la artista (35%) y 15 van a UMBRAL (30%) | [a890895a…](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
+| El museo cobra | Retira sus 17,5 XLM | [7d27a29e…](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
+| La artista cobra | Retira sus 17,5 XLM | [faad68eb…](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
+
+### El contrato anterior deja de cobrar (5/12/2026)
+
+El contrato principal anterior (`CBKBVDVM…`) ya no acepta USDC ni XLM para pagos nuevos (`quitar_moneda`): [7074d2ac…](https://stellar.expert/explorer/testnet/tx/7074d2ac5105e59221c2b6dc0ad6b48a2422d1a64cd5ae905ef203c3cb3fc454) y [64fa42bb…](https://stellar.expert/explorer/testnet/tx/64fa42bbe7876e2357628e989eb69be27e4aec15a8923f9112cdad7d3ff968ff). Sus saldos se siguen pudiendo cobrar.
+
 ### Código verificable y reparto de 65% (5/12/2026)
 
 Cada cambio sensible se propone con un día de aviso público y recién después se aplica.

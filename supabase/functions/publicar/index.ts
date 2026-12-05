@@ -7,8 +7,9 @@ import { Buffer } from "node:buffer";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-// El contrato vigente y, mientras dura el cambio de sistema, el anterior: una huella vale si está pagada en cualquiera.
-const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72,CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC").split(",");
+// Solo el contrato vigente: una huella se publica si se pagó con los precios y el reparto de hoy.
+// (retirar y limpiar siguen mirando también el anterior, para las huellas que ya se publicaron ahí.)
+const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS_PUBLICAR") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72").split(",");
 // Cuenta cualquiera que exista en la red: solo se usa para consultar, no firma nada.
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 

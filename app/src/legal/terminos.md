@@ -1,6 +1,6 @@
 # Términos de uso de UMBRAL
 
-Versión de prueba, 28/11/2026. UMBRAL es un prototipo que funciona en la red de pruebas de Stellar: el dinero que se mueve es de prueba y no tiene valor real.
+Versión de prueba, 05/12/2026. UMBRAL es un prototipo que funciona en la red de pruebas de Stellar: el dinero que se mueve es de prueba y no tiene valor real.
 
 ## 1. Quiénes somos
 
@@ -29,7 +29,7 @@ Solo mayores de 18 años.
 - Solo se entrega en las fechas del UMBRAL ABIERTO. El museo da fe de que esa persona estuvo: firma la entrega.
 - Guarda la cuenta de quien la recibió, la sala, el museo que la emitió y el momento.
 - No se vende ni se transfiere. No es una inversión y no tiene valor de cambio.
-- Es pública. Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección #/coleccion/ seguida de la cuenta.
+- Es pública. Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta.
 - Nadie la puede borrar, ni UMBRAL ni el museo.
 
 ## 6. Derechos sobre las obras

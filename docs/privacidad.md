@@ -1,6 +1,6 @@
 # Política de privacidad de UMBRAL
 
-Versión de prueba, 28/11/2026.
+Versión de prueba, 05/12/2026.
 
 ## Quién es responsable
 
@@ -27,7 +27,7 @@ Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuen
 
 - Si vas a un encuentro presencial y el museo te da la moneda, en la red queda tu cuenta, la sala, el museo que la emitió y el momento. No guarda tu nombre ni ningún otro dato tuyo.
 - La moneda es pública y no se puede borrar, ni por nosotros ni por el museo. Tampoco se vende ni se transfiere.
-- Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección #/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
+- Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
 - El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retiras esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
 - Para que el museo te registre, muestras un QR con tu cuenta pública. No pide ni guarda otros datos.
 

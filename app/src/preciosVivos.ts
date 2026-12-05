@@ -6,8 +6,8 @@ import { MONEDAS, plata } from "./comun";
 
 export type PreciosVivos = { exponer: string; huella: string; parte: number };
 
-/** Respaldo fijo: los valores que rigen (desde el 4/12/2026: exponer 10 dólares, la huella 5). */
-export const DE_HOY: PreciosVivos = { exponer: "10 dólares", huella: "5 dólares", parte: 80 };
+/** Respaldo fijo: los valores que rigen (desde el 5/12/2026: exponer 10 dólares, la huella 5 y 65% para el artista fuera de una exposición). */
+export const DE_HOY: PreciosVivos = { exponer: "10 dólares", huella: "5 dólares", parte: 65 };
 
 let ultimo: PreciosVivos | null = null;
 let pedido: Promise<PreciosVivos> | null = null;

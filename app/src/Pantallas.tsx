@@ -169,7 +169,7 @@ function useRepartoDeObra(obra: Huella, aporte = false) {
       vivo = false;
     };
   }, [sala, obra.artista, obra.autor]);
-  return r ? textoReparto(r) : "La mayor parte va a quien hizo la obra.";
+  return r ? textoReparto(r) : "Una parte va directo a quien hizo la obra.";
 }
 
 /** Con qué se paga. Va en cada formulario de pago, no en el menú. */
@@ -568,6 +568,7 @@ function RepartoFicha({ nombre }: { nombre: string | null }) {
       <p>
         <b>{autor.toLocaleString("es-AR")}%</b> para {nombre || "quien hizo la obra"}, al momento. <b>{(100 - autor).toLocaleString("es-AR")}%</b> para sostener UMBRAL. Es automático, nadie lo cambia a mano.
       </p>
+      <p className="reparto-nota">Así se reparte hoy desde la web. Cuando un museo abre su exposición, cada huella se reparte 35% al artista, 35% al museo y 30% a UMBRAL.</p>
       <a href="/cuentas">Ver las cuentas claras</a>
     </div>
   );
@@ -1025,7 +1026,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           </dl>
         </div>
       </article>
-      <p className="previa-nota">Después, cada huella y cada aporte te deja la mayor parte.</p>
+      <p className="previa-nota">Después, cada huella y cada aporte te deja tu parte, nunca menos del 30%.</p>
     </>
   );
 
@@ -1182,7 +1183,7 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
   },
   {
     titulo: "Tu parte queda a tu nombre",
-    texto: "Es la mayor parte de cada pago. Si la obra está en una exposición, otra parte va a la institución. Ves tu saldo aquí.",
+    texto: "Es tu parte de cada pago: el 65%, o el 35% si la obra está en una exposición, donde otra parte va a la institución. Ves tu saldo aquí.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="20" className="suave" />
