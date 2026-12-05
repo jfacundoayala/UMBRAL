@@ -13,19 +13,19 @@ const PASOS: { titulo: string; texto: string; ver: [string, string]; prueba: [st
     titulo: "Un museo abre su exposición",
     texto: "Cada museo, galería o la Bienal arma su UMBRAL ABIERTO, con sus obras y su propia moneda. Entrar y mirar es gratis.",
     ver: ["Ver los UMBRAL ABIERTO", "/umbral-abierto"],
-    prueba: ["Se abre una exposición", TX("201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08")],
+    prueba: ["Se abre una exposición", TX("2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403")],
   },
   {
     titulo: "Quien llega se lleva la moneda",
     texto: "En la puerta, el museo escanea el código de la persona y le entrega su moneda Estuve ahí: única, numerada y gratis.",
     ver: ["Ver la moneda Nº 1", "/sello/1"],
-    prueba: ["La sala entrega la primera moneda", TX("ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e")],
+    prueba: ["La sala entrega la primera moneda", TX("d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae")],
   },
   {
     titulo: "Frente a la obra, deja su huella",
     texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} dólares, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición, la mayor parte es del artista.`,
     ver: ["Ver una obra y su hilo de huellas", OBRA],
-    prueba: ["Una huella repartida en el mismo pago", TX("63e11a6634b0a6f2f8900169181bf7c24c1578d228ac08a74bffff69145294f8")],
+    prueba: ["Una huella repartida en el mismo pago", TX("0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf")],
   },
   {
     titulo: "El artista cobra cuando quiere",

@@ -2,12 +2,59 @@
 
 Red: Stellar Testnet. El USDC y el XLM usados no tienen valor real.
 
-## Contrato final (28/11/2026)
+## Contratos actuales (desde el 3/12/2026)
+
+Son los que usa la app. Los dos se crearon el 3/12/2026 y el 5/12/2026 recibieron su código verificable, compilado desde un release público del repo.
+
+**Contrato UMBRAL:** `CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72)
+Obras, huellas, exposiciones, repartos y saldos de artistas e instituciones.
+
+**Contrato de monedas "Estuve ahí":** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
+Una moneda única por persona y por UMBRAL ABIERTO, que no se transfiere.
+
+### Cómo se armaron
+
+| Acción | Quién firma | Comprobante |
+|---|---|---|
+| Instalar el código del contrato UMBRAL | UMBRAL | [2e1813f2…](https://stellar.expert/explorer/testnet/tx/2e1813f2b64a305370d2b86cfe7bd7b6d9e065c422166fb7f9eb9cb39ea9674d) |
+| Crear el contrato UMBRAL | UMBRAL | [d8f0f5c5…](https://stellar.expert/explorer/testnet/tx/d8f0f5c5021a45542e25fe915790f8d754032df226a5469ef9843918bf9dd949) |
+| Fijar precios (dólares digitales de prueba y XLM) | UMBRAL | [a2142a99…](https://stellar.expert/explorer/testnet/tx/a2142a996dfda2d99253efe0c7c34ed4041d3f865be08a705ccdba6e62d31e91) · [3fae79bf…](https://stellar.expert/explorer/testnet/tx/3fae79bf9e13bc74ac7dcaee8f07518ed0aa2e9ce1ad67607acdba2dc926e85b) |
+| Instalar el código del contrato de monedas | UMBRAL | [60a0c930…](https://stellar.expert/explorer/testnet/tx/60a0c9304e9ea457bf959dac03b2a3e5f8ed1ebf04d971fcfbff8d836cfb348c) |
+| Crear el contrato de monedas, unido al contrato UMBRAL | UMBRAL | [25c13acd…](https://stellar.expert/explorer/testnet/tx/25c13acd14fcb7f5f631cbebe231b4ad53996d54cc17d0cba0b80c84deb497b5) |
+
+### Lo que pasó adentro
+
+| Qué | Cuántas veces | Un comprobante |
+|---|---|---|
+| Un museo abre su sala | 8 | [b4c53ea1…](https://stellar.expert/explorer/testnet/tx/b4c53ea11b092fdb4af5214397f9f99023fcdcf5f3ee0328d2511def780218f6) |
+| La sala invita y registra a quien llega | 52 | [8c13c86e…](https://stellar.expert/explorer/testnet/tx/8c13c86e4be57aea7ab03212938b8701503a7df3c1b70f33dc3e7e0ae879cf35) |
+| Una obra expuesta, pagada con el fondo de la sala | 23 | [fe7de155…](https://stellar.expert/explorer/testnet/tx/fe7de155970e2d1b7064bf99d01fb802086de374f998a50e4438f020db825b07) |
+| Una huella, repartida en el mismo pago y acreditada al artista | 88 | [0bf30b51…](https://stellar.expert/explorer/testnet/tx/0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf) |
+| Se habilita un UMBRAL ABIERTO | 7 | [2771629a…](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
+| La sala entrega una moneda Estuve ahí (la Nº 1) | 29 | [d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
+
+Las monedas se ven sin billetera, una por una, desde [la Nº 1](https://umbralmuseo.vercel.app/sello/1).
+
+El cobro de un artista funciona igual que en el contrato anterior, con la misma función `cobrar`: [6c09fa05…](https://stellar.expert/explorer/testnet/tx/6c09fa0516a570510a35f1c941924d55e2d4edeaba6723d8a193237165575a33), donde la artista retira su saldo y queda en 0.
+
+### Código verificable y reparto de 65% (5/12/2026)
+
+Cada cambio sensible se propone con un día de aviso público y recién después se aplica.
+
+| Cambio | Propuesta | Aplicado el 5/12/2026 |
+|---|---|---|
+| Contrato de monedas: código verificable del [release contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) | [f45c5fe4…](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb) | [6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be) |
+| Contrato UMBRAL: código verificable del [release contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6), con los aportes repartidos igual que una huella | [a8532728…](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92) | [439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c) |
+| Contrato UMBRAL: fuera de una exposición, 65% para el artista y 35% para UMBRAL | [d8f79a75…](https://stellar.expert/explorer/testnet/tx/d8f79a75baeced0b599df6abc0cf54d052bf8cb03b6453c1c11f4758c8e79d6d) | [30c18e86…](https://stellar.expert/explorer/testnet/tx/30c18e8640e18b21ffed15835d39499504fa26ac0cf55439daf63e4c22efdd9b) |
+
+**Verificación pública:** las dos versiones dieron "Verified" byte a byte en el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml): monedas `270ea613…4668` en la [corrida 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) y contrato UMBRAL `f691ffc6…5444` en la [corrida 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
+
+## Contrato principal anterior (28/11 al 3/12/2026)
 
 Contrato: `CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM`
 [Ver el contrato en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM)
 
-Es el contrato que usa la app. Suma todo lo que salió de las auditorías. Los cambios sensibles van en dos pasos con un día de aviso, se puede cambiar el administrador y el tesoro, moderar una obra corta los pagos sobre ella, un artista puede salir de una muestra y solo quien fue invitado puede nombrar una sala.
+Lo usó la app hasta el 3/12/2026. Sumaba todo lo que salió de las auditorías. Los cambios sensibles van en dos pasos con un día de aviso, se puede cambiar el administrador y el tesoro, moderar una obra corta los pagos sobre ella, un artista puede salir de una muestra y solo quien fue invitado puede nombrar una sala.
 
 **Código verificado.** El código publicado en este repo es el que corre en la red, y cualquiera lo puede comprobar.
 
@@ -23,7 +70,7 @@ Es el contrato que usa la app. Suma todo lo que salió de las auditorías. Los c
 | Fijar precios en USDC | UMBRAL | Exponer una obra 2, continuar 1 | [d111d69b…](https://stellar.expert/explorer/testnet/tx/d111d69b53f8b35ab5ba39c6ee213061d35fcc6427e4d440625cad3e72d8be08) |
 | Fijar precios en XLM | UMBRAL | Exponer una obra 20, continuar 10 | [c1a7822d…](https://stellar.expert/explorer/testnet/tx/c1a7822d48d82b3bfa5679a1e5253320aa069b702b36f9ed77ea17290ef2594e) |
 
-Toda la colección que se ve en la web está en el contrato final, cada obra y cada huella con su pago. Algunos ejemplos.
+Algunos ejemplos de ese contrato.
 
 | Qué | Comprobante |
 |---|---|
@@ -33,7 +80,7 @@ Toda la colección que se ve en la web está en el contrato final, cada obra y c
 | Una sala abre su fondo y registra a quien llega | [d9856b0d…](https://stellar.expert/explorer/testnet/tx/d9856b0d51ed840e6a799c5d830a2977820f9b6d1a08eff634d57e63ecdde86d) |
 | Obra de quien la sala registró, con el sello "Estuve ahí" | [8eaeda71…](https://stellar.expert/explorer/testnet/tx/8eaeda7130d705391cc0fa7241ae81b427231446d4dae947951a85f5e218a1f8) |
 
-## Contrato de los NFT "Estuve ahí" (28/11/2026)
+## Contrato de monedas anterior (28/11 al 3/12/2026)
 
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [Ver el contrato en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
@@ -71,7 +118,7 @@ Después se renombraron los 4 primeros UMBRAL ABIERTO para mostrar a qué museo 
 
 Después hubo dos cambios más. El 28/11 a las 22:32, la sala del primer ejemplo pasó a ser "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", con tema archivo (tx 60a5370a…), porque el Instituto de Cultura del Chaco no es un museo. Y el ejemplo de la galería pasó a ser el del Museo Histórico Ichoalay. Cada moneda guarda el nombre que tenía su UMBRAL ABIERTO cuando se emitió. Por eso, en Stellar Expert, los Nº 1 a 5 dicen "pensado para el MUSEUM: esculturas a cielo abierto" y los Nº 26 a 29 dicen "una galería: grabado", y la web los muestra con el nombre actual de su sala.
 
-Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su UMBRAL ABIERTO, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
+Las 29 monedas se volvieron a emitir en el contrato de monedas actual, y los enlaces de abajo abren la moneda con ese número en él. Cada moneda tiene su página pública en la web, con el nombre del anfitrión en el borde, su UMBRAL ABIERTO, la sala que la emitió, la fecha y el enlace a la colección de quien la recibió. Se ven sin billetera.
 
 | Ejemplo | Monedas |
 |---|---|
@@ -85,9 +132,9 @@ Cada moneda tiene su página pública en la web, con el nombre del anfitrión en
 
 Los anfitriones y las personas son de ejemplo. Los ejemplos son de la red de pruebas, pensados para esos lugares.
 
-## Contratos anteriores
+## Contratos más antiguos
 
-Siguen en la red con sus comprobantes, pero la app ya no los usa. El tercero, `CAQP7FGUBFA4RLDAZDLW4J4WVWIKJBBZZ72VRY4FHD2WP4VQIHMLB755`, fue un ensayo del contrato final.
+Siguen en la red con sus comprobantes, pero la app ya no los usa. El tercero, `CAQP7FGUBFA4RLDAZDLW4J4WVWIKJBBZZ72VRY4FHD2WP4VQIHMLB755`, fue un ensayo del contrato principal anterior.
 
 ### Segundo contrato (27/11/2026)
 
@@ -175,7 +222,7 @@ Un museo abre su sala, carga el fondo y registra a una visitante al llegar, que 
 
 #### Primera carga de la colección (28/11/2026)
 
-Se hizo en el segundo contrato. Después la colección se volvió a exponer en el contrato final, que es el que usa la app (ver arriba). Estas obras siguen abiertas para leer.
+Se hizo en el segundo contrato. Después la colección se volvió a exponer en los contratos siguientes; hoy está en los contratos actuales (ver arriba). Estas obras siguen abiertas para leer.
 
 Dieciocho obras expuestas desde la web, cada una con su foto (y su audio cuando tiene) y 20 XLM. "La sopa paraguaya de Mirta" la expone Lucía P.
 
