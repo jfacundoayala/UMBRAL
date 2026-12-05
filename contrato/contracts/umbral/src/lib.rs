@@ -224,6 +224,8 @@ pub enum Clave {
     Saldo(Address, Address),
     /// Versión de la forma de los datos (ver `VERSION_DATOS`).
     Version,
+    /// El museo de la sala aprobó que ese artista se sume a sus muestras: (sala, artista).
+    Aprobado(BytesN<32>, Address),
 }
 
 /// Se creó el contrato: quién lo administra, adónde va lo de Umbral, qué
@@ -341,6 +343,16 @@ pub struct MuestraCerrada {
     pub sala: BytesN<32>,
     pub quien: Address,
     pub hasta: u64,
+}
+
+/// El museo de una sala aprobó que un artista se sume a sus muestras.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistaAprobado {
+    #[topic]
+    pub sala: BytesN<32>,
+    #[topic]
+    pub artista: Address,
 }
 
 /// Un artista aceptó el reparto de la muestra de una sala para sus obras.
@@ -676,11 +688,30 @@ impl Umbral {
         Ok(())
     }
 
+    /// El museo de la sala aprueba que un artista se sume a sus muestras. Sin esta
+    /// aprobación, `aceptar_muestra` falla con `NoAutorizado`.
+    pub fn aprobar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        museo.require_auth();
+        let clave = Clave::Aprobado(sala.clone(), artista.clone());
+        env.storage().persistent().set(&clave, &true);
+        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        Self::extender_sala(&env, &sala);
+        ArtistaAprobado { sala, artista }.publish(&env);
+        Ok(())
+    }
+
+    /// Si el museo de la sala aprobó a ese artista.
+    pub fn aprobado(env: Env, sala: BytesN<32>, artista: Address) -> bool {
+        env.storage().persistent().has(&Clave::Aprobado(sala, artista))
+    }
+
     /// El artista acepta, con su firma, el reparto de la muestra de una sala
     /// para sus obras de esa sala. Sin esta firma, sus obras siguen con el
     /// reparto de siempre aunque la sala esté en muestra. `numero`, `desde`,
     /// `hasta` y `parte_sala_bps` son la muestra que el artista vio: si no
     /// coinciden, falla.
+    /// El museo de la sala tiene que haberlo aprobado antes (`aprobar_artista`).
     pub fn aceptar_muestra(
         env: Env,
         artista: Address,
@@ -705,6 +736,15 @@ impl Umbral {
         }
         if m.numero != numero || m.desde != desde || m.hasta != hasta {
             return Err(Error::MuestraInvalida);
+        }
+        // Solo entra quien el museo aprobó (o el propio museo): nadie se suma solo a la sala de otro.
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        let clave_aprobado = Clave::Aprobado(sala.clone(), artista.clone());
+        if artista != museo && !env.storage().persistent().has(&clave_aprobado) {
+            return Err(Error::NoAutorizado);
+        }
+        if env.storage().persistent().has(&clave_aprobado) {
+            env.storage().persistent().extend_ttl(&clave_aprobado, UMBRAL_VIDA, VIDA);
         }
         let clave = Clave::Acuerdo(sala.clone(), artista.clone());
         env.storage().persistent().set(&clave, &m);
