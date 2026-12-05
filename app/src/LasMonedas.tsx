@@ -8,7 +8,6 @@ import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { ABIERTOS, cuantas } from "./VitrinaAbierto";
 
 /** El número con el que arranca la moneda de ejemplo de cada exposición. */
-const PRIMERO = [27, 12, 41, 8, 63, 19, 5, 34];
 
 const REGLAS = [
   ["Numerada", "Cada una lleva su número."],
@@ -28,7 +27,6 @@ function franja(horario: string) {
 
 export function LasMonedas() {
   const [cual, setCual] = useState(0);
-  const [numero, setNumero] = useState(PRIMERO[0]);
   const a = ABIERTOS[cual];
   const quien = identidad(a.tema);
   const rasgos = rasgosDe(a.tema);
@@ -39,7 +37,6 @@ export function LasMonedas() {
 
   const elegir = (i: number) => {
     setCual(i);
-    setNumero(PRIMERO[i] ?? 1);
   };
   return (
     <section className="lp-bloque lp-sube lp-monedas" aria-labelledby="lp-monedas">
@@ -51,7 +48,7 @@ export function LasMonedas() {
           Ver todas <span aria-hidden="true">→</span>
         </a>
       </div>
-      <p className="lp-mo-bajada">Quien va se la lleva gratis. No hay dos iguales.</p>
+      <p className="lp-mo-bajada">Quien va se la lleva gratis.</p>
 
       <div className="lp-mo">
         <ul className="lp-mo-lista" aria-label="Exposiciones de 2026">
@@ -70,7 +67,7 @@ export function LasMonedas() {
 
         <div className="lp-mo-panel" aria-live="polite">
           <div className="lp-mo-pieza">
-            <Moneda key={`${a.tema}-${numero}`} tema={a.tema} {...quien} numero={numero} />
+            <Moneda key={a.tema} tema={a.tema} {...quien} />
             <button
               type="button"
               className="lp-mo-vuelta"
@@ -78,7 +75,7 @@ export function LasMonedas() {
             >
               Darla vuelta <span aria-hidden="true">↻</span>
             </button>
-            <p className="lp-mo-pista">O arrástrala. Atrás lleva el Nº {numero}.</p>
+            <p className="lp-mo-pista">O arrástrala para verla de los dos lados.</p>
           </div>
 
           <div className="lp-mo-ficha">

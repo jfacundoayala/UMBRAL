@@ -71,7 +71,7 @@
 /* Notas al margen: hasta cuatro frases de las huellas en las esquinas, en cursiva y tenues, detrás del hilo. */
 .hilo-notas { list-style: none; margin: 0; padding: 0; position: absolute; inset: 22px 24px 52px; z-index: 1; pointer-events: none; }
 .hilo-notas li { position: absolute; max-width: 38%; font-family: var(--serif); font-style: italic; font-size: 15px; line-height: 1.3; color: color-mix(in srgb, var(--tinta) 55%, transparent); }
-.hilo-notas li small { display: block; margin-top: 4px; font-family: var(--sans); font-style: normal; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.hilo-notas li small { display: block; margin-top: 4px; font-family: var(--sans); font-style: normal; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
 .hilo-notas li:nth-child(1) { top: 0; left: 0; transform: rotate(-1.5deg); }
 .hilo-notas li:nth-child(2) { top: 0; right: 0; text-align: right; transform: rotate(1.2deg); }
 .hilo-notas li:nth-child(3) { bottom: 0; left: 0; transform: rotate(1deg); }

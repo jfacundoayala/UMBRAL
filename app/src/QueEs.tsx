@@ -54,12 +54,12 @@ const PASOS = [
 
 // Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
 const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: string }[] = [
-  { tema: "camara", numero: 6, lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
-  { tema: "pintura", numero: 13, lugar: "el Museo de Bellas Artes René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
-  { tema: "historia", numero: 26, lugar: "el Museo Histórico Ichoalay", idea: "Postales, quebracho y lapacho, la historia del Chaco en grabados." },
-  { tema: "archivo", numero: 1, lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
-  { tema: "vasija", numero: 22, lugar: "el Museo del Hombre Chaqueño Ertivio Acosta", idea: "Cestería, tejido y telar, con las manos que los hacen." },
-  { tema: "fosil", numero: 10, lugar: "el Museo de Ciencias Naturales Augusto Schulz", idea: "El monte, el río y sus sonidos junto a la colección." },
+  { tema: "camara", lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
+  { tema: "pintura", lugar: "el Museo de Bellas Artes René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
+  { tema: "historia", lugar: "el Museo Histórico Ichoalay", idea: "Postales, quebracho y lapacho, la historia del Chaco en grabados." },
+  { tema: "archivo", lugar: "el Archivo Histórico Monseñor José Alumni", idea: "Cartas y documentos que vuelven a leerse en voz alta." },
+  { tema: "vasija", lugar: "el Museo del Hombre Chaqueño Ertivio Acosta", idea: "Cestería, tejido y telar, con las manos que los hacen." },
+  { tema: "fosil", lugar: "el Museo de Ciencias Naturales Augusto Schulz", idea: "El monte, el río y sus sonidos junto a la colección." },
 ];
 
 export function QueEs() {
@@ -119,7 +119,7 @@ export function QueEs() {
         <ul className="qe-museos">
           {ENCUENTROS_MUSEOS.map((x) => (
             <li key={x.tema}>
-              <Moneda tema={x.tema} {...identidad(x.tema)} numero={x.numero} chico />
+              <Moneda tema={x.tema} {...identidad(x.tema)} chico />
               <b>Pensado para {x.lugar}</b>
               <span>{x.idea}</span>
             </li>
@@ -213,10 +213,9 @@ export function QueEs() {
         <ul className="qe-funciones">
           <li>
             <div className="qe-func-moneda">
-              <Moneda tema="camara" {...identidad("camara")} numero={6} />
-              <Moneda tema="camara" {...identidad("camara")} numero={7} />
+              <Moneda tema="camara" {...identidad("camara")} />
             </div>
-            <small className="qe-func-pie">Dos monedas del mismo UMBRAL ABIERTO. Mismo diseño del museo o la galería, cada una con su número.</small>
+            <small className="qe-func-pie">Una moneda de ejemplo. Cada museo o galería tiene su propio diseño.</small>
             <b>Una moneda única por museo o galería</b>
             <span>Solo la da el museo y solo a quien estuvo. No se vende ni se pasa a otro, por eso prueba que fuiste.</span>
           </li>

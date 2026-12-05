@@ -6,6 +6,7 @@ import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { REPARTO_EJEMPLO as R } from "./reparto";
 import { ModeloHuellas } from "./ModeloHuellas";
+import { StellarMarca } from "./StellarMarca";
 
 const GANA = [
   ["Cobra", "Parte de cada huella, al instante."],
@@ -131,6 +132,7 @@ export default function Portada() {
           <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
         </div>
         <ModeloHuellas corto />
+        <StellarMarca className="grande lp-stellar" />
       </section>
 
       <LasMonedas />

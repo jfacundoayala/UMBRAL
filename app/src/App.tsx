@@ -9,6 +9,7 @@ import "./App.css";
 import "./Celular.css";
 import "./Renovada.css";
 import { Isotipo } from "./Isotipo";
+import { StellarMarca } from "./StellarMarca";
 import { FondoTaller } from "./FondoTaller";
 import { aplicarTitulo } from "./titulos";
 import { Cargando } from "./Cargando";
@@ -192,6 +193,7 @@ export default function App() {
         <a href="/terminos">Términos</a>
         <a href="/privacidad">Privacidad</a>
         <a href="/opinion">Cuéntanos qué te pareció</a>
+        <StellarMarca />
       </footer>
     </>
   );
