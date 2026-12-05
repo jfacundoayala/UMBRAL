@@ -20,7 +20,7 @@
 .paso-cuerpo { display: flex; flex-direction: column; gap: 18px; }
 
 .form-pasos .campo { gap: 6px; }
-.form-pasos .campo > span { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; }
+.form-pasos .campo > span { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 .form-pasos .campo input:not([type="file"]), .form-pasos textarea { border: 0; border-bottom: 1px solid var(--tinta); padding: 10px 2px; font-size: 16px; transition: border-color .15s; }
 .form-pasos textarea { border: 1px solid var(--mineral); padding: 10px 12px; font-size: 15px; min-height: 96px; }
 .form-pasos .campo input:not([type="file"]):focus, .form-pasos textarea:focus { border-color: var(--petroleo); outline: none; box-shadow: 0 1px 0 0 var(--petroleo); }
@@ -30,7 +30,7 @@
 
 /* Zona de archivo */
 .archivo { display: flex; flex-direction: column; gap: 8px; }
-.archivo-rotulo { margin: 0; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; }
+.archivo-rotulo { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 .archivo-rotulo span { text-transform: none; letter-spacing: 0; color: var(--tenue); }
 .archivo-zona { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 22px 16px; border: 1px dashed var(--niebla); cursor: pointer; transition: border-color .15s, background .15s; }
 .archivo-zona:hover, .archivo-zona.encima { border-color: var(--petroleo); background: rgba(59, 61, 40, .05); }
@@ -49,7 +49,7 @@
 .archivo-datos b { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .archivo-datos small { font-size: 12px; color: var(--tenue); font-variant-numeric: tabular-nums; }
 .archivo-botones { display: flex; gap: 6px; flex: none; }
-.btn.chico { padding: 6px 10px; font-size: 11px; letter-spacing: .12em; }
+.btn.chico { padding: 6px 10px; font-size: 12px; letter-spacing: .12em; }
 .archivo-aviso { font-size: 12.5px; }
 
 /* Derechos como tarjetas */
@@ -70,7 +70,7 @@
 .check.permiso:has(input:checked) { border-color: var(--petroleo); }
 .check.permiso input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; }
 .resumen { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--tinta); }
-.resumen-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--mineral); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; }
+.resumen-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--mineral); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 .resumen-fila b { font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: 0; text-transform: none; color: var(--petroleo); }
 .resumen .precio { color: var(--tenue); }
 .resumen .sub { margin: 0; color: var(--tenue); }
@@ -82,7 +82,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .previa .rotulo { margin: 0; }
 .ficha-museo { border: 1px solid var(--mineral); background: var(--superficie); }
 .ficha-foto { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-bottom: 1px solid var(--mineral); background: var(--superficie); }
-.ficha-foto.vacia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--tenue); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; }
+.ficha-foto.vacia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--tenue); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
 .ficha-foto.vacia svg { width: 52px; height: 52px; opacity: .7; }
 .ficha-texto { padding: 22px 22px 20px; }
 .ficha-texto h3, .ficha-texto h2.h3 { font-size: 28px; margin: 0 0 6px; overflow-wrap: anywhere; }
@@ -90,9 +90,9 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .a-completar { color: var(--tenue); }
 .ficha-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .ficha-datos { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--mineral); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ficha-datos dt { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--tenue); }
+.ficha-datos dt { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--tenue); }
 .ficha-datos dd { margin: 2px 0 0; font-size: 14px; display: flex; flex-direction: column; }
-.ficha-datos dd small { font-size: 11.5px; color: var(--petroleo); }
+.ficha-datos dd small { font-size: 12px; color: var(--petroleo); }
 .previa-nota { margin: 0; font-size: 12.5px; color: var(--tenue); }
 
 /* ---------- Cobrar ---------- */
@@ -104,7 +104,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .cobro-dibujo svg .acento { stroke: var(--petroleo); stroke-width: 1.8; }
 .cobro-dibujo svg .suave { stroke: var(--niebla); }
 .cobro-dibujo svg .lleno { fill: var(--petroleo); stroke: none; }
-.cobro-n { font-size: 11.5px; letter-spacing: .28em; color: var(--petroleo); }
+.cobro-n { font-size: 12px; letter-spacing: .28em; color: var(--petroleo); }
 .cobro-pasos h3, .cobro-pasos h2.h3 { font-size: 22px; margin: 0; }
 .cobro-pasos p { margin: 0; font-size: 14px; color: var(--tenue); }
 .cobro-entrar { margin-top: 36px; padding: 24px; border: 1px solid var(--petroleo); display: flex; }

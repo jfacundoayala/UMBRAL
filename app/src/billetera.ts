@@ -12,6 +12,7 @@ import { LobstrModule } from "@creit.tech/stellar-wallets-kit/modules/lobstr";
 import { RabetModule } from "@creit.tech/stellar-wallets-kit/modules/rabet";
 import { VarialModule } from "@creit.tech/stellar-wallets-kit/modules/varial";
 import { xBullModule } from "@creit.tech/stellar-wallets-kit/modules/xbull";
+import { installText, modalTitle } from "@creit.tech/stellar-wallets-kit/state";
 import { RED } from "./config";
 import type { Firmar } from "./umbral";
 import { otraCuenta, otraRed } from "./sin-red";
@@ -29,6 +30,18 @@ StellarWalletsKit.init({
   network: Networks.TESTNET,
 });
 
+// La ventana del kit viene en inglés: le traducimos el título y la etiqueta de instalar.
+const TITULOS: Record<string, string> = {
+  "Connect Wallet": "Elige tu billetera",
+  "Connect a Wallet": "Elige tu billetera",
+  "Wallet Accounts": "Tus cuentas",
+};
+installText.value = "Instalar";
+modalTitle.subscribe((t) => {
+  const traducido = TITULOS[t];
+  if (traducido) queueMicrotask(() => { modalTitle.value = traducido; });
+});
+
 /** Devuelve la cuenta de la persona. Con "albedo" va directo a esa billetera (se usa desde el navegador,
  *  sin instalar nada); sin nada, abre la ventana para elegir entre todas. */
 export async function entrar(cual?: "albedo"): Promise<string> {
@@ -37,7 +50,11 @@ export async function entrar(cual?: "albedo"): Promise<string> {
     StellarWalletsKit.setWallet(ALBEDO_ID);
     return (await StellarWalletsKit.fetchAddress()).address;
   }
-  const { address } = await StellarWalletsKit.authModal();
+  const pedido = StellarWalletsKit.authModal();
+  // El kit dibuja su ventana al final de la página: la marcamos para darle nuestro estilo
+  // (y sacar el pie en inglés, ver App.css).
+  document.body.lastElementChild?.classList.add("ventana-billeteras");
+  const { address } = await pedido;
   return address;
 }
 
