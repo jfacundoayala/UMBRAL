@@ -86,7 +86,7 @@ flowchart LR
 | Contrato de las monedas | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Emite la moneda "Estuve ahí" de cada encuentro, una por persona, intransferible |
 | Web | [`app/`](../app/) | Portada, exposiciones, obras, la ficha de cada obra con su hilo de huellas, exponer, dejar huella, apoyar, cobrar, Mi colección y la pantalla del encuentro |
 | Base de datos | [`supabase/esquema.sql`](../supabase/esquema.sql) | Textos, fotos, audios y favoritos. El navegador no puede publicar, cambiar ni borrar nada por su cuenta |
-| Funciones del servidor | [`supabase/functions/`](../supabase/functions/) | `publicar` muestra una huella solo si su pago está en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma; `limpiar` ordena los borradores |
+| Funciones del servidor | [`supabase/functions/`](../supabase/functions/) | `publicar` muestra una huella solo si su pago está en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma; `limpiar` ordena los borradores y solo atiende a la propia base |
 
 ### Qué pasa cuando alguien deja una huella
 

@@ -1115,3 +1115,53 @@ begin
   end if;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- `limpiar` solo atiende a la propia base (5/12/2026).
+-- La base manda la clave interna en x-umbral-interno; la función la compara con
+-- es_interno, que solo puede llamar el servidor (clave de servicio).
+-- ---------------------------------------------------------------------------
+create or replace function public.es_interno(p_interno text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_interno is not null and p_interno <> ''
+     and p_interno = (select a.valor from privado.ajustes as a where a.clave = 'clave_interna');
+$$;
+revoke execute on function public.es_interno(text) from public, anon, authenticated;
+grant execute on function public.es_interno(text) to service_role;
+
+create or replace function privado.pedir_limpieza()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_url text;
+  v_clave text;
+  v_interna text;
+begin
+  select a.valor into v_url from privado.ajustes as a where a.clave = 'url_proyecto';
+  select a.valor into v_clave from privado.ajustes as a where a.clave = 'clave_publica';
+  select a.valor into v_interna from privado.ajustes as a where a.clave = 'clave_interna';
+  if v_url is null or v_clave is null or v_interna is null then
+    return;
+  end if;
+  perform net.http_post(
+    url := v_url || '/functions/v1/limpiar',
+    headers := pg_catalog.jsonb_build_object(
+      'Content-Type', 'application/json',
+      'apikey', v_clave,
+      'Authorization', 'Bearer ' || v_clave,
+      'x-umbral-interno', v_interna
+    ),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+end;
+$$;
+revoke execute on function privado.pedir_limpieza() from public, anon, authenticated;
