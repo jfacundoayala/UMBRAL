@@ -118,7 +118,7 @@ export function Instituciones() {
           </p>
         </div>
         <figure className="inst-portada-foto">
-          <img src="/para-quien/salas.webp" sizes="(max-width: 900px) 92vw, 620px" alt="Gente recorriendo una sala de museo, frente a las pinturas" width="1200" height="800" fetchPriority="high" />
+          <img src="/para-quien/salas.webp" srcSet="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w" sizes="(max-width: 900px) 92vw, 620px" alt="Gente recorriendo una sala de museo, frente a las pinturas" width="1200" height="800" fetchPriority="high" />
           <figcaption>Una sala de museo · Foto: <a href="https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(26131420309).jpg">Secretaría de Cultura de la Nación</a>, CC BY-SA 2.0</figcaption>
         </figure>
       </header>

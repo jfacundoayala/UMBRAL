@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contratos-en-testnet"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-159%20app%20%C2%B7%20121%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-159%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL — el museo que le paga a sus artistas
@@ -73,18 +73,18 @@
 
 Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**: una exposición presencial y corta, abierta a quien quiera ir.
 
-1. **La institución abre su sala** (`abrir_sala`) y UMBRAL abre la exposición con la parte acordada (`abrir_muestra`). La institución elige a sus artistas (`aprobar_artista`) y cada uno acepta entrar con su firma (`aceptar_muestra`), viendo su porcentaje. Nadie puede meter una obra sin que su autor acepte, ni sumarse a una exposición sin que la institución lo elija.
+1. **La institución abre su sala** (`abrir_sala`) y UMBRAL abre la exposición con la parte acordada (`abrir_muestra`). Desde el 06/12/2026 (contrato-7), la institución elige a sus artistas (`aprobar_artista`); cada uno acepta entrar con su firma (`aceptar_muestra`), viendo su porcentaje. Nadie puede meter una obra sin que su autor acepte, ni sumarse a una exposición sin que la institución lo elija.
 2. **La gente entra gratis.** En la puerta la sala registra la llegada y entrega la moneda **"Estuve ahí"** (`emitir`): única por persona y por exposición, numerada, con el diseño del lugar. No se vende ni se transfiere. Es la prueba de que estuvo.
 3. **Frente a una obra, deja su huella** (`comentar`), sobre la obra que el artista expuso (`dejar_huella`): unas palabras sobre lo que sintió y 5 dólares en USDC. Puede dejar una en cada obra que le mueva algo.
 4. **El contrato reparte en la misma transacción.** En una exposición, 35% a la institución, 35% al artista y 30% a UMBRAL. Fuera de una exposición, 65% al artista y 35% a UMBRAL. El artista nunca recibe menos del 30%, y eso lo garantiza el contrato, no una promesa.
-5. **Cada uno cobra cuando quiere**, directo a su cuenta. El administrador no puede tocar esos saldos.
+5. **Cada uno cobra cuando quiere**, directo a su cuenta. Ninguna función deja que el administrador mueva esos saldos, y cualquier cambio de código se anuncia en la red con 24 horas de aviso, a la vista de todos.
 
 Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (`apoyar`), con el 65% para el artista y el 35% para UMBRAL. El servidor publica una huella solo después de comprobar en la red que está pagada y que el texto es el que se firmó.
 
 **Resultados en testnet:**
 - **7 exposiciones UMBRAL ABIERTO** pensadas para museos de Resistencia, con **29 monedas** entregadas, cada una con su comprobante.
 - El recorrido completo funciona desde la web: mirar, exponer, dejar huella, apoyar, cobrar y recibir la moneda en la puerta.
-- **121 pruebas** de los contratos, **159** de la web y **27 recorridos** en el navegador, en celular y escritorio.
+- **124 pruebas** de los contratos, **159** de la web y **27 recorridos** en el navegador, en celular y escritorio.
 - Reparto, precios y comprobantes **leídos en vivo del contrato** en [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
 ## Por qué Stellar
@@ -117,7 +117,7 @@ Stellar es la red donde un pago de 5 dólares tiene sentido para un artista de R
 
 ## Modelo de negocio
 
-**El cliente es la institución, no cada persona.** Sumarse es gratis: la institución trae el público, el lugar y las obras, y UMBRAL pone la moneda, el cobro y el reparto. El artista paga 10 dólares para exponer una obra fuera de una exposición; si un museo lo invita, no paga nada.
+**El cliente es la institución, no cada persona.** Sumarse es gratis: la institución trae el público, el lugar y las obras, y UMBRAL pone la moneda, el cobro y el reparto. El artista paga 10 dólares para exponer una obra fuera de una exposición; si un museo lo invita a su exposición, lo paga el museo.
 
 | Huellas en un UMBRAL ABIERTO | Institución (35%) | Artistas (35%) | UMBRAL (30%) | Total |
 |---|---|---|---|---|
@@ -134,7 +134,7 @@ Stellar es la red donde un pago de 5 dólares tiene sentido para un artista de R
 |---|---|---|
 | **Smartify, Bloomberg Connects** | Guías de museo para el visitante | No generan ingresos para el artista |
 | **Donaciones con QR o tarjeta** | El visitante dona en la sala | Va a la institución. El artista no cobra y el donante no queda nombrado |
-| **POAP y similares** | Insignia de asistencia | Sin pago ni reparto. Piden billetera cripto |
+| **POAP y similares** | Insignia de asistencia | Sin pago ni reparto: ni el artista ni el lugar cobran |
 | **Plataformas de NFT de arte** | Venta de obras digitales | Venden la obra. UMBRAL no vende la obra ni la moneda |
 
 **Lo que solo junta UMBRAL:** moneda de asistencia gratis que solo entrega la sala cara a cara, un mensaje pagado que nombra a quien acompañó la obra, reparto automático y público con piso para el artista, y nada que instalar para mirar.
@@ -181,7 +181,7 @@ npx playwright install chromium && npm run e2e:web   # 27 recorridos en el naveg
 
 ```bash
 cd contrato
-cargo test                     # 121 pruebas de los dos contratos
+cargo test                     # 124 pruebas de los dos contratos
 stellar contract build --locked
 ```
 
@@ -209,7 +209,7 @@ Cada cambio de código o de reparto se propone en la red y recién se aplica 24 
 
 ## Calidad y seguridad
 
-- **Contratos.** 103 pruebas del principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de monedas.
+- **Contratos.** 106 pruebas del principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de monedas.
 - **Web.** 159 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
 - **Revisión de seguridad** de los dos contratos y la web con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial. Lo que surgió se resolvió en el código y lo que corresponde a la red principal ya está en el plan.
 

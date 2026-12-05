@@ -68,6 +68,7 @@ export default function Portada() {
         <div className="lp-hero-foto">
           <img
             src="/para-quien/salas.webp"
+            srcSet="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w"
             sizes="(max-width: 900px) 92vw, 620px"
             alt="Gente recorriendo una sala de museo, frente a las pinturas"
             width="1200"

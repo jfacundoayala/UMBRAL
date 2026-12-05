@@ -5,7 +5,7 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 ## Qué hace `contrato/mainnet.sh`
 
 1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4ca5444`, release contrato-6, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (3 días por defecto).
+2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, 3 en la de pruebas).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
 
@@ -97,7 +97,7 @@ export WASM_ESPERADO=f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4c
 Otras variables:
 - `TESORO=G...`: adónde va la parte de UMBRAL. Por defecto, la misma cuenta.
 - `PARTE_AUTOR_BPS=6500`: la parte del artista fuera de una exposición (65%, igual que en testnet; nunca menos de 3000).
-- `PLAZO_AVISO=259200`: segundos entre proponer y aplicar un cambio sensible (3 días).
+- `PLAZO_AVISO`: segundos entre proponer y aplicar un cambio sensible. Por defecto 604800 (7 días) en la red principal y 259200 (3 días) en la de pruebas.
 - `PRECIO_XLM_HUELLA` y los demás `PRECIO_…`: los precios de la prueba.
 - `RPC=https://...`: otro proveedor de RPC.
 
@@ -126,5 +126,5 @@ La cuenta gastó 0,53 XLM en comisiones. La subida no se cobró porque ese códi
 - `supabase/functions/publicar` y `supabase/functions/retirar` leen la red de pruebas para confirmar los comprobantes.
 - El aviso "Red de pruebas de Stellar" de la app.
 - Antes de producción, la cuenta de administrador pasa a varias firmas: una cuenta de Stellar que pide 2 de 3 claves, en manos de personas distintas (por ejemplo Facundo, Lucía y alguien de la institución del piloto), cada una en su propio dispositivo. Se hace con `proponer_admin` / `aplicar_admin`, que firma la cuenta nueva. Dos claves en la misma computadora no suman seguridad, por eso se arma recién cuando estén las tres personas.
-- Ya está hecho en testnet y se repite igual en mainnet: el tesoro es una cuenta aparte de la de administración, y el flujo `vigilar-propuestas` avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 3 días que usa `mainnet.sh`, hay tiempo de sobra para frenarlo.
+- En testnet el tesoro aparte de la cuenta de administración está propuesto y se aplica el 06/12/2026 a las 09:03 UTC; en mainnet se despliega así desde el primer día (`TESORO` distinto de `ADMIN`). El flujo `vigilar-propuestas` ya avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 7 días que usa `mainnet.sh` en la red principal, hay tiempo de sobra para frenarlo.
 - `WASM_ESPERADO` pasa a `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7) cuando esa versión quede aplicada y verificada en testnet.

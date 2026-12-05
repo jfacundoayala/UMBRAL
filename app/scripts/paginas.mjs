@@ -56,10 +56,19 @@ if (base.includes('rel="canonical"')) throw new Error("paginas.mjs: dist/index.h
 writeFileSync(join(dist, "app.html"), base);
 writeFileSync(join(dist, "privada.html"), base.replace("</head>", `    <meta name="robots" content="noindex" />\n  </head>`));
 
+// La foto grande de arriba se pide junto con el HTML, sin esperar al JavaScript que la muestra
+// (es lo primero que se ve: Lighthouse la marca como el elemento más grande).
+const FOTO_PRINCIPAL = {
+  "/": '<link rel="preload" as="image" href="/para-quien/salas.webp" imagesrcset="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w" imagesizes="(max-width: 900px) 92vw, 620px" fetchpriority="high" />',
+  "/instituciones": '<link rel="preload" as="image" href="/para-quien/salas.webp" imagesrcset="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w" imagesizes="(max-width: 900px) 92vw, 620px" fetchpriority="high" />',
+};
+
 const hechas = [];
 for (const { camino, pantalla } of t.PAGINAS) {
   const ruta = { pantalla };
-  const html = conDatos(base, { titulo: t.tituloDe(ruta), descripcion: t.descripcionDe(ruta), url: `${t.SITIO}${camino}` });
+  let html = conDatos(base, { titulo: t.tituloDe(ruta), descripcion: t.descripcionDe(ruta), url: `${t.SITIO}${camino}` });
+  if (FOTO_PRINCIPAL[camino]) html = html.replace("</head>", `    ${FOTO_PRINCIPAL[camino]}
+  </head>`);
   const archivo = camino === "/" ? join(dist, "index.html") : join(dist, camino.slice(1), "index.html");
   mkdirSync(dirname(archivo), { recursive: true });
   writeFileSync(archivo, html);

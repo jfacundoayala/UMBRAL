@@ -1,5 +1,6 @@
 // Limpieza de cada hora (la pide la base con privado.pedir_limpieza()).
-// 1. Borradores sin pagar de más de 7 días: antes de borrar se consulta el contrato.
+// 1. Borradores sin pagar de más de 24 horas: antes de borrar se consulta el contrato.
+//    (Así nadie usa los depósitos públicos para guardar archivos sin pagar por días.)
 //    Si la huella está pagada, no se borra: se pide publicarla. Si la red no responde, no se toca.
 //    Si no está pagada, se borran sus archivos y después la fila.
 // 2. Archivos que no usa ninguna huella (subidos hace más de un día): se borran.
@@ -12,7 +13,7 @@ const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
 const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72,CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC").split(",");
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
-const DIAS_BORRADOR = 7;
+const HORAS_BORRADOR = 24;
 const POR_VUELTA = 50;
 
 const responder = (estado: number, cuerpo: unknown) =>
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
   const informe = { revisados: 0, publicados: 0, borrados: 0, dudosos: 0, archivos: 0, errores: [] as string[] };
 
   // 1. Borradores viejos sin publicar.
-  const limite = new Date(Date.now() - DIAS_BORRADOR * 86_400_000).toISOString();
+  const limite = new Date(Date.now() - HORAS_BORRADOR * 3_600_000).toISOString();
   const { data: viejos, error } = await base
     .from("huellas")
     .select("id, foto_ruta, audio_ruta")

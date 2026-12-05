@@ -27,7 +27,7 @@ UMBRAL se ofrece a instituciones: museos, galerías y la Bienal. La institución
 
 | Quién | Qué hace en UMBRAL | Qué gana |
 |---|---|---|
-| **El museo o la galería** | Abre su sala, arma la exposición y recibe al público en el encuentro | El 35% de cada huella dejada en su exposición, y la concurrencia medida en la red |
+| **El museo o la galería** | Abre su sala, arma la exposición y recibe al público en el encuentro | El 35% de cada huella dejada en su exposición, y la cuenta de cuántas personas recibieron su moneda en la puerta |
 | **El artista** | Expone su obra y cobra cuando quiere | El 35% de cada huella en una exposición, o el 65% fuera de una. El contrato nunca lo deja por debajo del 30% |
 | **El público** | Entra gratis, recibe su moneda "Estuve ahí" y deja una huella frente a la obra que lo movió | Su nombre queda junto a la obra, y la moneda es la constancia de que estuvo ahí |
 | **UMBRAL** | Habilita cada encuentro y mantiene la plataforma | El 30% de cada huella en una exposición. Sin suscripciones ni publicidad |
@@ -171,7 +171,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 | La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
 | Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
 
-**Calidad.** 121 pruebas de los contratos, 159 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
+**Calidad.** 124 pruebas de los contratos, 159 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
 
 ## 8. Modelo de negocio
 
