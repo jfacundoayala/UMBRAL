@@ -125,4 +125,6 @@ La cuenta gastó 0,53 XLM en comisiones. La subida no se cobró porque ese códi
   - `VITE_CONTRATO_ID` y `VITE_MONEDA_ID` se cambian por variables de entorno.
 - `supabase/functions/publicar` y `supabase/functions/retirar` leen la red de pruebas para confirmar los comprobantes.
 - El aviso "Red de pruebas de Stellar" de la app.
-- Antes de producción, la llave de administrador, que puede proponer y aplicar actualizaciones del código, pasa a varias firmas con un plazo de aviso de días, o esa función se quita (ver `README.md`).
+- Antes de producción, la cuenta de administrador pasa a varias firmas: una cuenta de Stellar que pide 2 de 3 claves, en manos de personas distintas (por ejemplo Facundo, Lucía y alguien de la institución del piloto), cada una en su propio dispositivo. Se hace con `proponer_admin` / `aplicar_admin`, que firma la cuenta nueva. Dos claves en la misma computadora no suman seguridad, por eso se arma recién cuando estén las tres personas.
+- Ya está hecho en testnet y se repite igual en mainnet: el tesoro es una cuenta aparte de la de administración, y el flujo `vigilar-propuestas` avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 3 días que usa `mainnet.sh`, hay tiempo de sobra para frenarlo.
+- `WASM_ESPERADO` pasa a `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7) cuando esa versión quede aplicada y verificada en testnet.

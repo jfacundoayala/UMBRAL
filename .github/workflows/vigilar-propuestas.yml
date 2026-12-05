@@ -1,0 +1,60 @@
+name: Vigilar propuestas del contrato
+
+# Cada 6 horas lee en la red si hay un cambio sensible propuesto en el contrato
+# (código, reparto, administrador o tesoro). Si aparece uno que no está en la lista
+# de esperados, abre un aviso (issue) en el repo: así nadie aplica un cambio sin que se vea,
+# y hay 24 horas para reaccionar antes de que se pueda aplicar.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  CONTRATO: CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72
+  # Cuenta pública cualquiera, solo para simular la lectura: no firma nada.
+  LECTOR: GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B
+  # Propuestas ya anunciadas en docs/contrato.md (contrato-7 y el tesoro aparte, 05/12/2026).
+  ESPERADAS: "c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a GCZZVDILQHSQ5N7SEYPLMQMP27PPQDIECKGZX6OQTYSKKDRY5TK6NQHY"
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: stellar/stellar-cli@v30.0.1
+      - name: Leer propuestas
+        id: leer
+        shell: bash
+        run: |
+          : > nuevas.txt
+          for TIPO in Codigo ParteAutor Admin Tesoro; do
+            P=$(stellar contract invoke --id "$CONTRATO" --network testnet --source-account "$LECTOR" --send=no -- propuesta --tipo "\"$TIPO\"" 2>&1 | tail -1)
+            echo "$TIPO: $P" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$P" = "null" ] && continue
+            CONOCIDA=0
+            for E in $ESPERADAS; do [[ "$P" == *"$E"* ]] && CONOCIDA=1; done
+            [ $CONOCIDA = 0 ] && echo "- **$TIPO**: \`$P\`" >> nuevas.txt
+          done
+          echo "hay=$([ -s nuevas.txt ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - name: Avisar
+        if: steps.leer.outputs.hay == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITULO="Alerta: hay un cambio propuesto en el contrato que no estaba anunciado"
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITULO in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "Ya hay un aviso abierto."; exit 0
+          fi
+          {
+            echo "La vigilancia encontró en la red una propuesta que no figura en la lista de esperadas:"
+            echo
+            cat nuevas.txt
+            echo
+            echo "Se puede aplicar recién 24 horas después de propuesta. Si no la hizo el equipo, la clave de administración está comprometida: avisar y rotarla antes de que venza el plazo."
+            echo
+            echo "Contrato: https://stellar.expert/explorer/testnet/contract/$CONTRATO"
+          } > cuerpo.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITULO" --body-file cuerpo.md

@@ -131,7 +131,7 @@ Más detalle en [arquitectura.md](arquitectura.md).
 | `apoyar` | Quien apoya | Aporte de monto libre, repartido como una huella |
 | `cobrar` | El artista | Retira todo su saldo en una moneda |
 | `abrir_sala`, `invitar` | El museo | Registra su sala y a quien llegó al encuentro |
-| `abrir_muestra`, `aceptar_muestra` | UMBRAL y el artista | Fija el reparto de una exposición. Sin la firma del artista, su obra no entra |
+| `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, el museo y el artista | Fija el reparto de una exposición. El museo elige a sus artistas y cada uno firma: sin las dos cosas, la obra no entra |
 | `habilitar`, `emitir` | UMBRAL y la sala | Habilita un encuentro y entrega la moneda "Estuve ahí" |
 
 Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.md).
