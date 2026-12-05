@@ -1,120 +1,68 @@
-// Portada (30/11, renovada): le habla a la institución con pocas palabras y fotos grandes.
-// Un título, una línea y dos botones. Después, una idea por bloque. Quien va a mirar entra por Exposiciones.
-// No espera a la red: todo lo de esta pantalla está escrito acá. Los estilos están en Renovada.css.
+// Portada (05/12, rehecha): una frase, la moneda en el centro y dos puertas, una para quien va
+// y otra para el museo. Después, tres pasos, las monedas y el cierre para instituciones.
+// El reparto y la Bienal se cuentan en "Qué es". Nada de esta pantalla espera a la red.
+// Los estilos están en Portada.css.
 import { identidad } from "./anfitriones";
 import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
-import { REPARTO_EJEMPLO as R } from "./reparto";
-import { ModeloHuellas } from "./ModeloHuellas";
+import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { StellarMarca } from "./StellarMarca";
-
-const GANA = [
-  ["Cobra", "Parte de cada huella, al instante."],
-  ["Convoca", "Gente nueva que vuelve por la próxima moneda."],
-  ["Conoce", "Quién fue y qué sintió frente a cada obra."],
-] as const;
+import "./Portada.css";
 
 const PASOS = [
-  ["Entrada libre", "Mirar es gratis."],
-  ["La moneda en la puerta", "La sala se la da a quien llega."],
-  ["Un QR en cada obra", "La huella, 5 dólares."],
-  ["Todos cobran", "Cada uno su parte, ya."],
+  ["Vas", "Entras gratis a la exposición de un museo o una galería."],
+  ["Te llevas la moneda", "La sala te la da en la puerta. Prueba que estuviste."],
+  ["Dejas tu huella", `Escaneas el QR de la obra que te movió: ${PRECIO_HUELLA_USD} dólares, y el artista cobra al instante.`],
 ] as const;
 
-const PRENSA = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
-const FOTO_BIENAL = "https://commons.wikimedia.org/wiki/File:Bienal_2012_01.jpg";
-
-/** Días que faltan para el 1 de enero de 2028. La Bienal de ese año todavía no tiene fecha. */
-const diasHasta2028 = () => Math.max(0, Math.ceil((new Date(2028, 0, 1).getTime() - Date.now()) / 86400000)).toLocaleString("es-AR");
-
-/** Una trama de puntos, como la imagen de la Bienal 2028. Cada punto es una huella y los llenos son las que ya se dejaron. */
-function Puntos() {
-  const filas = 6;
-  const columnas = 22;
-  return (
-    <figure className="lp-puntos">
-      <svg viewBox={`0 0 ${columnas * 12} ${filas * 12}`} aria-hidden="true">
-        {Array.from({ length: filas * columnas }, (_, i) => {
-          const x = i % columnas;
-          const y = Math.floor(i / columnas);
-          // Se llenan de izquierda a derecha, con un borde irregular, como una sala que se va llenando.
-          const lleno = x + ((y * 7 + x * 3) % 5) < 13;
-          return <circle key={i} cx={x * 12 + 6} cy={y * 12 + 6} r={lleno ? 4 : 2.2} className={lleno ? "lleno" : undefined} />;
-        })}
-      </svg>
-      <figcaption>Cada punto es una huella.</figcaption>
-    </figure>
-  );
-}
+/**
+ * La prueba del piloto con gente real: una foto y una frase de alguien que estuvo.
+ * Vacío hasta que haya piloto: no se muestra nada inventado.
+ */
+const PRUEBA_REAL: { foto: string; alt: string; frase: string; quien: string } | null = null;
 
 export default function Portada() {
   return (
-    <div className="lp">
-      <section className="lp-hero">
-        <div className="lp-hero-texto">
-          <p className="lp-ceja">Para museos, galerías y encuentros artísticos</p>
+    <div className="lp lp2">
+      <section className="lp2-hero">
+        <div className="lp2-hero-texto">
           <h1>
-            Abre una exposición con UMBRAL. <em>La gente vuelve, tus artistas cobran y tu institución también.</em>
+            Ve al museo.
+            <br />
+            Deja tu huella.
+            <br />
+            <span className="lp2-acento">El artista cobra.</span>
           </h1>
-          <p className="lp-bajada">La gente entra gratis y se lleva la moneda de tu museo o galería. Cada huella vale 5 dólares y tu institución gana el 35%.</p>
-          <div className="lp-botones">
-            <a className="btn lleno lp-btn" href="/instituciones">
-              Quiero abrir mi exposición <span aria-hidden="true">→</span>
-            </a>
-            <a className="btn lp-btn" href="/exposiciones">
-              Ver exposiciones
-            </a>
-          </div>
+          <p className="lp2-bajada">Exposiciones con entrada libre y una moneda para quien fue.</p>
         </div>
-        <div className="lp-hero-foto">
-          <img
-            src="/para-quien/salas.webp"
-            srcSet="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w"
-            sizes="(max-width: 900px) 92vw, 620px"
-            alt="Gente recorriendo una sala de museo, frente a las pinturas"
-            width="1200"
-            height="800"
-            fetchPriority="high"
-          />
-          <span className="lp-hero-moneda" aria-hidden="true">
-            <Moneda tema="pintura" {...identidad("pintura")} chico />
+        <div className="lp2-hero-moneda" aria-hidden="true">
+          <Moneda tema="pintura" {...identidad("pintura")} />
+        </div>
+      </section>
+
+      <section className="lp2-puertas" aria-label="Por dónde entrar">
+        <a className="lp2-puerta" href="/exposiciones">
+          <span className="lp2-puerta-ceja">Voy a visitar</span>
+          <b>Entra gratis y llévate la moneda.</b>
+          <span className="lp2-puerta-ir">
+            Ver exposiciones <span aria-hidden="true">→</span>
           </span>
-          <p className="lp-ficha lp-ficha-a" aria-hidden="true">
-            <b>Estuve ahí</b>
-            <span>La moneda del MUBA</span>
-          </p>
-          <p className="lp-ficha lp-ficha-b" aria-hidden="true">
-            <b>+1 huella</b>
-            <span>El artista ya tiene su parte</span>
-          </p>
-          <p className="lp-pie-foto">Una sala de museo · Foto: <a href="https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(26131420309).jpg">Secretaría de Cultura de la Nación</a>, CC BY-SA 2.0</p>
-        </div>
+        </a>
+        <a className="lp2-puerta lp2-puerta-oscura" href="/instituciones">
+          <span className="lp2-puerta-ceja">Tengo un museo o una galería</span>
+          <b>Sumarse no cuesta nada. Te llevas el {R.institucion}% de cada huella.</b>
+          <span className="lp2-puerta-ir">
+            Quiero abrir mi exposición <span aria-hidden="true">→</span>
+          </span>
+        </a>
       </section>
 
-      <section className="lp-bloque lp-sube" aria-labelledby="lp-gana">
-        <h2 id="lp-gana" className="lp-h2">
-          Tu institución <em>gana tres veces.</em>
-        </h2>
-        <ul className="lp-gana">
-          {GANA.map(([t, x], i) => (
-            <li key={t}>
-              <span className="lp-n">0{i + 1}</span>
-              <b>{t}</b>
-              <span>{x}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-
-      <section className="lp-bloque lp-sube" aria-labelledby="lp-como">
-        <h2 id="lp-como" className="lp-h2">
-          En la sala, dos QR. <em>Nada más.</em>
-        </h2>
-        <ol className="lp-pasos">
+      <section className="lp2-bloque lp-sube" aria-labelledby="lp2-como">
+        <h2 id="lp2-como" className="lp2-h2">Cómo funciona</h2>
+        <ol className="lp2-pasos">
           {PASOS.map(([t, x], i) => (
             <li key={t}>
-              <span className="lp-n">0{i + 1}</span>
+              <span className="lp2-n">{i + 1}</span>
               <b>{t}</b>
               <span>{x}</span>
             </li>
@@ -122,52 +70,28 @@ export default function Portada() {
         </ol>
       </section>
 
-      <section className="lp-bloque lp-sube" aria-labelledby="lp-reparto">
-        <h2 id="lp-reparto" className="lp-h2">
-          Cada huella se reparte <em>sola, en el mismo pago.</em>
-        </h2>
-        <div className="lp-barra" role="img" aria-label={`${R.institucion}% para la institución, ${R.artista}% para el artista y ${R.umbral}% para UMBRAL`}>
-          <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
-          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
-          <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
-        </div>
-        <ModeloHuellas corto />
-        <StellarMarca className="grande lp-stellar" />
-      </section>
+      {PRUEBA_REAL && (
+        <section className="lp2-bloque lp2-prueba lp-sube" aria-label="Así fue el piloto">
+          <img src={PRUEBA_REAL.foto} alt={PRUEBA_REAL.alt} loading="lazy" />
+          <blockquote>
+            <p>{PRUEBA_REAL.frase}</p>
+            <footer>{PRUEBA_REAL.quien}</footer>
+          </blockquote>
+        </section>
+      )}
 
       <LasMonedas />
 
-      <section className="lp-bienal lp-sube" aria-labelledby="lp-bienal">
-        <figure>
-          <img src="/para-quien/artistas.webp" srcSet="/para-quien/artistas-480.webp 480w, /para-quien/artistas.webp 960w" sizes="(max-width: 900px) 100vw, 50vw" alt="Un escultor talla un bloque de piedra en la Bienal del Chaco" width="960" height="720" loading="lazy" />
-          <figcaption>
-            Bienal 2012. Foto{" "}
-            <a href={FOTO_BIENAL} target="_blank" rel="noopener noreferrer">Sergio Andrés Segovia</a>, CC BY-SA 3.0
-          </figcaption>
-        </figure>
-        <div>
-          <p className="lp-ceja">El sueño · Bienal 2028</p>
-          <h2 id="lp-bienal">
-            <b>40 años</b> de la Bienal de las Esculturas.
-          </h2>
-          <p>Más de 1,6 millones de personas fueron en 2026.</p>
-          <p className="lp-cuenta">
-            <b>{diasHasta2028()}</b> días para 2028.
-          </p>
-          <Puntos />
-          <a className="lp-enlace" href={PRENSA} target="_blank" rel="noopener noreferrer">
-            Prensa de la Bienal <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-
-      <section className="lp-cierre lp-sube" aria-labelledby="lp-cierre">
-        <h2 id="lp-cierre">Sumarse no cuesta nada.</h2>
-        <div className="lp-botones">
-          <a className="btn lleno lp-btn" href="/instituciones">
-            Quiero abrir mi exposición <span aria-hidden="true">→</span>
-          </a>
-        </div>
+      <section className="lp2-cierre lp-sube" aria-labelledby="lp2-cierre">
+        <h2 id="lp2-cierre">Sumarse no cuesta nada.</h2>
+        <p>Tu sala, tus artistas y tu público. UMBRAL pone la moneda, el cobro y las cuentas claras.</p>
+        <a className="btn lleno lp-btn" href="/instituciones">
+          Quiero abrir mi exposición <span aria-hidden="true">→</span>
+        </a>
+        <a className="lp2-mas" href="/que-es">
+          Cómo se reparte cada huella <span aria-hidden="true">→</span>
+        </a>
+        <StellarMarca className="grande lp-stellar" />
       </section>
     </div>
   );

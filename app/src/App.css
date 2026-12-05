@@ -16,6 +16,7 @@
   --mineral: #D6CDB9;  /* piedra cálida: superficies, bordes y divisiones */
   --oliva-mineral: #7A7A60; /* acentos secundarios (no en textos chicos: no llega al contraste) */
   --bronce: #A38B65;   /* bronce envejecido: detalles ornamentales discretos */
+  --acento: #A64F33;   /* terracota (decisión de Facundo, 05/12): el único acento cálido. 4,75:1 sobre el marfil */
   --tenue: #5E5850;    /* texto secundario */
   --superficie: #FBF8F2;
   --sobre-acento: #FFFFFF;
@@ -579,7 +580,7 @@ p, li, dd, label { max-width: 62ch; }
 
 /* Portada, maqueta C (28/11): obras reales en tarjetas y "Cómo funciona" en petróleo. */
 .portada-c { min-height: 0; }
-.portada-c h1 em { font-style: italic; color: var(--petroleo); }
+.portada-c h1 em { font-style: normal; color: var(--acento); }
 .portada-c .bajada b { color: var(--tinta); }
 .portada-c .portada-elegir { margin-top: 22px; width: min(100%, 640px); }
 .portada-lema { margin: 16px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.7vw, 24px); color: var(--petroleo); }
@@ -636,7 +637,7 @@ p, li, dd, label { max-width: 62ch; }
 .portada-abierta { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto auto auto auto 1fr; grid-template-areas: ". v" "r v" "t v" "b v" "e v" ". v"; column-gap: clamp(32px, 4.5vw, 72px); padding: clamp(24px, 4vh, 44px) var(--margen) clamp(28px, 4vh, 44px); max-width: 1440px; margin: 0 auto; }
 .portada-abierta .pa-rotulo { grid-area: r; margin: 0 0 12px; }
 .pa-titulo { grid-area: t; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.7vw, 72px); line-height: 1; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
-.pa-titulo em { font-style: italic; color: var(--petroleo); }
+.pa-titulo em { font-style: normal; color: var(--acento); }
 .portada-abierta .pa-bajada { grid-area: b; margin: 18px 0 0; font-size: clamp(17px, 1.3vw, 19px); max-width: 32em; }
 .portada-abierta .pa-bajada b { color: var(--tinta); }
 .portada-abierta .pa-elegir { grid-area: e; margin-top: 22px; width: 100%; }
@@ -812,3 +813,8 @@ main:focus { outline: none; }
 .stellar-marca.grande .stellar-marca-nombre { font-size: 36px; }
 .lp-stellar { margin-top: 32px; background: var(--marfil); border: 1px solid var(--mineral); border-radius: 999px; padding: 12px 26px 12px 22px; position: relative; }
 .lp-stellar .stellar-marca-sobre { color: var(--tinta); }
+
+/* Paleta corta (05/12): en los títulos, la palabra que se destaca va en terracota, sin cursiva. */
+h1 em, h2 em, h3 em { font-style: normal; color: var(--acento); }
+.btn.lleno { background: var(--petroleo); }
+a:focus-visible, button:focus-visible { outline-color: var(--acento); }

@@ -29,7 +29,7 @@ nav a[aria-current="page"] { background: var(--petroleo); color: #fff; }
 
 /* ---------- Portada ---------- */
 .lp { overflow-x: clip; }
-.lp em { font-style: italic; color: var(--petroleo); }
+.lp em { font-style: normal; color: var(--acento); }
 .lp-ceja { margin: 0 0 18px; font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--petroleo); }
 .lp-ceja::before { content: ""; display: inline-block; width: 28px; height: 1px; background: currentColor; vertical-align: middle; margin-right: 12px; }
 

@@ -5,6 +5,7 @@ import { identidad } from "./anfitriones";
 import { ir } from "./comun";
 import { urlTarjeta } from "./base";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
+import { ModeloHuellas } from "./ModeloHuellas";
 import "./profundidad.css";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./QueEs.css";
@@ -287,6 +288,12 @@ export function QueEs() {
             <span>de cada huella en una exposición para UMBRAL. Así nos sostenemos</span>
           </li>
         </ul>
+        <div className="lp-barra qe-barra" role="img" aria-label={`${R.institucion}% para la institución, ${R.artista}% para el artista y ${R.umbral}% para UMBRAL`}>
+          <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> la institución</span>
+          <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
+          <span style={{ flexGrow: R.umbral }}><b>{R.umbral}%</b> UMBRAL</span>
+        </div>
+        <ModeloHuellas corto />
         <p className="qe-camino">Resistencia → sus museos → la Bienal → los museos de todo el país → afuera</p>
       </section>
 

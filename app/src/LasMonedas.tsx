@@ -7,10 +7,8 @@ import { rasgosDe } from "./Moneda";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { ABIERTOS, cuantas } from "./VitrinaAbierto";
 
-/** El número con el que arranca la moneda de ejemplo de cada exposición. */
-
 const REGLAS = [
-  ["Numerada", "Cada una lleva su número."],
+  ["Una por persona", "Gratis para quien fue."],
   ["A tu nombre", "No se vende ni se pasa."],
   ["Solo yendo", "Se consigue en la sala."],
 ] as const;

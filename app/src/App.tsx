@@ -10,7 +10,6 @@ import "./Celular.css";
 import "./Renovada.css";
 import { Isotipo } from "./Isotipo";
 import { StellarMarca } from "./StellarMarca";
-import { FondoTaller } from "./FondoTaller";
 import { aplicarTitulo } from "./titulos";
 import { Cargando } from "./Cargando";
 
@@ -137,7 +136,6 @@ export default function App() {
     <>
       <aside className="aviso" aria-label="Aviso">Es una demostración. No se usa dinero real.</aside>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
-      {ruta.pantalla === "portada" && <FondoTaller />}
       <header>
         <a className="marca" href="/" aria-label="UMBRAL, inicio">
           <Isotipo className="marca-iso" grosor={1.4} />
