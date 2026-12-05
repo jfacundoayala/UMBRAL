@@ -13,7 +13,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `retirar` | Quien escribió la huella | La marca como retirada. |
 | `renovar`, `renovar_saldo`, `renovar_fondo`, `renovar_sala`, `renovar_acuerdo` | Cualquiera | Extienden la vigencia de una huella, de un saldo sin cobrar, de un fondo, de una sala o del acuerdo de un artista con una muestra. |
 | `abrir_sala` | El museo | Registra una sala a su nombre. El identificador lo calcula el contrato con la cuenta del museo y una semilla (`id_sala`), así nadie puede ocupar el de otro. Lo devuelve. |
-| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. En la práctica el fondo es del museo: puede retirarlo o invitarse a sí mismo, así que quien aporta le está donando al museo (auditoría B-6). |
+| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. En la práctica el fondo es del museo: puede retirarlo o invitarse a sí mismo, así que quien aporta le está donando al museo. |
 | `retirar_fondo` | El museo de la sala | Retira lo que no se usó del fondo. Va al museo. |
 | `invitar` | El museo de la sala | Registra a quien llegó al encuentro. El registro se usa una sola vez. |
 | `abrir_muestra` | El administrador | Abre la muestra de una sala: fechas (hasta 180 días, con inicio entre 1 día antes y 365 días después de hoy) y parte de la sala (0% a 40%). Una sala no puede tener dos muestras a la vez. |

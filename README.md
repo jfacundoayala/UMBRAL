@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contratos-en-testnet"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-158%20app%20%C2%B7%20121%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-159%20app%20%C2%B7%20121%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL — el museo que le paga a sus artistas
@@ -41,8 +41,8 @@
 | **Repositorio** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, código abierto con licencia MIT |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
 | Video | Se suma el link el día de la entrega |
+| **El proyecto completo** | **[`docs/proyecto.md`](docs/proyecto.md)**: problema, solución, cómo funciona paso a paso, arquitectura con diagramas, contratos, por qué Stellar, modelo y hoja de ruta |
 | **Recorrido en 2 minutos** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**: los cuatro pasos del circuito, cada uno con la página para tocar y su comprobante público |
-| Guion de la demo | [`docs/demo-jurado.md`](docs/demo-jurado.md) |
 | Modelo de negocio | Cliente, precios, reparto y escala: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
 | Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
 
@@ -84,7 +84,7 @@ Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (
 **Resultados en testnet:**
 - **7 exposiciones UMBRAL ABIERTO** pensadas para museos de Resistencia, con **29 monedas** entregadas, cada una con su comprobante.
 - El recorrido completo funciona desde la web: mirar, exponer, dejar huella, apoyar, cobrar y recibir la moneda en la puerta.
-- **121 pruebas** de los contratos, **158** de la web y **27 recorridos** en el navegador, en celular y escritorio.
+- **121 pruebas** de los contratos, **159** de la web y **27 recorridos** en el navegador, en celular y escritorio.
 - Reparto, precios y comprobantes **leídos en vivo del contrato** en [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
 ## Por qué Stellar
@@ -147,7 +147,23 @@ El 30% de UMBRAL está por debajo de lo que se lleva una galería (40% a 60%, [H
 | Escultor ganador de concursos | Contó que muchos escultores premiados la están pasando mal | Confirma el problema. Refuerza las huellas a cada escultor en la Bienal |
 | Especialistas en arte y tecnología, en la mentoría | Recomendaron venderlo a museos y a la Bienal, y que la tecnología no se note | El cliente pasó a ser la institución y la web no usa palabras técnicas |
 
-Registro completo en [`docs/validacion.md`](docs/validacion.md).
+## Arquitectura
+
+```mermaid
+flowchart LR
+  P["Persona"] --> W["Web UMBRAL<br/>React + Vite"]
+  W -- "firma" --> K["Stellar Wallets Kit"]
+  W --> R["Stellar RPC"]
+  R --> U["Contrato UMBRAL<br/>cobra y reparte"]
+  R --> S["Contrato de monedas<br/>Estuve ahí"]
+  U --> T["USDC / XLM"]
+  S -- "quién llegó" --> U
+  W --> B[("Supabase<br/>textos y fotos")]
+  F["Funciones del servidor"] -- "comprueban el pago" --> R
+  F --> B
+```
+
+Cada pago se reparte dentro del contrato en la misma transacción. La base guarda el contenido y la red guarda su código, así nadie puede cambiar una huella sin que se note. Diagramas de cada flujo en [`docs/proyecto.md`](docs/proyecto.md#4-arquitectura).
 
 ## Correr
 
@@ -157,7 +173,7 @@ Registro completo en [`docs/validacion.md`](docs/validacion.md).
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 158 pruebas
+npm test           # 159 pruebas
 npx playwright install chromium && npm run e2e:web   # 27 recorridos en el navegador
 ```
 
@@ -194,8 +210,8 @@ Cada cambio de código o de reparto se propone en la red y recién se aplica 24 
 ## Calidad y seguridad
 
 - **Contratos.** 103 pruebas del principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de monedas.
-- **Web.** 158 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
-- **Auditoría del 3/12/2026** con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial, con la lista de lo que falta antes del dinero real ([informe](docs/auditorias/2026-12-03-auditoria-stellar.md)). Revisiones anteriores en [`docs/auditorias/`](docs/auditorias/).
+- **Web.** 159 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
+- **Revisión de seguridad** de los dos contratos y la web con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial. Lo que surgió se resolvió en el código y lo que corresponde a la red principal ya está en el plan.
 
 ## Estructura
 
@@ -203,7 +219,7 @@ Cada cambio de código o de reparto se propone en la red y recién se aplica 24 
 contrato/    Los dos contratos Soroban (Rust) y sus pruebas
 app/         Web en React + Vite + TypeScript, pruebas y recorridos
 supabase/    Base de datos y funciones del servidor que comprueban cada pago en la red
-docs/        Contrato, transacciones, arquitectura, negocio, auditorías, validación y legales
+docs/        El proyecto completo, contrato, transacciones, arquitectura, negocio y legales
 ```
 
 ## Límites
@@ -232,10 +248,10 @@ docs/        Contrato, transacciones, arquitectura, negocio, auditorías, valida
 
 ## Cómo usamos Stellar Raven
 
-[Stellar Raven](https://raven.stellar.org) nos acompañó desde la idea hasta la auditoría: de ahí salió repartir el pago dentro del contrato en la misma transacción, cobrar en USDC con montos chicos y firmar mensajes con SEP-53. Con él revisamos proyectos parecidos financiados por el Stellar Community Fund y auditamos los dos contratos ([informe](docs/auditorias/2026-12-03-auditoria-stellar.md)).
+[Stellar Raven](https://raven.stellar.org) nos acompañó desde la idea hasta la auditoría: de ahí salió repartir el pago dentro del contrato en la misma transacción, cobrar en USDC con montos chicos y firmar mensajes con SEP-53. Con él revisamos proyectos parecidos financiados por el Stellar Community Fund y revisamos la seguridad de los dos contratos.
 
 ## Equipo
 
-Facundo Ayala (desarrollo) y Lucía Paz (diseño y arte), de Resistencia, Chaco. Lucía dibujó cada moneda; el proceso está en la [bitácora](docs/diseno/bitacora.md). Cuidado de las personas en los [términos de uso](docs/terminos.md) y la [política de privacidad](docs/privacidad.md).
+Facundo Ayala (desarrollo) y Lucía Paz (diseño y arte), de Resistencia, Chaco. Lucía dibujó la identidad y cada moneda. Cuidado de las personas en los [términos de uso](docs/terminos.md) y la [política de privacidad](docs/privacidad.md).
 
 **Código abierto con [licencia MIT](LICENSE).** Úsalo, cópialo y mejóralo. Solo el logo de UMBRAL queda reservado ([LOGO.md](LOGO.md)).

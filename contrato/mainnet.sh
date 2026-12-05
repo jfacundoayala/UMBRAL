@@ -20,7 +20,7 @@ PLAZO_AVISO="${PLAZO_AVISO:-$PLAZO_DEF}"     # entre proponer y aplicar un cambi
 SIMULAR="${SIMULAR:-0}"                # 1 = simula todo y no envía nada
 CONTRATO="${CONTRATO:-}"               # si ya se desplegó, se saltean subir y desplegar
 CONFIRMAR_TODO="${CONFIRMAR_TODO:-0}"  # solo para probar en testnet sin preguntar
-# Varias firmas para el admin (auditoría A-1): direcciones públicas G... de las otras personas que
+# Varias firmas para el admin: direcciones públicas G... de las otras personas que
 # firman, separadas por comas, y cuántas firmas hacen falta. Vacío = una sola llave (solo para pruebas).
 FIRMANTES="${FIRMANTES:-}"
 FIRMAS_NECESARIAS="${FIRMAS_NECESARIAS:-2}"
