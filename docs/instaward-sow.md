@@ -10,7 +10,7 @@
 
 ## Por qué ahora
 
-- **El producto ya funciona.** Dos contratos en Soroban en testnet, 7 exposiciones de ejemplo, 29 monedas "Estuve ahí" entregadas, 121 pruebas de contratos, 158 de la web y 27 recorridos en el navegador.
+- **El producto ya funciona.** Dos contratos en Soroban en testnet, 7 exposiciones de ejemplo, 29 monedas "Estuve ahí" entregadas, 121 pruebas de contratos, 159 de la web y 27 recorridos en el navegador.
 - **La puerta está abierta.** El Instituto de Cultura del Chaco nos pasó el contacto de dos museos de Resistencia, y un escultor premiado nos confirmó el problema.
 - **Lo que falta para tener personas reales y dólares reales** es justo lo que cubre este pedido: contratos listos para dinero real, usar UMBRAL sin instalar una billetera, una prueba de cobro en pesos y el piloto en la sala.
 
