@@ -242,7 +242,7 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   const errores = vigilar(page);
   await page.goto("/#/que-es");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Que cada visita deje una huella");
-  for (const t of ["El arte se mira", "Una exposición abierta, una moneda", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "nadie lo puede borrar", "No vendemos obras", "El público entra gratis", "Validación"]) {
+  for (const t of ["El arte se mira", "Una exposición abierta, una moneda", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "queda a la vista de todos", "No vendemos obras", "El público entra gratis", "Validación"]) {
     await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
   }
   // El jurado pidió que la tecnología no se note: ninguna palabra técnica a la vista.
