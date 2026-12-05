@@ -175,7 +175,7 @@ export function QueEs() {
         <h3 className="qe-sub">Lo que le ofrecemos</h3>
         <ol className="qe-oferta">
           <li>
-            <b>Cada escultor recibe huellas.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y la mayor parte queda a su nombre en
+            <b>Cada escultor recibe huellas.</b> Desde el primer golpe de cincel la obra está en UMBRAL. La gente le deja su huella y su parte queda a su nombre en
             el mismo pago, también después de que la obra queda en la calle.
           </li>
           <li>
@@ -281,7 +281,7 @@ export function QueEs() {
           </li>
           <li>
             <b>En la Bienal</b>
-            <span>la gente deja su huella a cada escultor. La mayor parte es para quien talla</span>
+            <span>la gente deja su huella a cada escultor. Una parte es para quien talla</span>
           </li>
           <li>
             <b>{R.umbral}%</b>

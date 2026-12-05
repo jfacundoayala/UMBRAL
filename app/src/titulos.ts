@@ -37,7 +37,7 @@ const DESCRIPCION_PORTADA =
 /** Lo que muestran Google y las redes debajo del título. */
 const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   portada: DESCRIPCION_PORTADA,
-  cielo: "Las obras que artistas dejaron en UMBRAL. Mira cada una y, si te mueve, déjale tu huella. La mayor parte es para quien la hizo.",
+  cielo: "Las obras que artistas dejaron en UMBRAL. Mira cada una y, si te mueve, déjale tu huella. Una parte va directo a quien la hizo.",
   "que-es": "Qué es UMBRAL. Exposiciones presenciales con entrada gratis, una moneda que prueba que estuviste y huellas que le pagan al artista.",
   encuentros: "Las pruebas de UMBRAL ABIERTO. Cuánta gente fue, qué obras se vieron y las monedas Estuve ahí que se llevaron.",
   exposiciones: "Así se ve una exposición con UMBRAL en museos de Resistencia y en la Bienal, cada una con su moneda y sus obras.",

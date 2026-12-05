@@ -47,6 +47,18 @@ El circuito completo ya corrió en la red de pruebas, y cada paso tiene su compr
 | 3. Una huella pagada y repartida | La persona deja su huella; el contrato cobra y reparte en el mismo pago | [`c86ca354…`](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
 | 4. El artista cobra | El artista retira todo su saldo con una firma | [`eb193725…`](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
+**Una exposición completa, con el reparto 35/35/30.** El 05/12/2026 corrió entera en el contrato actual:
+
+| Paso | Qué pasa | Comprobante |
+|---|---|---|
+| El museo abre su sala | La sala queda a nombre de la cuenta del museo | [`6845273a…`](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) |
+| UMBRAL abre la exposición | 30 días, con 35% para la sala | [`614f8a19…`](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) |
+| El artista acepta | Firma viendo las fechas y el porcentaje | [`0b4cc284…`](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) |
+| El artista expone su obra en la sala | | [`bc100a34…`](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) |
+| Una huella de 50 XLM | 17,5 al museo, 17,5 al artista y 15 a UMBRAL, en el mismo pago | [`a890895a…`](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
+| El museo cobra | Retira sus 17,5 XLM | [`7d27a29e…`](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
+| El artista cobra | Retira sus 17,5 XLM | [`faad68eb…`](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
+
 Guía enlace por enlace en [stellar-expert.md](stellar-expert.md) y todas las transacciones en [txs.md](txs.md).
 
 ## 4. Arquitectura
@@ -129,7 +141,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 - **Piso para el artista.** Nunca recibe menos del 30% de una huella, aunque cambie el reparto.
 - **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican 24 horas después.
 - **Sin cobros de más.** Cada acción que cobra lleva `precio_max`: si el precio subió, la acción no se cobra.
-- **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47490913028) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified" en Stellar Expert.
+- **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47490913028) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
 
 ## 6. Por qué Stellar
 
@@ -155,9 +167,9 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 | En la red de pruebas, de verdad | De ejemplo, y avisado en pantalla |
 |---|---|
 | Los dos contratos, con cada pago, reparto y moneda | El dinero: es de la red de pruebas |
-| El reparto en la misma transacción y el piso del 30% | Las 7 exposiciones de ejemplo y sus obras |
+| El reparto en la misma transacción y el piso del 30% | Las 7 exposiciones de ejemplo de la web y sus obras |
 | La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
-| El cobro del artista | |
+| Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
 
 **Calidad.** 121 pruebas de los contratos, 159 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
 
@@ -186,7 +198,7 @@ Detalle, clientes y escala en [modelo-de-negocio.md](modelo-de-negocio.md).
 
 | Etapa | Qué | Meta |
 |---|---|---|
-| 1 | Piloto con un museo de Resistencia y personas reales | Las primeras huellas con dinero real |
+| 1 | Piloto con un museo de Resistencia y personas reales | Las primeras huellas de personas reales, con su comprobante en la red |
 | 2 | Entrar con la huella digital del celular (passkeys), con la comisión de la red a cargo de UMBRAL | Nadie tiene que instalar una billetera |
 | 3 | De dólares digitales a pesos con un anchor local | Museos y artistas cobran en su moneda |
 | 4 | Noches de los museos y galerías del Chaco y el NEA | Corrientes, Misiones y Formosa |

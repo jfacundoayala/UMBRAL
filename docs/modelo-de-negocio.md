@@ -6,9 +6,9 @@ El detalle que el [README](../README.md) resume.
 
 UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Los ejemplos son de la red de pruebas, pensados para esos lugares. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
 
-**El reparto desde el 30/11/2026.** UMBRAL tiene fijo el 30% de cada huella. La institución acuerda su parte en cada exposición y el artista recibe el resto. El acuerdo de base es 35% para la institución, 35% para el artista y 30% para UMBRAL. Sumarse no le cuesta nada a la institución, es una colaboración y UMBRAL gana solo con su parte. Los artistas entran solo a través de una institución. El contrato de la red de pruebas ya permite este reparto con una muestra (`abrir_muestra` y `aceptar_muestra`). Los porcentajes se revisan con el estudio de comisiones de galerías, museos y plataformas.
+**El reparto desde el 30/11/2026.** UMBRAL tiene fijo el 30% de cada huella. La institución acuerda su parte en cada exposición y el artista recibe el resto. El acuerdo de base es 35% para la institución, 35% para el artista y 30% para UMBRAL. Sumarse no le cuesta nada a la institución, es una colaboración y UMBRAL gana solo con su parte. Los artistas entran sobre todo a través de una institución, y también pueden exponer por su cuenta (10 USDC). El contrato de la red de pruebas ya permite este reparto con una muestra (`abrir_muestra` y `aceptar_muestra`). Los porcentajes se revisan con el estudio de comisiones de galerías, museos y plataformas.
 
-La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no tiene muestras abiertas.
+La tabla de abajo es lo que cobra hoy el contrato. El 05/12/2026 corrió una exposición completa al 35/35/30, con el cobro del museo y del artista ([comprobantes](proyecto.md#3-cómo-funciona-paso-a-paso)).
 
 | Acción | Precio | Artista | UMBRAL | Sala |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ La tabla de abajo es lo que cobra hoy el contrato de la demo, que todavía no ti
 
 Una persona puede dejar varias huellas, una por cada obra que le mueve algo.
 
-**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: dentro de una exposición, 525 USDC para la institución, 525 USDC para los artistas y 450 USDC para UMBRAL. Fuera de una exposición, 1.200 USDC para los artistas y 300 USDC para UMBRAL, más 300 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
+**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: dentro de una exposición, 525 USDC para la institución, 525 USDC para los artistas y 450 USDC para UMBRAL. Fuera de una exposición, 975 USDC para los artistas y 525 USDC para UMBRAL, más 300 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, 2 a 3 en la red de pruebas, aparte del precio, que paga quien firma). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
 
 ## Qué ve el museo
 
@@ -50,7 +50,7 @@ Lo que busca el museo es concurrencia, y la tiene que poder medir. La página [E
 | Cuánto recaudaron sus obras y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
 | Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
 
-En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas" y "20 USDC juntados en 10 huellas a estas obras · 16 USDC para sus artistas". Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
+En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas", junto con lo que juntaron sus obras y cuánto de eso fue para sus artistas. Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
 
 ## El incentivo de quien participa
 
