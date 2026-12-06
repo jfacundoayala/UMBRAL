@@ -20,6 +20,7 @@ A museum or gallery opens an **UMBRAL ABIERTO**: a short, in-person exhibition. 
 ### Why Stellar
 
 Stellar is what makes the model possible, not an add-on:
+
 - **The split is the payment.** One Soroban call takes the visitor's 5 USDC and credits artist, venue and UMBRAL in the same transaction. No one holds the money in between and no one settles accounts at the end of the month.
 - **A 5 USDC payment makes sense.** With fees of a few cents, paid by UMBRAL, the artist keeps what the visitor gave.
 - **USDC is native**, issued by Circle on Stellar, and anchors turn it into pesos.
@@ -50,23 +51,20 @@ Full detail in [`docs/arquitectura.md`](arquitectura.md) and [`docs/contrato.md`
 
 ## 4. What we will build in this sprint
 
-| # | Deliverable | How completion is verified | Hours | USD | Week |
-|---|---|---|---|---|---|
-| 1 | **Contracts ready for real money.** Admin moved to a 2-of-3 multisig held by three people on separate devices; artist share fixed per work from the moment it is exhibited; 7-day public notice for any sensitive change on mainnet | GitHub release with verifiable build, tests passing in CI, testnet transactions showing the new configuration | 42 | 1,200 | 1 |
-| 2 | **Enter with a passkey, no wallet install.** The visitor signs in with the fingerprint or face unlock of their phone. Their account exists without buying XLM: UMBRAL sponsors it (smart account or sponsored reserves) on top of the fee sponsorship already live | Recorded walkthrough on a phone, code in the repository, transactions from an account that never held XLM | 42 | 1,200 | 2 |
-| 3 | **Security package.** Internal review of both contracts against the Soroban security guides, automated scan, STRIDE threat model, and every finding closed before deployment. This is also the application package the Soroban Audit Bank asks for | Report and threat model in `docs/auditorias/`, one commit per finding closed | 21 | 600 | 1–2 |
-| 4 | **Mainnet launch, capped pilot.** Both verified contracts deployed on Stellar Mainnet with the multisig admin, separate treasury and Circle USDC; web app and server functions switched to mainnet; fee sponsor account live; alert on any unannounced on-chain proposal. Pilot limits: only exhibitions opened by UMBRAL, 5 USDC per huella, balances paid out at the close of each exhibition | Mainnet contract IDs on Stellar Expert, wasm hash matching the GitHub release, first real-USDC huella with its 35/35/30 split, Cuentas claras reading mainnet | 35 | 1,000 | 3 |
-| 5 | **Mobile experience and design system.** Shared components for the web app and a smoother mobile flow for the door and the gallery floor, so any venue can open its exhibition from the app with its own name | Components in the repository, live site | 21 | 600 | 3 |
-| 6 | **Cash-out to pesos, tested with an anchor** (SEP-24, testnet), so artists and venues see how they would collect in their own currency | Transactions and screenshots of the flow in `docs/` | 14 | 400 | 3 |
-| 7 | **Pilot: UMBRAL ABIERTO in two museums of Resistencia**, with real visitors, on mainnet | Agreement with each museum, coins delivered and huellas paid, each with its public transaction | — | — | 4 |
-| 8 | **Public results report** with real numbers | Cuentas claras with pilot data, short video, report in `docs/` | — | — | 4 |
-| | **Total** | | **175** | **5,000** | |
+| # | Deliverable | What it includes | How completion is verified | Hours | USD | Weeks |
+|---|---|---|---|---|---|---|
+| 1 | **Contracts safe for real money** | Admin moved to a 2-of-3 multisig held by three people on separate devices; artist share fixed per work from the moment it is exhibited; 7-day public notice for any sensitive change on mainnet. Security package: internal review of both contracts against the Soroban security guides, automated scan, STRIDE threat model and every finding closed before deployment | GitHub release with verifiable build, tests passing in CI, testnet transactions showing the new configuration, report and threat model in `docs/auditorias/` with one commit per finding closed | 63 | 1,800 | 1–2 |
+| 2 | **Enter without a wallet, from the phone** | The visitor signs in with the fingerprint or face unlock of their phone (passkey). Their account exists without buying XLM: UMBRAL sponsors it, on top of the fee sponsorship already live. Shared components and a smoother mobile flow for the door and the gallery floor | Recorded walkthrough on a phone, code in the repository, transactions from an account that never held XLM, live site | 63 | 1,800 | 2–3 |
+| 3 | **Mainnet launch and pilot in two museums** | Both verified contracts deployed on Stellar Mainnet with the multisig admin, separate treasury and Circle USDC; web app and server functions switched to mainnet; alerts live; pilot limits. Cash-out to pesos tested with an anchor (SEP-24, testnet). UMBRAL ABIERTO in two museums of Resistencia with real visitors, and a public results report | Mainnet contract IDs on Stellar Expert, wasm hash matching the GitHub release, first real-USDC huella with its 35/35/30 split, Cuentas claras reading mainnet, anchor flow in `docs/`, agreement with each museum, coins and huellas with their public transactions, report and short video | 49 | 1,400 | 3–4 |
+| | **Total** | | | **175** | **5,000** | |
 
-Deliverables 7 and 8 run on what deliverables 1 to 6 build and add no separate hours.
+The pilot and the report in deliverable 3 run on what the rest of the sprint builds and add no separate hours.
 
 ### Work breakdown, task by task
 
-**Deliverable 1 · Contracts ready for real money · 42 h**
+**Deliverable 1 · Contracts safe for real money · 63 h · USD 1,800**
+
+*1A · Contracts ready for real money · 42 h*
 
 | Task | Hours |
 |---|---|
@@ -76,7 +74,18 @@ Deliverables 7 and 8 run on what deliverables 1 to 6 build and add no separate h
 | Tests: unit tests for every new rule, property tests on the split (the three parts always add up to the payment, the artist never below 30%), all running in CI | 8 |
 | Verifiable release: build in the pinned image, publish the GitHub release with SEP-58 metadata, propose and apply the upgrade on testnet, verify it byte for byte in the public workflow | 6 |
 
-**Deliverable 2 · Enter with a passkey, no wallet install · 42 h**
+*1B · Security package · 21 h*
+
+| Task | Hours |
+|---|---|
+| Line-by-line review of both contracts against the Soroban security guides: authorization, arithmetic, storage and TTL, upgrades and admin changes | 8 |
+| Automated static analysis of the contracts and triage of every warning | 4 |
+| STRIDE threat model covering the contracts, the server functions, the fee sponsor account and the web app | 5 |
+| Fix every finding, with one commit and one regression test per fix | 4 |
+
+**Deliverable 2 · Enter without a wallet, from the phone · 63 h · USD 1,800**
+
+*2A · Enter with a passkey, no wallet install · 42 h*
 
 | Task | Hours |
 |---|---|
@@ -86,16 +95,17 @@ Deliverables 7 and 8 run on what deliverables 1 to 6 build and add no separate h
 | Signing the two key actions with the passkey: receiving the coin at the door and leaving a huella in front of a work | 8 |
 | People who already have a wallet keep using it; recovery when a phone is lost; end-to-end tests on Android and iPhone | 6 |
 
-**Deliverable 3 · Security package · 21 h**
+*2B · Mobile experience and design system · 21 h*
 
 | Task | Hours |
 |---|---|
-| Line-by-line review of both contracts against the Soroban security guides: authorization, arithmetic, storage and TTL, upgrades and admin changes | 8 |
-| Automated static analysis of the contracts and triage of every warning | 4 |
-| STRIDE threat model covering the contracts, the server functions, the fee sponsor account and the web app | 5 |
-| Fix every finding, with one commit and one regression test per fix | 4 |
+| Shared components for the web app (buttons, cards, forms, headings), so every screen looks and behaves the same | 8 |
+| The door, on the phone: the venue scans the visitor and hands over the coin in as few steps as possible | 7 |
+| The gallery floor: from the QR next to a work to the huella in a few taps, with an accessibility pass (WCAG AA) on the whole flow | 6 |
 
-**Deliverable 4 · Mainnet launch, capped pilot · 35 h**
+**Deliverable 3 · Mainnet launch and pilot in two museums · 49 h · USD 1,400**
+
+*3A · Mainnet launch, capped pilot · 35 h*
 
 | Task | Hours |
 |---|---|
@@ -106,15 +116,7 @@ Deliverables 7 and 8 run on what deliverables 1 to 6 build and add no separate h
 | Alerts on mainnet: the automated watch for unannounced proposals, plus a daily check of the sponsor account | 4 |
 | First real-USDC huella end to end with small amounts, and Cuentas claras reading mainnet | 6 |
 
-**Deliverable 5 · Mobile experience and design system · 21 h**
-
-| Task | Hours |
-|---|---|
-| Shared components for the web app (buttons, cards, forms, headings), so every screen looks and behaves the same | 8 |
-| The door, on the phone: the venue scans the visitor and hands over the coin in as few steps as possible | 7 |
-| The gallery floor: from the QR next to a work to the huella in a few taps, with an accessibility pass (WCAG AA) on the whole flow | 6 |
-
-**Deliverable 6 · Cash-out to pesos, tested with an anchor · 14 h**
+*3B · Cash-out to pesos, tested with an anchor · 14 h*
 
 | Task | Hours |
 |---|---|
@@ -122,7 +124,7 @@ Deliverables 7 and 8 run on what deliverables 1 to 6 build and add no separate h
 | A "cash out" option in the screen where artists and venues collect, showing each step of the withdrawal | 4 |
 | Document the flow, its costs and what is needed to run it with a real anchor in Argentina | 2 |
 
-**Deliverables 7 and 8 · Pilot and report**
+*3C · Pilot and report*
 
 With each museum we agree the dates, the works and the artists who accept to exhibit, open their UMBRAL ABIERTO in the app, hand out coins at the door and follow every huella on-chain. At the close we pay out the balances and publish the numbers: visitors, coins, huellas, USDC moved and how it was split, each figure with its public transaction.
 
@@ -161,7 +163,7 @@ Each one can be checked by the Chapter Lead and SDF with a link:
 
 The budget buys nothing physical and no services: no printing, events, travel, marketing, audits, legal fees or general operations. This follows the [SCF Budget & Deliverable Guidelines](https://stellar.gitbook.io/scf-handbook/scf-awards/build-award/budget-and-deliverable-guidelines), which fund development, frontend and UX, testing and mainnet deployment.
 
-Everything else stays outside this request: the external audit goes to the [Soroban Audit Bank](https://stellar.org/grants-and-funding/soroban-audit-bank) with the package from deliverable 3, each museum runs its own exhibition, and mainnet network fees are paid by the team and, from the pilot on, by UMBRAL's 30% of every huella.
+Everything else stays outside this request: the external audit goes to the [Soroban Audit Bank](https://stellar.org/grants-and-funding/soroban-audit-bank) with the security package from deliverable 1, each museum runs its own exhibition, and mainnet network fees are paid by the team and, from the pilot on, by UMBRAL's 30% of every huella.
 
 **Payment:** per the [Instawards Official Rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules), in XLM at the settlement price of the payment day, after KYC, following the plan agreed with the Chapter Lead and SDF. Progress is reviewed at sprint check-ins against section 7.
 
@@ -169,17 +171,17 @@ Everything else stays outside this request: the external audit goes to the [Soro
 
 | Risk | How we handle it |
 |---|---|
-| A bug in the contracts with real money inside | Multisig admin, internal review, automated scan and threat model before deployment (deliverables 1 and 3). The pilot is capped: only exhibitions opened by UMBRAL, 5 USDC per huella and balances paid out at the close of each exhibition, so the contracts hold small amounts. External audit before the limits are lifted |
+| A bug in the contracts with real money inside | Multisig admin, internal review, automated scan and threat model before deployment (deliverable 1). The pilot is capped: only exhibitions opened by UMBRAL, 5 USDC per huella and balances paid out at the close of each exhibition, so the contracts hold small amounts. External audit before the limits are lifted |
 | The admin key is stolen or misused | 2-of-3 multisig on separate devices, 7-day public notice for every sensitive change and an automated alert on any unannounced proposal. No admin function can move the balances of artists or venues |
 | Visitors have no USDC or no wallet | Passkey accounts with sponsored fees and reserves (deliverable 2), so entering takes a fingerprint. For the pilot, each venue can load a room fund in the contract that pays the huellas of the people it invites, a function that already exists |
 | Someone drains the account that pays the fees | Only a short list of UMBRAL actions is sponsored, each one simulated first, with a fee cap and limits per IP, per account and in total. If the account runs out, the visitor can still send the action and pay the fee |
-| A museum delays its dates | Two museums instead of one, both introduced by the Instituto de Cultura del Chaco, and agreements in week 1, three weeks before the pilot. Deliverables 1 to 6 do not depend on the museums |
+| A museum delays its dates | Two museums instead of one, both introduced by the Instituto de Cultura del Chaco, and agreements in week 1, three weeks before the pilot. All the technical work is independent of the museums |
 | Passkeys take longer than planned | The first task of deliverable 2 compares two account models and keeps the simpler one. People with a wallet can already use the app, so the pilot does not depend on it |
 | The database goes down | Payments, balances and coins live on-chain. Texts and photos are checked against the hash recorded in the contract |
 
 ## 10. Out of scope
 
-This sprint does not include: the external audit (requested from the Audit Bank with the package from deliverable 3), peso cash-out with a real anchor in production (only the testnet test of deliverable 6), exhibitions opened by venues on their own without UMBRAL, any venue outside Resistencia, marketing, printed materials or events, and a native mobile app.
+This sprint does not include: the external audit (requested from the Audit Bank with the security package from deliverable 1), peso cash-out with a real anchor in production (only the testnet test in deliverable 3), exhibitions opened by venues on their own without UMBRAL, any venue outside Resistencia, marketing, printed materials or events, and a native mobile app.
 
 ## 11. Team and commitments
 
@@ -187,10 +189,11 @@ This sprint does not include: the external audit (requested from the Audit Bank 
 - **Lucía Paz**. Design and art: the identity, every coin and the app's design system.
 
 We commit to:
+
 - Deliver the scope in section 4 within 30 days, in public, with every change in the open repository.
 - Attend the preparation webinars and bootcamp with both team members.
 - Complete KYC before any payment and report progress to the Chapter Lead at each check-in.
-- Never move real money without the safeguards of deliverables 1, 3 and 4: multisig admin, public notice period, capped pilot.
+- Never move real money without the safeguards of deliverables 1 and 3: multisig admin, public notice period, capped pilot.
 
 ## 12. Roadmap after this Instaward
 
@@ -201,6 +204,7 @@ Mainnet, passkeys and the first UMBRAL ABIERTO in two museums of Resistencia, me
 
 **Phase 2 · SCF Build Award · 3 to 6 months.**
 With the pilot numbers we apply to the [SCF Build Award](https://stellar.gitbook.io/scf-handbook/scf-awards/build-award) (up to USD 150,000 in XLM, paid in tranches against verifiable deliverables). The technical work we would offer:
+
 - **Audit and open launch.** External audit of both contracts through the Audit Bank, every finding closed, and the pilot limits lifted: any venue can open its exhibition, any amount the venue sets.
 - **Venues on their own.** A museum or gallery signs up, approves its artists, designs its coin and opens its UMBRAL ABIERTO from the app, without UMBRAL in the middle.
 - **Peso cash-out in production** with an anchor operating in Argentina, so artists and venues collect in their bank account.
@@ -212,6 +216,7 @@ Milestone: the audited contracts on mainnet with no pilot limits, and the first 
 
 **Phase 3 · Argentina's art hubs and Latin America.**
 Buenos Aires, Córdoba, Santa Fe and Mendoza, the provinces with the most artists, galleries and cultural venues in the country. Then Latin America, city by city. The technical work:
+
 - **A panel for each venue:** visitors, coins, huellas and income per exhibition and per work, exportable for its own accounts.
 - **Cash-out in each country** through the local anchors on Stellar.
 - **The app in Spanish, Portuguese and English.**
@@ -221,6 +226,7 @@ Milestone: venues in several countries collecting through their own anchor, sust
 
 **Phase 4 · The world.**
 Any museum, gallery, biennial or art fair on the planet can open its own UMBRAL ABIERTO. The model needs no local partner to work: a venue, its artists, a coin with its own design and USDC on Stellar, which already moves across borders. The technical work:
+
 - **Open integration:** documented contracts and a public API, so museum websites, ticketing systems and art fairs add huellas and coins to what they already use.
 - **Pay in the visitor's currency:** visitors pay in the currency they use and the payment reaches the contract in USDC, while artists cash out through the anchor of their country.
 - **Every huella public on-chain**, with Cuentas claras for any venue in the world.
