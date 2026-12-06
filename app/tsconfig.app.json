@@ -23,6 +23,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  // Importa la firma del servidor (fuera de app/), que no se sube a Vercel. Vitest la prueba igual.
-  "exclude": ["src/pruebas/favoritos.test.ts"]
+  // Importan código del servidor (fuera de app/), que no se sube a Vercel. Vitest la prueba igual.
+  "exclude": ["src/pruebas/favoritos.test.ts", "src/pruebas/patrocinar.test.ts"]
 }
