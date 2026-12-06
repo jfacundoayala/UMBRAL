@@ -78,4 +78,5 @@ Las [guías de presupuesto del SCF](https://stellar.gitbook.io/scf-handbook/scf-
 - **Noches de los museos y eventos de galerías.** Son las fechas en que más gente sale a ver arte en una sola noche, y cada museo o galería puede tener su UMBRAL ABIERTO con su propia moneda.
 - **De Resistencia al Chaco y al NEA.** Después del piloto, sumamos museos y galerías del interior del Chaco y de la región NEA de Argentina: Corrientes, Misiones y Formosa.
 - **Los grandes polos del arte argentino.** Después de la Bienal, Buenos Aires, Córdoba, Santa Fe y Mendoza: las provincias con más artistas, galerías y espacios culturales del país. Después, Latinoamérica.
+- **Todo el mundo.** Cualquier museo, galería, bienal o feria de arte del mundo puede abrir su UMBRAL ABIERTO con su propia moneda. El modelo no depende de un socio local: el pago es en USDC sobre Stellar, que ya cruza fronteras, y cada artista cobra en su moneda con el anchor de su país.
 - **El SCF.** Con el piloto medido, pedimos la auditoría al Audit Bank y preparamos el Build Award del Stellar Community Fund para pasar a la red principal con USDC real y sostener ese crecimiento.
