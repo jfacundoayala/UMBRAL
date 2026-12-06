@@ -171,7 +171,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 | La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
 | Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
 
-**Calidad.** 124 pruebas de los contratos, 159 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
+**Calidad.** 124 pruebas de los contratos, 170 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
 
 ## 8. Modelo de negocio
 

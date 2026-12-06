@@ -2,7 +2,7 @@
 // 1. Quien va muestra "Mi código para el UMBRAL ABIERTO" (un QR con su cuenta pública).
 // 2. La sala lo escanea al llegar y lo registra (firma la cuenta que abrió la sala). Con una segunda firma le emite su NFT del UMBRAL ABIERTO.
 // 3. Quien la sala registró expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { corta, mensajeError } from "./comun";
 import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import type { Sesion } from "./Pantallas";
@@ -132,13 +132,13 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const leido = cuentaDeCodigo(texto);
   const esLaSala = !!sesion.cuenta && sesion.cuenta === museo;
 
-  const alLeer = useRef((t: string) => {
+  const alLeer = useCallback((t: string) => {
     const c = cuentaDeCodigo(t);
     if (c) {
       setTexto(c);
       setCamara(false);
     }
-  }).current;
+  }, []);
 
   async function invitar() {
     if (!leido || !sesion.cuenta) return;
@@ -207,7 +207,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
               ) : hecho && (
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
-                  {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
+                  {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
                   {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}

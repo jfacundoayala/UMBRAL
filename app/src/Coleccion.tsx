@@ -305,7 +305,7 @@ export function Encuentros() {
         </ul>
       )}
       <p className="sub">
-        <a className="enlace-tocable" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el comprobante público de las monedas ↗</a>
+        <a className="enlace-tocable" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">Ver el comprobante público de las monedas ↗</a>
       </p>
     </section>
   );
@@ -354,7 +354,7 @@ export function SelloPagina({ id }: { id: number }) {
       </p>
       <p className="sello-botones">
         <a className="btn" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">
-          Ver el comprobante público ↗
+          Ver el comprobante público ↗
         </a>{" "}
         <a className="btn" href={`/coleccion/${s.cuenta}`}>Ver su colección</a>{" "}
         <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>

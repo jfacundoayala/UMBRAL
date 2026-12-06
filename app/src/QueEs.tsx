@@ -101,7 +101,7 @@ export function QueEs() {
               <span>{x.texto}</span>
               {x.url && (
                 <a href={x.url} target="_blank" rel="noopener noreferrer">
-                  {x.fuente} ↗
+                  {x.fuente} ↗
                 </a>
               )}
             </li>
@@ -166,7 +166,7 @@ export function QueEs() {
               <b>{x.cifra}</b>
               <span>{x.texto}</span>
               <a href={x.url} target="_blank" rel="noopener noreferrer">
-                {x.fuente} ↗
+                {x.fuente} ↗
               </a>
             </li>
           ))}

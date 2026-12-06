@@ -131,9 +131,9 @@ export function Cuentas() {
         <p>Hoy hay <b>{numeros.obras}</b> obras en la colección y <b>{numeros.huellas}</b> huellas publicadas.</p>
       )}
       <p className="cuentas-enlaces">
-        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ↗</a>
+        <a href={`${RED.explorador}/contract/${CONTRATO_ID}`} target="_blank" rel="noopener noreferrer">Ver el registro público ↗</a>
         {tesoro && (
-          <a href={`${RED.explorador}/account/${tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ↗</a>
+          <a href={`${RED.explorador}/account/${tesoro}`} target="_blank" rel="noopener noreferrer">Ver la cuenta de UMBRAL ↗</a>
         )}
       </p>
 

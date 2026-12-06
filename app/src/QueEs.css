@@ -58,7 +58,7 @@
 .qe-museos .moneda { width: 140px; }
 .qe-museos b { font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.2; }
 .qe-museos span { font-size: 15px; color: var(--tenue); }
-.qe-pie { text-align: center; color: var(--tenue); font-size: 14px; margin-top: 18px; }
+.qe-pie { text-align: left; color: var(--tenue); font-size: 14px; margin-top: 18px; }
 
 @media (max-width: 760px) {
   .qe-bienal-cabeza { grid-template-columns: 1fr; gap: 16px; }

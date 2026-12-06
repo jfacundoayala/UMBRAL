@@ -34,5 +34,5 @@
 @media (max-width: 760px) {
   .cuentas-roles, .cuentas-reglas { grid-template-columns: 1fr; }
   .cuentas-barra { flex-direction: column; min-height: 0; }
-  .cuentas-barra > span { flex-grow: 0 !important; flex-direction: row; align-items: baseline; gap: 12px; padding: 14px 16px; }
+  .cuentas-barra > span { flex-grow: 0 !important; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 12px; padding: 14px 16px; }
 }
