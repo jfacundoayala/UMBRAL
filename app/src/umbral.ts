@@ -6,6 +6,7 @@ import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
 import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
+import { mandarPatrocinada, PATROCINIO } from "./patrocinio";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
 /** Función que firma un pedido con la billetera de la persona. `cuenta` es la cuenta que tiene que firmar. */
@@ -191,15 +192,46 @@ export async function mandarConEspera<T>(mandar: () => Promise<T>, yaSalio: () =
   }
 }
 
-async function enviar(armar: () => Promise<{ signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado> }>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
+/** Lo que devuelve armar: una acción simulada que se puede firmar y mandar (AssembledTransaction). */
+type Armada = {
+  signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado>;
+  sign?: () => Promise<void>;
+  signed?: { toXDR: () => string };
+};
+
+/** Firma (una sola vez) y le pide a UMBRAL que pague la comisión. Si UMBRAL la mandó, espera a la red.
+ *  `null` si UMBRAL no pudo: entonces la manda la persona y paga ella la comisión. */
+export async function mandarConPatrocinio(
+  tx: Armada,
+  alSalir: (hash: string) => void,
+  mandar: (firmada: string) => Promise<string | null> = mandarPatrocinada,
+  esperarRed: (hash: string) => Promise<{ status: string }> = (h) => new rpc.Server(RED.rpcUrl).pollTransaction(h, { attempts: 30 }),
+): Promise<Enviado | null> {
+  if (!PATROCINIO || !tx.sign) return null;
+  if (!tx.signed) await tx.sign();
+  if (!tx.signed) return null;
+  const hash = await mandar(tx.signed.toXDR());
+  if (!hash) return null;
+  alSalir(hash);
+  const r = await esperarRed(hash);
+  return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
+}
+
+async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
   let enviado: Enviado;
   // El comprobante se conoce apenas sale la acción, antes de saber si salió bien.
   let mandada = "";
+  const salio = (hash: string) => {
+    mandada = hash;
+    alEnviar?.(hash);
+  };
   try {
     const tx = await armar(); // acá se simula: si el contrato va a rechazar, falla antes de firmar
+    // UMBRAL paga la comisión de la red; si no puede, la manda la persona.
     // Si la red está ocupada se reenvía: signAndSend no vuelve a pedir la firma si ya está firmada.
     enviado = await mandarConEspera(
-      () =>
+      async () =>
+        (await mandarConPatrocinio(tx, salio)) ??
         tx.signAndSend({
           watcher: {
             onSubmitted: (r) => {

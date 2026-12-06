@@ -1,0 +1,46 @@
+// Qué operaciones paga UMBRAL. Sin nada propio del servidor ni del SDK: lo prueba la app
+// (app/src/pruebas/patrocinar.test.ts) con las mismas operaciones que arma la web.
+// UMBRAL solo paga la comisión de una llamada a sus contratos, a una acción de la lista,
+// y con un tope: así nadie usa la cuenta de UMBRAL para pagar otra cosa.
+
+/** Las acciones que firma la web, por contrato. */
+export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "apoyar", "cobrar", "retirar", "invitar"];
+export const ACCIONES_SELLOS = ["emitir"];
+
+/** Comisión máxima que paga UMBRAL por operación, en stroops (1 XLM = 10.000.000).
+ *  Una huella pagó de 0,30 a 0,38 XLM en la red de pruebas. */
+export const TOPE_POR_DEFECTO = 20_000_000;
+
+/** Lo mínimo de una transacción que hace falta mirar (lo cumple la Transaction del SDK). */
+export type TxLike = {
+  fee: string;
+  source: string;
+  signatures: unknown[];
+  operations: Array<{ type: string; func?: { type?: string; invokeContract?: { contractAddress: unknown; functionName: unknown } } }>;
+  innerTransaction?: unknown;
+};
+
+export type Reglas = { contratos: Record<string, string[]>; tope: number };
+
+/** `null` si UMBRAL puede pagar la comisión; si no, el motivo. */
+export function revisar(tx: TxLike, contratoDe: (direccion: unknown) => string, reglas: Reglas): string | null {
+  if (tx.innerTransaction !== undefined) return "Ya viene patrocinada.";
+  if (!/^G[A-Z2-7]{55}$/.test(tx.source)) return "La cuenta que firma no es válida.";
+  if (tx.signatures.length === 0) return "Falta la firma de la persona.";
+  if (tx.operations.length !== 1) return "Solo se paga una acción por vez.";
+  const op = tx.operations[0];
+  if (op.type !== "invokeHostFunction" || op.func?.type !== "hostFunctionTypeInvokeContract" || !op.func.invokeContract) {
+    return "Solo se pagan acciones de UMBRAL.";
+  }
+  let contrato = "";
+  try {
+    contrato = contratoDe(op.func.invokeContract.contractAddress);
+  } catch {
+    return "Solo se pagan acciones de UMBRAL.";
+  }
+  const accion = String(op.func.invokeContract.functionName);
+  if (!(reglas.contratos[contrato] ?? []).includes(accion)) return "Solo se pagan acciones de UMBRAL.";
+  const comision = Number(tx.fee);
+  if (!Number.isFinite(comision) || comision > reglas.tope) return "La comisión es más alta de lo que paga UMBRAL.";
+  return null;
+}
