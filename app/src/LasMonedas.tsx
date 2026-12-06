@@ -73,7 +73,7 @@ export function LasMonedas() {
             >
               Darla vuelta <span aria-hidden="true">↻</span>
             </button>
-            <p className="lp-mo-pista">O arrástrala para verla de los dos lados.</p>
+            <p className="lp-mo-pista">O arrastrala para verla de los dos lados.</p>
           </div>
 
           <div className="lp-mo-ficha">

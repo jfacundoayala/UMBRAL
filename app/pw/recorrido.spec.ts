@@ -23,7 +23,7 @@ async function sinDesborde(page: Page) {
 test("la portada dice qué es en una frase y abre dos puertas", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Deja tu huella");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella");
   // El menú: solo Exposiciones, Para instituciones y Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
@@ -106,14 +106,14 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   expect(errores).toEqual([]);
 });
 
-test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué eres", async ({ page }) => {
+test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.locator("header nav").getByRole("link", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tus monedas, tus huellas");
   await expect(page.getByRole("button", { name: "Entrar con mi cuenta" })).toBeVisible();
-  await expect(page.getByText(/eres artista/i)).toHaveCount(0);
+  await expect(page.getByText(/sos artista/i)).toHaveCount(0);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -166,7 +166,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   }
   // Tocar una huella abre su texto para continuarla.
   await mapa.locator("[role=button][aria-label^='Huella de']").first().click({ force: true });
-  await expect(page.getByText(/Deja tu huella sobre esta/i)).toBeVisible();
+  await expect(page.getByText(/Dejá tu huella sobre esta/i)).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
@@ -174,7 +174,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
 test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella, leído del contrato", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
-  await expect(page.getByText("Si eres artista", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Si sos artista", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("10 dólares", { exact: true })).toBeVisible({ timeout: 30_000 });
   // Fuera de una exposición: 80/20 hasta el 5/12/2026 y 65/35 después (se lee en vivo del contrato).
   await expect(page.getByText(/^(80|65)%$/).first()).toBeVisible();
@@ -187,7 +187,7 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
 
 test("la placa con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
   const errores = vigilar(page);
-  const placa = page.getByRole("link", { name: /Imprime una placa con QR/ });
+  const placa = page.getByRole("link", { name: /Imprimí una placa con QR/ });
   // Entre raíces es una talla en algarrobo: lleva placa.
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
@@ -263,7 +263,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
     await expect(page.getByRole("heading").first()).toBeVisible();
   }
   await page.goto("/#/no-existe");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Deja tu huella");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella");
   expect(errores).toEqual([]);
 });
 

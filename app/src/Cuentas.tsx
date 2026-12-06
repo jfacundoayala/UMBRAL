@@ -68,12 +68,12 @@ export function Cuentas() {
         En UMBRAL se paga con dólares digitales: cada uno vale un dólar. Cada pago queda en un registro público que
         cualquiera puede revisar, y los precios de esta página se leen en vivo de ese registro.
       </p>
-      {error && <p className="aviso-error" role="alert">No pudimos leer todo del registro. Te mostramos los valores de hoy; prueba de nuevo en un rato.</p>}
+      {error && <p className="aviso-error" role="alert">No pudimos leer todo del registro. Te mostramos los valores de hoy; probá de nuevo en un rato.</p>}
 
       <h2 className="h3">Quién paga qué</h2>
       <ul className="cuentas-roles">
         <li>
-          <p className="cuentas-rol">Si eres artista</p>
+          <p className="cuentas-rol">Si sos artista</p>
           <b className="cuentas-cifra">{dolares(precio.exponer)}</b>
           <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público y su placa con QR.</p>
           <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
@@ -82,13 +82,13 @@ export function Cuentas() {
           <p className="cuentas-rol">Si vas a mirar</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Entrar, mirar y llevarte la moneda Estuve ahí.</p>
-          <p className="cuentas-chico">Si una obra te mueve algo, dejas tu huella: unas palabras y {dolares(h)}.</p>
+          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {dolares(h)}.</p>
         </li>
         <li>
-          <p className="cuentas-rol">Si eres un museo</p>
+          <p className="cuentas-rol">Si sos un museo</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Sumarte no cuesta nada.</p>
-          <p className="cuentas-chico">Te llevas el {R.institucion}% de cada huella que dejan en tu exposición. Si invitas a un artista, pagas tú sus {dolares(PRECIO_EXPONER_USD)} para exponer.</p>
+          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {dolares(PRECIO_EXPONER_USD)} para exponer.</p>
         </li>
       </ul>
 
@@ -123,7 +123,7 @@ export function Cuentas() {
 
       {prueba && (
         <p className="cuentas-prueba">
-          Esto es una demostración: también puedes pagar con saldo de prueba, que es gratis. Exponer una obra cuesta {plata(prueba.exponer, "XLM")} y dejar una huella {plata(prueba.huella, "XLM")}.
+          Esto es una demostración: también podés pagar con saldo de prueba, que es gratis. Exponer una obra cuesta {plata(prueba.exponer, "XLM")} y dejar una huella {plata(prueba.huella, "XLM")}.
         </p>
       )}
 
@@ -149,7 +149,7 @@ export function Cuentas() {
       <p>
         Hoy UMBRAL puede cambiar la parte del artista fuera de una exposición, siempre entre 30% y 100%, y mejorar el sistema.
         Esos cambios se avisan antes y recién se aplican un día después. Los precios se pueden cambiar en el momento y siempre
-        se anuncian aquí abajo. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias
+        se anuncian acá abajo. Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias
         firmas, y el porcentaje va a quedar fijo en cada obra desde que se expone.
       </p>
 

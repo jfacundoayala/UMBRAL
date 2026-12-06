@@ -41,7 +41,7 @@ async function atender(req: Request): Promise<Response> {
   if (!/^G[A-Z2-7]{55}$/.test(cuenta ?? "") || !/^[0-9a-f]{64}$/.test(huella_id ?? "") || !["guardar", "quitar"].includes(accion) || !fecha || !firma) {
     return responder(400, { error: "Faltan datos." });
   }
-  if (!vigente(fecha)) return responder(401, { error: "La firma venció. Prueba de nuevo." });
+  if (!vigente(fecha)) return responder(401, { error: "La firma venció. Probá de nuevo." });
   let clave: Uint8Array;
   try {
     clave = new Uint8Array(StrKey.decodeEd25519PublicKey(cuenta));

@@ -181,7 +181,7 @@ export function Instituciones() {
 
       <section className="inst-bloque" aria-labelledby="inst-somos">
         <p className="rotulo">Quiénes somos</p>
-        <h2 id="inst-somos">Somos de Resistencia y queremos empezar con los museos de aquí.</h2>
+        <h2 id="inst-somos">Somos de Resistencia y queremos empezar con los museos de acá.</h2>
         <ul className="inst-somos">
           {EQUIPO.map(([nombre, hace]) => (
             <li key={nombre}>
@@ -195,18 +195,18 @@ export function Instituciones() {
           Resistencia, Chaco, Argentina.
           {CORREO_UMBRAL && (
             <>
-              {" "}Escríbenos a <a href={`mailto:${CORREO_UMBRAL}`}>{CORREO_UMBRAL}</a>.
+              {" "}Escribinos a <a href={`mailto:${CORREO_UMBRAL}`}>{CORREO_UMBRAL}</a>.
             </>
           )}
         </p>
       </section>
 
       <section className="inst-bloque inst-contacto" id="contacto" aria-labelledby="inst-contacto-t">
-        <p className="rotulo">Abre tu exposición</p>
-        <h2 id="inst-contacto-t">Cuéntanos de tu museo o galería y te escribimos.</h2>
+        <p className="rotulo">Abrí tu exposición</p>
+        <h2 id="inst-contacto-t">Contanos de tu museo o galería y te escribimos.</h2>
         <Contacto />
         <p className="inst-nota">
-          ¿Quieres saber más? <a href="/que-es">Por qué UMBRAL, con datos</a>.
+          ¿Querés saber más? <a href="/que-es">Por qué UMBRAL, con datos</a>.
         </p>
       </section>
     </article>

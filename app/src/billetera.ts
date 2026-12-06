@@ -32,8 +32,8 @@ StellarWalletsKit.init({
 
 // La ventana del kit viene en inglés: le traducimos el título y la etiqueta de instalar.
 const TITULOS: Record<string, string> = {
-  "Connect Wallet": "Elige tu billetera",
-  "Connect a Wallet": "Elige tu billetera",
+  "Connect Wallet": "Elegí tu billetera",
+  "Connect a Wallet": "Elegí tu billetera",
   "Wallet Accounts": "Tus cuentas",
 };
 installText.value = "Instalar";
