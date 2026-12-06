@@ -17,10 +17,33 @@ Museums and galleries in Argentina fill their rooms, but the artist rarely sees 
 
 A museum or gallery opens an **UMBRAL ABIERTO**: a short, in-person exhibition. Visitors enter free and receive a numbered "Estuve ahí" ("I was there") coin, a non-transferable token handed out by the venue at the door. In front of a work that moves them, they leave a **huella**: a few words and 5 USDC. A Soroban contract splits that payment in the same transaction: **35% to the venue, 35% to the artist, 30% to UMBRAL.** The artist never gets less than 30%, and the contract enforces it. Every payment is public on-chain, and anyone can check it on [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
+### Why Stellar
+
+Stellar is what makes the model possible, not an add-on:
+- **The split is the payment.** One Soroban call takes the visitor's 5 USDC and credits artist, venue and UMBRAL in the same transaction. No one holds the money in between and no one settles accounts at the end of the month.
+- **A 5 USDC payment makes sense.** With fees of a few cents, paid by UMBRAL, the artist keeps what the visitor gave.
+- **USDC is native**, issued by Circle on Stellar, and anchors turn it into pesos.
+- **Visitors need no crypto knowledge:** passkey accounts and sponsored fees and reserves are part of the network.
+
+### What makes UMBRAL different
+
+Art projects on blockchains usually sell the work as an NFT to collectors. UMBRAL sells nothing: the work stays on the wall of the museum. What moves is the gratitude of the person standing in front of it, and the coin only proves they were there: it cannot be sold or transferred. The venue is a partner with its own share, so museums have a reason to bring UMBRAL to their public.
+
+### Architecture at a glance
+
+| Layer | What it holds | Who can change it |
+|---|---|---|
+| Two Soroban contracts | Payments, the split, each artist's and venue's balance, the "Estuve ahí" coins and the hash of every huella | Only the contract rules. Each party withdraws with its own signature; no admin function can move balances |
+| Server functions (Supabase) | Publish a huella only if its payment is on-chain and its content matches the recorded hash; sponsor network fees with limits and a fee cap | UMBRAL, with every sensitive on-chain change announced in advance |
+| Database (Supabase) | Texts, photos and audio | Only the server functions; the browser cannot publish, edit or delete |
+| Web app (React, Stellar JS SDK) | Nothing sensitive: keys stay in the visitor's wallet or passkey | — |
+
+Full detail in [`docs/arquitectura.md`](arquitectura.md) and [`docs/contrato.md`](contrato.md).
+
 ## 3. What already works
 
 - **Two Soroban contracts on testnet**, 7 example exhibitions, 29 coins delivered, 124 contract tests, 170 web tests and 27 browser walkthroughs. Contract code is verifiable (SEP-58) against public releases.
-- **UMBRAL already pays the network fee.** Since 5 Dec 2026 every action is wrapped in a fee-bump transaction paid by an UMBRAL account. First sponsored huella: [6dd0d011…](https://stellar.expert/explorer/testnet/tx/6dd0d0117b582b9e314c047352f97c0f9ca0dfc927a43d023496538c196ef9ae), 0.20 XLM fee paid by UMBRAL, zero by the visitor.
+- **UMBRAL already pays the network fee.** Since 5 Dec 2026 the actions of visitors, artists and venues (leaving a huella, supporting a work, receiving the coin, collecting) are wrapped in a fee-bump transaction paid by an UMBRAL account. First sponsored huella: [6dd0d011…](https://stellar.expert/explorer/testnet/tx/6dd0d0117b582b9e314c047352f97c0f9ca0dfc927a43d023496538c196ef9ae), 0.20 XLM fee paid by UMBRAL, zero by the visitor.
 - **The next contract version is on-chain as a proposal.** [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) (the venue approves each artist; UMBRAL's share goes to a treasury separate from the admin key) was [proposed publicly](https://stellar.expert/explorer/testnet/tx/12e1059db19e0dcb43d9d5e18f00dbd5b9b13af9c089444a641850b3baf38c17) and is scheduled to be applied on testnet on 6 Dec 2026.
 - **The mainnet script is written and rehearsed.** `contrato/mainnet.sh` deploys only the verified wasm, asks for confirmation before every paid step, and ran end to end on testnet ([guide](mainnet.md)).
 - **The door is open.** The Instituto de Cultura del Chaco introduced us to two museums in Resistencia.

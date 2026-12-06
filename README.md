@@ -77,7 +77,7 @@ Un museo, una galería o la Bienal arma con UMBRAL su **UMBRAL ABIERTO**: una ex
 2. **La gente entra gratis.** En la puerta la sala registra la llegada y entrega la moneda **"Estuve ahí"** (`emitir`): única por persona y por exposición, numerada, con el diseño del lugar. No se vende ni se transfiere. Es la prueba de que estuvo.
 3. **Frente a una obra, deja su huella** (`comentar`), sobre la obra que el artista expuso (`dejar_huella`): unas palabras sobre lo que sintió y 5 dólares en USDC. Puede dejar una en cada obra que le mueva algo.
 4. **El contrato reparte en la misma transacción.** En una exposición, 35% a la institución, 35% al artista y 30% a UMBRAL. Fuera de una exposición, 65% al artista y 35% a UMBRAL. El artista nunca recibe menos del 30%, y eso lo garantiza el contrato, no una promesa.
-5. **Cada uno cobra cuando quiere**, directo a su cuenta. Ninguna función deja que el administrador mueva esos saldos, y cualquier cambio de código se anuncia en la red con 24 horas de aviso, a la vista de todos.
+5. **Cada uno cobra cuando quiere**, directo a su cuenta. Ninguna función deja que el administrador mueva esos saldos, y cualquier cambio de código se anuncia en la red con aviso previo, a la vista de todos: 24 horas en la red de pruebas y 7 días en la red principal.
 
 Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (`apoyar`), con el 65% para el artista y el 35% para UMBRAL. El servidor publica una huella solo después de comprobar en la red que está pagada y que el texto es el que se firmó.
 
@@ -93,7 +93,7 @@ Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (
 |---|---|
 | ¿Quién desconfía de quién? | El artista no tiene por qué confiar en que un museo o una plataforma le liquide lo que le corresponde. Hoy lo que le toca de una venta o un premio se negocia a puertas cerradas y se paga tarde |
 | ¿Qué evento dispara algo en la red? | Cada huella, cada aporte, cada llegada a una exposición y cada moneda entregada es una transacción firmada |
-| ¿Qué pasa si alguien miente? | Nadie puede cobrar el saldo de otro, publicar sin pagar, sumar una obra sin la firma de su autor ni conseguir la moneda de una exposición a la que no fue. Un cambio de reglas se anuncia y recién se aplica 24 horas después |
+| ¿Qué pasa si alguien miente? | Nadie puede cobrar el saldo de otro, publicar sin pagar, sumar una obra sin la firma de su autor ni conseguir la moneda de una exposición a la que no fue. Un cambio de reglas se anuncia y recién se aplica después del plazo de aviso (24 horas en la red de pruebas, 7 días en la red principal) |
 | ¿Quién paga y cuánto? | La persona paga 5 dólares por huella. El contrato la reparte en el acto: 1,75 a la institución, 1,75 al artista y 1,50 a UMBRAL |
 
 Stellar es la red donde un pago de 5 dólares tiene sentido para un artista de Resistencia: cuesta centavos, confirma en segundos, tiene USDC emitido por Circle y una red de anchors para pasar a pesos en Latinoamérica. Sin Stellar, la huella sería una donación anónima con tarjeta, que paga comisión, tarda días y le llega a la institución, no al artista.
@@ -205,7 +205,7 @@ Despliegue, base de datos y funciones del servidor: [`docs/contrato.md`](docs/co
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Obras, huellas, exposiciones, repartos y saldos de artistas e instituciones |
 | Monedas "Estuve ahí" | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | Una moneda por persona y por exposición, que no se transfiere |
 
-Cada cambio de código o de reparto se propone en la red y recién se aplica 24 horas después, a la vista de todos. Las versiones nuevas se compilan en forma verificable desde su código publicado: [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) para el contrato principal, instaladas el 05/12/2026 y verificadas byte a byte en corridas públicas. Desde ese día, fuera de una exposición el artista recibe el 65%. La versión siguiente, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), ya está propuesta en la red (el museo elige a sus artistas), junto con un tesoro separado de la cuenta de administración; una tarea automática vigila cada 6 horas que no aparezca ninguna propuesta sin anunciar. Detalle en [`docs/contrato.md`](docs/contrato.md#compilar-igual-que-lo-desplegado).
+Cada cambio de código o de reparto se propone en la red y recién se aplica después del plazo de aviso (24 horas en la red de pruebas, 7 días en la red principal), a la vista de todos. Las versiones nuevas se compilan en forma verificable desde su código publicado: [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) para el contrato principal, instaladas el 05/12/2026 y verificadas byte a byte en corridas públicas. Desde ese día, fuera de una exposición el artista recibe el 65%. La versión siguiente, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), ya está propuesta en la red (el museo elige a sus artistas), junto con un tesoro separado de la cuenta de administración; una tarea automática vigila cada 6 horas que no aparezca ninguna propuesta sin anunciar. Detalle en [`docs/contrato.md`](docs/contrato.md#compilar-igual-que-lo-desplegado).
 
 ## Calidad y seguridad
 
@@ -229,19 +229,19 @@ docs/        El proyecto completo, contrato, transacciones, arquitectura, negoci
 
 ## Lo que ya está resuelto para la red principal
 
-- **Cambios a la vista de todos.** Cada cambio de código o de reparto se anuncia en la red y recién se aplica 24 horas después.
+- **Cambios a la vista de todos.** Cada cambio de código o de reparto se anuncia en la red y recién se aplica después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal.
 - **Piso garantizado.** El artista nunca recibe menos del 30% de su huella, y eso lo hace cumplir el contrato.
 - **Código verificable.** Cualquiera puede comprobar que lo que corre en la red es el código de este repositorio.
 - **Próximo paso:** la llave del administrador en varias firmas y la parte del artista fija en cada obra, ya planificadas en el [plan de 30 días](docs/instaward-sow.md). Después, la auditoría del Audit Bank.
 
 ## Lo que sigue
 
-1. **Piloto con un museo de Resistencia** y personas reales, con los dos contactos que abrió el Instituto de Cultura del Chaco.
-2. **Entrar con la huella digital del celular** (passkeys) y comisiones pagadas por UMBRAL, para que nadie tenga que instalar una billetera.
+1. **Piloto en dos museos de Resistencia**, en la red principal y con USDC real, con los dos contactos que abrió el Instituto de Cultura del Chaco. Es el [plan de 30 días](docs/instaward-sow.md).
+2. **Entrar con la huella digital del celular** (passkeys) y cuentas patrocinadas, para que nadie tenga que instalar una billetera. La comisión de la red ya la paga UMBRAL desde el 05/12/2026.
 3. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
 4. **Noches de los museos y eventos de galerías** en Resistencia, el resto del Chaco y la región NEA: Corrientes, Misiones y Formosa.
 5. **La Bienal de las Esculturas**, con un proyecto serio para la Fundación Urunday: huellas a cada escultor mientras talla en vivo.
-6. **Los grandes polos del arte argentino:** Buenos Aires, Córdoba, Santa Fe y Mendoza, las provincias con más artistas, galerías y espacios culturales, con la red principal y USDC real.
+6. **Los grandes polos del arte argentino:** Buenos Aires, Córdoba, Santa Fe y Mendoza, las provincias con más artistas, galerías y espacios culturales.
 7. **Latinoamérica**, ciudad por ciudad, cada museo y galería con su propia moneda.
 
 **Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras.
