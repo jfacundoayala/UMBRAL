@@ -17,14 +17,18 @@ env:
   CONTRATO: CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72
   # Cuenta pública cualquiera, solo para simular la lectura: no firma nada.
   LECTOR: GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B
-  # Propuestas ya anunciadas en docs/contrato.md (contrato-7 y el tesoro aparte, 05/12/2026).
-  ESPERADAS: "c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a GCZZVDILQHSQ5N7SEYPLMQMP27PPQDIECKGZX6OQTYSKKDRY5TK6NQHY"
+  # Propuestas ya anunciadas en docs/contrato.md, separadas por espacios. Hoy no hay ninguna pendiente:
+  # contrato-7 y el tesoro aparte se aplicaron el 06/12/2026.
+  ESPERADAS: ""
 
 jobs:
   vigilar:
     runs-on: ubuntu-latest
     steps:
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        # Fijada por commit, la acción no sabe qué versión bajar: hay que decírsela.
+        with:
+          version: 30.0.1
       - name: Leer propuestas
         id: leer
         shell: bash
