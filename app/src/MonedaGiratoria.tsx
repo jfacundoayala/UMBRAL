@@ -1,7 +1,7 @@
 // La moneda de cada UMBRAL ABIERTO como un objeto: se inclina al pasar, se arrastra para darla vuelta
 // y muestra su canto y su dorso. Quieta, se mece en el aire para que se lea su volumen.
 // Envuelve la cara de Moneda.tsx sin tocarla. El dorso lleva el logo de UMBRAL en el mismo material.
-import { useId, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { Moneda, tramaDe } from "./Moneda";
 import { Movible } from "./Movible";
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
@@ -21,6 +21,21 @@ const CANTOS: Record<string, string[]> = {
 };
 const GRAFITO = ["#8E8D87", "#5E5D59", "#41403D", "#2C2B29"];
 const CLAROS = new Set(["cultura", "bienal"]);
+
+// Una moneda fuera de la pantalla no se anima ni dibuja su canto: en un celular, nueve monedas girando a la vez traban la página.
+let vigia: IntersectionObserver | undefined;
+function mirar(el: HTMLElement) {
+  if (typeof IntersectionObserver === "undefined") return () => {};
+  vigia ??= new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) (e.target as HTMLElement).toggleAttribute("data-fuera", !e.isIntersecting);
+    },
+    { rootMargin: "80px" },
+  );
+  const v = vigia;
+  v.observe(el);
+  return () => v.unobserve(el);
+}
 
 type Props = { tema: string; className?: string; chico?: boolean; anfitrion?: string; tono?: string; numero?: number; grosor?: number };
 
@@ -79,11 +94,13 @@ function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: 
 export function MonedaGiratoria({ tema, className = "", chico = false, anfitrion, tono, numero, grosor }: Props) {
   const c = CANTOS[tema] ?? GRAFITO;
   const g = grosor ?? (chico ? 7 : 16);
+  const caja = useRef<HTMLSpanElement>(null);
+  useEffect(() => (caja.current ? mirar(caja.current) : undefined), []);
   const estilo = { "--mo-canto-a": c[1], "--mo-canto-b": c[2], "--mo-canto-c": c[3] } as CSSProperties;
   return (
-    <span className={`moneda-giro ${chico ? "moneda-giro-chica" : ""} ${className}`} style={estilo} title="Arrastrala para darle la vuelta">
+    <span ref={caja} className={`moneda-giro ${chico ? "moneda-giro-chica" : ""} ${className}`} style={estilo} title="Arrastrala para darle la vuelta">
       <span className="moneda-giro-vaiven">
-        <Movible forma="moneda" grosor={g} capas={Math.max(12, Math.round(g * 1.5))} className="moneda-giro-pieza" dorso={<Dorso tema={tema} chico={chico} numero={numero} tono={tono} anfitrion={anfitrion} />}>
+        <Movible forma="moneda" grosor={g} capas={chico ? 6 : 14} className="moneda-giro-pieza" dorso={<Dorso tema={tema} chico={chico} numero={numero} tono={tono} anfitrion={anfitrion} />}>
           <Moneda tema={tema} chico={chico} anfitrion={anfitrion} tono={tono} numero={numero} />
           <span className="moneda-giro-brillo" aria-hidden="true" />
         </Movible>
