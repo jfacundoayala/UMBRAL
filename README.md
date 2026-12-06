@@ -44,7 +44,7 @@
 | **El proyecto completo** | **[`docs/proyecto.md`](docs/proyecto.md)**: problema, solución, cómo funciona paso a paso, arquitectura con diagramas, contratos, por qué Stellar, modelo y hoja de ruta |
 | **Recorrido en 2 minutos** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**: los cuatro pasos del circuito, cada uno con la página para tocar y su comprobante público |
 | Modelo de negocio | Cliente, precios, reparto y escala: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
-| Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
+| Stellar Apex | [Proyecto UMBRAL](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), aprobado. Plan de 30 días para el Instaward, en inglés: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
 
 ### Todas las páginas de la demo
 
