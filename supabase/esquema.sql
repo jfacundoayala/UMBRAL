@@ -1225,3 +1225,34 @@ end;
 $$;
 revoke execute on function public.permitir_por_dia(text, integer) from public, anon, authenticated;
 grant execute on function public.permitir_por_dia(text, integer) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Tope de altas en opiniones y contactos (06/12/2026): 10 por minuto y 200 por
+-- día desde un mismo origen. Sin esto, cualquiera podía llenar esas tablas.
+-- ---------------------------------------------------------------------------
+create or replace function public.limitar_altas()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_clave text := 'altas:' || tg_table_name || ':' || privado.origen_del_pedido();
+begin
+  if not public.permitir_pedido(v_clave, 10) or not public.permitir_por_dia(v_clave, 200) then
+    raise exception 'Demasiados envíos seguidos. Esperá un rato y probá de nuevo.' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.limitar_altas() from public, anon, authenticated;
+
+drop trigger if exists opiniones_limitar_altas on public.opiniones;
+create trigger opiniones_limitar_altas
+before insert on public.opiniones
+for each row execute function public.limitar_altas();
+
+drop trigger if exists contactos_limitar_altas on public.contactos;
+create trigger contactos_limitar_altas
+before insert on public.contactos
+for each row execute function public.limitar_altas();
