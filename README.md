@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contratos-en-testnet"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-174%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-174%20app%20%C2%B7%20128%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL — el museo que le paga a sus artistas
@@ -84,7 +84,7 @@ Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (
 **Resultados en testnet:**
 - **7 exposiciones UMBRAL ABIERTO** pensadas para museos de Resistencia, con **29 monedas** entregadas, cada una con su comprobante.
 - El recorrido completo funciona desde la web: mirar, exponer, dejar huella, apoyar, cobrar y recibir la moneda en la puerta.
-- **124 pruebas** de los contratos, **174** de la web y **27 recorridos** en el navegador, en celular y escritorio.
+- **128 pruebas** de los contratos, **174** de la web y **27 recorridos** en el navegador, en celular y escritorio.
 - Reparto, precios y comprobantes **leídos en vivo del contrato** en [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
 ## Por qué Stellar
@@ -181,7 +181,7 @@ npx playwright install chromium && npm run e2e:web   # 27 recorridos en el naveg
 
 ```bash
 cd contrato
-cargo test                     # 124 pruebas de los dos contratos
+cargo test                     # 128 pruebas de los dos contratos
 stellar contract build --locked
 ```
 
