@@ -509,7 +509,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
             <circle r="151" />
           </clipPath>
         </defs>
-        <image href={`${import.meta.env.BASE_URL}monedas/${tema}.webp`} x="-151" y="-151" width="302" height="302" preserveAspectRatio="xMidYMid slice" clipPath={u("forma")} />
+        <image href={`${import.meta.env.BASE_URL}monedas/${chico ? "" : "grande/"}${tema}.webp`} x="-151" y="-151" width="302" height="302" preserveAspectRatio="xMidYMid slice" clipPath={u("forma")} />
         {/* El latido al tocarla, como en las otras. */}
         {latidos > 0 && (
           <g key={latidos} fill="none">
