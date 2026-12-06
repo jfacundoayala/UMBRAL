@@ -17,9 +17,9 @@ env:
   CONTRATO: CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72
   # Cuenta pública cualquiera, solo para simular la lectura: no firma nada.
   LECTOR: GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B
-  # Propuestas ya anunciadas en docs/contrato.md, separadas por espacios. Hoy no hay ninguna pendiente:
-  # contrato-7 y el tesoro aparte se aplicaron el 06/12/2026.
-  ESPERADAS: ""
+  # Propuestas ya anunciadas en docs/contrato.md, separadas por espacios. Hoy hay una:
+  # contrato-8 (tope del fondo de la sala), propuesta el 06/12/2026 y aplicable desde el 07/12 a las 19:39 UTC.
+  ESPERADAS: "9053e1f407b30a88728fe4244ff241605877c51267763e0c06e48bfd3a3eddc2"
 
 jobs:
   vigilar:
