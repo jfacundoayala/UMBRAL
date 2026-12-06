@@ -86,6 +86,10 @@ Propuestos el 5/12/2026 y aplicados al día siguiente, cuando pasó el plazo de 
 
 **Verificación pública:** contrato-7 dio "Verified" byte a byte (`c3672b04…2e4a`) en la [corrida 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068).
 
+| Cambio | Propuesta | Aplicable desde |
+|---|---|---|
+| Contrato UMBRAL: el fondo de una sala solo paga precios que el museo vio ([release contrato-8](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); código subido en [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" en la [corrida 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7/12/2026, 19:39 UTC |
+
 ## Contrato principal anterior (28/11 al 3/12/2026)
 
 Contrato: `CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM`
