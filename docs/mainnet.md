@@ -4,8 +4,8 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 
 ## Qué hace `contrato/mainnet.sh`
 
-1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4ca5444`, release contrato-6, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, 3 en la de pruebas).
+1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a`, release contrato-7, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
+2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, 3 en la de pruebas; el contrato que hoy corre en testnet se desplegó con 24 horas).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
 
@@ -40,7 +40,7 @@ stellar contract id asset --asset native \
 
 ## Cuánto cuesta (estimado)
 
-Las cifras se midieron con una versión anterior del código, de 26 KB. El código actual pesa 42,6 KB, así que la subida cuesta más que lo que dice la tabla. Antes de desplegar hay que volver a simular con `SIMULAR=1`, que da el número del momento.
+Las cifras se midieron con una versión anterior del código, de 26 KB. El código actual pesa 44,6 KB, así que la subida cuesta más que lo que dice la tabla. Antes de desplegar hay que volver a simular con `SIMULAR=1`, que da el número del momento.
 
 | Paso | Testnet (medido) | Mainnet (estimado) |
 |---|---|---|
@@ -74,7 +74,7 @@ Todo se corre en Linux o WSL, desde la carpeta del repo.
 
 ```bash
 export ADMIN=G...   # la dirección PÚBLICA de umbral-main (se ve con: stellar keys address umbral-main)
-export WASM_ESPERADO=f691ffc63e46d2989122a013176b3a7eaf3196df9bb02e0fa1661f8eb4ca5444
+export WASM_ESPERADO=c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a
 ```
 
 1. **Simular** (no envía nada, no usa la clave):
@@ -135,5 +135,9 @@ La cuenta gastó 0,53 XLM en comisiones. La subida no se cobró porque ese códi
 - `supabase/functions/publicar` y `supabase/functions/retirar` leen la red de pruebas para confirmar los comprobantes.
 - El aviso "Red de pruebas de Stellar" de la app.
 - Antes de producción, la cuenta de administrador pasa a varias firmas: una cuenta de Stellar que pide 2 de 3 claves, en manos de personas distintas (por ejemplo Facundo, Lucía y alguien de la institución del piloto), cada una en su propio dispositivo. Se hace con `proponer_admin` / `aplicar_admin`, que firma la cuenta nueva. Dos claves en la misma computadora no suman seguridad, por eso se arma recién cuando estén las tres personas.
-- En testnet el tesoro aparte de la cuenta de administración está propuesto y se aplica el 06/12/2026 a las 09:03 UTC; en mainnet se despliega así desde el primer día (`TESORO` distinto de `ADMIN`). El flujo `vigilar-propuestas` ya avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 7 días que usa `mainnet.sh` en la red principal, hay tiempo de sobra para frenarlo.
-- `WASM_ESPERADO` pasa a `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7) cuando esa versión quede aplicada y verificada en testnet.
+- En testnet el tesoro está aparte de la cuenta de administración desde el 06/12/2026; en mainnet se despliega así desde el primer día (`TESORO` distinto de `ADMIN`). El flujo `vigilar-propuestas` ya avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 7 días que usa `mainnet.sh` en la red principal, hay tiempo de sobra para frenarlo.
+- `WASM_ESPERADO` es `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7), la versión que corre en testnet desde el 06/12/2026.
+- La cuenta que paga las comisiones: en mainnet su clave va en un secreto de la función (no en la base), con saldo para pocos días, y se recarga desde una cuenta que no está en línea. Los topes por día se ajustan con `UMBRAL_TOPE_DIA` y `UMBRAL_TOPE_DIA_CUENTA`.
+- `app/vercel.json`: la lista de servidores permitidos (CSP) nombra los de testnet. Se cambian por los de mainnet, uno por uno, y se saca Friendbot.
+- El contrato de monedas: `mainnet.sh` despliega hoy el contrato principal. Falta sumarle el despliegue del de monedas y unirlo al principal.
+- Ante un incidente: `quitar_moneda` para USDC y XLM corta en el momento toda entrada de plata (huellas, comentarios, apoyos y fondos) sin trabar los cobros ni los retiros. Después se propone el arreglo con su plazo de aviso.

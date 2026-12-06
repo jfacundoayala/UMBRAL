@@ -32,7 +32,7 @@ PRECIO_XLM_COMENTARIO="${PRECIO_XLM_COMENTARIO:-200000}" # 0,02 XLM
 PRECIO_USDC_HUELLA="${PRECIO_USDC_HUELLA:-500000}"     # 0,05 USDC
 PRECIO_USDC_COMENTARIO="${PRECIO_USDC_COMENTARIO:-200000}" # 0,02 USDC
 
-# El mismo código que está en testnet (CDYPDVAV…HK72): release contrato-6, wasm f691ffc6…5444. No se recompila acá.
+# El mismo código que está en testnet (CDYPDVAV…HK72): release contrato-7, wasm c3672b04…2e4a. No se recompila acá.
 CARPETA="$(cd "$(dirname "$0")" && pwd)"
 WASM="${WASM:-$CARPETA/target/wasm32v1-none/release/umbral.wasm}"
 WASM_ESPERADO="${WASM_ESPERADO:?Falta WASM_ESPERADO: el sha256 del wasm verificado (ver docs/contrato.md)}"
@@ -110,7 +110,7 @@ fi
 command -v stellar >/dev/null || { echo "Falta stellar-cli." >&2; exit 1; }
 HASH_LOCAL="$(sha256sum "$WASM" | cut -d' ' -f1)"
 if [ "$HASH_LOCAL" != "$WASM_ESPERADO" ]; then
-  echo "El wasm no es el desplegado en testnet ($HASH_LOCAL). No sigo: compilá con Rust 1.100.0 el commit desplegado." >&2; exit 1
+  echo "El wasm no es el desplegado en testnet ($HASH_LOCAL). No sigo: compilá el release con la imagen fijada (ver docs/contrato.md)." >&2; exit 1
 fi
 decir "Wasm verificado: $HASH_LOCAL ($(stat -c %s "$WASM") bytes)."
 if [ "$RED" = mainnet ] && [ "$SIMULAR" != 1 ]; then
@@ -120,7 +120,7 @@ fi
 
 # 1. Subir el código
 if [ -z "$CONTRATO" ]; then
-  confirmar "Subir el wasm (26 KB) a $RED" "$C_SUBIR"
+  confirmar "Subir el wasm ($(stat -c %s "$WASM") bytes) a $RED" "$C_SUBIR"
   if [ "$SIMULAR" = 1 ]; then
     stellar contract upload --wasm "$WASM" --source-account "$ADMIN" "${EN_RED[@]}" --build-only >/dev/null 2>>"$LOG" \
       && decir "   Simulado: la subida se puede armar." || decir "   La simulación de la subida falló (ver $LOG)."

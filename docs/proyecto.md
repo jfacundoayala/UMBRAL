@@ -141,7 +141,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 - **Piso para el artista.** Nunca recibe menos del 30% de una huella, aunque cambie el reparto.
 - **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal.
 - **Sin cobros de más.** Cada acción que cobra lleva `precio_max`: si el precio subió, la acción no se cobra.
-- **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47490913028) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
+- **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
 
 ## 6. Por qué Stellar
 
@@ -171,7 +171,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 | La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
 | Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
 
-**Calidad.** 124 pruebas de los contratos y 170 de la web, que corren solas en cada cambio, y 27 recorridos completos en el navegador. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
+**Calidad.** 124 pruebas de los contratos y 174 de la web, que corren solas en cada cambio, y 27 recorridos completos en el navegador. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
 
 ## 8. Modelo de negocio
 

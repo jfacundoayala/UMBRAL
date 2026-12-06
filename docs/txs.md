@@ -75,12 +75,16 @@ Cada cambio sensible se propone con un día de aviso público y recién después
 
 **Verificación pública:** las dos versiones dieron "Verified" byte a byte en el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml): monedas `270ea613…4668` en la [corrida 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) y contrato UMBRAL `f691ffc6…5444` en la [corrida 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
 
-### Contrato-7 y tesoro aparte (propuestos el 5/12/2026)
+### Contrato-7 y tesoro aparte (6/12/2026)
 
-| Cambio | Propuesta | Aplicable desde |
+Propuestos el 5/12/2026 y aplicados al día siguiente, cuando pasó el plazo de aviso.
+
+| Cambio | Propuesta | Aplicado el 6/12/2026 |
 |---|---|---|
-| Contrato UMBRAL: el museo aprueba a cada artista antes de que entre a su exposición ([release contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7); código subido en [b9d32f2a…](https://stellar.expert/explorer/testnet/tx/b9d32f2a3c0ea4de99de1009220a9b7ef053fce6dc1ab3c33967c4c2ae745bdc)) | [12e1059d…](https://stellar.expert/explorer/testnet/tx/12e1059db19e0dcb43d9d5e18f00dbd5b9b13af9c089444a641850b3baf38c17) | 06/12/2026, 09:02 UTC |
-| La parte de UMBRAL va a una cuenta propia (`GCZZ…NQHY`), separada de la de administración | [57a897ed…](https://stellar.expert/explorer/testnet/tx/57a897eda83acb70e56bc9dd458c0af9bad8f5554096c86e2e4a7906f495752b) | 06/12/2026, 09:03 UTC |
+| Contrato UMBRAL: el museo aprueba a cada artista antes de que entre a su exposición ([release contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7); código subido en [b9d32f2a…](https://stellar.expert/explorer/testnet/tx/b9d32f2a3c0ea4de99de1009220a9b7ef053fce6dc1ab3c33967c4c2ae745bdc)) | [12e1059d…](https://stellar.expert/explorer/testnet/tx/12e1059db19e0dcb43d9d5e18f00dbd5b9b13af9c089444a641850b3baf38c17) | [3325c6b7…](https://stellar.expert/explorer/testnet/tx/3325c6b72c249b5384dd13be72294cf7b1c715e6dce9973e309781e7d0eba67c) |
+| La parte de UMBRAL va a una cuenta propia (`GCZZ…NQHY`), separada de la de administración | [57a897ed…](https://stellar.expert/explorer/testnet/tx/57a897eda83acb70e56bc9dd458c0af9bad8f5554096c86e2e4a7906f495752b) | [54d37531…](https://stellar.expert/explorer/testnet/tx/54d37531de22c56c77d111b99a0b724090f0276af7f6034da1ce556fb4184a7b) |
+
+**Verificación pública:** contrato-7 dio "Verified" byte a byte (`c3672b04…2e4a`) en la [corrida 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068).
 
 ## Contrato principal anterior (28/11 al 3/12/2026)
 

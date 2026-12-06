@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contratos-en-testnet"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-170%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-174%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL — el museo que le paga a sus artistas
@@ -36,7 +36,7 @@
 | | |
 |---|---|
 | **Demo en vivo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**: portada para instituciones → [exposiciones UMBRAL ABIERTO](https://umbralmuseo.vercel.app/umbral-abierto) → ficha de cada obra con su huella → [Cuentas claras](https://umbralmuseo.vercel.app/cuentas), con el reparto leído en vivo del contrato. Se mira gratis y sin cuenta |
-| Contratos | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) y **monedas "Estuve ahí"** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), en Soroban, testnet. Código verificable (SEP-58): corridas públicas para el [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47490913028) y las [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified" en GitHub, y releases [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) |
+| Contratos | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) y **monedas "Estuve ahí"** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), en Soroban, testnet. Código verificable (SEP-58): corridas públicas para el [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) y las [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified" en GitHub, y releases [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) y [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) |
 | Demo en la red | **Una exposición completa con el reparto 35/35/30:** [el museo abre su sala](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL abre la exposición con 35% para la sala](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [el artista acepta con su firma](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [expone su obra](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [una huella repartida en el mismo pago: 35% al museo, 35% al artista y 30% a UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [el museo cobra](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) y [el artista cobra](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **La moneda "Estuve ahí":** [se habilita el encuentro](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [la sala entrega la Nº 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae). **Fuera de una exposición:** [una huella al 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Guía enlace por enlace: [`docs/stellar-expert.md`](docs/stellar-expert.md). Todas las transacciones: [`docs/txs.md`](docs/txs.md) |
 | **Repositorio** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, código abierto con licencia MIT |
 | Una moneda, sin billetera | [La moneda Nº 1](https://umbralmuseo.vercel.app/sello/1) |
@@ -84,7 +84,7 @@ Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (
 **Resultados en testnet:**
 - **7 exposiciones UMBRAL ABIERTO** pensadas para museos de Resistencia, con **29 monedas** entregadas, cada una con su comprobante.
 - El recorrido completo funciona desde la web: mirar, exponer, dejar huella, apoyar, cobrar y recibir la moneda en la puerta.
-- **124 pruebas** de los contratos, **170** de la web y **27 recorridos** en el navegador, en celular y escritorio.
+- **124 pruebas** de los contratos, **174** de la web y **27 recorridos** en el navegador, en celular y escritorio.
 - Reparto, precios y comprobantes **leídos en vivo del contrato** en [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
 ## Por qué Stellar
@@ -173,7 +173,7 @@ Cada pago se reparte dentro del contrato en la misma transacción. La base guard
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 170 pruebas
+npm test           # 174 pruebas
 npx playwright install chromium && npm run e2e:web   # 27 recorridos en el navegador
 ```
 
@@ -205,12 +205,12 @@ Despliegue, base de datos y funciones del servidor: [`docs/contrato.md`](docs/co
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Obras, huellas, exposiciones, repartos y saldos de artistas e instituciones |
 | Monedas "Estuve ahí" | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | Una moneda por persona y por exposición, que no se transfiere |
 
-Cada cambio de código o de reparto se propone en la red y recién se aplica después del plazo de aviso (24 horas en la red de pruebas, 7 días en la red principal), a la vista de todos. Las versiones nuevas se compilan en forma verificable desde su código publicado: [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) para el contrato principal, instaladas el 05/12/2026 y verificadas byte a byte en corridas públicas. Desde ese día, fuera de una exposición el artista recibe el 65%. La versión siguiente, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), ya está propuesta en la red (el museo elige a sus artistas), junto con un tesoro separado de la cuenta de administración; una tarea automática vigila cada 6 horas que no aparezca ninguna propuesta sin anunciar. Detalle en [`docs/contrato.md`](docs/contrato.md#compilar-igual-que-lo-desplegado).
+Cada cambio de código o de reparto se propone en la red y recién se aplica después del plazo de aviso (24 horas en la red de pruebas, 7 días en la red principal), a la vista de todos. Las versiones nuevas se compilan en forma verificable desde su código publicado: [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) para el contrato principal, instaladas el 05/12/2026 y verificadas byte a byte en corridas públicas. Desde ese día, fuera de una exposición el artista recibe el 65%. El 06/12/2026 se aplicó la versión siguiente, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) (el museo elige a sus artistas), y la parte de UMBRAL pasó a un tesoro separado de la cuenta de administración; una tarea automática vigila cada 6 horas que no aparezca ninguna propuesta sin anunciar. Detalle en [`docs/contrato.md`](docs/contrato.md#compilar-igual-que-lo-desplegado).
 
 ## Calidad y seguridad
 
 - **Contratos.** 106 pruebas del principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de monedas.
-- **Web.** 170 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
+- **Web.** 174 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
 - **Revisión de seguridad** de los dos contratos y la web con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial. Lo que surgió se resolvió en el código y lo que corresponde a la red principal ya está en el plan.
 
 ## Estructura

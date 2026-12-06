@@ -39,7 +39,7 @@ Más comprobantes en [txs.md](txs.md).
 
 ## Por qué dice unverified
 
-Stellar Expert puede mostrar "Source code: Unavailable" porque no compila el código por su cuenta. La comprobación está hecha y es pública. Desde el 05/12/2026 los dos contratos tienen instalado código compilado en forma verificable desde un release del repo ([contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas y [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) para el contrato UMBRAL). Los dos dieron "Verified" byte a byte: [monedas, corrida 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) y [contrato UMBRAL, corrida 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028). Cualquiera la puede repetir con el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml).
+Stellar Expert puede mostrar "Source code: Unavailable" porque no compila el código por su cuenta. La comprobación está hecha y es pública. Los dos contratos tienen instalado código compilado en forma verificable desde un release del repo ([contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) para las monedas, desde el 05/12/2026, y [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) para el contrato UMBRAL, desde el 06/12/2026). Los dos dieron "Verified" byte a byte: [monedas, corrida 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) y [contrato UMBRAL, corrida 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Cualquiera la puede repetir con el flujo [verificar-contrato](../.github/workflows/verificar-contrato.yml).
 
 ## Por qué el contrato es la pieza central
 
