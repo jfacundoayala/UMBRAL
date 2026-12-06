@@ -226,6 +226,9 @@ pub enum Clave {
     Version,
     /// El museo de la sala aprobó que ese artista se sume a sus muestras: (sala, artista).
     Aprobado(BytesN<32>, Address),
+    /// Lo máximo que el fondo de una sala paga por una huella o una
+    /// continuación: (sala, moneda). Lo decide el museo.
+    TopeFondo(BytesN<32>, Address),
 }
 
 /// Se creó el contrato: quién lo administra, adónde va lo de Umbral, qué
@@ -319,6 +322,17 @@ pub struct SalaPatrocinada {
     pub quien: Address,
     pub moneda: Address,
     pub monto: i128,
+}
+
+/// El museo fijó lo máximo que el fondo de su sala paga por cada huella o
+/// continuación en esa moneda.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TopeFondoFijado {
+    #[topic]
+    pub sala: BytesN<32>,
+    pub moneda: Address,
+    pub tope: i128,
 }
 
 /// Una sala tiene una muestra con fecha: mientras dura, recibe una parte de
@@ -802,11 +816,16 @@ impl Umbral {
         monto: i128,
     ) -> Result<(), Error> {
         quien.require_auth();
-        Self::precios(env.clone(), moneda.clone())?;
+        let precios = Self::precios(env.clone(), moneda.clone())?;
         if monto <= 0 {
             return Err(Error::MontoInvalido);
         }
-        Self::museo_de(env.clone(), sala.clone())?;
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        // Cuando carga el museo, el tope del fondo queda en los precios que
+        // el museo vio al firmar. Si carga otro, el tope no cambia.
+        if quien == museo {
+            Self::guardar_tope(&env, &sala, &moneda, precios.huella.max(precios.comentario));
+        }
         token::TokenClient::new(&env, &moneda).transfer(
             &quien,
             &env.current_contract_address(),
@@ -819,6 +838,27 @@ impl Umbral {
         env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         SalaPatrocinada { sala, quien, moneda, monto }.publish(&env);
+        Ok(())
+    }
+
+    /// El museo de la sala fija lo máximo que su fondo paga por una huella o
+    /// una continuación en esa moneda. Si el precio sube por encima de ese
+    /// tope, el fondo deja de pagar hasta que el museo lo acepte: nadie más
+    /// puede hacer que el fondo pague un precio que el museo no vio. Con
+    /// tope 0 el fondo queda en pausa.
+    pub fn fijar_tope_fondo(
+        env: Env,
+        sala: BytesN<32>,
+        moneda: Address,
+        tope: i128,
+    ) -> Result<(), Error> {
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        museo.require_auth();
+        if tope < 0 {
+            return Err(Error::MontoInvalido);
+        }
+        Self::guardar_tope(&env, &sala, &moneda, tope);
+        Self::extender_sala(&env, &sala);
         Ok(())
     }
 
@@ -1184,6 +1224,15 @@ impl Umbral {
             .unwrap_or(0)
     }
 
+    /// Lo máximo que el fondo de una sala paga por una huella o una
+    /// continuación en esa moneda. 0 si el museo todavía no lo fijó.
+    pub fn tope_fondo(env: Env, sala: BytesN<32>, moneda: Address) -> i128 {
+        env.storage()
+            .persistent()
+            .get(&Clave::TopeFondo(sala, moneda))
+            .unwrap_or(0)
+    }
+
     pub fn parte_autor(env: Env) -> u32 {
         env.storage().instance().get(&Clave::ParteAutor).unwrap()
     }
@@ -1430,7 +1479,25 @@ impl Umbral {
         if fondo.is_some() {
             env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
-        fondo.unwrap_or(0) >= precio
+        fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
+    }
+
+    /// El tope que fijó el museo para el fondo de su sala (0 si no hay).
+    /// Si existe, renueva su vigencia.
+    fn tope_vigente(env: &Env, sala: &BytesN<32>, moneda: &Address) -> i128 {
+        let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
+        let tope: Option<i128> = env.storage().persistent().get(&clave);
+        if tope.is_some() {
+            env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        }
+        tope.unwrap_or(0)
+    }
+
+    fn guardar_tope(env: &Env, sala: &BytesN<32>, moneda: &Address, tope: i128) {
+        let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
+        env.storage().persistent().set(&clave, &tope);
+        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        TopeFondoFijado { sala: sala.clone(), moneda: moneda.clone(), tope }.publish(env);
     }
 
     /// Gasta la invitación de la cuenta y descuenta `precio` del fondo de la
@@ -1454,7 +1521,7 @@ impl Umbral {
         }
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
         let fondo: i128 = env.storage().persistent().get(&clave).unwrap_or(0);
-        if fondo < precio {
+        if fondo < precio || precio > Self::tope_vigente(env, sala, moneda) {
             return Err(Error::FondoInsuficiente);
         }
         env.storage().persistent().set(&clave, &(fondo - precio));

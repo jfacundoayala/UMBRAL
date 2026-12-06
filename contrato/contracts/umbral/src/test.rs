@@ -1826,6 +1826,76 @@ fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 }
 
+// El fondo de la sala solo paga precios que el museo vio.
+
+#[test]
+fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 100 * P_HUELLA);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_HUELLA);
+    m.c.invitar(&sala, &m.ana);
+
+    // Quien administra sube el precio hasta todo lo que hay en el fondo.
+    m.c.fijar_precios(&m.moneda, &Precios { huella: 100 * P_HUELLA, comentario: P_COMENTARIO });
+    let r = m.c.try_dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &(100 * P_HUELLA), &Some(sala.clone()));
+    assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 100 * P_HUELLA);
+    assert_eq!(m.tk.balance(&m.tesoro), 0);
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
+    assert!(m.c.invitada(&sala, &m.ana));
+
+    // Con el precio de antes, el fondo vuelve a pagar.
+    m.c.fijar_precios(&m.moneda, &Precios { huella: P_HUELLA, comentario: P_COMENTARIO });
+    assert!(m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone())));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 99 * P_HUELLA);
+}
+
+#[test]
+fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 10 * P_HUELLA);
+    m.c.invitar(&sala, &m.ana);
+    m.c.fijar_precios(&m.moneda, &Precios { huella: 2 * P_HUELLA, comentario: P_COMENTARIO });
+    let r = m.c.try_dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone()));
+    assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
+
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &(2 * P_HUELLA));
+    assert_eq!(m.env.auths()[0].0, museo);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 2 * P_HUELLA);
+    assert!(m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone())));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 8 * P_HUELLA);
+
+    // Con tope 0 el fondo queda en pausa.
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &0);
+    m.c.invitar(&sala, &m.beto);
+    let r = m.c.try_dejar_huella(&m.beto, &h(&m.env, 102), &true, &m.moneda, &MAX, &Some(sala.clone()));
+    assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
+    assert_eq!(m.c.try_fijar_tope_fondo(&sala, &m.moneda, &-1), Err(Ok(Error::MontoInvalido)));
+}
+
+#[test]
+fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 0);
+    // Caro pone plata en el fondo: el tope sigue sin fijar y el fondo no paga.
+    m.c.patrocinar(&m.caro, &sala, &m.moneda, &(3 * P_HUELLA));
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
+    m.c.invitar(&sala, &m.ana);
+    let r = m.c.try_dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &Some(sala.clone()));
+    assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * P_HUELLA);
+}
+
+#[test]
+fn solo_el_museo_fija_el_tope_del_fondo_de_su_sala() {
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, P_HUELLA);
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &(3 * P_HUELLA));
+    assert_eq!(m.env.auths().len(), 1);
+    assert_eq!(m.env.auths()[0].0, museo);
+    assert_eq!(m.c.try_fijar_tope_fondo(&h(&m.env, 250), &m.moneda, &1), Err(Ok(Error::SalaNoExiste)));
+}
+
 #[test]
 fn un_invitado_no_paga_si_el_fondo_esta_en_otra_moneda() {
     let m = mundo();
