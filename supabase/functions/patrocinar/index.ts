@@ -11,7 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Address, BASE_FEE, Keypair, rpc, Transaction, TransactionBuilder } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
-import { ACCIONES_SELLOS, ACCIONES_UMBRAL, revisar, TOPE_POR_DEFECTO } from "./revisar.ts";
+import { ACCIONES_SELLOS, ACCIONES_UMBRAL, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "./revisar.ts";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const HORIZON = Deno.env.get("UMBRAL_HORIZON") ?? "https://horizon-testnet.stellar.org";
@@ -20,6 +20,12 @@ const PRUEBAS = FRASE.startsWith("Test");
 const CONTRATO = Deno.env.get("UMBRAL_CONTRATO") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = Deno.env.get("UMBRAL_SELLOS") ?? "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 const TOPE = Number(Deno.env.get("UMBRAL_TOPE_COMISION") ?? TOPE_POR_DEFECTO);
+// Topes por día: cuántas acciones paga UMBRAL en total y a una misma cuenta. Con el tope de comisión,
+// fijan lo máximo que puede gastar la cuenta que paga en un día, pase lo que pase.
+const TOPE_DIA = Number(Deno.env.get("UMBRAL_TOPE_DIA") ?? 3000);
+const TOPE_DIA_CUENTA = Number(Deno.env.get("UMBRAL_TOPE_DIA_CUENTA") ?? 60);
+// Lo máximo que UMBRAL paga para entrar al bloque, por operación (la web manda la tarifa base).
+const TARIFA_MAX = 100n * BigInt(BASE_FEE);
 const REGLAS = { contratos: { [CONTRATO]: ACCIONES_UMBRAL, [SELLOS]: ACCIONES_SELLOS }, tope: TOPE };
 
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
@@ -111,26 +117,69 @@ async function atender(req: Request): Promise<Response> {
   const motivo = revisar(tx, (d) => Address.fromScAddress(d as never).toString(), REGLAS);
   if (motivo) return responder(400, { error: motivo });
 
-  // Límites: por IP, por cuenta y en total por minuto, para que nadie vacíe la cuenta que paga.
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sin-ip";
-  for (const [clave, tope] of [
-    [`patrocinar:${ip}`, 20],
-    [`patrocinar-cuenta:${tx.source}`, 8],
-    ["patrocinar-total", 120],
-  ] as const) {
-    const { data: permitido } = await base.rpc("permitir_pedido", { p_clave: await sha256(clave), p_tope: tope, p_interno: null });
-    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo." });
+  // La firma tiene que ser de la cuenta que dice firmar (si no, la red la rechazaría igual).
+  try {
+    const persona = Keypair.fromPublicKey(tx.source);
+    const hash = tx.hash();
+    // Según la versión del SDK, la firma viene como bytes o envuelta en un objeto con `value`.
+    const firmaDe = (s: unknown) => {
+      const f = (s as { signature: unknown }).signature as Uint8Array | { value: Uint8Array };
+      return "value" in f ? f.value : f;
+    };
+    if (!tx.signatures.some((s) => persona.verify(hash, Buffer.from(firmaDe(s))))) return responder(400, { error: "La firma no es de esa cuenta." });
+  } catch {
+    return responder(400, { error: "La firma no es de esa cuenta." });
   }
+
+  // Los límites cierran si la base no contesta: esta función gasta plata de UMBRAL.
+  const limite = async (funcion: "permitir_pedido" | "permitir_por_dia", clave: string, tope: number): Promise<Response | null> => {
+    const args = funcion === "permitir_pedido" ? { p_clave: await sha256(clave), p_tope: tope, p_interno: null } : { p_clave: await sha256(clave), p_tope: tope };
+    const { data, error } = await base.rpc(funcion, args);
+    if (error || data == null) return responder(503, { error: "No se pudo pagar la comisión ahora." });
+    return data === true ? null : responder(429, { error: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo." });
+  };
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sin-ip";
+  const porIp = await limite("permitir_pedido", `patrocinar:${ip}`, 20);
+  if (porIp) return porIp;
 
   // Si la red la va a rechazar, no se paga: se devuelve el motivo para que la web lo diga en palabras.
   const sim = await red.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim)) return responder(422, { error: sim.error });
+  if (!rpc.Api.isSimulationSuccess(sim)) return responder(400, { error: "La acción cambió desde que se preparó. Probá de nuevo." });
+
+  // Lo que la acción declara usar tiene que ser lo que de verdad necesita (ver revisar.ts).
+  const env = tx.toEnvelope();
+  const ext = env.value.tx.ext;
+  const recursosDe = (d: { resources: { footprint: { readOnly: unknown[]; readWrite: unknown[] }; instructions: number; diskReadBytes: number; writeBytes: number }; resourceFee: unknown }): Recursos => ({
+    lee: d.resources.footprint.readOnly.map((k) => JSON.stringify(k)),
+    escribe: d.resources.footprint.readWrite.map((k) => JSON.stringify(k)),
+    instrucciones: Number(d.resources.instructions),
+    bytesLeidos: Number(d.resources.diskReadBytes),
+    bytesEscritos: Number(d.resources.writeBytes),
+    comision: Number(String(d.resourceFee)),
+  });
+  const simulado = { ...recursosDe(sim.transactionData.build() as never), comision: Number(sim.minResourceFee) };
+  const distinto = revisarRecursos(ext.type === "sorobanData" ? recursosDe(ext.value as never) : null, simulado);
+  if (distinto) return responder(400, { error: distinto });
+
+  const recursos = ext.type === "sorobanData" ? BigInt(ext.value.resourceFee.toString()) : 0n;
+  const porOperacion = BigInt(tx.fee) - recursos;
+  if (porOperacion > TARIFA_MAX) return responder(400, { error: "La comisión es más alta de lo que paga UMBRAL." });
+  const tarifa = porOperacion > BigInt(BASE_FEE) ? porOperacion.toString() : BASE_FEE;
+
+  // Recién ahora, con una acción que UMBRAL va a pagar, cuentan los límites por cuenta y en total:
+  // así nadie los llena con pedidos de relleno para dejar afuera a los demás.
+  for (const [funcion, clave, tope] of [
+    ["permitir_pedido", `patrocinar-cuenta:${tx.source}`, 8],
+    ["permitir_pedido", "patrocinar-total", 120],
+    ["permitir_por_dia", `patrocinar-cuenta:${tx.source}`, TOPE_DIA_CUENTA],
+    ["permitir_por_dia", "patrocinar-total", TOPE_DIA],
+  ] as const) {
+    const frenado = await limite(funcion, clave, tope);
+    if (frenado) return frenado;
+  }
 
   const k = await cuentaQuePaga();
-  const env = tx.toEnvelope();
-  const recursos = env.value.tx.ext.type === "sorobanData" ? BigInt(env.value.tx.ext.value.resourceFee.toString()) : 0n;
-  const porOperacion = BigInt(tx.fee) - recursos;
-  const tarifa = porOperacion > BigInt(BASE_FEE) ? porOperacion.toString() : BASE_FEE;
   const envuelta = TransactionBuilder.buildFeeBumpTransaction(k, tarifa, tx, FRASE);
   envuelta.sign(k);
 

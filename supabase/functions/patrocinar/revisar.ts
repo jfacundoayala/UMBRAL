@@ -44,3 +44,37 @@ export function revisar(tx: TxLike, contratoDe: (direccion: unknown) => string, 
   if (!Number.isFinite(comision) || comision > reglas.tope) return "La comisión es más alta de lo que paga UMBRAL.";
   return null;
 }
+
+/** Lo que una acción dice que va a usar de la red (lo declarado al firmar o lo que dio la simulación). */
+export type Recursos = {
+  /** Datos que solo lee y datos que escribe, cada uno como texto. */
+  lee: string[];
+  escribe: string[];
+  instrucciones: number;
+  bytesLeidos: number;
+  bytesEscritos: number;
+  /** Comisión de recursos, en stroops. */
+  comision: number;
+};
+
+/** Margen sobre lo simulado: la red cambia un poco entre que la persona firma y el servidor vuelve a simular. */
+const holgura = (simulado: number, piso: number) => Math.ceil(simulado * 1.5) + piso;
+
+/** `null` si lo declarado coincide con lo que la acción necesita de verdad; si no, el motivo.
+ *  La red cobra la comisión aunque la acción falle al aplicarse, y la calcula sobre lo declarado:
+ *  sin este control, alguien firma una acción válida con los datos incompletos o los recursos
+ *  inflados, la simulación pasa igual y UMBRAL paga por algo que la red va a rechazar. */
+export function revisarRecursos(declarado: Recursos | null, simulado: Recursos): string | null {
+  const NO = "La acción cambió desde que se preparó. Probá de nuevo.";
+  if (!declarado) return NO;
+  const escribe = new Set(declarado.escribe);
+  const toca = new Set([...declarado.lee, ...declarado.escribe]);
+  if (!simulado.escribe.every((k) => escribe.has(k))) return NO;
+  if (!simulado.lee.every((k) => toca.has(k))) return NO;
+  if (toca.size > new Set([...simulado.lee, ...simulado.escribe]).size + 2) return NO;
+  if (declarado.instrucciones > holgura(simulado.instrucciones, 500_000)) return NO;
+  if (declarado.bytesLeidos > holgura(simulado.bytesLeidos, 2_000)) return NO;
+  if (declarado.bytesEscritos > holgura(simulado.bytesEscritos, 2_000)) return NO;
+  if (declarado.comision > holgura(simulado.comision, 100_000)) return NO;
+  return null;
+}

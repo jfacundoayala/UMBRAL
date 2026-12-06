@@ -76,7 +76,10 @@ La función `patrocinar` recibe la acción ya firmada por la persona y decide si
 
 - Solo acepta acciones de los dos contratos de UMBRAL y de una lista corta: dejar una huella, comentar, apoyar, cobrar, retirar, registrar a quien llegó y entregar la moneda. Las acciones de administración no entran.
 - La simula antes de pagar: si la red la va a rechazar, no gasta y le devuelve el motivo a la persona.
-- Tiene un tope de comisión por acción (2 XLM en la red de pruebas) y límites por minuto: 20 pedidos por dirección de internet, 8 por cuenta y 120 en total.
+- Comprueba que la firma sea de la cuenta que dice firmar.
+- Compara lo que la acción declara usar de la red con lo que dio la simulación: si le faltan datos o trae recursos inflados, no la paga. Así no gasta en acciones armadas para fallar.
+- Tiene un tope de comisión por acción (2 XLM en la red de pruebas), límites por minuto (20 pedidos por dirección de internet, 8 por cuenta y 120 en total) y topes por día (60 acciones por cuenta y 3.000 en total), que fijan lo máximo que puede gastar en un día.
+- Si la base que lleva esos límites no contesta, no paga: la persona puede mandar la acción por su cuenta.
 - La clave de la cuenta que paga vive solo en el servidor. `GET /functions/v1/patrocinar` dice qué cuenta es y cuánto saldo le queda.
 
 ## Cambios con aviso
