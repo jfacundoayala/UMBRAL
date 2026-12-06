@@ -119,7 +119,7 @@ async function atender(req: Request): Promise<Response> {
     ["patrocinar-total", 120],
   ] as const) {
     const { data: permitido } = await base.rpc("permitir_pedido", { p_clave: await sha256(clave), p_tope: tope, p_interno: null });
-    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Espera un minuto y prueba de nuevo." });
+    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo." });
   }
 
   // Si la red la va a rechazar, no se paga: se devuelve el motivo para que la web lo diga en palabras.

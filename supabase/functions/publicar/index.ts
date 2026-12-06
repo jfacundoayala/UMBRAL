@@ -85,7 +85,7 @@ async function atender(req: Request): Promise<Response> {
       p_interno: req.headers.get("x-umbral-interno") ?? null,
     });
     // Si la base no contesta, no se frena a nadie: el límite es una protección, no una condición.
-    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Espera un minuto y prueba de nuevo." });
+    if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo." });
   }
 
   const { data: h, error } = await base.from("huellas").select("*").eq("id", id).maybeSingle();
@@ -114,7 +114,7 @@ async function atender(req: Request): Promise<Response> {
       }
     }
   } catch {
-    return responder(502, { error: "No se pudo consultar la red. Prueba de nuevo." });
+    return responder(502, { error: "No se pudo consultar la red. Probá de nuevo." });
   }
   if (!enRed) return responder(402, { error: "Esa huella no está pagada en la red." });
   const coincide =
@@ -189,7 +189,7 @@ async function atender(req: Request): Promise<Response> {
       }
     }
   } catch {
-    return responder(502, { error: "No se pudo leer el comprobante. Prueba de nuevo." });
+    return responder(502, { error: "No se pudo leer el comprobante. Probá de nuevo." });
   }
 
   // 5. Recién ahora se publica.
@@ -198,6 +198,6 @@ async function atender(req: Request): Promise<Response> {
   const { error: e2 } = await base.from("huellas").update(cambios).eq("id", id).eq("estado", "pendiente");
   // 23505: el comprobante ya figura en otra huella. Cualquier otro error es pasajero: se puede reintentar.
   if (e2?.code === "23505") return responder(409, { error: "Ese comprobante ya se usó para otra huella." });
-  if (e2) return responder(500, { error: "No se pudo publicar. Prueba de nuevo." });
+  if (e2) return responder(500, { error: "No se pudo publicar. Probá de nuevo." });
   return responder(200, { ok: true, tx_hash: tx_hash || null });
 }

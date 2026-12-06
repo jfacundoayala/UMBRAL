@@ -10,9 +10,9 @@ import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
 
 const PASOS = [
-  ["Vas", "Entras gratis a la exposición de un museo o una galería."],
-  ["Te llevas la moneda", "La sala te la da en la puerta. Prueba que estuviste."],
-  ["Dejas tu huella", `Escaneas el QR de la obra que te movió: ${PRECIO_HUELLA_USD} dólares, y el artista cobra al instante.`],
+  ["Vas", "Entrás gratis a la exposición de un museo o una galería."],
+  ["Te llevás la moneda", "La sala te la da en la puerta. Prueba que estuviste."],
+  ["Dejás tu huella", `Escaneás el QR de la obra que te movió: ${PRECIO_HUELLA_USD} dólares, y el artista cobra al instante.`],
 ] as const;
 
 /**
@@ -27,9 +27,9 @@ export default function Portada() {
       <section className="lp2-hero">
         <div className="lp2-hero-texto">
           <h1>
-            Ve al museo.
+            Andá al museo.
             <br />
-            Deja tu huella.
+            Dejá tu huella.
             <br />
             <span className="lp2-acento">El artista cobra.</span>
           </h1>
@@ -43,14 +43,14 @@ export default function Portada() {
       <section className="lp2-puertas" aria-label="Por dónde entrar">
         <a className="lp2-puerta" href="/exposiciones">
           <span className="lp2-puerta-ceja">Voy a visitar</span>
-          <b>Entra gratis y llévate la moneda.</b>
+          <b>Entrá gratis y llevate la moneda.</b>
           <span className="lp2-puerta-ir">
             Ver exposiciones <span aria-hidden="true">→</span>
           </span>
         </a>
         <a className="lp2-puerta lp2-puerta-oscura" href="/instituciones">
           <span className="lp2-puerta-ceja">Tengo un museo o una galería</span>
-          <b>Sumarse no cuesta nada. Te llevas el {R.institucion}% de cada huella.</b>
+          <b>Sumarse no cuesta nada. Te llevás el {R.institucion}% de cada huella.</b>
           <span className="lp2-puerta-ir">
             Quiero abrir mi exposición <span aria-hidden="true">→</span>
           </span>

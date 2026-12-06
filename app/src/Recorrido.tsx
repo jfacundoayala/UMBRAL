@@ -66,9 +66,9 @@ export function Recorrido() {
         ))}
       </ol>
       <div className="recorrido-cierre">
-        <h2 className="h3">Pruébalo tú</h2>
+        <h2 className="h3">Probalo vos</h2>
         <p>
-          Entra con una cuenta nueva, carga saldo de prueba gratis con un toque y deja tu huella en cualquier obra. Tu nombre
+          Entrá con una cuenta nueva, cargá saldo de prueba gratis con un toque y dejá tu huella en cualquier obra. Tu nombre
           aparece junto a la obra y el pago se reparte en el momento.
         </p>
         <p className="recorrido-enlaces">

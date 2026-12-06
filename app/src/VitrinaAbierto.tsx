@@ -231,7 +231,7 @@ function LoQueViene() {
       <h2 id="expo-viene-titulo">La próxima puede ser en tu museo.</h2>
       <p>En 2028 la Bienal cumple 40 años. La fecha todavía no se anunció.</p>
       <a className="btn lleno" href="/instituciones">
-        Abre tu exposición <span aria-hidden="true">→</span>
+        Abrí tu exposición <span aria-hidden="true">→</span>
       </a>
     </aside>
   );
@@ -261,7 +261,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
       <div className="salas-cabeza">
         <p className="rotulo">Los UMBRAL ABIERTO</p>
         <h1 id="salas-titulo" className="titulo">Así se ve una exposición con UMBRAL</h1>
-        <p className="sub">Entrar es gratis. Mira las obras, llévate la moneda si vas y deja tu huella en la que te mueva.</p>
+        <p className="sub">Entrar es gratis. Mirá las obras, llevate la moneda si vas y dejá tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">
           Son ejemplos pensados para museos de Resistencia, todavía sin confirmar.{" "}
           <a href="/umbral-abierto">Ver las exposiciones de ejemplo →</a>

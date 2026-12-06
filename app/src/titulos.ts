@@ -23,7 +23,7 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
   obra: "Una obra",
   sello: "Una moneda Estuve ahí",
   coleccion: "Una colección de monedas",
-  abrir: "Sube lo tuyo",
+  abrir: "Subí lo tuyo",
   recorrido: "Recorrido en 2 minutos",
   cobrar: "Cobrar",
   codigo: "Mi código",
@@ -32,16 +32,16 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
 };
 
 const DESCRIPCION_PORTADA =
-  "Ve al museo y deja tu huella en el arte. Exposiciones presenciales que arman museos, galerías y la Bienal en Resistencia, con entrada gratis y una moneda que prueba que estuviste.";
+  "Andá al museo y dejá tu huella en el arte. Exposiciones presenciales que arman museos, galerías y la Bienal en Resistencia, con entrada gratis y una moneda que prueba que estuviste.";
 
 /** Lo que muestran Google y las redes debajo del título. */
 const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   portada: DESCRIPCION_PORTADA,
-  cielo: "Las obras que artistas dejaron en UMBRAL. Mira cada una y, si te mueve, déjale tu huella. Una parte va directo a quien la hizo.",
+  cielo: "Las obras que artistas dejaron en UMBRAL. Mirá cada una y, si te mueve, dejale tu huella. Una parte va directo a quien la hizo.",
   "que-es": "Qué es UMBRAL. Exposiciones presenciales con entrada gratis, una moneda que prueba que estuviste y huellas que le pagan al artista.",
   encuentros: "Exposiciones de ejemplo de UMBRAL ABIERTO. Cuánta gente fue, qué obras se vieron y las monedas Estuve ahí que se llevaron.",
   exposiciones: "Así se ve una exposición con UMBRAL en museos de Resistencia y en la Bienal, cada una con su moneda y sus obras.",
-  instituciones: "Para museos, galerías y encuentros artísticos. Abre una exposición con UMBRAL, lleva más gente a la sala y sostén a tus artistas.",
+  instituciones: "Para museos, galerías y encuentros artísticos. Abrí una exposición con UMBRAL, llevá más gente a la sala y sostené a tus artistas.",
   cuentas: "Las cuentas de UMBRAL a la vista. Cuánto se pagó, cuánto cobró cada artista y a dónde va cada parte.",
   terminos: "Los términos de uso de UMBRAL.",
   privacidad: "Qué datos guarda UMBRAL y para qué.",

@@ -61,7 +61,7 @@ function useAccion() {
 }
 
 /** Después de dejar una huella: invitación chica a contar cómo fue. */
-const OPINAR = <a className="opinar" href="/opinion?desde=huella">Cuéntanos qué te pareció</a>;
+const OPINAR = <a className="opinar" href="/opinion?desde=huella">Contanos qué te pareció</a>;
 
 function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: string; opinar?: boolean }) {
   return (
@@ -218,7 +218,7 @@ export function Cielo() {
     <section className="hoja">
       <p className="rotulo">La colección</p>
       <h1 className="titulo">Obras expuestas</h1>
-      <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo, una galería o la Bienal. Toca una para verla y dejarle tu huella.</p>
+      <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo, una galería o la Bienal. Tocá una para verla y dejarle tu huella.</p>
       <p>
         <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
@@ -228,7 +228,7 @@ export function Cielo() {
         <div className="vacio">
           <p>Todavía no hay obras. La primera puede ser la tuya.</p>
           <button className="btn lleno" onClick={() => ir("/abrir")}>
-            Sube lo tuyo
+            Subí lo tuyo
           </button>
         </div>
       )}
@@ -385,8 +385,8 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
         {desdePlaca && obra.estado !== "retirada" && <AvisoPlaca firmada={placaOk} obra={obra} />}
         <p className="sub">
           {huellas.length === 0
-            ? "Todavía no tiene huellas. Deja la primera y cuenta qué sentiste al verla."
-            : `${huellas.length} ${huellas.length === 1 ? "huella" : "huellas"}. La obra está en el centro y cada huella sale de aquella a la que responde. Toca cualquiera para leerla y dejarle tu huella.`}
+            ? "Todavía no tiene huellas. Dejá la primera y contá qué sentiste al verla."
+            : `${huellas.length} ${huellas.length === 1 ? "huella" : "huellas"}. La obra está en el centro y cada huella sale de aquella a la que responde. Tocá cualquiera para leerla y dejarle tu huella.`}
         </p>
         {/* El hilo va en una lámina: la foto de la obra, lavada y desenfocada, hace de fondo, como un boceto sobre su propia imagen. */}
         <figure
@@ -490,7 +490,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
               <img className="foto" src={urlFoto(h.foto_ruta)} alt={`Foto de la obra ${h.titulo ?? ""}`} />
             </Movible>
           )}
-          {h.foto_ruta && <p className="pista-zoom">Arrástrala de costado para darle la vuelta y ver su dorso. Doble clic o doble toque para acercar.</p>}
+          {h.foto_ruta && <p className="pista-zoom">Arrastrala de costado para darle la vuelta y ver su dorso. Doble clic o doble toque para acercar.</p>}
           <h2 className="h3">{h.titulo}</h2>
           {h.descripcion && <p>{h.descripcion}</p>}
           {h.audio_ruta && <Reproductor src={urlAudio(h.audio_ruta)} />}
@@ -513,7 +513,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       {esObra && h.estado === "publicada" && <Compartir id={h.id} titulo={h.titulo} />}
       {placa && (
         <p className="placa-oferta">
-          ¿La hiciste tú? <a href={`/placa/${h.id}`}>Imprime una placa con QR para ponerla al lado de la obra</a>.
+          ¿La hiciste vos? <a href={`/placa/${h.id}`}>Imprimí una placa con QR para ponerla al lado de la obra</a>.
         </p>
       )}
       {esObra && h.estado !== "retirada" && <RepartoFicha nombre={h.nombre} />}
@@ -538,9 +538,9 @@ function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
     }
     try {
       await navigator.clipboard.writeText(link);
-      setAviso("Link copiado. Pégalo donde quieras.");
+      setAviso("Link copiado. Pegalo donde quieras.");
     } catch {
-      setAviso(`Copia este link: ${link}`);
+      setAviso(`Copiá este link: ${link}`);
     }
   };
   return (
@@ -596,7 +596,7 @@ function Retirar({ h, cuenta, alRetirar }: { h: Huella; cuenta: string; alRetira
           disabled={a.ocupado}
           onClick={() =>
             a.correr(async (avance) => {
-              avance("Confirma en tu cuenta…");
+              avance("Confirmá en tu cuenta…");
               try {
                 await (await red()).retirar(cuenta, firmar, h.id);
               } catch (e) {
@@ -700,7 +700,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
         });
       }}
     >
-      <p className="rotulo">{padre.id === obra.id ? "Deja tu huella sobre esta obra" : "Deja tu huella sobre esta"}</p>
+      <p className="rotulo">{padre.id === obra.id ? "Dejá tu huella sobre esta obra" : "Dejá tu huella sobre esta"}</p>
       {!sesion.cuenta && <p className="sub">Para dejarla vas a entrar con tu cuenta de UMBRAL. Crearla es gratis.</p>}
       <label className="campo">
         <span>Lo que sentiste</span>
@@ -724,10 +724,10 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
           Firmar y pagar {precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
-        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entra a UMBRAL." boton="Entrar y dejar mi huella" />
+        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." boton="Entrar y dejar mi huella" />
       )}
       {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
-        <p className="sub">Para firmar, escribe al menos 3 letras, pon tu nombre y marca el permiso.</p>
+        <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
       )}
       <Estado a={a} listo="Listo, tu huella ya está en el hilo de esta obra." opinar />
     </form>
@@ -748,13 +748,13 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
         if (!sesion.cuenta || !valido) return;
         const cuenta = sesion.cuenta;
         a.correr(async (avance) => {
-          avance("Confirma en tu cuenta…");
+          avance("Confirmá en tu cuenta…");
           return (await red()).apoyar(cuenta, firmar, obra.id, n, sesion.moneda.id);
         });
       }}
     >
       <p className="rotulo">Apoyar</p>
-      <p className="sub">Sin escribir nada, elige cuánto. {reparto}</p>
+      <p className="sub">Sin escribir nada, elegí cuánto. {reparto}</p>
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
@@ -771,7 +771,7 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
           </button>
         )}
       </div>
-      {!valido && monto.trim() !== "" && <p className="error" role="status">Pon un monto entre 0,01 y 10.000 {sesion.moneda.codigo}.</p>}
+      {!valido && monto.trim() !== "" && <p className="error" role="status">Poné un monto entre 0,01 y 10.000 {sesion.moneda.codigo}.</p>}
       <Estado a={a} listo="Gracias, tu apoyo llegó." />
     </form>
   );
@@ -918,7 +918,7 @@ function ZonaArchivo({ tipo, etiqueta, ayuda, accept, archivo, url, aviso, alEle
         />
         <span className="archivo-icono">{tipo === "foto" ? <IconoFoto /> : <IconoAudio />}</span>
         <span className="archivo-accion">
-          <b>Toca para elegir</b> o suelta el archivo aquí
+          <b>Tocá para elegir</b> o soltá el archivo acá
         </span>
         <small>{ayuda}</small>
       </label>
@@ -967,7 +967,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     derechos === null && "de quién es",
     !permiso && "marcar el permiso",
   ].filter((x): x is string => !!x);
-  const pista = faltan.length ? `Para firmar te falta ${faltan.join(", ")}.` : nPalabras > 20 ? "Acorta el título, hasta 20 palabras." : "";
+  const pista = faltan.length ? `Para firmar te falta ${faltan.join(", ")}.` : nPalabras > 20 ? "Acortá el título, hasta 20 palabras." : "";
   const visto = precio ?? conocidos?.huella;
   const textoPrecio = visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.huella) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)";
 
@@ -1034,19 +1034,19 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     <section className="hoja exponer">
       <div className="form-cabeza">
         <p className="rotulo">Exponer</p>
-        <h1 className="titulo">Sube lo tuyo</h1>
-        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmas desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 65% de cada huella y de cada aporte, o el 35% de la huella si la obra está en la exposición de un museo.</p>
+        <h1 className="titulo">Subí lo tuyo</h1>
+        <p className="sub">Una obra o un recuerdo, con una foto o un audio y su título. Lo confirmás desde tu cuenta y queda en la colección a tu nombre. Cada vez que alguien le deje su huella o un aporte, te llega tu parte. Es el 65% de cada huella y de cada aporte, o el 35% de la huella si la obra está en la exposición de un museo.</p>
       </div>
       {sala && (
         <p className="invitacion">
           {!inv
             ? "Leyendo el registro de la sala…"
             : !inv.museo
-              ? "Esa sala no existe. Puedes subirla igual, sin sala, desde \"Sube lo tuyo\"."
-              : `Llegaste desde una sala de exposición. ${pagaLaSala ? "Su fondo paga esta obra, tú no pagas nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagas tú." : "Entra para ver si la sala te paga la obra."}`}
+              ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
+              : `Llegaste desde una sala de exposición. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
           {inv?.museo && sesion.cuenta && !pagaLaSala && (
             <>
-              {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>muestra tu código para el encuentro</a> y la sala registra tu llegada.
+              {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
             </>
           )}
         </p>
@@ -1066,7 +1066,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           }}
         >
           <ol className="pasos">
-            <Paso n={1} titulo="¿Qué subes?">
+            <Paso n={1} titulo="¿Qué subís?">
               <label className="campo">
                 <span>Título</span>
                 <input value={titulo} maxLength={200} onChange={(e) => setTitulo(e.target.value)} placeholder="Hasta 20 palabras" />
@@ -1074,7 +1074,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
               </label>
               <label className="campo">
                 <span>Descripción (opcional)</span>
-                <textarea value={descripcion} maxLength={400} onChange={(e) => setDescripcion(e.target.value)} placeholder="Qué es, de dónde viene, qué sientes al verlo" />
+                <textarea value={descripcion} maxLength={400} onChange={(e) => setDescripcion(e.target.value)} placeholder="Qué es, de dónde viene, qué sentís al verlo" />
                 <small>{descripcion.length}/400</small>
               </label>
               <label className="campo">
@@ -1106,7 +1106,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             </Paso>
             <Paso n={3} titulo="¿De quién es?">
               <fieldset className="derechos tarjetas-derechos">
-                <legend>De quién es lo que subes (elige una)</legend>
+                <legend>De quién es lo que subís (elegí una)</legend>
                 {OPCIONES_DERECHOS.map(([valor, texto]) => (
                   <label key={valor} className="opcion-derecho">
                     <input type="radio" name="derechos" value={valor} checked={derechos === valor} onChange={() => setDerechos(valor)} required />
@@ -1145,7 +1145,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                     {pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
                   </button>
                 ) : (
-                  <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entra a UMBRAL." />
+                  <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />
                 )}
                 {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && pista && <p className="sub">{pista}</p>}
               </div>
@@ -1183,7 +1183,7 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
   },
   {
     titulo: "Tu parte queda a tu nombre",
-    texto: "Es tu parte de cada pago: el 65%, o el 35% si la obra está en una exposición, donde otra parte va a la institución. Ves tu saldo aquí.",
+    texto: "Es tu parte de cada pago: el 65%, o el 35% si la obra está en una exposición, donde otra parte va a la institución. Ves tu saldo acá.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="20" className="suave" />
@@ -1193,7 +1193,7 @@ const PASOS_COBRO: { titulo: string; texto: string; dibujo: ReactNode }[] = [
     ),
   },
   {
-    titulo: "Lo retiras cuando quieras",
+    titulo: "Lo retirás cuando quieras",
     texto: "Al retirar, el dinero va directo a tu cuenta.",
     dibujo: (
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -1240,13 +1240,13 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
       <div className="form-cabeza">
         <p className="rotulo">Mis cobros</p>
         {parte ? <h2 className="titulo">Lo que juntaron tus obras</h2> : <h1 className="titulo">Lo que juntaron tus obras</h1>}
-        <p className="sub">Si expusiste una obra o abriste una exposición, aquí ves lo que juntaste con cada huella y cada aporte. Lo retiras a tu cuenta cuando quieras.</p>
+        <p className="sub">Si expusiste una obra o abriste una exposición, acá ves lo que juntaste con cada huella y cada aporte. Lo retirás a tu cuenta cuando quieras.</p>
       </div>
       {!cuenta ? (
         <>
           {pasos}
           <div className="cobro-entrar">
-            <BotonEntrar sesion={sesion} texto="Entra para ver tu saldo." />
+            <BotonEntrar sesion={sesion} texto="Entrá para ver tu saldo." />
           </div>
         </>
       ) : (
@@ -1255,7 +1255,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
             Se retira a tu cuenta de UMBRAL. El dinero va directo ahí.
           </p>
           {sinSaldo ? (
-            <p className="error">No pudimos leer tu saldo. Prueba de nuevo en un rato.</p>
+            <p className="error">No pudimos leer tu saldo. Probá de nuevo en un rato.</p>
           ) : !saldos ? (
             <p className="cobro-leyendo">Leyendo tu saldo…</p>
           ) : (
@@ -1272,7 +1272,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
                       disabled={s <= 0 || a.ocupado}
                       onClick={() =>
                         a.correr(async (avance) => {
-                          avance("Confirma en tu cuenta…");
+                          avance("Confirmá en tu cuenta…");
                           const r = await (await red()).cobrar(cuenta, firmar, m.id);
                           setVuelta((v) => v + 1);
                           return r;
@@ -1286,7 +1286,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
               })}
             </ul>
           )}
-          {saldos && MONEDAS.every((m) => (saldos[m.id] ?? 0) <= 0) && <p className="sub">Todavía no hay nada para retirar. Aparece aquí cuando alguien deje su huella o un aporte en una obra tuya.</p>}
+          {saldos && MONEDAS.every((m) => (saldos[m.id] ?? 0) <= 0) && <p className="sub">Todavía no hay nada para retirar. Aparece acá cuando alguien deje su huella o un aporte en una obra tuya.</p>}
           <div className="cobro-resultado">
             <Estado a={a} listo="Listo, el dinero ya está en tu cuenta." />
           </div>

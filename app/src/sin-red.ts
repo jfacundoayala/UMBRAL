@@ -9,7 +9,7 @@ export class PagoSinConfirmar extends Error {
   hash: string;
   constructor(hash: string) {
     super(
-      `La acción se mandó, pero no pudimos confirmar si salió. No la repitas todavía: revisa en un minuto en ${RED.explorador}/tx/${hash}. Si era una huella y salió, se publica sola.`,
+      `La acción se mandó, pero no pudimos confirmar si salió. No la repitas todavía: revisá en un minuto en ${RED.explorador}/tx/${hash}. Si era una huella y salió, se publica sola.`,
     );
     this.hash = hash;
   }
@@ -20,8 +20,8 @@ export class RechazadaPorLaRed extends Error {}
 
 /** La billetera está en otra red (por ejemplo, la principal en vez de la de pruebas). */
 export const otraRed = () =>
-  new Error(`Tu billetera está en otra red. Cámbiala a la ${RED.frase.startsWith("Test") ? "red de pruebas (Testnet)" : "red principal de Stellar"} y vuelve a intentar.`);
+  new Error(`Tu billetera está en otra red. Cambiala a la ${RED.frase.startsWith("Test") ? "red de pruebas (Testnet)" : "red principal de Stellar"} y volvé a intentar.`);
 
 /** La billetera firmó con una cuenta que no es la que entró a UMBRAL. */
 export const otraCuenta = (cuenta: string) =>
-  new Error(`Tu billetera está en otra cuenta. Cambia a la cuenta ${cuenta.slice(0, 4)}…${cuenta.slice(-4)} y prueba de nuevo.`);
+  new Error(`Tu billetera está en otra cuenta. Cambiá a la cuenta ${cuenta.slice(0, 4)}…${cuenta.slice(-4)} y probá de nuevo.`);

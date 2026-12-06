@@ -66,7 +66,7 @@ async function atender(req: Request): Promise<Response> {
       }
     }
   } catch {
-    return responder(502, { error: "No se pudo consultar la red. Prueba de nuevo." });
+    return responder(502, { error: "No se pudo consultar la red. Probá de nuevo." });
   }
   if (activa === undefined) return responder(502, { error: "No se pudo leer la huella en la red." });
   if (activa) return responder(409, { error: "En la red la huella sigue activa. Primero hay que retirarla con la billetera." });

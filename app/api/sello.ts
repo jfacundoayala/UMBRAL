@@ -67,7 +67,7 @@ export async function responder(url: string, leer: Leer = leerDeLaRed): Promise<
       headers: { ...json, "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
     });
   } catch {
-    return new Response(JSON.stringify({ error: "No se pudo leer la red. Prueba de nuevo." }), { status: 502, headers: json });
+    return new Response(JSON.stringify({ error: "No se pudo leer la red. Probá de nuevo." }), { status: 502, headers: json });
   }
 }
 
