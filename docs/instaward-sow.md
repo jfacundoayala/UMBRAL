@@ -165,7 +165,23 @@ Everything else stays outside this request: the external audit goes to the [Soro
 
 **Payment:** per the [Instawards Official Rules](https://stellar.gitbook.io/scf-handbook/scf-awards/instawards/official-rules), in XLM at the settlement price of the payment day, after KYC, following the plan agreed with the Chapter Lead and SDF. Progress is reviewed at sprint check-ins against section 7.
 
-## 9. Team and commitments
+## 9. Risks and how we handle them
+
+| Risk | How we handle it |
+|---|---|
+| A bug in the contracts with real money inside | Multisig admin, internal review, automated scan and threat model before deployment (deliverables 1 and 3). The pilot is capped: only exhibitions opened by UMBRAL, 5 USDC per huella and balances paid out at the close of each exhibition, so the contracts hold small amounts. External audit before the limits are lifted |
+| The admin key is stolen or misused | 2-of-3 multisig on separate devices, 7-day public notice for every sensitive change and an automated alert on any unannounced proposal. No admin function can move the balances of artists or venues |
+| Visitors have no USDC or no wallet | Passkey accounts with sponsored fees and reserves (deliverable 2), so entering takes a fingerprint. For the pilot, each venue can load a room fund in the contract that pays the huellas of the people it invites, a function that already exists |
+| Someone drains the account that pays the fees | Only a short list of UMBRAL actions is sponsored, each one simulated first, with a fee cap and limits per IP, per account and in total. If the account runs out, the visitor can still send the action and pay the fee |
+| A museum delays its dates | Two museums instead of one, both introduced by the Instituto de Cultura del Chaco, and agreements in week 1, three weeks before the pilot. Deliverables 1 to 6 do not depend on the museums |
+| Passkeys take longer than planned | The first task of deliverable 2 compares two account models and keeps the simpler one. People with a wallet can already use the app, so the pilot does not depend on it |
+| The database goes down | Payments, balances and coins live on-chain. Texts and photos are checked against the hash recorded in the contract |
+
+## 10. Out of scope
+
+This sprint does not include: the external audit (requested from the Audit Bank with the package from deliverable 3), peso cash-out with a real anchor in production (only the testnet test of deliverable 6), exhibitions opened by venues on their own without UMBRAL, any venue outside Resistencia, marketing, printed materials or events, and a native mobile app.
+
+## 11. Team and commitments
 
 - **Facundo Ayala**, Representative. Development: contracts, app, server functions and mainnet launch.
 - **Lucía Paz**. Design and art: the identity, every coin and the app's design system.
@@ -176,7 +192,7 @@ We commit to:
 - Complete KYC before any payment and report progress to the Chapter Lead at each check-in.
 - Never move real money without the safeguards of deliverables 1, 3 and 4: multisig admin, public notice period, capped pilot.
 
-## 10. Roadmap after this Instaward
+## 12. Roadmap after this Instaward
 
 Only Phase 1 is budgeted in this document.
 
@@ -211,7 +227,7 @@ Any museum, gallery, biennial or art fair on the planet can open its own UMBRAL 
 
 Milestone: venues using UMBRAL without talking to us first.
 
-## 11. What Stellar gains
+## 13. What Stellar gains
 
 - **Real-world USDC payments** by people outside crypto, split on the spot between artist, venue and UMBRAL.
 - **New mainnet accounts from the museum door**, created with a [passkey](https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets), with [fees and reserves sponsored](https://developers.stellar.org/docs/build/guides/transactions/fee-sponsorship) by UMBRAL. No wallet to install, no XLM to buy.
