@@ -101,7 +101,7 @@ Stellar es la red donde un pago de 5 dólares tiene sentido para un artista de R
 ### Qué le trae UMBRAL a Stellar
 
 - **Volumen real en USDC, no especulativo.** Cada huella es un pago en dólares digitales hecho por alguien que no es del mundo cripto. Una sola Bienal al 1% son 16.000 pagos y 80.000 USDC.
-- **Usuarios nuevos desde la puerta del museo.** Cada moneda "Estuve ahí" vive en una cuenta de Stellar. Con passkeys y la comisión de la red pagada por UMBRAL (unos centavos por huella; en la hoja de ruta), cada visitante sale con su cuenta sin saber qué es una billetera.
+- **Usuarios nuevos desde la puerta del museo.** Cada moneda "Estuve ahí" vive en una cuenta de Stellar. La comisión de la red ya la paga UMBRAL (unos centavos por huella, con una transacción patrocinada). Con passkeys, que siguen en la hoja de ruta, cada visitante va a salir con su cuenta sin saber qué es una billetera.
 - **Saldos que se quedan en la red.** Artistas e instituciones acumulan USDC en el contrato y lo pasan a pesos con un anchor cuando quieren: más uso de anchors en Argentina y la región.
 - **Un modelo que se copia en cada ciudad.** Museos, galerías, ferias y festivales, cada uno con su moneda y su gente. Primero Resistencia, después Corrientes, Mendoza y el resto de Latinoamérica.
 - **Una historia que Stellar puede contar:** pagos que llegan al que crea, en el momento y a la vista de todos.

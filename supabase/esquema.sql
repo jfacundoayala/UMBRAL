@@ -1165,3 +1165,29 @@ begin
 end;
 $$;
 revoke execute on function privado.pedir_limpieza() from public, anon, authenticated;
+
+-- ============================================================================
+-- Comisión de red pagada por UMBRAL (transacción patrocinada, "fee bump").
+-- La clave de la cuenta que paga la crea la función `patrocinar` la primera vez
+-- y queda solo acá: nadie la escribe ni la ve. Si dos pedidos la crean a la vez,
+-- gana la primera y las dos usan la misma.
+create or replace function public.clave_patrocinio(p_nueva text default null)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v text;
+begin
+  select a.valor into v from privado.ajustes as a where a.clave = 'clave_patrocinio';
+  if v is null and p_nueva is not null and p_nueva <> '' then
+    insert into privado.ajustes (clave, valor) values ('clave_patrocinio', p_nueva)
+    on conflict (clave) do nothing;
+    select a.valor into v from privado.ajustes as a where a.clave = 'clave_patrocinio';
+  end if;
+  return v;
+end;
+$$;
+revoke execute on function public.clave_patrocinio(text) from public, anon, authenticated;
+grant execute on function public.clave_patrocinio(text) to service_role;

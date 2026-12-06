@@ -59,6 +59,15 @@ Las cifras se midieron con una versión anterior del código, de 26 KB. El códi
 - **Conviene tener más de 60 XLM** en la cuenta, más la reserva mínima de la red (1 XLM por cuenta y 0,5 XLM por cada activo aceptado, como USDC).
 - Las comisiones cambian con el uso de la red: el script muestra el costo antes de cada paso, y la simulación da el número del momento.
 
+## La comisión que paga UMBRAL
+
+La función `patrocinar` paga la comisión de cada acción de la web con una cuenta propia de UMBRAL. En la red de pruebas esa cuenta se creó y se cargó sola. En la red principal:
+
+1. Poner en la función las variables `UMBRAL_RPC`, `UMBRAL_HORIZON`, `UMBRAL_FRASE` ("Public Global Stellar Network ; September 2015"), `UMBRAL_CONTRATO` y `UMBRAL_SELLOS` de la red principal.
+2. Subir `UMBRAL_TOPE_COMISION` a unos 30000000 (3 XLM): en la red principal una huella puede costar hasta ~2,2 XLM de comisión.
+3. Borrar la clave de pruebas (`delete from privado.ajustes where clave = 'clave_patrocinio'`). Con `GET /functions/v1/patrocinar` la función crea una cuenta nueva y dice cuál es. Hay que mandarle XLM, por ejemplo 100 XLM para unas 50 huellas al precio más alto estimado, y vigilar el saldo con ese mismo GET.
+4. Mientras no tenga saldo, la web no se traba: si UMBRAL no puede pagar, la acción la manda la persona y paga ella la comisión.
+
 ## Pasos
 
 Todo se corre en Linux o WSL, desde la carpeta del repo.

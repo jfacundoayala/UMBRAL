@@ -1,0 +1,102 @@
+// UMBRAL paga la comisión de la red (transacción patrocinada).
+// Prueba las reglas del servidor (supabase/functions/patrocinar/revisar.ts) con operaciones
+// armadas igual que en la web, y cómo la web elige entre patrocinada o mandada por la persona.
+import { describe, expect, it, vi } from "vitest";
+import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { ACCIONES_SELLOS, ACCIONES_UMBRAL, revisar, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
+import { mandarPatrocinada } from "../patrocinio";
+import { mandarConPatrocinio } from "../umbral";
+
+const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
+const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
+const OTRO = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+const REGLAS = { contratos: { [UMBRAL]: ACCIONES_UMBRAL, [SELLOS]: ACCIONES_SELLOS }, tope: TOPE_POR_DEFECTO };
+const persona = Keypair.random();
+const contratoDe = (d: unknown) => Address.fromScAddress(d as never).toString();
+
+function pedido(contrato: string, accion: string, { fee = "3800000", firmar = true } = {}) {
+  const tx = new TransactionBuilder(new Account(persona.publicKey(), "1"), { fee, networkPassphrase: Networks.TESTNET })
+    .addOperation(new Contract(contrato).call(accion, xdr.ScVal.scvVoid()))
+    .setTimeout(30)
+    .build();
+  if (firmar) tx.sign(persona);
+  // Como la recibe el servidor: leída del XDR.
+  return TransactionBuilder.fromXDR(tx.toXDR(), Networks.TESTNET);
+}
+
+describe("qué paga UMBRAL", () => {
+  it("paga dejar una huella, cobrar y emitir un sello", () => {
+    expect(revisar(pedido(UMBRAL, "dejar_huella") as never, contratoDe, REGLAS)).toBeNull();
+    expect(revisar(pedido(UMBRAL, "cobrar") as never, contratoDe, REGLAS)).toBeNull();
+    expect(revisar(pedido(SELLOS, "emitir") as never, contratoDe, REGLAS)).toBeNull();
+  });
+
+  it("no paga acciones de otros contratos ni acciones de administración", () => {
+    expect(revisar(pedido(OTRO, "transfer") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+    expect(revisar(pedido(UMBRAL, "actualizar") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+    expect(revisar(pedido(SELLOS, "dejar_huella") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+  });
+
+  it("no paga una comisión por encima del tope", () => {
+    expect(revisar(pedido(UMBRAL, "dejar_huella", { fee: String(TOPE_POR_DEFECTO + 1) }) as never, contratoDe, REGLAS)).toMatch(/más alta/);
+  });
+
+  it("no paga sin la firma de la persona", () => {
+    expect(revisar(pedido(UMBRAL, "dejar_huella", { firmar: false }) as never, contratoDe, REGLAS)).toMatch(/Falta la firma/);
+  });
+
+  it("no paga operaciones que no son de un contrato", () => {
+    const otra = new TransactionBuilder(new Account(persona.publicKey(), "1"), { fee: "100", networkPassphrase: Networks.TESTNET })
+      .addOperation(Operation.bumpSequence({ bumpTo: "5" }))
+      .setTimeout(30)
+      .build();
+    otra.sign(persona);
+    expect(revisar(otra as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+  });
+});
+
+const respuesta = (estado: number, cuerpo: unknown) => vi.fn(async () => new Response(JSON.stringify(cuerpo), { status: estado })) as unknown as typeof fetch;
+
+describe("la web pide que UMBRAL pague", () => {
+  const HASH = "c".repeat(64);
+
+  it("devuelve el comprobante cuando UMBRAL la mandó", async () => {
+    await expect(mandarPatrocinada("xdr", respuesta(200, { hash: HASH }))).resolves.toBe(HASH);
+  });
+
+  it("si UMBRAL no puede (límite, servidor caído), la manda la persona", async () => {
+    await expect(mandarPatrocinada("xdr", respuesta(429, { error: "Demasiados" }))).resolves.toBeNull();
+    await expect(mandarPatrocinada("xdr", respuesta(503, { error: "No se pudo" }))).resolves.toBeNull();
+    const sinRed = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    }) as unknown as typeof fetch;
+    await expect(mandarPatrocinada("xdr", sinRed)).resolves.toBeNull();
+  });
+
+  it("si la red va a rechazar, lo dice en vez de mandarla igual", async () => {
+    await expect(mandarPatrocinada("xdr", respuesta(422, { error: "HostError: Error(Contract, #1)" }))).rejects.toThrow(/#1/);
+  });
+
+  it("red ocupada: avisa con el texto que reconoce el reintento", async () => {
+    await expect(mandarPatrocinada("xdr", respuesta(503, { status: "TRY_AGAIN_LATER" }))).rejects.toThrow(/"status":"TRY_AGAIN_LATER"/);
+  });
+
+  it("firma una sola vez, anota el comprobante y espera a la red", async () => {
+    const firmada = { toXDR: () => "firmada" };
+    const tx = { signAndSend: vi.fn(), signed: undefined as typeof firmada | undefined, sign: vi.fn(async () => void (tx.signed = firmada)) };
+    const anotado: string[] = [];
+    const r = await mandarConPatrocinio(tx, (h) => anotado.push(h), async (x) => (x === "firmada" ? HASH : null), async () => ({ status: "SUCCESS" }));
+    expect(tx.sign).toHaveBeenCalledTimes(1);
+    expect(tx.signAndSend).not.toHaveBeenCalled();
+    expect(anotado).toEqual([HASH]);
+    expect(r).toEqual({ sendTransactionResponse: { hash: HASH }, getTransactionResponse: { status: "SUCCESS" } });
+  });
+
+  it("si UMBRAL no puede pagar, no anota nada y deja la acción firmada para mandarla", async () => {
+    const tx = { signAndSend: vi.fn(), signed: { toXDR: () => "firmada" }, sign: vi.fn() };
+    const anotado: string[] = [];
+    await expect(mandarConPatrocinio(tx, (h) => anotado.push(h), async () => null)).resolves.toBeNull();
+    expect(tx.sign).not.toHaveBeenCalled();
+    expect(anotado).toEqual([]);
+  });
+});
