@@ -1191,3 +1191,37 @@ end;
 $$;
 revoke execute on function public.clave_patrocinio(text) from public, anon, authenticated;
 grant execute on function public.clave_patrocinio(text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Tope por día para la función que paga la comisión de la red (6/12/2026).
+-- `permitir_pedido` cuenta por minuto; esto cuenta por día (UTC), para que la cuenta
+-- que paga no pueda gastar más que un máximo diario aunque el abuso sea lento.
+create table if not exists privado.pedidos_dia (
+  clave text not null,
+  dia date not null,
+  cantidad integer not null default 1,
+  primary key (clave, dia)
+);
+revoke all on privado.pedidos_dia from public, anon, authenticated;
+
+create or replace function public.permitir_por_dia(p_clave text, p_tope integer)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_dia date := (pg_catalog.now() at time zone 'utc')::date;
+  v_cantidad integer;
+begin
+  insert into privado.pedidos_dia as p (clave, dia) values (p_clave, v_dia)
+  on conflict (clave, dia) do update set cantidad = p.cantidad + 1
+  returning p.cantidad into v_cantidad;
+  if pg_catalog.random() < 0.02 then
+    delete from privado.pedidos_dia where dia < v_dia - 7;
+  end if;
+  return v_cantidad <= p_tope;
+end;
+$$;
+revoke execute on function public.permitir_por_dia(text, integer) from public, anon, authenticated;
+grant execute on function public.permitir_por_dia(text, integer) to service_role;

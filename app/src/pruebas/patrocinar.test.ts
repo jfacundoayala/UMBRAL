@@ -3,7 +3,7 @@
 // armadas igual que en la web, y cómo la web elige entre patrocinada o mandada por la persona.
 import { describe, expect, it, vi } from "vitest";
 import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
-import { ACCIONES_SELLOS, ACCIONES_UMBRAL, revisar, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
+import { ACCIONES_SELLOS, ACCIONES_UMBRAL, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
 import { mandarPatrocinada } from "../patrocinio";
 import { mandarConPatrocinio } from "../umbral";
 
@@ -52,6 +52,33 @@ describe("qué paga UMBRAL", () => {
       .build();
     otra.sign(persona);
     expect(revisar(otra as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+  });
+});
+
+describe("UMBRAL no paga por recursos que la acción no necesita", () => {
+  const simulado: Recursos = { lee: ["contrato", "codigo"], escribe: ["huella", "saldo"], instrucciones: 3_000_000, bytesLeidos: 1_000, bytesEscritos: 800, comision: 3_500_000 };
+
+  it("paga lo que arma la web: lo mismo que dio la simulación, o apenas distinto", () => {
+    expect(revisarRecursos(simulado, simulado)).toBeNull();
+    expect(revisarRecursos({ ...simulado, instrucciones: 3_300_000, comision: 3_700_000 }, simulado)).toBeNull();
+  });
+
+  it("no paga si faltan datos que la acción toca: la red la rechazaría y cobraría igual", () => {
+    expect(revisarRecursos({ ...simulado, escribe: ["huella"] }, simulado)).toMatch(/cambió/);
+    expect(revisarRecursos({ ...simulado, lee: ["contrato"] }, simulado)).toMatch(/cambió/);
+    // Un dato que se escribe no alcanza con declararlo como de solo lectura.
+    expect(revisarRecursos({ ...simulado, lee: [...simulado.lee, "saldo"], escribe: ["huella"] }, simulado)).toMatch(/cambió/);
+  });
+
+  it("no paga recursos ni comisión inflados", () => {
+    expect(revisarRecursos({ ...simulado, comision: 15_000_000 }, simulado)).toMatch(/cambió/);
+    expect(revisarRecursos({ ...simulado, instrucciones: 90_000_000 }, simulado)).toMatch(/cambió/);
+    expect(revisarRecursos({ ...simulado, bytesEscritos: 60_000 }, simulado)).toMatch(/cambió/);
+    expect(revisarRecursos({ ...simulado, lee: [...simulado.lee, "a", "b", "c"] }, simulado)).toMatch(/cambió/);
+  });
+
+  it("no paga una acción sin recursos declarados", () => {
+    expect(revisarRecursos(null, simulado)).toMatch(/cambió/);
   });
 });
 
