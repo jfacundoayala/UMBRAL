@@ -73,7 +73,7 @@ function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: 
           {listo}{" "}
           {a.hecho.enlace && (
             <a href={a.hecho.enlace} target="_blank" rel="noopener noreferrer">
-              Ver el comprobante ↗
+              Ver el comprobante ↗
             </a>
           )}
           {opinar && <> · {OPINAR}</>}
@@ -417,7 +417,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
         {publicada !== null && (
           <p className="estado publicada" role="status">
             Listo, tu huella ya está en el hilo de esta obra.{" "}
-            {publicada && <a href={publicada} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>} · {OPINAR}
+            {publicada && <a href={publicada} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>} · {OPINAR}
           </p>
         )}
         <Lectura key={`l${actual.id}`} h={actual} esObra={actual.id === obra.id} sesion={sesion} alRetirar={() => setVuelta((v) => v + 1)} museo={sello?.obra === actual.id ? sello.museo : null} placa={conPlaca && actual.id === obra.id} />
@@ -505,7 +505,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       {h.tx_hash && (
         <p className="comprobante">
           <a className="btn" href={enlaceTx(h.tx_hash)} target="_blank" rel="noopener noreferrer">
-            Ver el comprobante público ↗
+            Ver el comprobante público ↗
           </a>
           <small>Un registro que nadie puede borrar ni cambiar.</small>
         </p>

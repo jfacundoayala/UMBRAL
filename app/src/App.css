@@ -273,7 +273,7 @@ textarea { min-height: 90px; resize: vertical; }
   .check input { width: 20px; height: 20px; flex: none; margin: 0; }
   .derechos .check { padding: 4px 0; }
   .favorito button { min-width: 44px; min-height: 44px; }
-  .pie a { padding: 10px 0; }
+  .pie a { padding: 6px 0; }
   .sello-dos { font-size: 20px; overflow-wrap: anywhere; }
   .sello p { min-width: 0; }
   .reproductor { gap: 12px; }
@@ -381,8 +381,8 @@ main { min-height: calc(100svh - 160px); }
 /* Imágenes sin recuadro: los bordes se funden con el fondo */
 .tarjeta .movible, .movible-foto {
   box-shadow: none;
-  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 72%, transparent 100%);
 }
 .tarjeta img { border: 0; }
 .movible-foto .foto { border: 0; background: none; }
@@ -712,7 +712,7 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .moneda.figurita-sello { width: 96px; height: 96px; }
 .figurita-num { font: 700 12px var(--sans); letter-spacing: .2em; color: var(--petroleo); }
 .figurita-titulo { font-family: var(--serif); font-size: 24px; line-height: 1.1; }
-.figurita-dato { font-size: 13px; color: var(--tenue); }
+.figurita-dato { font-size: 14px; color: var(--tenue); }
 .acompane { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .acompane li { border-top: 1px solid var(--mineral); padding-top: 12px; }
 .acompane a { color: var(--tinta); }
@@ -732,14 +732,18 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .encuentro-galeria img, .encuentro-sinfoto { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--mineral); }
 .encuentro-galeria a:hover img { outline: 1px solid var(--petroleo); }
 .encuentro-obra-titulo { font-family: var(--serif); font-size: 16px; line-height: 1.2; }
-.encuentro-obra-de { font-size: 12.5px; color: var(--tenue); }
+.encuentro-obra-de { font-size: 14px; color: var(--tenue); }
 
+.encuentro-ficha h2.h3::first-letter { text-transform: uppercase; }
 .encuentro-ficha h2.h3 { margin: 0 0 6px; font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); color: var(--tinta); }
 .encuentro-cifras { margin: 0 0 6px; color: var(--tenue); }
 .encuentro-cifras b { color: var(--petroleo); }
 .encuentro-nft, .encuentro-obras { margin: 0 0 4px; font-size: 14px; color: var(--tenue); }
 .encuentro-nft a { color: var(--petroleo); }
-@media (max-width: 640px) { .encuentro-ficha { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+@media (max-width: 640px) {
+  .encuentro-ficha { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .encuentro-ficha .encuentro-recaudado, .encuentro-ficha .encuentro-dichos, .encuentro-ficha .encuentro-trato { justify-self: stretch; text-align: left; }
+}
 @media (max-width: 560px) {
   nav a { font-size: 13px; letter-spacing: .1em; }
 }
@@ -773,7 +777,7 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .encuentro-dichos a { display: block; padding: 10px 14px; border-left: 2px solid var(--petroleo); background: var(--superficie); color: inherit; text-decoration: none; }
 .encuentro-dichos a:hover { background: var(--grafito); }
 .encuentro-dichos q { display: block; font-family: var(--serif); font-size: 17px; line-height: 1.35; color: var(--tinta); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.encuentro-dichos span { display: block; margin-top: 4px; font-size: 13px; color: var(--tenue); }
+.encuentro-dichos span { display: block; margin-top: 4px; font-size: 14px; color: var(--tenue); }
 
 /* Tocables de al menos 44 px en el celular (revisión a 390 px, 28/11). */
 @media (max-width: 760px) {
@@ -806,7 +810,7 @@ main:focus { outline: none; }
 /* Funciona sobre Stellar (pie de página y portada). */
 .stellar-marca { display: inline-flex; align-items: center; gap: 10px; color: var(--tinta); text-decoration: none; }
 .stellar-marca svg { width: 28px; height: 28px; flex: none; }
-.stellar-marca-sobre { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--tenue); }
+.stellar-marca-sobre { white-space: nowrap; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--tenue); }
 .stellar-marca-nombre { font-family: var(--sans); font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
 .stellar-marca:hover .stellar-marca-nombre { text-decoration: underline; }
 .stellar-marca.grande svg { width: 56px; height: 56px; }

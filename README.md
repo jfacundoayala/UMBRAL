@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app"><img alt="Demo en vivo" src="https://img.shields.io/badge/demo-en%20vivo-3B3D28?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contrato en la red de pruebas de Stellar" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contratos-en-testnet"><img alt="Dos contratos en Soroban" src="https://img.shields.io/badge/Soroban-2%20contratos-3B3D28?style=for-the-badge" /></a>
-  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-159%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
+  <a href="#calidad-y-seguridad"><img alt="Pruebas" src="https://img.shields.io/badge/pruebas-170%20app%20%C2%B7%20124%20contratos%20%C2%B7%2027%20recorridos-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL — el museo que le paga a sus artistas
@@ -84,7 +84,7 @@ Quien no puede ir acompaña desde el celular: deja su huella o un aporte libre (
 **Resultados en testnet:**
 - **7 exposiciones UMBRAL ABIERTO** pensadas para museos de Resistencia, con **29 monedas** entregadas, cada una con su comprobante.
 - El recorrido completo funciona desde la web: mirar, exponer, dejar huella, apoyar, cobrar y recibir la moneda en la puerta.
-- **124 pruebas** de los contratos, **159** de la web y **27 recorridos** en el navegador, en celular y escritorio.
+- **124 pruebas** de los contratos, **170** de la web y **27 recorridos** en el navegador, en celular y escritorio.
 - Reparto, precios y comprobantes **leídos en vivo del contrato** en [Cuentas claras](https://umbralmuseo.vercel.app/cuentas).
 
 ## Por qué Stellar
@@ -173,7 +173,7 @@ Cada pago se reparte dentro del contrato en la misma transacción. La base guard
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 159 pruebas
+npm test           # 170 pruebas
 npx playwright install chromium && npm run e2e:web   # 27 recorridos en el navegador
 ```
 
@@ -210,7 +210,7 @@ Cada cambio de código o de reparto se propone en la red y recién se aplica 24 
 ## Calidad y seguridad
 
 - **Contratos.** 106 pruebas del principal (repartos, piso del artista, exposiciones, firmas, montos extremos, moderación, cambios en dos pasos) y 18 del de monedas.
-- **Web.** 159 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
+- **Web.** 170 pruebas y 27 recorridos en el navegador. El navegador no puede publicar sin pago ni cambiar ni borrar nada en la base.
 - **Revisión de seguridad** de los dos contratos y la web con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial. Lo que surgió se resolvió en el código y lo que corresponde a la red principal ya está en el plan.
 
 ## Estructura
