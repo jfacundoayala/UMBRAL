@@ -12,7 +12,7 @@
 .moneda-giro-brillo { position: absolute; inset: 2.8%; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light; opacity: .9;
   background: radial-gradient(circle at var(--brillo-x, 38%) var(--brillo-y, 30%), rgba(255, 255, 255, .85), rgba(255, 255, 255, .15) 38%, transparent 62%); }
 /* Sombra en el piso, que acompaña el vaivén. */
-.moneda-giro::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -9%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 27, 24, .28), transparent); filter: blur(2px); animation: mo-sombra 7s ease-in-out infinite; pointer-events: none; }
+.moneda-giro::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -9%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 27, 24, .3), rgba(30, 27, 24, .12) 55%, transparent); animation: mo-sombra 7s ease-in-out infinite; pointer-events: none; }
 .moneda-giro-chica::after { animation-duration: 5.5s; }
 @keyframes mo-vaiven {
   0%, 100% { transform: rotateY(-22deg) rotateX(6deg) translateY(0); }
@@ -38,9 +38,19 @@
 .moneda-giro-chica .cara-frente::after { animation-duration: 9s; animation-delay: 1.5s; }
 @keyframes mo-destello { 0%, 70% { background-position: 130% 0; } 88%, 100% { background-position: -30% 0; } }
 /* Más relieve: la cara un poco más contrastada y una sombra que la despega. */
-.moneda-giro .cara-frente > svg, .moneda-giro .cara-frente > .moneda { filter: contrast(1.05) saturate(1.06); }
+.moneda-giro .cara-frente > svg, .moneda-giro .cara-frente > .moneda { filter: none; }
 @media (prefers-reduced-motion: reduce) {
   .moneda-giro .cara-frente::after { animation: none; opacity: 0; }
   .moneda-giro-vaiven, .moneda-giro::after { animation: none; }
   .moneda-giro-vaiven { transform: rotateY(-14deg) rotateX(4deg); }
 }
+/* Rendimiento, sobre todo en el celular. Nada de filtros sobre algo que se mueve: se recalculan en cada cuadro.
+   La sombra es la del piso (::after), que es un degradé quieto y solo cambia de tamaño. */
+.moneda-giro, .lp2-hero-moneda, .lp-hero-moneda { filter: none !important; }
+.lp2-hero-moneda .moneda-giro::after, .lp-mo-pieza .moneda-giro::after, .inst-clientes .moneda-giro::after { left: 6%; right: 6%; bottom: -15%; height: 15%; background: radial-gradient(closest-side, rgba(30, 27, 24, .34), rgba(30, 27, 24, .14) 55%, transparent); }
+/* Las monedas chicas: sin mezcla de capas ni destello, que a ese tamaño no se notan y cuestan lo mismo. */
+.moneda-giro-chica .moneda-giro-brillo { mix-blend-mode: normal; opacity: .22; }
+.moneda-giro-chica .cara-frente::after { animation: none; opacity: 0; }
+/* Fuera de la pantalla: quieta y sin canto. La marca la pone MonedaGiratoria.tsx. */
+.moneda-giro[data-fuera] .moneda-giro-vaiven, .moneda-giro[data-fuera]::after, .moneda-giro[data-fuera] .cara-frente::after { animation-play-state: paused; }
+.moneda-giro[data-fuera] .capa { display: none; }
