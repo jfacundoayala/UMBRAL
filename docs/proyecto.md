@@ -75,7 +75,7 @@ flowchart LR
   U -- "cobra y reparte" --> T["USDC y XLM<br/>(contrato de activo de Stellar)"]
   S -- "consulta quién llegó" --> U
   W -- "textos, fotos y audios" --> B[("Base de datos<br/>Supabase")]
-  F["Funciones del servidor<br/>publicar · retirar · favoritos · limpiar"] -- "comprueban en la red" --> R
+  F["Funciones del servidor<br/>publicar · retirar · patrocinar · favoritos · limpiar"] -- "comprueban en la red" --> R
   F --> B
   W --> F
 ```
@@ -86,7 +86,7 @@ flowchart LR
 | Contrato de las monedas | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Emite la moneda "Estuve ahí" de cada encuentro, una por persona, intransferible |
 | Web | [`app/`](../app/) | Portada, exposiciones, obras, la ficha de cada obra con su hilo de huellas, exponer, dejar huella, apoyar, cobrar, Mi colección y la pantalla del encuentro |
 | Base de datos | [`supabase/esquema.sql`](../supabase/esquema.sql) | Textos, fotos, audios y favoritos. El navegador no puede publicar, cambiar ni borrar nada por su cuenta |
-| Funciones del servidor | [`supabase/functions/`](../supabase/functions/) | `publicar` muestra una huella solo si su pago está en la red; `retirar` refleja un retiro hecho en la red; `favoritos` comprueba la firma; `limpiar` ordena los borradores y solo atiende a la propia base |
+| Funciones del servidor | [`supabase/functions/`](../supabase/functions/) | `publicar` muestra una huella solo si su pago está en la red; `retirar` refleja un retiro hecho en la red; `patrocinar` paga la comisión de la red de las acciones del público con una cuenta de UMBRAL; `favoritos` comprueba la firma; `limpiar` ordena los borradores y solo atiende a la propia base |
 
 ### Qué pasa cuando alguien deja una huella
 
@@ -139,7 +139,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 **Reglas que cumple el propio contrato:**
 
 - **Piso para el artista.** Nunca recibe menos del 30% de una huella, aunque cambie el reparto.
-- **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican 24 horas después.
+- **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal.
 - **Sin cobros de más.** Cada acción que cobra lleva `precio_max`: si el precio subió, la acción no se cobra.
 - **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47490913028) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
 
@@ -171,7 +171,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 | La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
 | Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
 
-**Calidad.** 124 pruebas de los contratos, 170 de la web y 27 recorridos completos en el navegador, que corren solos en cada cambio. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
+**Calidad.** 124 pruebas de los contratos y 170 de la web, que corren solas en cada cambio, y 27 recorridos completos en el navegador. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
 
 ## 8. Modelo de negocio
 
@@ -198,12 +198,12 @@ Detalle, clientes y escala en [modelo-de-negocio.md](modelo-de-negocio.md).
 
 | Etapa | Qué | Meta |
 |---|---|---|
-| 1 | Piloto con un museo de Resistencia y personas reales | Las primeras huellas de personas reales, con su comprobante en la red |
-| 2 | Entrar con la huella digital del celular (passkeys), con la comisión de la red a cargo de UMBRAL | Nadie tiene que instalar una billetera |
+| 1 | Piloto en dos museos de Resistencia, en la red principal | Las primeras huellas de personas reales con USDC real, con su comprobante en la red |
+| 2 | Entrar con la huella digital del celular (passkeys) y cuentas patrocinadas; la comisión de la red ya la paga UMBRAL | Nadie tiene que instalar una billetera |
 | 3 | De dólares digitales a pesos con un anchor local | Museos y artistas cobran en su moneda |
 | 4 | Noches de los museos y galerías del Chaco y el NEA | Corrientes, Misiones y Formosa |
 | 5 | La Bienal de las Esculturas, con la Fundación Urunday | Huellas a cada escultor mientras talla en vivo |
-| 6 | Buenos Aires, Córdoba, Santa Fe y Mendoza, en la red principal | USDC real en los grandes polos del arte |
+| 6 | Buenos Aires, Córdoba, Santa Fe y Mendoza | UMBRAL en los grandes polos del arte |
 | 7 | Latinoamérica | Cada museo y galería con su propia moneda |
 
 El paso a la red principal ya está preparado: [mainnet.md](mainnet.md).
