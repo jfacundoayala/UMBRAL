@@ -1,11 +1,7 @@
-// Portada (05/12, rehecha): una frase, la moneda en el centro y dos puertas, una para quien va
-// y otra para el museo. Después, tres pasos, la demo, las monedas, lo que queda en un museo y en la Bienal, y el cierre.
-// El reparto y la Bienal se cuentan en "Qué es". Nada de esta pantalla espera a la red.
-// Los estilos están en Portada.css.
-import { identidad } from "./anfitriones";
-import { EjemploBienal, EjemploMuseo } from "./Ejemplos";
-import { LasMonedas } from "./LasMonedas";
-import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
+// Portada (07/12, estilo catálogo de museo): UMBRAL enorme en bronce, obras como estampillas alrededor de la frase,
+// un manifiesto, la visita en filas numeradas, la demo, la moneda en una sala oscura, tres monedas,
+// el reparto en tierra, la Bienal y el cierre. Nada de esta pantalla espera a la red. Estilos en Portada.css.
+import { HUELLAS_MUSEO, PERSONAS_MUSEO, parte, usd } from "./Ejemplos";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
@@ -20,111 +16,210 @@ const DEMO = [
   "Tocá “Ver el comprobante público”: el pago quedó repartido en Stellar, 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL.",
 ] as const;
 
-const PASOS = [
-  ["Vas", "Entrás gratis a la exposición de un museo o una galería."],
-  ["Te llevás la moneda", "La sala te la da en la puerta. Prueba que estuviste."],
-  ["Dejás tu huella", `Escaneás el QR de la obra que te movió: ${PRECIO_HUELLA_USD} dólares, y el artista cobra al instante.`],
+/** Obras de las exposiciones de ejemplo, como estampillas alrededor de la frase. */
+const ESTAMPAS = [
+  { id: "e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4", titulo: "Quietos para la foto", de: "Hernán" },
+  { id: "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523", titulo: "Cestería de palma", de: "Ana Galarza" },
+  { id: "8103edbbe7f73b20f70968a78ad61f9a25c8c49d1e283831167eea757bb6f401", titulo: "Siesta", de: "Pablo Gómez" },
+  { id: "469a27f6b40f7e8b1d3f587cadf97b5c544077158074847724e9f2ad32965251", titulo: "Las voces del Impenetrable", de: "Martín Ojeda" },
 ] as const;
 
-/**
- * La prueba del piloto con gente real: una foto y una frase de alguien que estuvo.
- * Vacío hasta que haya piloto: no se muestra nada inventado.
- */
-const PRUEBA_REAL: { foto: string; alt: string; frase: string; quien: string } | null = null;
+const PASOS = [
+  ["Vas", "Entrás gratis a la exposición de un museo o una galería.", "Entrada libre"],
+  ["Te llevás la moneda", "La sala la escanea en la puerta. Es única, numerada y prueba que estuviste.", "Gratis"],
+  ["Dejás tu huella", `Frente a la obra que te movió: unas palabras y ${PRECIO_HUELLA_USD} dólares.`, `${PRECIO_HUELLA_USD} dólares`],
+  ["Se reparte solo", "En el mismo pago: el artista, la institución y UMBRAL. Con comprobante público.", "Al instante"],
+] as const;
+
+const ROMANOS = ["I", "II", "III", "IV"];
+
+const MONEDAS = [
+  { tema: "camara", titulo: "Cámaras y radio", lugar: "Museo de Medios" },
+  { tema: "vasija", titulo: "Manos del monte", lugar: "Museo del Hombre Chaqueño" },
+  { tema: "historia", titulo: "Postales del Chaco", lugar: "Museo Histórico Ichoalay" },
+] as const;
+
+/** La Bienal 2026: 1,6 millones de personas. Si 1 de cada 100 deja una sola huella. */
+const HUELLAS_BIENAL = 16_000;
 
 export default function Portada() {
   return (
-    <div className="lp lp2">
-      <section className="lp2-hero">
-        <div className="lp2-hero-texto">
+    <div className="cat">
+      <div className="cat-franja" aria-hidden="true">
+        <span>Exposiciones · 2026</span>
+        <span>Un museo vivo donde cada visita le paga al artista</span>
+        <span>Resistencia, Chaco</span>
+      </div>
+      <p className="cat-marca" aria-hidden="true">UMBRAL</p>
+
+      <section className="cat-portada">
+        <div className="cat-centro">
+          <p className="cat-punto">Entrada libre · moneda para quien fue</p>
           <h1>
-            Andá al museo.
-            <br />
-            Dejá tu huella.
-            <br />
-            <span className="lp2-acento">El artista cobra.</span>
+            Andá al museo. Dejá tu huella. <em>El artista cobra.</em>
           </h1>
-          <p className="lp2-bajada">Exposiciones con entrada libre y una moneda para quien fue.</p>
+          <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} dólares. Le llegan al artista y al museo en el mismo momento.</p>
+          <div className="cat-botones">
+            <a className="cat-btn oscuro" href="/exposiciones">Ver exposiciones</a>
+            <a className="cat-btn terracota" href={OBRA_DEMO}>
+              Probá la demo <span className="cat-flecha" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
-        <div className="lp2-hero-moneda" aria-hidden="true">
-          <Moneda tema="pintura" {...identidad("pintura")} />
+        <div className="cat-estampas">
+          {ESTAMPAS.map((o, i) => (
+            <a key={o.id} className={`cat-estampa e${i + 1}`} href={`/obra/${o.id}`} aria-label={`${o.titulo}, de ${o.de}`}>
+              <span>
+                <img src={`/muestra/${o.id}.webp`} alt="" width="160" height="200" />
+                <small>{o.titulo} · {o.de}</small>
+              </span>
+            </a>
+          ))}
         </div>
       </section>
 
-      <section className="lp2-puertas" aria-label="Por dónde entrar">
-        <a className="lp2-puerta" href="/exposiciones">
-          <span className="lp2-puerta-ceja">Voy a visitar</span>
-          <b>Entrá gratis y llevate la moneda.</b>
-          <span className="lp2-puerta-ir">
-            Ver exposiciones <span aria-hidden="true">→</span>
-          </span>
-        </a>
-        <a className="lp2-puerta lp2-puerta-oscura" href="/instituciones">
-          <span className="lp2-puerta-ceja">Tengo un museo o una galería</span>
-          <b>Sumarse no cuesta nada. Te llevás el {R.institucion}% de cada huella.</b>
-          <span className="lp2-puerta-ir">
-            Quiero abrir mi exposición <span aria-hidden="true">→</span>
-          </span>
-        </a>
+      <section className="cat-seccion cat-manifiesto" aria-label="Por qué">
+        <p className="cat-punto">(01) Por qué</p>
+        <p className="cat-grande">
+          El arte se mira, se aplaude y se olvida. En Resistencia hay más de 600 esculturas en la calle y quien las hizo <span>cobró una sola vez.</span> Con
+          UMBRAL cada visita deja algo: <b>una huella</b> que le paga a quien hizo la obra.
+        </p>
       </section>
 
-      <section className="lp2-bloque lp-sube" aria-labelledby="lp2-como">
-        <h2 id="lp2-como" className="lp2-h2">Cómo funciona</h2>
-        <ol className="lp2-pasos">
-          {PASOS.map(([t, x], i) => (
+      <section className="cat-seccion" aria-labelledby="cat-como">
+        <div className="cat-cabeza">
+          <div>
+            <p className="cat-punto">(02) Cómo funciona</p>
+            <h2 id="cat-como">Una visita, cuatro pasos.</h2>
+          </div>
+          <p>No hace falta saber nada de pagos digitales. La sala pone dos QR y el resto pasa solo.</p>
+        </div>
+        <ol className="cat-filas">
+          {PASOS.map(([t, x, tag], i) => (
             <li key={t}>
-              <span className="lp2-n">{i + 1}</span>
+              <span className="n">{ROMANOS[i]}</span>
               <b>{t}</b>
               <span>{x}</span>
+              <span className="tag">{tag}</span>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="lp2-bloque lp2-demo lp-sube" aria-labelledby="lp2-demo">
-        <p className="lp2-puerta-ceja">Red de pruebas · sin dinero real</p>
-        <h2 id="lp2-demo" className="lp2-h2">Probá la demo en un minuto</h2>
-        <ol className="lp2-pasos">
+      <section className="cat-seccion cat-demo" aria-labelledby="cat-demo">
+        <div className="cat-cabeza">
+          <div>
+            <p className="cat-punto">(03) Red de pruebas · sin dinero real</p>
+            <h2 id="cat-demo">Probá la demo en un minuto.</h2>
+          </div>
+          <a className="cat-btn terracota" href={OBRA_DEMO}>
+            Probá la demo <span className="cat-flecha" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ol className="cat-filas">
           {DEMO.map((x, i) => (
             <li key={i}>
-              <span className="lp2-n">{i + 1}</span>
-              <span>{x}</span>
+              <span className="n">{ROMANOS[i]}</span>
+              <span className="cat-demo-texto">{x}</span>
             </li>
           ))}
         </ol>
-        <a className="btn lleno lp-btn" href={OBRA_DEMO}>
-          Probá la demo <span aria-hidden="true">→</span>
-        </a>
       </section>
 
-      {PRUEBA_REAL && (
-        <section className="lp2-bloque lp2-prueba lp-sube" aria-label="Así fue el piloto">
-          <img src={PRUEBA_REAL.foto} alt={PRUEBA_REAL.alt} loading="lazy" />
-          <blockquote>
-            <p>{PRUEBA_REAL.frase}</p>
-            <footer>{PRUEBA_REAL.quien}</footer>
-          </blockquote>
-        </section>
-      )}
+      <div className="cat-guarda oliva" aria-hidden="true" />
+      <section className="cat-sala" aria-labelledby="cat-moneda">
+        <div className="cat-seccion">
+          <p className="cat-punto">(04) La moneda</p>
+          <h2 id="cat-moneda">Estuve ahí. Una por persona, por exposición.</h2>
+          <div className="cat-datos izq">
+            <div><b>Nº 0001</b><span>Numerada. La primera persona que llega se lleva la uno.</span></div>
+            <div><b>A tu nombre</b><span>No se vende ni se pasa. Es tuya porque fuiste.</span></div>
+          </div>
+          <img className="cat-moneda" src="/monedas/grande/pintura.webp" alt="La moneda Estuve ahí del Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />
+          <div className="cat-datos der">
+            <div><b>Diseño propio</b><span>Cada museo tiene la suya, diseñada por Lucía Paz.</span></div>
+            <div><b>Solo yendo</b><span>Se consigue en la sala, no por internet.</span></div>
+          </div>
+          <small className="cat-pie">Moneda del Museo de Bellas Artes René Brusau · Pintura chaqueña</small>
+        </div>
+      </section>
+      <div className="cat-guarda oliva" aria-hidden="true" />
 
-      <LasMonedas />
+      <section className="cat-seccion" aria-labelledby="cat-monedas">
+        <div className="cat-cabeza">
+          <div>
+            <p className="cat-punto">(05) Las exposiciones</p>
+            <h2 id="cat-monedas">Siete exposiciones, siete monedas.</h2>
+          </div>
+          <a className="cat-mas" href="/exposiciones">Ver todas las exposiciones <span aria-hidden="true">→</span></a>
+        </div>
+        <ul className="cat-monedas">
+          {MONEDAS.map((m, i) => (
+            <li key={m.tema}>
+              <img src={`/monedas/grande/${m.tema}.webp`} alt={`Moneda de ${m.lugar}`} width="210" height="210" loading="lazy" />
+              <span className="num">Nº 0{i + 1}</span>
+              <b>{m.titulo}</b>
+              <span>{m.lugar}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <EjemploMuseo>
-        <a className="btn lleno lp-btn" href="/instituciones">
-          Quiero abrir mi exposición <span aria-hidden="true">→</span>
-        </a>
-      </EjemploMuseo>
-      <EjemploBienal />
+      <div className="cat-guarda tierra" aria-hidden="true" />
+      <section className="cat-tierra" aria-labelledby="cat-huella">
+        <div className="cat-seccion">
+          <div>
+            <p className="cat-punto">(06) La huella</p>
+            <h2 id="cat-huella">{PRECIO_HUELLA_USD} dólares. Tres partes. Un solo pago.</h2>
+            <p>Cada huella se reparte sola, en el mismo momento. Nadie la toca a mano y cada uno retira lo suyo cuando quiere.</p>
+          </div>
+          <ul className="cat-reparto">
+            <li><b>{R.artista}%</b><span>para quien hizo la obra</span></li>
+            <li><b>{R.institucion}%</b><span>para el museo o la galería</span></li>
+            <li><b>{R.umbral}%</b><span>para sostener UMBRAL</span></li>
+          </ul>
+          <div className="cat-cifras">
+            <div><small>Ejemplo · un mes</small><b>{PERSONAS_MUSEO} personas</b></div>
+            <div><small>Huellas</small><b>{HUELLAS_MUSEO}</b></div>
+            <div><small>Para el museo</small><b>{usd(parte(HUELLAS_MUSEO, R.institucion))}</b></div>
+            <div><small>Para los artistas</small><b>{usd(parte(HUELLAS_MUSEO, R.artista))}</b></div>
+          </div>
+        </div>
+      </section>
+      <div className="cat-guarda tierra" aria-hidden="true" />
 
-      <section className="lp2-cierre lp-sube" aria-labelledby="lp2-cierre">
-        <h2 id="lp2-cierre">Sumarse no cuesta nada.</h2>
+      <section className="cat-seccion" aria-labelledby="cat-bienal">
+        <div className="cat-bienal">
+          <figure>
+            <img src="/para-quien/bienal-800.webp" srcSet="/para-quien/bienal-480.webp 480w, /para-quien/bienal-800.webp 800w, /para-quien/bienal.webp 1200w" sizes="(max-width: 760px) 92vw, 560px" alt="Un escultor tallando un bloque de piedra al aire libre en la Bienal 2012, entre polvo y herramientas" width="1200" height="900" loading="lazy" />
+            <figcaption>Tallado en la Bienal 2012 · Foto: <a href="https://commons.wikimedia.org/wiki/File:Bienal_2012_01.jpg">Sergio Andres Segovia</a>, CC BY-SA 3.0</figcaption>
+          </figure>
+          <div>
+            <p className="cat-punto">(07) El sueño</p>
+            <h2 id="cat-bienal">Una semana de Bienal. <em>Si 1 de cada 100 deja su huella.</em></h2>
+            <div className="cat-grandes">
+              <div><b>1,6 millones</b><span>de personas en la Bienal 2026</span></div>
+              <div><b>{HUELLAS_BIENAL.toLocaleString("es-AR")}</b><span>huellas frente a las esculturas</span></div>
+              <div><b>{usd(parte(HUELLAS_BIENAL, R.institucion))}</b><span>para la Bienal</span></div>
+            </div>
+            <p>
+              Y otros {usd(parte(HUELLAS_BIENAL, R.artista))} para los escultores. Cálculo de ejemplo con el público real de 2026 (
+              <a href="https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/" target="_blank" rel="noopener noreferrer">Prensa Bienal ↗</a>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="cat-seccion cat-cierre" aria-labelledby="cat-cierre">
+        <p className="cat-punto">(08) Para museos y galerías</p>
+        <h2 id="cat-cierre">Sumarse no cuesta <em>nada.</em></h2>
         <p>Tu sala, tus artistas y tu público. UMBRAL pone la moneda, el cobro y las cuentas claras.</p>
-        <a className="btn lleno lp-btn" href="/instituciones">
-          Quiero abrir mi exposición <span aria-hidden="true">→</span>
-        </a>
-        <a className="lp2-mas" href="/que-es">
-          Cómo se reparte cada huella <span aria-hidden="true">→</span>
-        </a>
+        <div className="cat-botones">
+          <a className="cat-btn oscuro" href="/instituciones">
+            Quiero abrir mi exposición <span className="cat-flecha" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <a className="cat-mas" href="/que-es">Cómo se reparte cada huella <span aria-hidden="true">→</span></a>
         <StellarMarca className="grande lp-stellar" />
       </section>
     </div>
