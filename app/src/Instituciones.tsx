@@ -7,6 +7,7 @@ import { CORREO_UMBRAL } from "./contactos";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { ModeloHuellas } from "./ModeloHuellas";
+import { EjemploBienal, EjemploMuseo, HUELLAS_MUSEO, PERSONAS_MUSEO, POR_OBRA, parte, usd } from "./Ejemplos";
 import { ABIERTOS } from "./VitrinaAbierto";
 import "./Instituciones.css";
 
@@ -37,19 +38,12 @@ const EQUIPO = [
 
 const bajarA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-/** Huellas por obra en la exposición de ejemplo (simuladas). */
-const POR_OBRA = [72, 58, 47, 37];
-const HUELLAS = POR_OBRA.reduce((s, n) => s + n, 0);
-/** Lo que se junta con n huellas para una parte del reparto (en %). */
-const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
-const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} dólares`;
-
-/** Un UMBRAL ABIERTO de ejemplo con números simulados: 120 personas y 214 huellas de 5 USD. */
+/** Un UMBRAL ABIERTO de ejemplo con los números simulados de EjemploMuseo. */
 function PanelEjemplo() {
   const a = ABIERTOS.find((x) => x.tema === "camara");
   const obras = (a?.obras ?? []).slice(0, 4);
   const porObra = POR_OBRA;
-  const huellas = HUELLAS;
+  const huellas = HUELLAS_MUSEO;
   const dichos = [
     ["Lucía", "Me acordé de las fotos de mi abuelo. Gracias por guardarlas."],
     ["Ramiro", "No sabía que en Resistencia había un museo así."],
@@ -66,8 +60,8 @@ function PanelEjemplo() {
         </div>
       </div>
       <ul className="inst-cifras">
-        <li><b>120</b><span>personas fueron y se llevaron su moneda</span></li>
-        <li><b>{huellas}</b><span>huellas dejadas frente a las obras</span></li>
+        <li><b>{PERSONAS_MUSEO.toLocaleString("es-AR")}</b><span>personas fueron y se llevaron su moneda</span></li>
+        <li><b>{huellas.toLocaleString("es-AR")}</b><span>huellas dejadas frente a las obras</span></li>
         <li><b>{usd(parte(huellas, R.artista))}</b><span>para los artistas</span></li>
         <li className="inst-cifra-fuerte"><b>{usd(parte(huellas, R.institucion))}</b><span>para tu institución</span></li>
       </ul>
@@ -100,28 +94,13 @@ function PanelEjemplo() {
 export function Instituciones() {
   return (
     <article className="inst">
-      <header className="inst-portada">
-        <div>
-          <p className="rotulo">Una exposición de ejemplo en el Museo de Medios</p>
-          <h1 className="titulo">
-            Una exposición abierta en tu museo. <em>Esto es lo que queda.</em>
-          </h1>
-          <ul className="inst-hero-cifras">
-            <li><b>120</b><span>personas se llevaron la moneda de tu museo o galería</span></li>
-            <li><b>{HUELLAS}</b><span>huellas frente a las obras</span></li>
-            <li><b>{usd(parte(HUELLAS, R.institucion))}</b><span>para tu institución</span></li>
-          </ul>
-          <p className="inst-bajada">Datos simulados. Sumarse no cuesta nada y UMBRAL gana solo cuando la gente deja su huella.</p>
-          <p className="inst-botones">
-            <button className="btn lleno" onClick={bajarA("contacto")}>Quiero abrir mi exposición</button>
-            <button className="btn" onClick={bajarA("inst-panel")}>Ver el panel completo</button>
-          </p>
-        </div>
-        <figure className="inst-portada-foto">
-          <img src="/para-quien/salas.webp" srcSet="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w" sizes="(max-width: 900px) 92vw, 620px" alt="Gente recorriendo una sala de museo, frente a las pinturas" width="1200" height="800" fetchPriority="high" />
-          <figcaption>Una sala de museo · Foto: <a href="https://commons.wikimedia.org/wiki/File:%22Mir%C3%B3_La_experiencia_de_mirar_%22_en_el_MNBA_(26131420309).jpg">Secretaría de Cultura de la Nación</a>, CC BY-SA 2.0</figcaption>
-        </figure>
-      </header>
+      <EjemploMuseo principal>
+        <p className="inst-botones">
+          <button className="btn lleno" onClick={bajarA("contacto")}>Quiero abrir mi exposición</button>
+          <button className="btn" onClick={bajarA("inst-panel")}>Ver el panel completo</button>
+        </p>
+      </EjemploMuseo>
+      <EjemploBienal />
 
       <section className="inst-bloque" aria-labelledby="inst-gana">
         <p className="rotulo">Qué gana tu institución</p>

@@ -301,6 +301,11 @@ main .mis-obras-lista b { font-size: 24px; }
 /* Los encabezados de página no son la cabecera del sitio: no acompañan ni llevan fondo. */
 main .inst-portada, main .qe-portada { position: static; z-index: auto; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 0; padding-right: 0; padding-top: 0; }
 main .qe-portada { display: block; }
+/* Los ejemplos del museo y de la Bienal (Ejemplos.tsx): en /instituciones uno debajo del otro, en la portada después de las monedas. */
+main .inst .ej-bloque + .ej-bloque { padding-top: clamp(48px, 7vw, 96px); }
+main .lp2 .ej-bloque { max-width: 1280px; margin: 0 auto; padding: clamp(48px, 8vh, 96px) var(--margen); border-top: 1px solid var(--mineral); border-bottom: 0; }
+main .lp2 .ej-bloque + .ej-bloque { border-top: 0; padding-top: 0; }
+main .lp2 .ej-bloque .lp-btn { margin-top: 28px; }
 
 /* ---------- Portada: cada exposición con su moneda (LasMonedas.tsx) ---------- */
 .lp-mo-bajada { margin: 0 0 clamp(24px, 3vw, 40px); font-size: clamp(18px, 1.4vw, 21px); color: var(--tenue); max-width: 34em; }
