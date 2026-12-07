@@ -259,7 +259,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
   return (
     <section className="salas" aria-labelledby="salas-titulo">
       <div className="salas-cabeza">
-        <p className="rotulo">Los UMBRAL ABIERTO</p>
+        <p className="rotulo">UMBRAL ABIERTO</p>
         <h1 id="salas-titulo" className="titulo">Así se ve una exposición con UMBRAL</h1>
         <p className="sub">Entrar es gratis. Mirá las obras, llevate la moneda si vas y dejá tu huella en la que te mueva.</p>
         <p className="salas-ejemplo">

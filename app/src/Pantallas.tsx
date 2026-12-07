@@ -154,9 +154,9 @@ const recorte = (t: string, n: number) => {
   return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), n * 0.6)).replace(/[,.;:]$/, "")}…`;
 };
 
-/** Cómo se reparte hoy el pago a esta obra. Mientras se lee de la red, la frase general. */
+/** Cómo se reparte hoy el pago a esta obra, en %, leído de la red. `null` mientras carga o si falla. */
 /** `aporte`: un aporte no pasa por la exposición, se reparte siempre como una huella fuera de ella. */
-function useRepartoDeObra(obra: Huella, aporte = false) {
+function useRepartoNumeros(obra: Huella, aporte = false) {
   const [r, setR] = useState<RepartoObra | null>(null);
   const sala = aporte ? null : obra.sala;
   useEffect(() => {
@@ -169,6 +169,12 @@ function useRepartoDeObra(obra: Huella, aporte = false) {
       vivo = false;
     };
   }, [sala, obra.artista, obra.autor]);
+  return r;
+}
+
+/** La frase del reparto para el formulario de pago. Mientras se lee de la red, la frase general. */
+function useRepartoDeObra(obra: Huella, aporte = false) {
+  const r = useRepartoNumeros(obra, aporte);
   return r ? textoReparto(r) : "Una parte va directo a quien hizo la obra.";
 }
 
@@ -516,7 +522,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
           ¿La hiciste vos? <a href={`/placa/${h.id}`}>Imprimí una placa con QR para ponerla al lado de la obra</a>.
         </p>
       )}
-      {esObra && h.estado !== "retirada" && <RepartoFicha nombre={h.nombre} />}
+      {esObra && h.estado !== "retirada" && <RepartoFicha obra={h} />}
       {h.estado === "publicada" && sesion.cuenta === h.autor && <Retirar h={h} cuenta={sesion.cuenta} alRetirar={alRetirar} />}
     </div>
   );
@@ -555,20 +561,31 @@ function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
   );
 }
 
-/** A dónde va tu huella: el % que aplica hoy el contrato, leído en vivo. */
-function RepartoFicha({ nombre }: { nombre: string | null }) {
-  const [autor, setAutor] = useState<number | null>(null);
-  useEffect(() => {
-    redLuego().then((m) => m.repartoVigente()).then((r) => setAutor(r.autor)).catch(() => setAutor(null));
-  }, []);
-  if (autor === null) return null;
+/** A dónde va tu huella: el % que aplica hoy el contrato a esta obra, leído en vivo. Si la obra está en una
+ *  exposición abierta que su artista aceptó, el reparto es entre la artista, la institución y UMBRAL. */
+function RepartoFicha({ obra }: { obra: Huella }) {
+  const r = useRepartoNumeros(obra);
+  if (!r) return null;
+  const quien = obra.nombre || "quien hizo la obra";
+  const pct = (n: number) => `${n.toLocaleString("es-AR")}%`;
   return (
     <div className="reparto-ficha">
       <p className="rotulo">A dónde va tu huella</p>
-      <p>
-        <b>{autor.toLocaleString("es-AR")}%</b> para {nombre || "quien hizo la obra"}, al momento. <b>{(100 - autor).toLocaleString("es-AR")}%</b> para sostener UMBRAL. Es automático, nadie lo cambia a mano.
-      </p>
-      <p className="reparto-nota">Así se reparte hoy desde la web. Cuando un museo abre su exposición, cada huella se reparte 35% al artista, 35% al museo y 30% a UMBRAL.</p>
+      {r.institucion > 0 ? (
+        <>
+          <p>
+            <b>{pct(r.artista)}</b> para {quien}, <b>{pct(r.institucion)}</b> para la institución que la expone y <b>{pct(r.umbral)}</b> para sostener UMBRAL. Todo en el mismo pago, automático, nadie lo cambia a mano.
+          </p>
+          <p className="reparto-nota">Esta obra está en una exposición abierta. La institución y quien hizo la obra firmaron este reparto en el contrato.</p>
+        </>
+      ) : (
+        <>
+          <p>
+            <b>{pct(r.artista)}</b> para {quien}, al momento. <b>{pct(r.umbral)}</b> para sostener UMBRAL. Es automático, nadie lo cambia a mano.
+          </p>
+          <p className="reparto-nota">Así se reparte hoy desde la web. Cuando un museo abre su exposición, cada huella se reparte 35% al artista, 35% al museo y 30% a UMBRAL.</p>
+        </>
+      )}
       <a href="/cuentas">Ver las cuentas claras</a>
     </div>
   );
