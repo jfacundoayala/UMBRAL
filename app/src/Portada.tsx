@@ -1,8 +1,9 @@
 // Portada (05/12, rehecha): una frase, la moneda en el centro y dos puertas, una para quien va
-// y otra para el museo. Después, tres pasos, las monedas y el cierre para instituciones.
+// y otra para el museo. Después, tres pasos, la demo, las monedas, lo que queda en un museo y en la Bienal, y el cierre.
 // El reparto y la Bienal se cuentan en "Qué es". Nada de esta pantalla espera a la red.
 // Los estilos están en Portada.css.
 import { identidad } from "./anfitriones";
+import { EjemploBienal, EjemploMuseo } from "./Ejemplos";
 import { LasMonedas } from "./LasMonedas";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
@@ -107,6 +108,13 @@ export default function Portada() {
       )}
 
       <LasMonedas />
+
+      <EjemploMuseo>
+        <a className="btn lleno lp-btn" href="/instituciones">
+          Quiero abrir mi exposición <span aria-hidden="true">→</span>
+        </a>
+      </EjemploMuseo>
+      <EjemploBienal />
 
       <section className="lp2-cierre lp-sube" aria-labelledby="lp2-cierre">
         <h2 id="lp2-cierre">Sumarse no cuesta nada.</h2>
