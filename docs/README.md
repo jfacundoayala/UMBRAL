@@ -39,5 +39,5 @@ La presentación del proyecto está en el [README principal](../README.md). Acá
 | Documento | Qué tiene |
 |---|---|
 | [mainnet.md](mainnet.md) | Qué falta y cómo se pasa UMBRAL a la red principal de Stellar, paso por paso. |
-| [instaward-sow.md](instaward-sow.md) | El plan de 30 días para el Stellar Instaward, en inglés: entregables, tareas con horas, calendario y hoja de ruta. |
+| [instaward-sow.md](instaward-sow.md) | El plan de 30 días para el Stellar Instaward, en inglés y en la plantilla oficial: entregables, tareas con su monto, calendario y evidencia. |
 | [stellar-expert.md](stellar-expert.md) | Cómo comprobar que el código en la red es el del repositorio. |

@@ -236,13 +236,14 @@ docs/        El proyecto completo, contrato, transacciones, arquitectura, negoci
 
 ## Lo que sigue
 
-1. **Piloto en dos museos de Resistencia**, en la red principal y con USDC real, con los dos contactos que abrió el Instituto de Cultura del Chaco. Es el [plan de 30 días](docs/instaward-sow.md).
-2. **Entrar con la huella digital del celular** (passkeys) y cuentas patrocinadas, para que nadie tenga que instalar una billetera. La comisión de la red ya la paga UMBRAL desde el 05/12/2026.
-3. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
-4. **Noches de los museos y eventos de galerías** en Resistencia, el resto del Chaco y la región NEA: Corrientes, Misiones y Formosa.
-5. **La Bienal de las Esculturas**, con un proyecto serio para la Fundación Urunday: huellas a cada escultor mientras talla en vivo.
-6. **Los grandes polos del arte argentino:** Buenos Aires, Córdoba, Santa Fe y Mendoza, las provincias con más artistas, galerías y espacios culturales.
-7. **Latinoamérica**, ciudad por ciudad, cada museo y galería con su propia moneda.
+1. **El plan de 30 días, en la red de pruebas:** la administración en varias firmas con una revisión de seguridad publicada, y la visita completa desde el celular en una demo pública. Es el [plan de 30 días](docs/instaward-sow.md).
+2. **Entrar con la huella digital del celular** (passkeys), para que nadie tenga que instalar una billetera. Es parte del mismo plan. La comisión de la red ya la paga UMBRAL desde el 05/12/2026.
+3. **Primera muestra piloto en Resistencia**, en la red principal y con USDC real, después de la auditoría del Audit Bank.
+4. **Pasar de dólares digitales a pesos** con un anchor local para museos y artistas.
+5. **Noches de los museos y eventos de galerías** en Resistencia, el resto del Chaco y la región NEA: Corrientes, Misiones y Formosa.
+6. **La Bienal de las Esculturas**, con un proyecto serio para la Fundación Urunday: huellas a cada escultor mientras talla en vivo.
+7. **Los grandes polos del arte argentino:** Buenos Aires, Córdoba, Santa Fe y Mendoza, las provincias con más artistas, galerías y espacios culturales.
+8. **Latinoamérica**, ciudad por ciudad, cada museo y galería con su propia moneda.
 
 **Lo que no hacemos.** No lanzamos una moneda que cotice ni vendemos fracciones de obras.
 
