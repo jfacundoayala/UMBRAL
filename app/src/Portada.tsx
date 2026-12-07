@@ -9,6 +9,16 @@ import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
 
+/** La obra de la demo: está en la exposición de ejemplo del Museo de Medios, abierta en la red de pruebas
+ *  con 35% para la institución (muestra Nº 1, hasta el 4/6/2027). Una huella ahí se reparte 35/35/30. */
+const OBRA_DEMO = "/obra/e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4";
+
+const DEMO = [
+  "Abrí la obra y tocá “Entrar y dejar mi huella”. Si no tenés billetera, elegí Albedo: anda en el navegador.",
+  "Si tu cuenta es nueva, tocá “Cargar saldo gratis”. Después elegí “Saldo de prueba (gratis)”, escribí lo que sentiste y confirmá.",
+  "Tocá “Ver el comprobante público”: el pago quedó repartido en Stellar, 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL.",
+] as const;
+
 const PASOS = [
   ["Vas", "Entrás gratis a la exposición de un museo o una galería."],
   ["Te llevás la moneda", "La sala te la da en la puerta. Prueba que estuviste."],
@@ -68,6 +78,22 @@ export default function Portada() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="lp2-bloque lp2-demo lp-sube" aria-labelledby="lp2-demo">
+        <p className="lp2-puerta-ceja">Red de pruebas · sin dinero real</p>
+        <h2 id="lp2-demo" className="lp2-h2">Probá la demo en un minuto</h2>
+        <ol className="lp2-pasos">
+          {DEMO.map((x, i) => (
+            <li key={i}>
+              <span className="lp2-n">{i + 1}</span>
+              <span>{x}</span>
+            </li>
+          ))}
+        </ol>
+        <a className="btn lleno lp-btn" href={OBRA_DEMO}>
+          Probá la demo <span aria-hidden="true">→</span>
+        </a>
       </section>
 
       {PRUEBA_REAL && (

@@ -59,6 +59,18 @@ Con tres cuentas de demo de la red de pruebas (un museo, una artista y una visit
 | El museo cobra | Retira sus 17,5 XLM | [7d27a29e…](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
 | La artista cobra | Retira sus 17,5 XLM | [faad68eb…](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
 
+### La exposición de ejemplo del Museo de Medios queda abierta con 35/35/30 (7/12/2026)
+
+Es la exposición que usa la demo de la portada. UMBRAL abrió la muestra Nº 1 de su sala con 35% para la institución, hasta el 4/6/2027. El museo aprobó a sus 4 artistas y cada uno firmó el reparto. Desde ahí, una huella a cualquiera de sus obras se reparte 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL. Lo firmaron las cuentas de la siembra con `app/scripts/sumar-artistas.mjs`.
+
+| Paso | Comprobante |
+|---|---|
+| UMBRAL abre la muestra (`abrir_muestra`, 35% para la sala) | [ed8f2058…](https://stellar.expert/explorer/testnet/tx/ed8f205833e0b6c41f6791e3946fee442ace48c805c88b1b93b7c63f4c414a5c) |
+| El museo aprueba a Martín Ojeda y él acepta | [283f922a…](https://stellar.expert/explorer/testnet/tx/283f922a84c514ebc1ece83416208b9dc6424898c7f03f35f21e94663223569e) · [58d954be…](https://stellar.expert/explorer/testnet/tx/58d954bec86db19282c46694ad74313058288d28b4b370916fb9bb31cdf911b5) |
+| El museo aprueba a Estela y ella acepta | [5c0f1a66…](https://stellar.expert/explorer/testnet/tx/5c0f1a6672a5bcb00f8676cc339c228a1bdf43e375cbe489bfb198a159b1e87f) · [5b32927f…](https://stellar.expert/explorer/testnet/tx/5b32927f4375875c4be184189525d3ec53acbad3ddd71f67486e09820af35f7c) |
+| El museo aprueba a Marcela y ella acepta | [3c9e9600…](https://stellar.expert/explorer/testnet/tx/3c9e960073a0d9836743b403275555f789da8ddb276ab057e2f794f1298aa08d) · [3874a234…](https://stellar.expert/explorer/testnet/tx/3874a23462552094cb5f94e83c0302915cbbd39e78a69632fb3256d988827d1f) |
+| El museo aprueba a Hernán y él acepta | [5c64ae71…](https://stellar.expert/explorer/testnet/tx/5c64ae711d4e7c94ae2d35fb74b047e4cbda89f28603e047eed3222fe21efdac) · [da681415…](https://stellar.expert/explorer/testnet/tx/da68141567edfe6854c78affbb8c5bdb1d626e49785455010e6f991cf7c685da) |
+
 ### El contrato anterior deja de cobrar (5/12/2026)
 
 El contrato principal anterior (`CBKBVDVM…`) ya no acepta USDC ni XLM para pagos nuevos (`quitar_moneda`): [7074d2ac…](https://stellar.expert/explorer/testnet/tx/7074d2ac5105e59221c2b6dc0ad6b48a2422d1a64cd5ae905ef203c3cb3fc454) y [64fa42bb…](https://stellar.expert/explorer/testnet/tx/64fa42bbe7876e2357628e989eb69be27e4aec15a8923f9112cdad7d3ff968ff). Sus saldos se siguen pudiendo cobrar.

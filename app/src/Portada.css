@@ -22,6 +22,8 @@
 .lp2-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; margin: 0 0 clamp(28px, 4vh, 48px); }
 .lp2-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); }
 .lp2-pasos li { display: flex; flex-direction: column; gap: 10px; }
+.lp2-demo .lp-btn { margin-top: 28px; }
+.lp2-demo .lp2-puerta-ceja { margin: 0 0 8px; }
 .lp2-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--acento); color: #fff; font-weight: 700; font-size: 18px; }
 .lp2-pasos b { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.1; }
 .lp2-pasos span:last-child { color: var(--tenue); max-width: 32ch; }
