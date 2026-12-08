@@ -71,7 +71,7 @@ export default function Portada() {
           {ESTAMPAS.map((o, i) => (
             <a key={o.id} className={`cat-estampa e${i + 1}`} href={`/obra/${o.id}`} aria-label={`${o.titulo}, de ${o.de}`}>
               <span>
-                <img src={`/muestra/${o.id}.webp`} alt="" width="160" height="200" />
+                <img src={`/muestra/chica/${o.id}.webp`} alt="" width="160" height="200" />
                 <small>{o.titulo} · {o.de}</small>
               </span>
             </a>
@@ -136,7 +136,7 @@ export default function Portada() {
             <div><b>Nº 0001</b><span>Numerada. La primera persona que llega se lleva la uno.</span></div>
             <div><b>A tu nombre</b><span>No se vende ni se pasa. Es tuya porque fuiste.</span></div>
           </div>
-          <img className="cat-moneda" src="/monedas/grande/pintura.webp" alt="La moneda Estuve ahí del Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />
+          <img className="cat-moneda" src="/monedas/grande/pintura.webp" srcSet="/monedas/pintura.webp 400w, /monedas/grande/pintura.webp 1000w" sizes="(max-width: 640px) 70vw, 420px" alt="La moneda Estuve ahí del Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />
           <div className="cat-datos der">
             <div><b>Diseño propio</b><span>Cada museo tiene la suya, diseñada por Lucía Paz.</span></div>
             <div><b>Solo yendo</b><span>Se consigue en la sala, no por internet.</span></div>
@@ -157,7 +157,7 @@ export default function Portada() {
         <ul className="cat-monedas">
           {MONEDAS.map((m, i) => (
             <li key={m.tema}>
-              <img src={`/monedas/grande/${m.tema}.webp`} alt={`Moneda de ${m.lugar}`} width="210" height="210" loading="lazy" />
+              <img src={`/monedas/${m.tema}.webp`} alt={`Moneda de ${m.lugar}`} width="210" height="210" loading="lazy" />
               <span className="num">Nº 0{i + 1}</span>
               <b>{m.titulo}</b>
               <span>{m.lugar}</span>
