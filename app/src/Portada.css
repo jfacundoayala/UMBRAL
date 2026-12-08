@@ -2,7 +2,7 @@
    filas numeradas, una sala oscura para la moneda, el reparto en tierra y guardas de tejido chaqueño.
    Paleta A: marfil, tinta, oliva profundo y terracota; tierra solo para el bloque del reparto. */
 .cat {
-  --cat-oliva: #2B2C1E; --cat-tierra: #5A2A1A; --cat-linea: #CFC6B4; --cat-gris: #9A948A; --cat-papel: var(--superficie);
+  --cat-oliva: #2B2C1E; --cat-tierra: #5A2A1A; --cat-linea: #CFC6B4; --cat-gris: #6F6960; --cat-papel: var(--superficie);
   background: var(--marfil); color: var(--tinta); overflow-x: clip;
 }
 .cat a { color: inherit; }
@@ -12,7 +12,7 @@
 /* ---------- franja y la palabra gigante en bronce ---------- */
 .cat-franja { display: flex; justify-content: space-between; gap: 16px; padding: 16px var(--margen) 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--tenue); }
 .cat-franja span:nth-child(2) { text-align: center; }
-@media (max-width: 640px) { .cat-franja span:nth-child(2) { display: none; } }
+@media (max-width: 640px) { .cat-franja span:nth-child(2) { display: none; } .cat-marca { font-size: 19vw; opacity: .9; } }
 .cat-marca { margin: 6px 0 0; padding: 0 var(--margen); text-align: center; font-family: var(--serif); font-weight: 400; line-height: .82; letter-spacing: -.02em;
   font-size: clamp(96px, 26vw, 400px);
   background:
@@ -34,6 +34,7 @@
 .cat .cat-btn.oscuro { background: var(--tinta); color: var(--superficie); }
 .cat .cat-btn.terracota { background: var(--acento); border-color: var(--acento); color: #fff; }
 .cat-flecha { display: inline-grid; place-items: center; width: 22px; height: 22px; background: rgba(255,255,255,.18); font-size: 13px; }
+.cat .cat-museo { margin-top: 18px; color: var(--acento); text-decoration: underline; text-underline-offset: 4px; }
 .cat-mas { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; }
 .cat-seccion { max-width: 1240px; margin: 0 auto; padding: clamp(56px, 9vw, 120px) var(--margen); }
 .cat h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }

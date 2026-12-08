@@ -65,6 +65,7 @@ export default function Portada() {
               Probá la demo <span className="cat-flecha" aria-hidden="true">→</span>
             </a>
           </div>
+          <a className="cat-mas cat-museo" href="/instituciones">¿Tenés un museo o una galería? Sumarse no cuesta nada <span aria-hidden="true">→</span></a>
         </div>
         <div className="cat-estampas">
           {ESTAMPAS.map((o, i) => (
@@ -149,7 +150,7 @@ export default function Portada() {
         <div className="cat-cabeza">
           <div>
             <p className="cat-punto">(05) Las exposiciones</p>
-            <h2 id="cat-monedas">Siete exposiciones, siete monedas.</h2>
+            <h2 id="cat-monedas">Cada exposición, su moneda.</h2>
           </div>
           <a className="cat-mas" href="/exposiciones">Ver todas las exposiciones <span aria-hidden="true">→</span></a>
         </div>
