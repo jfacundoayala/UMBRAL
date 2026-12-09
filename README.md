@@ -4,15 +4,22 @@
 
 <p align="center">
   <a href="https://umbralmuseo.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-3B3D28?style=for-the-badge" /></a>
+  <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-174%20web%20%C2%B7%20128%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
-# UMBRAL. Every visit to a museum can be a payment on Stellar.
+# UMBRAL. When a work of art moves you, its artist gets paid in seconds.
 
-> UMBRAL turns the moment a visitor is moved by a work of art into a USDC payment. The visitor leaves a mark, a few words and 5 USDC, and one Stellar transaction pays the artist, the venue and UMBRAL. No waiting, nobody holding the money, and a public receipt for every payment.
+> A visitor stands in front of a work in a museum, writes a few words and leaves 5 dollars. Seconds later USD 1.75 is in the artist's balance, USD 1.75 in the museum's and USD 1.50 in UMBRAL's, with a public receipt anyone can check. Entry is free, joining costs a museum nothing and the artist never gets less than 30%. It runs on Stellar, and nobody has to see it.
+
+| Who | What they get |
+|---|---|
+| **The artist** | USD 1.75 from every 5 dollar mark, in seconds, to withdraw whenever they want. Today a Biennial sculptor is paid once |
+| **The museum** | USD 175 for every 100 marks left in its exhibition, and joining costs nothing |
+| **The visitor** | Free entry, a numbered "I was there" coin and their name next to the work they backed |
+| **Every payment** | About 4 US cents in network fees, paid by UMBRAL, and a public receipt |
 
 **The problem.** Argentine art is running out of money. Spending on INCAA, the national film institute, fell 49.1% in real terms in 2024, and its support for film production fell 81.8% against 2023 ([Chequeado](https://chequeado.com/el-explicador/radiografia-del-cine-argentino-en-la-era-milei-4-datos-para-entender-el-tema/)). 58% of visual artists in Argentina cannot live on what their art earns ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)). Most artists work alone, and invoicing a client or getting paid from abroad is slow and costly. Visitors look, feel something and leave with no way to give anything back to the person who made the work.
 
@@ -267,9 +274,11 @@ Nothing ships unless it passes the 128 contract tests, the 174 web tests and the
 
 ## Team
 
-**Facundo Ayala**, engineering and business. Tier 1 Stellar Ambassador. He has competed and built across Stellar hackathons in Latin America and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco that will bring workshops, hackathons and blockchain classes to schools in the north of Argentina.
+Two people who build UMBRAL and sell it. Both of us talk to museums and artists ourselves.
 
-**Lucía Paz**, design and interface. She drew the identity, every screen and every coin.
+**Facundo Ayala**, engineering and sales. Tier 1 Stellar Ambassador. He has competed and built across Stellar hackathons in Latin America and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco that will bring workshops, hackathons and blockchain classes to schools in the north of Argentina.
+
+**Lucía Paz**, design and sales. She drew the identity, every screen and every coin, and brings her own contacts in the art world.
 
 Both from Resistencia, Chaco. How we look after people is in the [terms of use](docs/terminos.md) and the [privacy policy](docs/privacidad.md), in Spanish.
 
