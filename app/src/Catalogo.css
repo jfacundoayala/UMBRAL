@@ -204,3 +204,42 @@ main .cuentas-reglas li { font-family: var(--serif); font-size: clamp(20px, 1.9v
 main .cuentas-reglas li::before { color: #E8B79C; font-family: var(--sans); font-size: 17px; top: .2em; }
 main .cuentas-avisos li { border-left-color: var(--acento); padding: 4px 0 4px 16px; margin-bottom: 18px; }
 main .cuentas-avisos span { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* ---------- Subí lo tuyo (exponer una obra) ---------- */
+main .exponer { accent-color: var(--acento); }
+main .exponer .form-cabeza .rotulo {
+  font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--tenue);
+  padding-left: 15px; background: radial-gradient(circle, var(--acento) 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
+}
+main .exponer .form-cabeza .rotulo::before { content: none; }
+main .exponer .form-cabeza .titulo { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; font-size: clamp(48px, 6.4vw, 96px); line-height: .96; }
+main .exponer .form-cabeza .sub { font-size: clamp(16px, 1.4vw, 18px); }
+/* Los pasos: número terracota en un círculo y título grande. */
+main .exponer .paso-n { border-color: var(--acento); color: var(--acento); font-family: var(--serif); font-size: 20px; }
+main .exponer .paso:has(input:focus, textarea:focus) .paso-n, main .exponer .paso:focus-within .paso-n { background: var(--acento); color: #fff; }
+main .exponer .paso::before { background: var(--k-linea); }
+main .exponer .paso-cabeza h2.h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.8vw, 36px); letter-spacing: -.01em; }
+main .exponer .campo > span { font-weight: 600; font-size: 11.5px; letter-spacing: .18em; }
+main .exponer .campo input:not([type="file"]):focus, main .exponer textarea:focus { border-color: var(--acento); box-shadow: 0 1px 0 0 var(--acento); }
+main .exponer textarea:focus { box-shadow: inset 0 0 0 1px var(--acento); }
+main .exponer textarea { background: var(--superficie); border-color: var(--k-linea); }
+/* De quién es: tarjetas de papel, la elegida con filete terracota. */
+main .exponer .opcion-derecho { background: var(--superficie); border-color: var(--k-linea); }
+main .exponer .opcion-derecho:has(input:checked) { border-color: var(--acento); box-shadow: inset 3px 0 0 var(--acento); }
+main .exponer .opcion-derecho b { font-size: 20px; font-weight: 400; }
+main .exponer .check.permiso { background: var(--superficie); border-color: var(--k-linea); }
+main .exponer .check.permiso:has(input:checked) { border-color: var(--acento); }
+/* El total: tarjeta de papel con banda oliva, el precio grande en terracota. */
+main .exponer .resumen { background: var(--superficie); border: 1px solid var(--k-linea); border-top: 4px solid var(--k-oliva); padding: 22px; box-shadow: 0 24px 44px -32px rgba(33, 30, 25, .55); }
+main .exponer .resumen-fila { border-bottom-color: var(--k-linea); }
+main .exponer .resumen-fila b { color: var(--acento); font-size: clamp(32px, 3vw, 40px); }
+main .exponer .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 0;
+  font: 600 15px var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid var(--tinta); color: var(--tinta); background: transparent;
+}
+main .exponer .btn.lleno { background: var(--acento); border-color: var(--acento); color: #fff; min-height: 54px; font-size: 16px; }
+main .exponer .btn.lleno:hover:not(:disabled) { background: #8E4129; border-color: #8E4129; }
+main .exponer .btn.lleno:disabled { background: #C9B8A8; border-color: #C9B8A8; color: #fff; }
+/* La vista previa de la ficha, enmarcada con paspartú. */
+main .exponer aside.previa, main .exponer .previa-angosta { background: var(--superficie); border: 1px solid var(--k-linea); padding: 12px; box-shadow: 0 30px 60px -36px rgba(33, 30, 25, .6); }
+main .exponer .invitacion { border-left: 2px solid var(--acento); padding-left: 14px; }
