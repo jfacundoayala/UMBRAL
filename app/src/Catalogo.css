@@ -1,0 +1,117 @@
+/* Para instituciones (.inst), Qué es (.que-es) y Exposiciones (.salas) con el lenguaje de la portada
+   (Portada.css): rótulos numerados con punto terracota, títulos grandes en serif con cursiva terracota,
+   cifras sin cajas, salas oscuras y tierra a todo el ancho, fotos con paspartú y botones como los de la portada.
+   Se carga después de Renovada.css y solo toca esas tres páginas. */
+:root { --k-oliva: #2B2C1E; --k-tierra: #5A2A1A; --k-linea: #CFC6B4; --k-claro: #EFE9DC; --k-claro-2: #B9B29F; }
+
+/* ---------- rótulos: punto terracota y número de sección ---------- */
+main .inst, main .que-es { counter-reset: kseccion; }
+main .inst-bloque, main .qe-bloque { counter-increment: kseccion; }
+main .inst .rotulo, main .que-es .rotulo, main .salas .rotulo {
+  font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--tenue);
+  padding-left: 15px; background: radial-gradient(circle, var(--acento) 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
+}
+main .inst .rotulo::before, main .que-es .rotulo::before { content: none; }
+main .inst-bloque > .rotulo::before, main .qe-bloque > .rotulo::before,
+main .inst-bloque > div > .rotulo::before, main .qe-bloque > div > .rotulo::before {
+  content: "(" counter(kseccion, decimal-leading-zero) ") "; display: inline; width: auto; height: auto; background: none; margin: 0; letter-spacing: .1em;
+}
+
+/* ---------- títulos ---------- */
+main .inst h1, main .inst h2, main .que-es h1, main .que-es h2, main .salas h1, main .salas h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; }
+main .inst-bloque h2, main .qe-bloque h2 { font-size: clamp(36px, 4.6vw, 64px); line-height: 1; max-width: 15em; }
+main .inst h1 em, main .inst h2 em, main .que-es h1 em, main .que-es h2 em { font-style: italic; color: var(--acento); }
+main .que-es .qe-portada .titulo, main .salas .salas-cabeza .titulo { font-size: clamp(44px, 6vw, 88px); line-height: .98; }
+main .salas .salas-cabeza .titulo { margin: 10px 0 14px; max-width: 12em; }
+main .inst-portada .titulo { font-size: clamp(42px, 5vw, 72px); line-height: 1; }
+main .inst-portada .titulo em { font-style: italic; }
+
+/* ---------- cifras: sin cajas, número grande sobre una raya ---------- */
+main .inst-hero-cifras, main .qe-cifras { gap: clamp(16px, 2.4vw, 32px); background: none; border: 0; }
+main .inst-hero-cifras li, main .qe-cifras li { background: none; padding: 14px 0 0; border-top: 1px solid var(--tinta); color: inherit; }
+main .inst-hero-cifras li:last-child { background: none; color: inherit; border-top: 3px solid var(--acento); }
+main .inst-hero-cifras li:last-child b { color: var(--acento); }
+main .inst-hero-cifras b, main .qe-cifras b { font-family: var(--serif); font-weight: 400; color: inherit; letter-spacing: -.02em; }
+main .inst-hero-cifras b { font-size: clamp(38px, 3.6vw, 54px); }
+main .inst-hero-cifras li:not(:last-child) span, main .qe-cifras span { color: var(--tenue); }
+@media (max-width: 560px) {
+  main .inst-hero-cifras { grid-template-columns: 1fr 1fr; }
+  main .inst-hero-cifras li:last-child { grid-column: 1 / -1; }
+}
+
+/* ---------- fotos con paspartú ---------- */
+main .inst-portada-foto img, main .qe-bienal-foto img {
+  padding: 10px; background: var(--superficie); border: 1px solid var(--k-linea); box-shadow: 0 30px 60px -36px rgba(33, 30, 25, .6); box-sizing: border-box;
+}
+
+/* ---------- botones como los de la portada ---------- */
+main .inst .btn, main .que-es .btn, main .salas .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 0;
+  font: 600 15px var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid var(--tinta); color: var(--tinta); background: transparent;
+}
+main .inst .btn.lleno, main .que-es .btn.lleno, main .salas .btn.lleno { background: var(--acento); border-color: var(--acento); color: #fff; }
+main .inst .btn.lleno:hover:not(:disabled), main .que-es .btn.lleno:hover:not(:disabled), main .salas .btn.lleno:hover:not(:disabled) { background: #8E4129; border-color: #8E4129; color: #fff; }
+
+/* ---------- salas oscuras y tierra, a todo el ancho ---------- */
+main section[aria-labelledby="inst-como"], main section[aria-labelledby="qe-problema"],
+main section[aria-labelledby="inst-reparto"], main section[aria-labelledby="qe-modelo"] {
+  position: relative; border-bottom: 0; color: var(--k-claro);
+  box-shadow: 0 0 0 100vmax var(--k-fondo); clip-path: inset(0 -100vmax); background: var(--k-fondo);
+}
+main section[aria-labelledby="inst-como"], main section[aria-labelledby="qe-problema"] { --k-fondo: var(--k-oliva); }
+main section[aria-labelledby="inst-reparto"], main section[aria-labelledby="qe-modelo"] { --k-fondo: var(--k-tierra); }
+main section[aria-labelledby="inst-como"] :is(h2, h3, b, strong),
+main section[aria-labelledby="qe-problema"] :is(h2, h3, b, strong),
+main section[aria-labelledby="inst-reparto"] :is(h2, h3, b, strong),
+main section[aria-labelledby="qe-modelo"] :is(h2, h3, b, strong) { color: var(--k-claro); }
+main section[aria-labelledby="inst-como"] :is(p, li, span, small),
+main section[aria-labelledby="qe-problema"] :is(p, li, span, small),
+main section[aria-labelledby="inst-reparto"] :is(p, li, span, small),
+main section[aria-labelledby="qe-modelo"] :is(p, li, span, small) { color: #D9D1C0; }
+main section[aria-labelledby="inst-como"] .rotulo, main section[aria-labelledby="qe-problema"] .rotulo,
+main section[aria-labelledby="inst-reparto"] .rotulo, main section[aria-labelledby="qe-modelo"] .rotulo { color: var(--k-claro-2); background-image: radial-gradient(circle, #E8B79C 3.5px, transparent 4px); }
+main section[aria-labelledby="inst-como"] a, main section[aria-labelledby="qe-problema"] a,
+main section[aria-labelledby="inst-reparto"] a, main section[aria-labelledby="qe-modelo"] a { color: var(--k-claro); }
+main section[aria-labelledby="qe-problema"] .qe-cifras li, main section[aria-labelledby="qe-modelo"] .qe-cifras li { border-top-color: #8F8975; }
+main section[aria-labelledby="qe-problema"] .qe-cifras b { color: #E8C9A0; }
+main section[aria-labelledby="inst-como"] :is(.inst-pasos li, .inst-num) { background: transparent; border-color: #8F8975; }
+main section[aria-labelledby="inst-como"] .inst-num { color: #E8C9A0; }
+main section[aria-labelledby="inst-reparto"] .inst-barra, main section[aria-labelledby="qe-modelo"] .qe-barra { box-shadow: 0 0 0 1px rgba(255, 255, 255, .15); }
+main section[aria-labelledby="qe-modelo"] .qe-camino li, main section[aria-labelledby="qe-modelo"] .qe-camino { border-color: #8F8975; }
+
+/* ---------- Exposiciones ---------- */
+main .salas .salas-cabeza .sub { font-size: clamp(17px, 1.6vw, 20px); color: var(--tenue); max-width: 34em; }
+main .salas .expo-foto { padding: 9px; background: var(--superficie); border: 1px solid var(--k-linea); box-sizing: border-box; box-shadow: 0 24px 44px -30px rgba(33, 30, 25, .6); }
+main .salas .expo-foto img { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
+main .salas .expo-estado { left: 18px; top: 18px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; padding: 5px 9px; }
+main .salas .expo-lugar { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--tenue); margin-top: 18px; }
+main .salas .expo-titulo { font-size: clamp(28px, 2.4vw, 34px); margin-top: 6px; }
+main .salas .expo-cuantas { font-size: 14px; }
+main .salas .expo-viene { background: var(--k-oliva); color: var(--k-claro); }
+main .salas .expo-viene .btn.lleno { background: var(--acento); border-color: var(--acento); color: #fff; }
+main .salas .expo-otras { font-size: clamp(32px, 3.6vw, 48px); }
+
+/* Ajustes de lectura en las salas oscuras: textos que otras hojas dejaban en gris oscuro. */
+main section[aria-labelledby="inst-como"] .inst-pasos span:last-child,
+main section[aria-labelledby="inst-reparto"] .inst-nota,
+main section[aria-labelledby="qe-modelo"] .qe-nota,
+main section[aria-labelledby="qe-problema"] .qe-cifras span,
+main section[aria-labelledby="qe-modelo"] .qe-cifras span { color: #D9D1C0; }
+main section[aria-labelledby="qe-problema"] .qe-cifras a { color: var(--k-claro-2); }
+/* La barra del reparto: cada parte con su color y el texto que se lee sobre ella. */
+main section[aria-labelledby="inst-reparto"] .inst-barra span { color: #fff; }
+main section[aria-labelledby="inst-reparto"] .inst-barra span b { color: inherit; }
+main section[aria-labelledby="inst-reparto"] .inst-barra span:nth-child(1) { background: var(--k-oliva); }
+main section[aria-labelledby="inst-reparto"] .inst-barra span:nth-child(2) { background: #C9A27A; color: var(--tinta); }
+main section[aria-labelledby="inst-reparto"] .inst-barra span:nth-child(3) { background: var(--k-claro); color: var(--tinta); }
+main section[aria-labelledby="qe-modelo"] .qe-camino { color: #E8C9A0; }
+main section[aria-labelledby="qe-modelo"] .lp-barra span { color: #fff; }
+main section[aria-labelledby="qe-modelo"] .lp-barra span b { color: inherit; }
+main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(1) { background: var(--k-oliva); }
+main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(2) { background: #C9A27A; color: var(--tinta); }
+main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(3) { background: var(--k-claro); color: var(--tinta); }
+/* La tabla de huellas va sobre papel claro: dentro de una sala oscura conserva su tinta. */
+main section[aria-labelledby] .modelo-huellas table, main section[aria-labelledby] .modelo-huellas table :is(td, th, span, b) { color: var(--tinta); }
+main section[aria-labelledby] .modelo-huellas thead th { color: var(--tenue); }
+main section[aria-labelledby] .modelo-huellas .mh-fuerte { color: var(--acento); }
+main section[aria-labelledby="inst-reparto"] .mh-nota, main section[aria-labelledby="qe-modelo"] .mh-nota { color: #D9D1C0; }
