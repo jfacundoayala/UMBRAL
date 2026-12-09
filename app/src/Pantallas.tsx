@@ -20,6 +20,10 @@ import { Acompanaron } from "./Acompanaron";
 import { esObraFisica } from "./fisica";
 import { constelacionPrimero, obrasPrimero, ORDEN_INICIAL } from "./adelanto";
 import { Cargando } from "./Cargando";
+import { PortadaFoto } from "./PortadaFoto";
+import { CartelaEnSala } from "./Cartela";
+import { codigoCorto } from "./placa-firma";
+import { SITIO } from "./titulos";
 
 // Lo que habla con la red (stellar-sdk y la billetera) se baja recién cuando hace falta:
 // el cielo y la ficha se dibujan sin esperarlo.
@@ -351,12 +355,40 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
   // La placa con QR va al lado de una obra que se puede visitar: una escultura, un mural, una pintura.
   const conPlaca = obra.estado !== "retirada" && esObraFisica(obra);
 
+  // Con foto, la obra abre a todo el ancho con su título encima (y la cabecera de abajo se oculta).
+  const conPortada = !!obra.foto_ruta && obra.estado !== "retirada";
+  const abierto = abiertoDe(obra.id);
+  const irAlFormulario = () => {
+    const destino = document.querySelector(".ficha-obra aside form") ?? document.querySelector(".ficha-obra aside");
+    destino?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <section className="ficha-obra">
+    <>
+    {conPortada && (
+      <PortadaFoto
+        foto={urlFoto(obra.foto_ruta!)}
+        alterna={urlTarjeta(obra.id, obra.foto_ruta!)}
+        volver={{ texto: "← Las obras", alTocar: () => ir("/obras") }}
+        rotulo={abierto ? <a href="/umbral-abierto">UMBRAL ABIERTO · {abierto.lugar}</a> : "La obra"}
+        titulo={obra.titulo}
+        bajada={obra.nombre ? `de ${obra.nombre}` : undefined}
+      >
+        {enElCielo(obra) && (
+          <button type="button" className="btn lleno" onClick={irAlFormulario}>
+            Dejar mi huella <span aria-hidden="true">→</span>
+          </button>
+        )}
+        <span className="pf-dato">
+          {huellas.length === 0 ? "Todavía nadie dejó su huella" : <><b>{huellas.length}</b> {huellas.length === 1 ? "huella" : "huellas"}</>}
+        </span>
+      </PortadaFoto>
+    )}
+    <section className={`ficha-obra${conPortada ? " con-portada" : ""}`}>
       <div className="cielo-obra">
-        <button className="volver" onClick={() => ir("/obras")}>← Las obras</button>
+        {!conPortada && <button className="volver" onClick={() => ir("/obras")}>← Las obras</button>}
         {/* En el celular, arriba van el título y una miniatura: quien escanea la placa ve enseguida que llegó a la obra. */}
-        <div className="obra-cabeza">
+        {!conPortada && <div className="obra-cabeza">
           {obra.foto_ruta && obra.estado !== "retirada" && (
             <button
               type="button"
@@ -388,7 +420,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             <h1 className="titulo">{obra.estado === "retirada" ? "Obra retirada" : obra.titulo}</h1>
             {obra.estado !== "retirada" && obra.nombre && <p className="obra-autoria">de {obra.nombre}</p>}
           </div>
-        </div>
+        </div>}
         {desdePlaca && obra.estado !== "retirada" && <AvisoPlaca firmada={placaOk} obra={obra} />}
         <p className="sub">
           {huellas.length === 0
@@ -419,6 +451,22 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           </figcaption>
         </figure>
         {obra.estado !== "retirada" && <Acompanaron obra={obra} huellas={huellas} />}
+        {obra.estado !== "retirada" && enElCielo(obra) && (
+          <section className="ficha-cartela" aria-labelledby="ficha-cartela-titulo">
+            <p className="rotulo">En la sala</p>
+            <h2 id="ficha-cartela-titulo" className="h3">La cartela de esta obra</h2>
+            <CartelaEnSala
+              foto={obra.foto_ruta ? urlTarjeta(obra.id, obra.foto_ruta) : null}
+              titulo={obra.titulo ?? ""}
+              autor={obra.nombre}
+              detalle={abierto?.lugar}
+              enlace={`${SITIO}/obra/${obra.id}?dejar`}
+              codigo={codigoCorto(obra.id)}
+              pie={SITIO.replace(/^https?:\/\//, "")}
+            />
+            <p className="ficha-cartela-imprimir"><a href={`/placa/${obra.id}`}>Imprimir la cartela →</a> <span>Solo la cuenta que expuso la obra la firma e imprime.</span></p>
+          </section>
+        )}
       </div>
       <aside>
         {publicada !== null && (
@@ -443,6 +491,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
         )}
       </aside>
     </section>
+    </>
   );
 }
 

@@ -10,6 +10,9 @@ import { ModeloHuellas } from "./ModeloHuellas";
 import { EjemploBienal, EjemploMuseo, HUELLAS_MUSEO, PERSONAS_MUSEO, POR_OBRA, parte, usd } from "./Ejemplos";
 import { ABIERTOS } from "./VitrinaAbierto";
 import "./Instituciones.css";
+import { CartelaEnSala } from "./Cartela";
+import { SITIO } from "./titulos";
+import { codigoCorto } from "./placa-firma";
 
 const GANA = [
   ["Cobra su parte de cada huella", "Cada vez que alguien deja su huella frente a una obra, una parte queda a nombre de la institución en el mismo pago. La retira cuando quiere."],
@@ -35,6 +38,9 @@ const EQUIPO = [
   ["Facundo Ayala", "Arma UMBRAL y acompaña a cada institución a abrir su exposición."],
   ["Lucía Paz", "Diseña las monedas, la identidad y cómo se ve cada exposición."],
 ] as const;
+
+/** La obra de la cartela de ejemplo: Trama de algodón, del Museo del Hombre Chaqueño. */
+const CARTELA_EJEMPLO = { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" };
 
 const bajarA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
@@ -138,6 +144,17 @@ export function Instituciones() {
             </li>
           ))}
         </ol>
+        <div className="inst-cartela">
+          <CartelaEnSala
+            foto={`/muestra/${CARTELA_EJEMPLO.id}.webp`}
+            titulo={CARTELA_EJEMPLO.titulo}
+            autor={CARTELA_EJEMPLO.de}
+            detalle="Museo del Hombre Chaqueño"
+            enlace={`${SITIO}/obra/${CARTELA_EJEMPLO.id}?dejar`}
+            codigo={codigoCorto(CARTELA_EJEMPLO.id)}
+            pie={SITIO.replace(/^https?:[/][/]/, "")}
+          />
+        </div>
       </section>
 
       <section className="inst-bloque" aria-labelledby="inst-reparto">
