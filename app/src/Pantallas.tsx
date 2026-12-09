@@ -11,6 +11,7 @@ import { RED, UNIDAD } from "./config";
 import Reproductor from "./Reproductor";
 import { textoReparto, type RepartoObra } from "./reparto";
 import "./Formularios.css";
+import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
 import type { Derechos, Documento, Firmar } from "./umbral";
 import { Movible } from "./Movible";
@@ -497,8 +498,8 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
             </Movible>
           )}
           {h.foto_ruta && <p className="pista-zoom">Arrastrala de costado para darle la vuelta y ver su dorso. Doble clic o doble toque para acercar.</p>}
-          <h2 className="h3">{h.titulo}</h2>
-          {h.descripcion && <p>{h.descripcion}</p>}
+          <h2 className="h3 obra-titulo-lectura">{h.titulo}</h2>
+          {h.descripcion && <p className="obra-texto">{h.descripcion}</p>}
           {h.audio_ruta && <Reproductor src={urlAudio(h.audio_ruta)} />}
         </>
       ) : (
