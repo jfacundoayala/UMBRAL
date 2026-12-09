@@ -33,7 +33,7 @@
 
 ## Try the demo in one minute
 
-1. Open [the demo work](https://umbralmuseo.vercel.app/obra/e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4). It sits in an exhibition that is open on testnet with a 35/35/30 split.
+1. Open [the demo work](https://umbralmuseo.vercel.app/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e). It sits in an exhibition that is open on testnet with a 35/35/30 split.
 2. Tap "Entrar y dejar mi huella" (sign in and leave my mark). With no wallet, pick Albedo, which runs in the browser. A new account gets free test funds with one tap.
 3. Write a few words, pick "Saldo de prueba (gratis)" (free test balance) and confirm.
 4. Tap "Ver el comprobante público" (see the public receipt). One transaction paid 35% to the artist, 35% to the venue and 30% to UMBRAL.
@@ -64,7 +64,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 | [Exhibitions](https://umbralmuseo.vercel.app/exposiciones) | The UMBRAL ABIERTO exhibitions |
 | [UMBRAL ABIERTO](https://umbralmuseo.vercel.app/umbral-abierto) | Each exhibition with its people, its coins and what its artists raised |
 | [All works](https://umbralmuseo.vercel.app/obras) | The full collection |
-| [A work with its marks](https://umbralmuseo.vercel.app/obra/e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4) | One work, its thread of marks and the split read live from the contract |
+| [A work with its marks](https://umbralmuseo.vercel.app/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e) | One work, its thread of marks and the split read live from the contract |
 | [The QR plaque](https://umbralmuseo.vercel.app/placa/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3) | The plaque that hangs next to the work in the room |
 | [Exhibit a work](https://umbralmuseo.vercel.app/abrir) | An artist uploads a work |
 | [Sign in](https://umbralmuseo.vercel.app/entrar) | Connect a wallet and see your UMBRAL |
