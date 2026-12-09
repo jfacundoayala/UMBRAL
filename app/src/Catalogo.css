@@ -115,3 +115,56 @@ main section[aria-labelledby] .modelo-huellas table, main section[aria-labelledb
 main section[aria-labelledby] .modelo-huellas thead th { color: var(--tenue); }
 main section[aria-labelledby] .modelo-huellas .mh-fuerte { color: var(--acento); }
 main section[aria-labelledby="inst-reparto"] .mh-nota, main section[aria-labelledby="qe-modelo"] .mh-nota { color: #D9D1C0; }
+
+/* ---------- Entrar (sin sesión): una sala oliva a todo el ancho ---------- */
+main .entrar-pag {
+  position: relative; color: var(--k-claro); background: var(--k-oliva);
+  box-shadow: 0 0 0 100vmax var(--k-oliva); clip-path: inset(0 -100vmax);
+  min-height: min(72vh, 680px); display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+main .entrar-pag .rotulo, main .coleccion .rotulo, main .mis-obras .rotulo, main .encuentros .rotulo {
+  font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--tenue);
+  padding-left: 15px; background: radial-gradient(circle, var(--acento) 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
+}
+main .entrar-pag .rotulo { color: var(--k-claro-2); background-image: radial-gradient(circle, #E8B79C 3.5px, transparent 4px); }
+main .entrar-pag .rotulo::before, main .coleccion .rotulo::before, main .mis-obras .rotulo::before, main .encuentros .rotulo::before { content: none; }
+main .entrar-pag .titulo { color: var(--k-claro); font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; font-size: clamp(44px, 6vw, 88px); line-height: .98; }
+main .entrar-pag .entrar-nota { color: #D9D1C0; }
+main .entrar-pag .btn, main .coleccion .btn, main .mis-obras .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 0;
+  font: 600 15px var(--sans); letter-spacing: 0; text-transform: none; border: 1px solid var(--tinta); color: var(--tinta); background: transparent;
+}
+main .entrar-pag .btn { border-color: var(--k-claro); color: var(--k-claro); }
+main :is(.entrar-pag, .coleccion, .mis-obras) .btn.lleno { background: var(--acento); border-color: var(--acento); color: #fff; }
+main :is(.entrar-pag, .coleccion, .mis-obras) .btn.lleno:hover:not(:disabled) { background: #8E4129; border-color: #8E4129; color: #fff; }
+
+/* ---------- Colección (Mi UMBRAL y la colección pública) ---------- */
+main .coleccion .form-cabeza .titulo { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; font-size: clamp(42px, 5.6vw, 80px); line-height: .98; max-width: 13em; }
+main .coleccion .form-cabeza .sub { font-size: clamp(16.5px, 1.5vw, 19px); max-width: 36em; }
+main .coleccion h2.h3, main .mis-obras h2 {
+  font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; color: var(--tinta);
+  font-size: clamp(32px, 3.6vw, 48px); line-height: 1; margin: clamp(40px, 6vw, 72px) 0 18px; padding-top: 16px; border-top: 1px solid var(--tinta);
+}
+/* Las monedas del álbum: medalla sobre papel, con banda terracota. */
+main .coleccion .figurita a { background: var(--superficie); border: 1px solid var(--k-linea); border-top: 3px solid var(--acento); padding: 22px 14px 18px; box-shadow: 0 24px 44px -32px rgba(33, 30, 25, .55); }
+main .coleccion .figurita a:hover, main .coleccion .figurita a:focus-visible { border-color: var(--k-linea); border-top-color: var(--acento); }
+main .coleccion .figurita-num { color: var(--acento); font-size: 11.5px; letter-spacing: .18em; }
+main .coleccion .figurita-titulo { font-size: 26px; }
+/* Obras que acompañó: número de orden, título grande y la huella en cursiva con filete terracota. */
+main .coleccion .acompane { counter-reset: kobra; gap: 0; }
+main .coleccion .acompane li { counter-increment: kobra; position: relative; padding: 18px 0 18px 46px; border-top: 1px solid var(--k-linea); }
+main .coleccion .acompane li:last-child { border-bottom: 1px solid var(--k-linea); }
+main .coleccion .acompane li::before { content: counter(kobra, decimal-leading-zero); position: absolute; left: 0; top: 21px; font: 600 12px var(--sans); letter-spacing: .12em; color: var(--acento); }
+main .coleccion .acompane a { display: block; text-decoration: none; }
+main .coleccion .acompane a b { font-family: var(--serif); font-weight: 400; font-size: clamp(23px, 2vw, 28px); line-height: 1.1; }
+main .coleccion .acompane a span { font-size: 15px; color: var(--tenue); }
+main .coleccion .acompane a:hover b { color: var(--acento); }
+main .coleccion .acompane q { margin-top: 10px; padding-left: 14px; border-left: 2px solid var(--acento); font-size: 19px; line-height: 1.4; color: var(--tinta); }
+
+/* ---------- Mis obras (artista con sesión) ---------- */
+main .mis-obras-lista img, main .mis-obras-sinfoto { padding: 8px; background: var(--superficie); border: 1px solid var(--k-linea); box-sizing: border-box; box-shadow: 0 24px 44px -32px rgba(33, 30, 25, .55); }
+main .mis-obras-lista span { color: var(--acento); }
+@media (max-width: 560px) {
+  main .coleccion .acompane li { padding-left: 36px; }
+  main .entrar-pag .btn { width: 100%; }
+}
