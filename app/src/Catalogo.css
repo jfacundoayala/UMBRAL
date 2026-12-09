@@ -168,3 +168,39 @@ main .mis-obras-lista span { color: var(--acento); }
   main .coleccion .acompane li { padding-left: 36px; }
   main .entrar-pag .btn { width: 100%; }
 }
+
+/* ---------- Cuentas claras ---------- */
+main .cuentas { counter-reset: kseccion; }
+main .cuentas > .rotulo {
+  font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--tenue);
+  padding-left: 15px; background: radial-gradient(circle, var(--acento) 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
+}
+main .cuentas > .rotulo::before { content: none; }
+main .cuentas > .titulo { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; font-size: clamp(44px, 6vw, 88px); line-height: .98; max-width: 11em; }
+main .cuentas > .sub { font-size: clamp(16.5px, 1.5vw, 19px); }
+main .cuentas h2.h3 {
+  counter-increment: kseccion; font-size: clamp(32px, 3.8vw, 52px); line-height: 1; letter-spacing: -.01em;
+  margin: clamp(48px, 7vw, 84px) 0 22px; padding-top: 16px; border-top: 1px solid var(--tinta);
+}
+main .cuentas h2.h3::before { content: "(" counter(kseccion, decimal-leading-zero) ")"; display: block; margin-bottom: 12px; font: 600 11.5px var(--sans); letter-spacing: .18em; color: var(--acento); }
+/* Quién paga qué: cifras sobre una raya, sin cajas. */
+main .cuentas-roles { gap: clamp(18px, 2.6vw, 34px); }
+main .cuentas-roles li { background: none; padding: 14px 0 0; border-top: 1px solid var(--tinta); }
+main .cuentas-roles li:nth-child(n) { border-top-color: var(--tinta); }
+main .cuentas-roles li:first-child { border-top: 3px solid var(--acento); }
+main .cuentas-rol { font-size: 11.5px; font-weight: 600; letter-spacing: .18em; }
+main .cuentas-cifra { color: var(--tinta); }
+main .cuentas-roles li:first-child .cuentas-cifra { color: var(--acento); }
+/* Las barras del reparto con los colores de la portada. */
+main .cuentas-caso h3 { font-size: 11.5px; font-weight: 600; letter-spacing: .18em; }
+main .cuentas-barra > span { background: var(--k-oliva); color: #fff; }
+main .cuentas-barra > span:nth-child(2) { background: #C9A27A; color: var(--tinta); }
+main .cuentas-barra > span:nth-child(3), main .cuentas-caso:nth-of-type(2) .cuentas-barra > span:nth-child(2) { background: var(--k-claro); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--k-linea); }
+main .cuentas-prueba { border-left-color: var(--acento); }
+main .cuentas-enlaces a { color: var(--acento); text-underline-offset: 4px; }
+/* Reglas que se cumplen solas: una placa oscura. */
+main .cuentas-reglas { background: var(--k-oliva); color: var(--k-claro); padding: clamp(22px, 3vw, 36px); gap: 18px 36px; }
+main .cuentas-reglas li { font-family: var(--serif); font-size: clamp(20px, 1.9vw, 25px); line-height: 1.25; padding-left: 30px; }
+main .cuentas-reglas li::before { color: #E8B79C; font-family: var(--sans); font-size: 17px; top: .2em; }
+main .cuentas-avisos li { border-left-color: var(--acento); padding: 4px 0 4px 16px; margin-bottom: 18px; }
+main .cuentas-avisos span { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 4px; }
