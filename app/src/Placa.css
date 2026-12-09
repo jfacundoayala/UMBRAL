@@ -53,3 +53,11 @@
   .placa-raya { border-top-color: #191919; }
   .placa-autor, .placa-libre, .placa-pie, .placa-acompanaron { color: #444; }
 }
+
+/* La cartela impresa: 15 × 10 cm apaisada (Cartela.css). */
+.placa-marco:has(.cartela-papel) { width: min(100%, 560px); container-type: normal; }
+.cartela-papel { box-shadow: 0 20px 40px -24px rgba(33, 30, 25, .5); border: 1px solid #CFC6B4; border-top: 0; }
+@media print {
+  .placa-marco:has(.cartela-papel) { width: 150mm; }
+  .cartela-papel { box-shadow: none; border: .3mm solid #999; border-top: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

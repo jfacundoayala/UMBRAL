@@ -143,7 +143,8 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   await expect(mapa).toBeVisible();
   await expect.poll(() => mapa.locator("[role=button][aria-label^='Huella de']").count()).toBeGreaterThanOrEqual(5);
   // La foto carga de verdad.
-  const foto = page.locator("img.foto");
+  // En el celular la obra se ve arriba, a todo el ancho; la foto que se da vuelta queda para la compu.
+  const foto = page.locator(info.project.name === "escritorio" ? "img.foto" : "img.pf-foto");
   await expect(foto).toBeVisible();
   await expect.poll(() => foto.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   // En compu, arrastrar la foto la da vuelta y muestra el dorso con la etiqueta del museo.

@@ -1,0 +1,107 @@
+/* Portada con la foto a todo el ancho: la obra manda, el título va encima sobre una sombra oliva.
+   Mismo lenguaje que las salas oscuras del catálogo (Catalogo.css). */
+.pf {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(78svh, 760px);
+  overflow: hidden;
+  background: #2B2C1E;
+  color: #EFE9DC;
+}
+.pf-foto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  animation: pf-entra 1.4s cubic-bezier(.2, .7, .2, 1) both;
+}
+/* Sombra de abajo a la izquierda, donde va el texto: la foto se sigue viendo arriba y a la derecha. */
+.pf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(43, 44, 30, .5) 0, rgba(43, 44, 30, 0) 160px),
+    linear-gradient(to top, rgba(43, 44, 30, .94) 0%, rgba(43, 44, 30, .55) 38%, rgba(43, 44, 30, .08) 72%),
+    linear-gradient(to right, rgba(43, 44, 30, .55) 0%, rgba(43, 44, 30, 0) 60%);
+}
+/* Filete terracota al pie, como la línea de las cartelas. */
+.pf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #A64F33; }
+
+.pf-texto {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(96px, 16vh, 180px) var(--margen) clamp(36px, 6vh, 72px);
+  box-sizing: border-box;
+}
+.pf-volver {
+  position: absolute;
+  top: clamp(16px, 3vh, 28px);
+  left: var(--margen);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 12px var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #EFE9DC;
+  text-decoration: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+  cursor: pointer;
+}
+.pf-volver:hover { color: #fff; }
+.pf-rotulo {
+  margin: 0 0 14px;
+  padding-left: 15px;
+  font: 600 11.5px var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #D9CFBD;
+  background: radial-gradient(circle, #C9775A 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
+}
+.pf-rotulo a { color: inherit; }
+.pf-titulo {
+  margin: 0;
+  max-width: 13em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(48px, 7.4vw, 112px);
+  line-height: .95;
+  letter-spacing: -.02em;
+  color: #F6F1E6;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, .35);
+}
+.pf-bajada {
+  margin: 14px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 1.15;
+  color: #E3D9C6;
+}
+.pf-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: clamp(22px, 3.4vh, 34px); }
+.pf-acciones .btn { padding: 15px 24px; font-size: 16px; }
+.pf-acciones .btn.lleno { background: #A64F33; border-color: #A64F33; color: #fff; }
+.pf-acciones .btn.lleno:hover { background: #8E4129; border-color: #8E4129; }
+.pf-dato { font-size: 14.5px; color: #D9CFBD; }
+.pf-dato b { color: #F6F1E6; font-weight: 600; }
+
+@keyframes pf-entra { from { transform: scale(1.12); opacity: .4; } to { transform: scale(1.04); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pf-foto { animation: none; } }
+
+@media (max-width: 700px) {
+  .pf { min-height: 72svh; }
+  .pf-titulo { font-size: clamp(44px, 13vw, 64px); }
+  .pf-acciones .btn { width: 100%; justify-content: center; }
+}

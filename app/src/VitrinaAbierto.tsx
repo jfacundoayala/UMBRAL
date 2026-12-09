@@ -9,6 +9,7 @@
 import { identidad } from "./anfitriones";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
+import { PortadaFoto } from "./PortadaFoto";
 
 type Obra = { id: string; titulo: string; de: string; sinFoto?: boolean };
 /** Fotos reales de un encuentro: [archivo, pie]. Las lleva un UMBRAL ABIERTO que muestra la sala en vez de obras. */
@@ -144,6 +145,7 @@ export function cuantas(obras: Obra[]) {
 
 
 const anclaDe = (tema: string) => `abierto-${tema}`;
+const lugarDe = (a: Abierto) => (a.suenio ? "El sueño · UMBRAL × Bienal" : a.fotos ? a.lugar : `Ejemplo pensado para el ${a.lugar}`);
 
 /** Una tarjeta de la grilla: la foto, la moneda apoyada en la esquina, la fecha y el museo. */
 function Tarjeta({ a }: { a: Abierto }) {
@@ -170,7 +172,7 @@ function Tarjeta({ a }: { a: Abierto }) {
 }
 
 /** Una exposición abierta: su moneda grande, de qué se trató y sus obras, cada una con su cartela. */
-function Sala({ a }: { a: Abierto }) {
+function Sala({ a, conPortada }: { a: Abierto; conPortada?: boolean }) {
   return (
     <article id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
       <div className="sala-datos">
@@ -178,9 +180,13 @@ function Sala({ a }: { a: Abierto }) {
         <span className="sala-moneda">
           <Moneda tema={a.tema} {...identidad(a.tema)} />
         </span>
-        <p className="sala-lugar">{a.suenio ? "El sueño · UMBRAL × Bienal" : a.fotos ? a.lugar : `Ejemplo pensado para el ${a.lugar}`}</p>
-        <h1 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h1>
-        <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
+        {!conPortada && (
+          <>
+            <p className="sala-lugar">{lugarDe(a)}</p>
+            <h1 id={`${anclaDe(a.tema)}-titulo`}>{a.titulo}</h1>
+            <p className="sala-horario">{a.fecha ? `${a.fecha} · ` : ""}{a.horario}</p>
+          </>
+        )}
         <p className="sala-trato">{a.trato}</p>
         {a.fueron && (
           <p className="sala-fueron">
@@ -241,12 +247,28 @@ function LoQueViene() {
 export function SalasAbiertas({ ver }: { ver?: string }) {
   const elegida = ABIERTOS.find((a) => a.tema === ver);
   if (elegida) {
+    const foto = fotosDe(elegida)[0];
     return (
+      <>
+        {foto && (
+          <PortadaFoto
+            foto={foto}
+            volver={{ texto: "← Todas las exposiciones", href: "/exposiciones" }}
+            rotulo={lugarDe(elegida)}
+            titulo={elegida.titulo}
+            idTitulo={`${anclaDe(elegida.tema)}-titulo`}
+            bajada={`${elegida.fecha ? `${elegida.fecha} · ` : ""}${elegida.horario}`}
+          >
+            <span className="pf-dato">{elegida.fotos ? "Fotos reales del encuentro" : cuantas(elegida.obras)}</span>
+          </PortadaFoto>
+        )}
       <section className="salas" aria-label={elegida.titulo}>
-        <a className="volver" href="/exposiciones">
-          ← Todas las exposiciones
-        </a>
-        <Sala a={elegida} />
+        {!foto && (
+          <a className="volver" href="/exposiciones">
+            ← Todas las exposiciones
+          </a>
+        )}
+        <Sala a={elegida} conPortada={!!foto} />
         <h2 className="expo-otras">Otras exposiciones</h2>
         <ul className="expo-grilla">
           {ABIERTOS.filter((a) => a !== elegida).map((a) => (
@@ -254,6 +276,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
           ))}
         </ul>
       </section>
+      </>
     );
   }
   return (

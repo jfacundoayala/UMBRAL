@@ -1,0 +1,66 @@
+/* La cartela: cartulina apaisada de 15 × 10 cm. Todo se mide en cqw (ancho de la cartela),
+   así en la web y en el papel guarda la misma proporción. Colores de la paleta: oliva, terracota y papel. */
+.cartela { container-type: inline-size; width: 100%; box-sizing: border-box; }
+.cartela .cartela-hoja {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 5.4cqw 6cqw 0;
+  background: #F7F2E7;
+  color: #2B2C1E;
+  border-top: 1.1cqw solid #A64F33;
+  font-family: var(--sans);
+  text-align: left;
+  overflow: hidden;
+}
+.cartela-hoja .cartela-marca { display: flex; align-items: center; gap: 2cqw; }
+.cartela-hoja .cartela-iso { width: 7cqw; height: auto; color: #2B2C1E; flex: none; }
+.cartela-hoja .cartela-marca span { font-size: 3.1cqw; font-weight: 600; letter-spacing: .42em; color: #2B2C1E; }
+.cartela-hoja .cartela-cuerpo { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 31cqw; gap: 5cqw; align-items: center; min-height: 0; }
+.cartela-hoja .cartela-titulo { margin: 0; font: 400 7.6cqw/1 var(--serif); letter-spacing: -.01em; color: #1F2016; }
+.cartela-hoja .cartela-autor { margin: 1.2cqw 0 0; font: italic 400 4.2cqw/1.1 var(--serif); color: #3C3D2C; }
+.cartela-hoja .cartela-detalle { margin: .8cqw 0 0; font-size: 2.4cqw; letter-spacing: .14em; text-transform: uppercase; color: #6B6657; }
+.cartela-hoja .cartela-llamado { margin: 4.4cqw 0 0; padding-left: 2.4cqw; border-left: .5cqw solid #A64F33; font-size: 3.1cqw; line-height: 1.3; color: #3C3D2C; }
+.cartela-hoja .cartela-llamado b { color: #A64F33; font-weight: 700; }
+.cartela-hoja .cartela-letra { margin: 1.6cqw 0 0; font-size: 2.3cqw; line-height: 1.35; color: #6B6657; max-width: 34em; }
+.cartela-hoja .cartela-qr { display: grid; justify-items: center; gap: 1.6cqw; }
+.cartela-hoja .cartela-qr-codigo { width: 100%; aspect-ratio: 1; padding: 2.2cqw; box-sizing: border-box; background: #fff; border: .3cqw solid #2B2C1E; }
+.cartela-hoja .cartela-qr-codigo svg { display: block; width: 100%; height: 100%; }
+.cartela-hoja .cartela-qr span { font-size: 2.1cqw; letter-spacing: .14em; text-transform: uppercase; color: #6B6657; }
+.cartela-hoja .cartela-pie { display: flex; justify-content: space-between; gap: 3cqw; margin: 0 -6cqw; padding: 2.2cqw 6cqw; border-top: .25cqw solid #CFC6B4; font-size: 2.1cqw; letter-spacing: .12em; text-transform: uppercase; color: #6B6657; }
+
+/* ---------- en la sala: la cartela en la pared, al lado de la obra ---------- */
+.cartela-sala { margin: 0; }
+.cartela-pared {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 44px);
+  padding: clamp(28px, 5vw, 56px) clamp(18px, 4vw, 48px);
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .5), transparent 60%),
+    linear-gradient(#E6DFD0, #DCD3C1);
+  border-bottom: 10px solid #C9BFAA;
+}
+.cartela-cuadro { flex: 0 1 560px; min-width: 0; padding: clamp(8px, 1.2vw, 14px); background: #F7F2E7; border: 1px solid #CFC6B4; box-shadow: 0 30px 40px -24px rgba(33, 30, 25, .55), 0 2px 4px rgba(33, 30, 25, .12); }
+.cartela-cuadro img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.cartela-pared .cartela { flex: 0 0 34%; max-width: 280px; margin-bottom: 4%; transform: rotate(-.6deg); box-shadow: 0 16px 22px -14px rgba(33, 30, 25, .5), 0 1px 2px rgba(33, 30, 25, .15); }
+main .cartela-sala figcaption { margin: 12px 0 0; padding: 0; background: none; font-size: 14px; color: var(--tenue); }
+@media (max-width: 560px) {
+  .cartela-pared { flex-direction: column; align-items: center; }
+  .cartela-cuadro { flex: none; width: 92%; }
+  .cartela-pared .cartela { flex: none; width: 72%; max-width: none; margin: 0; align-self: flex-end; }
+}
+
+/* Dónde aparece en la web */
+.ficha-cartela { margin-top: clamp(36px, 5vw, 56px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--mineral); }
+.ficha-cartela .h3 { margin: 8px 0 18px; }
+.ficha-cartela-imprimir { margin: 10px 0 0; font-size: 15px; }
+.ficha-cartela-imprimir a { color: var(--acento); font-weight: 600; }
+.ficha-cartela-imprimir span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--tenue); }
+.inst-cartela { margin-top: clamp(32px, 5vw, 56px); max-width: 860px; }
+main .inst-cartela .cartela-sala figcaption { color: #B9B29F; } /* va en la sala oscura de "Cómo funciona" */
+.cartela-hoja .cartela-pie span { color: #6B6657; font-size: inherit; letter-spacing: inherit; }
