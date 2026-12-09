@@ -6,9 +6,9 @@ import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
 
-/** La obra de la demo: está en la exposición de ejemplo del Museo de Medios, abierta en la red de pruebas
- *  con 35% para la institución (muestra Nº 1, hasta el 4/6/2027). Una huella ahí se reparte 35/35/30. */
-const OBRA_DEMO = "/obra/e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4";
+/** La obra de la demo: Trama de algodón, de la exposición de ejemplo del Museo del Hombre Chaqueño, abierta en la
+ *  red de pruebas con 35% para la institución (muestra Nº 1, hasta el 6/6/2027). Una huella ahí se reparte 35/35/30. */
+const OBRA_DEMO = "/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e";
 
 const DEMO = [
   "Abrí la obra y tocá “Entrar y dejar mi huella”. Si no tenés billetera, elegí Albedo: anda en el navegador.",
@@ -18,7 +18,7 @@ const DEMO = [
 
 /** Obras de las exposiciones de ejemplo, como estampillas alrededor de la frase. */
 const ESTAMPAS = [
-  { id: "e383fbc62b9aa8c53edf9c5117de77c056b1a7abf8de945f958255e50ad546b4", titulo: "Quietos para la foto", de: "Hernán" },
+  { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" },
   { id: "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523", titulo: "Cestería de palma", de: "Ana Galarza" },
   { id: "8103edbbe7f73b20f70968a78ad61f9a25c8c49d1e283831167eea757bb6f401", titulo: "Siesta", de: "Pablo Gómez" },
   { id: "469a27f6b40f7e8b1d3f587cadf97b5c544077158074847724e9f2ad32965251", titulo: "Las voces del Impenetrable", de: "Martín Ojeda" },
