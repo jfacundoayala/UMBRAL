@@ -8,6 +8,7 @@ import { MONEDA_ID } from "./config";
 import "./App.css";
 import "./Celular.css";
 import "./Renovada.css";
+import "./Catalogo.css";
 import { Isotipo } from "./Isotipo";
 import { StellarMarca } from "./StellarMarca";
 import { aplicarTitulo } from "./titulos";

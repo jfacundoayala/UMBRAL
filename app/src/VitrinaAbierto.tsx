@@ -53,9 +53,9 @@ export const ABIERTOS: Abierto[] = [
     titulo: "Pintura chaqueña",
     trato: "Pintura y obra sobre papel en la sala, con artistas mostrando su proceso frente al público.",
     obras: [
+      { id: "0462813ae4871b857aaf3516dcb0dcc6280d13626d501f89701257b2c3420c19", titulo: "Atardecer en el estero", de: "Ramona" },
       { id: "8103edbbe7f73b20f70968a78ad61f9a25c8c49d1e283831167eea757bb6f401", titulo: "Siesta", de: "Pablo Gómez" },
       { id: "11abf74bba28f1603d5ced6a8d500a562f3a0bdc6641f156162318c6fb66f260", titulo: "Cianotipo del patio", de: "Nicolás Vera" },
-      { id: "0462813ae4871b857aaf3516dcb0dcc6280d13626d501f89701257b2c3420c19", titulo: "Atardecer en el estero", de: "Ramona" },
     ],
   },
   {
