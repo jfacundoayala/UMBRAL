@@ -35,7 +35,7 @@
 | Hotels 2026 | 90% occupancy in Resistencia, with stays of 5 to 7 nights |
 | What a sculptor earns | A USD 6,000 fee, paid once. With UMBRAL at 1% of the audience, USD 2,800 more for each one |
 
-![The UMBRAL home page. A venue opens its exhibition, visitors walk in free with the "I was there" coin and every mark pays the artist](docs/capturas/portada-2026-12.jpg)
+![The UMBRAL home page. Go to the museum, leave your mark and the artist gets paid](docs/capturas/portada-2026-12.jpg)
 
 **Built in Resistencia, Chaco, Argentina.** Built for FLAT 2026, the art and technology hackathon by BAF and Stellar. Applying to the Instawards (BAF × Stellar Argentina, December 2026).
 
@@ -56,7 +56,7 @@
 
 The app speaks Spanish because its first users are museums and visitors in Argentina. The home page has the same guide under "Probá la demo".
 
-![UMBRAL on a phone. A work with its marks, the exhibitions, what a museum earns and the split read live from the contract](docs/capturas/celular-2026-12.jpg)
+![UMBRAL on a phone. The home page, a work with its marks, the exhibitions and what a museum earns](docs/capturas/celular-2026-12.jpg)
 
 ## Links
 
