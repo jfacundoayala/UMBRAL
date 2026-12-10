@@ -225,6 +225,7 @@ pub enum Clave {
     /// Versión de la forma de los datos (ver `VERSION_DATOS`).
     Version,
     /// El museo de la sala aprobó que ese artista se sume a sus muestras: (sala, artista).
+    /// Se borra si el museo la revoca (`revocar_artista`).
     Aprobado(BytesN<32>, Address),
     /// Lo máximo que el fondo de una sala paga por una huella o una
     /// continuación: (sala, moneda). Lo decide el museo.
@@ -367,6 +368,18 @@ pub struct ArtistaAprobado {
     pub sala: BytesN<32>,
     #[topic]
     pub artista: Address,
+}
+
+/// El museo de una sala dejó de aprobar a un artista. `acuerdo_anulado` es
+/// `true` si además tenía un acuerdo con la muestra de la sala y se anuló.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistaRevocado {
+    #[topic]
+    pub sala: BytesN<32>,
+    #[topic]
+    pub artista: Address,
+    pub acuerdo_anulado: bool,
 }
 
 /// Un artista aceptó el reparto de la muestra de una sala para sus obras.
@@ -703,7 +716,8 @@ impl Umbral {
     }
 
     /// El museo de la sala aprueba que un artista se sume a sus muestras. Sin esta
-    /// aprobación, `aceptar_muestra` falla con `NoAutorizado`.
+    /// aprobación, `aceptar_muestra` falla con `NoAutorizado`. El museo la
+    /// puede revocar cuando quiera con `revocar_artista`.
     pub fn aprobar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
@@ -712,6 +726,33 @@ impl Umbral {
         env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         ArtistaAprobado { sala, artista }.publish(&env);
+        Ok(())
+    }
+
+    /// El museo de la sala deja de aprobar a un artista y anula su acuerdo
+    /// con la muestra, si tenía. Desde ese momento no puede aceptar muestras
+    /// de la sala ni nombrarla en obras nuevas, y las continuaciones sobre
+    /// sus obras de la sala vuelven al reparto de siempre. Lo ya acreditado
+    /// no cambia: los saldos del artista y de la sala se cobran igual.
+    /// Falla con `NoExiste` si el artista no tenía aprobación ni acuerdo.
+    pub fn revocar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        museo.require_auth();
+        let clave_aprobado = Clave::Aprobado(sala.clone(), artista.clone());
+        let clave_acuerdo = Clave::Acuerdo(sala.clone(), artista.clone());
+        let estaba_aprobado = env.storage().persistent().has(&clave_aprobado);
+        // También se anula un acuerdo sin aprobación: los firmados antes de
+        // contrato-7, cuando no hacía falta que el museo aprobara.
+        let acuerdo_anulado = env.storage().persistent().has(&clave_acuerdo);
+        if !estaba_aprobado && !acuerdo_anulado {
+            return Err(Error::NoExiste);
+        }
+        // Solo se borran la aprobación y el acuerdo: los saldos ya anotados
+        // y las huellas ya guardadas no se tocan.
+        env.storage().persistent().remove(&clave_aprobado);
+        env.storage().persistent().remove(&clave_acuerdo);
+        Self::extender_sala(&env, &sala);
+        ArtistaRevocado { sala, artista, acuerdo_anulado }.publish(&env);
         Ok(())
     }
 
