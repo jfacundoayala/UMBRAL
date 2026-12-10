@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-174%20web%20%C2%B7%20128%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-174%20web%20%C2%B7%20132%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -35,7 +35,7 @@
 | Hotels 2026 | 90% occupancy in Resistencia, with stays of 5 to 7 nights |
 | What a sculptor earns | A USD 6,000 fee, paid once. With UMBRAL at 1% of the audience, USD 2,800 more for each one |
 
-![The UMBRAL home page. A venue opens its exhibition, visitors walk in free with the "I was there" coin and every mark pays the artist](docs/capturas/portada-2026-12.jpg)
+![The UMBRAL home page. Go to the museum, leave your mark and the artist gets paid](docs/capturas/portada-2026-12.jpg)
 
 **Built in Resistencia, Chaco, Argentina.** Built for FLAT 2026, the art and technology hackathon by BAF and Stellar. Applying to the Instawards (BAF × Stellar Argentina, December 2026).
 
@@ -56,7 +56,7 @@
 
 The app speaks Spanish because its first users are museums and visitors in Argentina. The home page has the same guide under "Probá la demo".
 
-![UMBRAL on a phone. A work with its marks, the exhibitions, what a museum earns and the split read live from the contract](docs/capturas/celular-2026-12.jpg)
+![UMBRAL on a phone. The home page, a work with its marks, the exhibitions and what a museum earns](docs/capturas/celular-2026-12.jpg)
 
 ## Links
 
@@ -98,7 +98,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 
 A museum, a gallery or the Biennial opens an **UMBRAL ABIERTO** with us. It is a short, in-person exhibition, open to anyone who walks in.
 
-1. **The venue opens its room** (`abrir_sala`) and UMBRAL opens the exhibition with the agreed share (`abrir_muestra`). The venue approves its artists (`aprobar_artista`) and each artist signs the split before joining (`aceptar_muestra`). Nobody can add a work without its author's signature or join an exhibition the venue did not approve.
+1. **The venue opens its room** (`abrir_sala`) and UMBRAL opens the exhibition with the agreed share (`abrir_muestra`). The venue approves its artists (`aprobar_artista`) and each artist signs the split before joining (`aceptar_muestra`). Nobody can add a work without its author's signature or join an exhibition the venue did not approve. In the next contract version the venue can also revoke an approval (`revocar_artista`): the artist leaves its exhibitions from then on, and every balance already credited stays as it was.
 2. **Visitors walk in free.** At the door the venue scans the visitor's code and mints the **"I was there"** coin (`emitir`). One per person and per exhibition, numbered, with the venue's design. It cannot be sold or moved. It proves you were there.
 3. **In front of a work, the visitor leaves a mark** (`comentar`) on the work the artist exhibited (`dejar_huella`). A few words about what they felt and 5 USDC. One mark on every work that moves them.
 4. **The contract splits it in the same transaction.** Inside an exhibition, 35% to the venue, 35% to the artist and 30% to UMBRAL. Outside an exhibition, 65% to the artist and 35% to UMBRAL. The artist never gets less than 30%, and the contract enforces it.
@@ -110,7 +110,7 @@ People who cannot be there take part from their phone with a mark or a free-amou
 - **7 UMBRAL ABIERTO exhibitions** designed for museums in Resistencia, with **29 coins** handed out, each with its receipt.
 - **All 7 exhibitions open with the 35/35/30 split**, each approved by its venue and signed by its artists, ready for anyone to try.
 - The whole visit works from the web. Browse, exhibit, leave a mark, give, withdraw and receive the coin at the door.
-- **128 contract tests**, **174 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
+- **132 contract tests**, **174 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
 - Split, prices and receipts **read live from the contract** in [Open books](https://umbralmuseo.vercel.app/cuentas).
 - **Network fees paid by UMBRAL.** A server function sponsors every visitor action, capped at 3,000 actions a day and 60 per account. A mark costs UMBRAL about 4 US cents.
 
@@ -209,7 +209,7 @@ npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the
 
 ```bash
 cd contrato
-cargo test                     # 128 tests across both contracts
+cargo test                     # 132 tests across both contracts
 stellar contract build --locked
 ```
 
@@ -235,7 +235,7 @@ Every code or split change is proposed on-chain and applied only after the notic
 
 ## Quality and security
 
-- **Contracts.** 110 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 18 for the coin contract.
+- **Contracts.** 114 tests for the main contract (splits, the artist's floor, exhibitions, approving and revoking artists, signatures, edge amounts, moderation, two-step changes) and 18 for the coin contract.
 - **Web.** 174 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus an independent read-only audit by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
@@ -270,7 +270,7 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 | [Devin](https://devin.ai) | An independent, read-only audit of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 128 contract tests, the 174 web tests and the 27 browser runs.
+Nothing ships unless it passes the 132 contract tests, the 174 web tests and the 27 browser runs.
 
 ## Team
 
