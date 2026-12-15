@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { textoCambio, textoTope } from "../avisos-red";
+import { firmasNecesarias } from "../umbral";
+
+const MULTIFIRMA = "GAEEAKHMPLVP36SRH2AQJJOBZ5MGYNL5OWAQEJFY333VSSFPA3VKK5F7";
+const enDolares = (m: bigint) => `${Number(m) / 1e7} dólares`;
+
+describe("cambios anunciados", () => {
+  it("explica un cambio de administrador que ya se puede aplicar", () => {
+    const t = textoCambio({ contrato: "umbral", tipo: "Admin", valor: MULTIFIRMA, desde: 100, hasta: 200 }, 150);
+    expect(t).toMatch(/pasar la administración del registro de huellas a la cuenta GAEE…K5F7/);
+    expect(t).toMatch(/Ya se puede aplicar/);
+  });
+
+  it("explica la parte del artista y cuándo se puede aplicar", () => {
+    const t = textoCambio({ contrato: "umbral", tipo: "ParteAutor", valor: 70, desde: 2_000_000_000 }, 0);
+    expect(t).toMatch(/70%/);
+    expect(t).toMatch(/Se puede aplicar desde el/);
+  });
+
+  it("nombra el contrato de las monedas", () => {
+    expect(textoCambio({ contrato: "sellos", tipo: "Codigo", valor: "abcdef0123456789", desde: 0 }, 1)).toMatch(/contrato de las monedas/);
+  });
+});
+
+describe("tope del fondo de una sala", () => {
+  it("muestra el tope y lo que queda", () => {
+    expect(textoTope(50_000_000n, 200_000_000n, enDolares)).toBe("Paga hasta 5 dólares por huella. Quedan 20 dólares.");
+  });
+  it("con tope 0 el fondo está en pausa", () => {
+    expect(textoTope(0n, 100_000_000n, enDolares)).toMatch(/en pausa/);
+    expect(textoTope(0n, 0n, enDolares)).toBe("Sin fondo para invitar.");
+  });
+});
+
+describe("firmas que pide una cuenta", () => {
+  it("una cuenta común pide una", () => {
+    expect(firmasNecesarias(0, [1])).toBe(1);
+  });
+  it("una multifirma 2 de 3 pide dos", () => {
+    // Tres firmas de peso 1, umbral 2, y la llave original en 0.
+    expect(firmasNecesarias(2, [1, 1, 1, 0])).toBe(2);
+  });
+  it("si las firmas no alcanzan el umbral, da null", () => {
+    expect(firmasNecesarias(3, [1, 1])).toBeNull();
+  });
+});

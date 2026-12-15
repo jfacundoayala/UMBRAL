@@ -67,7 +67,7 @@
           "function": {
             "contract_fn": {
               "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM",
-              "function_name": "invitar",
+              "function_name": "registrar_llegada",
               "args": [
                 {
                   "bytes": "9f85bf361674460bfc5577adb564b6e12592849d5596978191d27fae9c4294a0"
@@ -143,7 +143,7 @@
           "function": {
             "contract_fn": {
               "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM",
-              "function_name": "invitar",
+              "function_name": "registrar_llegada",
               "args": [
                 {
                   "bytes": "6c1ce3c2a6ddb5014d18945d312ffb9c81a672eb34f6ecd53fc9aea34a83dbb7"

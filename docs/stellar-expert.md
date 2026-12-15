@@ -45,6 +45,6 @@ Stellar Expert puede mostrar "Source code: Unavailable" porque no compila el có
 
 - El pago y el reparto pasan en la misma transacción: 35% artista, 35% museo y 30% UMBRAL en una exposición; 65% artista y 35% UMBRAL fuera de una. No hay un paso intermedio.
 - Nadie retiene el dinero del artista. Queda a su nombre en el contrato y lo cobra cuando quiere.
-- Ninguna función deja que el administrador mueva el saldo del artista: solo el artista firma `cobrar`. Un cambio de código se anuncia en la red con 24 horas de aviso.
+- Ninguna función deja que el administrador mueva el saldo del artista: solo el artista firma `cobrar`. Un cambio de código se anuncia en la red antes de aplicarse: con 7 días de aviso en la red principal. En la red de pruebas, los contratos nuevos (contrato-9) no tienen espera, para probar los cambios en el momento; el que hoy corre en testnet tiene 24 horas.
 - La moneda 'Estuve ahí' solo la emite el museo de la sala, y solo a quien registró en la puerta.
 - La moneda no se transfiere ni se vende. `transfer` siempre falla.

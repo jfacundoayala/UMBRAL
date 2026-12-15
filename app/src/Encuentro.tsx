@@ -140,7 +140,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     }
   }, []);
 
-  async function invitar() {
+  async function registrar() {
     if (!leido || !sesion.cuenta) return;
     setError("");
     setHecho(null);
@@ -155,7 +155,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
           encuentro: umbral.encuentro,
           selloEn: umbral.selloEn,
           invitacion: (s, c) => umbral.invitacion(s, c),
-          invitar: (s, c) => umbral.invitar(yo, firmar, s, c),
+          registrarLlegada: (s, c) => umbral.registrarLlegada(yo, firmar, s, c),
           emitirSello: (s, c) => umbral.emitirSello(yo, firmar, s, c),
         },
         sala,
@@ -195,7 +195,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
             </label>
             {texto && !leido && <p className="error">Eso no parece un código de UMBRAL.</p>}
             <p>
-              <button className="btn lleno" disabled={!leido || ocupado} onClick={invitar}>
+              <button className="btn lleno" disabled={!leido || ocupado} onClick={registrar}>
                 {ocupado ? "Confirmá en tu cuenta…" : leido ? `Registrar a ${corta(leido)}` : "Registrar"}
               </button>
             </p>

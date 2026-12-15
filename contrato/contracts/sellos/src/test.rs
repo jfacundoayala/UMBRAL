@@ -66,7 +66,7 @@ fn mundo() -> Mundo {
 
 /// La sala registra a la persona en UMBRAL y le emite su sello.
 fn registrar_y_emitir(m: &Mundo, cuenta: &Address) -> u32 {
-    m.u.invitar(&m.sala, cuenta);
+    m.u.registrar_llegada(&m.sala, cuenta);
     m.c.emitir(&m.sala, cuenta)
 }
 
@@ -110,9 +110,9 @@ fn sin_registro_en_la_sala_no_hay_sello() {
 #[test]
 fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
     // Antes: dejaba su huella con el fondo de la sala, la invitación quedaba usada
-    // y el sello fallaba, así que el museo la volvía a invitar (y le regalaba otra huella).
+    // y el sello fallaba, así que el museo volvía a registrar su llegada (y le regalaba otra huella).
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     let tk = {
         let emisor = Address::generate(&m.env);
         m.env.register_stellar_asset_contract_v2(emisor).address()
@@ -141,7 +141,7 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
 #[test]
 fn sin_la_firma_del_museo_no_se_emite() {
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     m.env.set_auths(&[]);
     assert!(m.c.try_emitir(&m.sala, &m.ana).is_err());
     assert_eq!(m.c.total(), 0);
@@ -154,7 +154,7 @@ fn una_sala_que_umbral_no_habilito_no_da_sellos() {
     let trucho = Address::generate(&m.env);
     let otra =
         m.u.abrir_sala(&trucho, &BytesN::from_array(&m.env, &[9; 32]));
-    m.u.invitar(&otra, &m.ana);
+    m.u.registrar_llegada(&otra, &m.ana);
     assert_eq!(
         m.c.try_emitir(&otra, &m.ana),
         Err(Ok(Error::EncuentroNoHabilitado))
@@ -221,7 +221,7 @@ fn las_fechas_tienen_que_tener_sentido() {
 #[test]
 fn fuera_de_fecha_no_se_emite() {
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     ir_a(&m, AHORA + SEMANA + 1);
     assert_eq!(
         m.c.try_emitir(&m.sala, &m.ana),
@@ -237,7 +237,7 @@ fn fuera_de_fecha_no_se_emite() {
         &(t + 86_400),
         &(t + 2 * 86_400),
     );
-    m.u.invitar(&otra, &m.ana);
+    m.u.registrar_llegada(&otra, &m.ana);
     assert_eq!(m.c.try_emitir(&otra, &m.ana), Err(Ok(Error::FueraDeFecha)));
     ir_a(&m, t + 86_400);
     assert_eq!(m.c.emitir(&otra, &m.ana), 1);
@@ -314,7 +314,7 @@ fn otro_encuentro_es_otra_sala_y_da_otro_sello() {
         &(AHORA + SEMANA),
     );
     assert_eq!(registrar_y_emitir(&m, &m.ana), 1);
-    m.u.invitar(&otra, &m.ana);
+    m.u.registrar_llegada(&otra, &m.ana);
     assert_eq!(m.c.emitir(&otra, &m.ana), 2);
     assert_eq!(m.c.sellos_de(&m.ana), vec![&m.env, 1u32, 2u32]);
     assert_eq!(m.c.cantidad_encuentros(), 2);
@@ -483,7 +483,7 @@ fn los_sellos_de_una_cuenta_se_leen_por_paginas() {
         &AHORA,
         &(AHORA + SEMANA),
     );
-    m.u.invitar(&otra, &m.ana);
+    m.u.registrar_llegada(&otra, &m.ana);
     m.c.emitir(&otra, &m.ana);
 
     assert_eq!(m.c.sellos_de_pagina(&m.ana, &0, &1), vec![&m.env, 1]);

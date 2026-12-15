@@ -230,6 +230,9 @@ export type TipoCambio = {tag: "Codigo", values: void} | {tag: "ParteAutor", val
 
 
 
+
+
+
 export interface Client {
   /**
    * Construct and simulate a fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -253,10 +256,10 @@ export interface Client {
   /**
    * Construct and simulate a apoyar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Apoyo voluntario de monto libre sobre cualquier huella activa de una
-   * obra activa. La parte del artista que rige (`parte_autor`, 65% desde el
-   * 5/12/2026) queda a nombre de quien abrió la obra (lo retira con `cobrar`)
-   * y el resto va a Umbral, que también se queda con
-   * lo que sobra del redondeo. Quien escribió una respuesta no cobra.
+   * obra activa. La parte del artista (`parte_autor`, la misma que en una
+   * huella fuera de una muestra) queda a su nombre (lo retira con `cobrar`)
+   * y el resto va a Umbral, que también se queda con lo que sobra del
+   * redondeo. Quien escribió una respuesta no cobra.
    */
   apoyar: ({quien, id, moneda, monto}: {quien: string, id: Buffer, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -281,14 +284,17 @@ export interface Client {
   id_sala: ({museo, semilla}: {museo: string, semilla: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Buffer>>
 
   /**
-   * Construct and simulate a invitar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo que abrió la sala invita a una cuenta: el fondo de la sala le
-   * paga una huella en la sala o una continuación sobre una obra de la
-   * sala (que no sea suya), una sola vez por invitación. Solo el museo decide a
-   * quién invita, así nadie puede vaciar el fondo creando cuentas. Una
-   * invitación ya usada se puede renovar para otro encuentro.
+   * Construct and simulate a registrar_llegada transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * El museo que abrió la sala registra la llegada de una persona al
+   * encuentro presencial: la que mostró su QR en la entrada. Ese registro
+   * es lo que después le permite recibir la moneda "Estuve ahí" (ver
+   * `registrada`). Mientras no se use, además, el fondo de la sala le paga
+   * una huella en la sala o una continuación sobre una obra de la sala (que
+   * no sea suya), una sola vez por registro (ver `invitada`). Solo el museo
+   * decide a quién registra, así nadie puede vaciar el fondo creando
+   * cuentas. Un registro ya usado se puede renovar para otro encuentro.
    */
-  invitar: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+  registrar_llegada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a moderar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -337,6 +343,12 @@ export interface Client {
   version: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
+   * Construct and simulate a aprobado transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Si el museo de la sala aprobó a ese artista.
+   */
+  aprobado: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
+
+  /**
    * Construct and simulate a comentar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Continúa una huella existente. Una parte del pago queda a nombre del
    * artista que abrió la obra (sea cual sea el nivel de la cadena) y el
@@ -355,6 +367,16 @@ export interface Client {
    * Si una cuenta tiene una invitación sin usar en una sala.
    */
   invitada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
+
+  /**
+   * Construct and simulate a expone_gratis transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Si `autor` puede exponer gratis una obra en esa sala ahora mismo: la sala
+   * existe, UMBRAL le cargó una muestra que todavía no terminó (en curso o
+   * por empezar) y `autor` es el museo de la sala o es un artista que el
+   * museo aprobó y firmó esa misma muestra. Cualquier otro caso paga el
+   * precio de exponer en la web (`precios.huella`).
+   */
+  expone_gratis: ({sala, autor}: {sala: Buffer, autor: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a museo_de transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -377,6 +399,13 @@ export interface Client {
   abrir_sala: ({museo, semilla}: {museo: string, semilla: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<Buffer>>>
 
   /**
+   * Construct and simulate a parte_obra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Parte del artista que le toca a una obra (por su obra raíz) fuera de
+   * una muestra: la que regía cuando se expuso.
+   */
+  parte_obra: ({raiz}: {raiz: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<u32>>
+
+  /**
    * Construct and simulate a patrocinar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * Cualquiera (el museo o quien lo apoye) pone plata en el fondo de una
    * sala. Ese fondo le paga a cada visitante que el museo invitó una
@@ -392,6 +421,13 @@ export interface Client {
   registrada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
+   * Construct and simulate a tope_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Lo máximo que el fondo de una sala paga por una huella o una
+   * continuación en esa moneda. 0 si el museo todavía no lo fijó.
+   */
+  tope_fondo: ({sala, moneda}: {sala: Buffer, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<i128>>
+
+  /**
    * Construct and simulate a parte_autor transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    */
   parte_autor: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
@@ -404,19 +440,20 @@ export interface Client {
 
   /**
    * Construct and simulate a dejar_huella transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Deja una huella nueva. El precio completo va al museo Umbral.
-   * Para nombrar una sala hace falta un vínculo real con ella: una
-   * invitación sin usar, ser el museo que la abrió o haber aceptado su
-   * muestra (en curso o por empezar). Si no, falla con `NoAutorizado`.
-   * Con invitación y fondo suficiente paga el fondo de la sala y no el
-   * autor, y la huella queda marcada como presencial. Si el fondo no
-   * alcanza y la invitación es su único vínculo, falla con
-   * `FondoInsuficiente` en vez de cobrarle; el museo y el artista con
-   * muestra aceptada pagan ellos y la invitación queda sin gastar.
-   * Devuelve `true` si la pagó el fondo.
+   * Deja una huella nueva (expone una obra). El precio va al museo Umbral.
+   * **En un UMBRAL ABIERTO presencial es gratis** para el museo y para los
+   * artistas que firmaron su muestra (ver `expone_gratis`): no se cobra y
+   * la obra queda anotada en la sala. Sin sala, o con una sala sin muestra
+   * vigente (exposición en la web), cuesta `precios.huella`.
+   * Para nombrar una sala hace falta un vínculo real: una invitación sin
+   * usar, ser el museo o haber aceptado su muestra (en curso o por empezar);
+   * si no, `NoAutorizado`. Con invitación y fondo suficiente paga el fondo
+   * de la sala y la huella queda presencial; si el fondo no alcanza y la
+   * invitación es su único vínculo, falla con `FondoInsuficiente`.
+   * Devuelve `true` si la pagó el fondo (gratis o pagando uno mismo, `false`).
    * El identificador lo calcula el contrato (ver `id_de`).
-   * `precio_max`: lo máximo que acepta pagar quien firma. Si el precio
-   * cambió y es mayor, la acción falla en vez de cobrar de más.
+   * `precio_max`: lo máximo que acepta pagar quien firma; si el precio
+   * subió, falla en vez de cobrar de más. No se compara si es gratis.
    */
   dejar_huella: ({autor, digest, admite_respuestas, moneda, precio_max, sala}: {autor: string, digest: Buffer, admite_respuestas: boolean, moneda: string, precio_max: i128, sala: Option<Buffer>}, options?: MethodOptions) => Promise<AssembledTransaction<Result<boolean>>>
 
@@ -518,8 +555,16 @@ export interface Client {
    * reparto de siempre aunque la sala esté en muestra. `numero`, `desde`,
    * `hasta` y `parte_sala_bps` son la muestra que el artista vio: si no
    * coinciden, falla.
+   * El museo de la sala tiene que haberlo aprobado antes (`aprobar_artista`).
    */
   aceptar_muestra: ({artista, sala, numero, desde, hasta, parte_sala_bps}: {artista: string, sala: Buffer, numero: u32, desde: u64, hasta: u64, parte_sala_bps: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
+   * Construct and simulate a aprobar_artista transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * El museo de la sala aprueba que un artista se sume a sus muestras. Sin esta
+   * aprobación, `aceptar_muestra` falla con `NoAutorizado`.
+   */
+  aprobar_artista: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_tesoro transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -536,6 +581,16 @@ export interface Client {
   renovar_acuerdo: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
+   * Construct and simulate a fijar_tope_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * El museo de la sala fija lo máximo que su fondo paga por una huella o
+   * una continuación en esa moneda. Si el precio sube por encima de ese
+   * tope, el fondo deja de pagar hasta que el museo lo acepte: nadie más
+   * puede hacer que el fondo pague un precio que el museo no vio. Con
+   * tope 0 el fondo queda en pausa.
+   */
+  fijar_tope_fondo: ({sala, moneda, tope}: {sala: Buffer, moneda: string, tope: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
    * Construct and simulate a salir_de_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
    * El artista se sale de la muestra de una sala que había aceptado. Desde
    * ese momento sus obras de esa sala vuelven al reparto de siempre. Puede
@@ -548,6 +603,14 @@ export interface Client {
    * El administrador cancela una propuesta pendiente.
    */
   cancelar_propuesta: ({tipo}: {tipo: TipoCambio}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
+
+  /**
+   * Construct and simulate a comentar_con_monto transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
+   * Como `comentar`, pero quien firma elige cuánto paga: el precio es el
+   * mínimo y todo el monto se reparte igual. Si paga el fondo de la sala,
+   * cubre el precio y la diferencia sale de quien firma.
+   */
+  comentar_con_monto: ({autor, digest, padre, admite_respuestas, moneda, monto}: {autor: string, digest: Buffer, padre: Buffer, admite_respuestas: boolean, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a aplicar_parte_autor transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
@@ -606,6 +669,7 @@ export class Client extends ContractClient {
         "AAAAAQAAAGBVbiBjYW1iaW8gcHJvcHVlc3RvIHkgZW50cmUgcXXDqSBmZWNoYXMgc2UgcHVlZGUgYXBsaWNhciAoc2VndW5kb3MgZGVzZGUKMTk3MCwgYW1iYXMgaW5jbHVpZGFzKS4AAAAAAAAACVByb3B1ZXN0YQAAAAAAAAMAAAAAAAAAD2FwbGljYWJsZV9kZXNkZQAAAAAGAAAAAAAAAA9hcGxpY2FibGVfaGFzdGEAAAAABgAAAAAAAAAGY2FtYmlvAAAAAAfQAAAABkNhbWJpbwAA",
         "AAAAAgAAAElUaXBvIGRlIGNhbWJpbyBzZW5zaWJsZS4gSGF5IGNvbW8gbXVjaG8gdW5hIHByb3B1ZXN0YSBwZW5kaWVudGUgcG9yIHRpcG8uAAAAAAAAAAAAAApUaXBvQ2FtYmlvAAAAAAAEAAAAAAAAAAAAAAAGQ29kaWdvAAAAAAAAAAAAAAAAAApQYXJ0ZUF1dG9yAAAAAAAAAAAAAAAAAAVBZG1pbgAAAAAAAAAAAAAAAAAABlRlc29ybwAA",
         "AAAABQAAAE9FbCBmb25kbyBkZSB1bmEgc2FsYSBwYWfDsyBsYSBodWVsbGEgbyBsYSBjb250aW51YWNpw7NuIGRlIHVuYSBjdWVudGEgaW52aXRhZGEuAAAAAAAAAAAKRm9uZG9Vc2FkbwAAAAAAAQAAAAtmb25kb191c2FkbwAAAAAEAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAZjdWVudGEAAAAAABMAAAAAAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAg==",
+        "AAAABQAAADVVbmEgaHVlbGxhIGRlIG1vbnRvIGxpYnJlOiBjdcOhbnRvIHNlIHBhZ8OzIHBvciBlbGxhLgAAAAAAAAAAAAALTWFyY2FEZWphZGEAAAAAAQAAAAxtYXJjYV9kZWphZGEAAAADAAAAAAAAAAJpZAAAAAAD7gAAACAAAAABAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAg==",
         "AAAABQAAAAAAAAAAAAAAC1NhbGFBYmllcnRhAAAAAAEAAAAMc2FsYV9hYmllcnRhAAAAAgAAAAAAAAAEc2FsYQAAA+4AAAAgAAAAAQAAAAAAAAAFbXVzZW8AAAAAAAATAAAAAAAAAAI=",
         "AAAABQAAAAAAAAAAAAAADEh1ZWxsYURlamFkYQAAAAEAAAANaHVlbGxhX2RlamFkYQAAAAAAAAYAAAAAAAAAAmlkAAAAAAPuAAAAIAAAAAEAAAAAAAAABWF1dG9yAAAAAAAAEwAAAAAAAAAAAAAAB2FydGlzdGEAAAAAEwAAAAAAAAAAAAAABmRpZ2VzdAAAAAAD7gAAACAAAAAAAAAAAAAAAAVwYWRyZQAAAAAAA+gAAAPuAAAAIAAAAAAAAAAAAAAABHNhbGEAAAPoAAAD7gAAACAAAAAAAAAAAg==",
         "AAAABQAAAAAAAAAAAAAADUZvbmRvUmV0aXJhZG8AAAAAAAABAAAADmZvbmRvX3JldGlyYWRvAAAAAAAEAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAVtdXNlbwAAAAAAABMAAAAAAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAg==",
@@ -616,21 +680,23 @@ export class Client extends ContractClient {
         "AAAABQAAAHJVbmEgc2FsYSB0aWVuZSB1bmEgbXVlc3RyYSBjb24gZmVjaGE6IG1pZW50cmFzIGR1cmEsIHJlY2liZSB1bmEgcGFydGUgZGUKY2FkYSBjb250aW51YWNpw7NuIGhlY2hhIHNvYnJlIHN1cyBvYnJhcy4AAAAAAAAAAAAOTXVlc3RyYUFiaWVydGEAAAAAAAEAAAAPbXVlc3RyYV9hYmllcnRhAAAAAAUAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAEAAAAAAAAABm51bWVybwAAAAAABAAAAAAAAAAAAAAABWRlc2RlAAAAAAAABgAAAAAAAAAAAAAABWhhc3RhAAAAAAAABgAAAAAAAAAAAAAADnBhcnRlX3NhbGFfYnBzAAAAAAAEAAAAAAAAAAI=",
         "AAAABQAAAHtMYSBtdWVzdHJhIGRlIHVuYSBzYWxhIHNlIGNlcnLDsyBhbnRlcyBkZSB0aWVtcG8uIGBxdWllbmAgZXMgZWwgbXVzZW8gbyBlbAphZG1pbmlzdHJhZG9yOyBgaGFzdGFgIGVzIGxhIG51ZXZhIGZlY2hhIGRlIGZpbi4AAAAAAAAAAA5NdWVzdHJhQ2VycmFkYQAAAAAAAQAAAA9tdWVzdHJhX2NlcnJhZGEAAAAAAwAAAAAAAAAEc2FsYQAAA+4AAAAgAAAAAQAAAAAAAAAFcXVpZW4AAAAAAAATAAAAAAAAAAAAAAAFaGFzdGEAAAAAAAAGAAAAAAAAAAI=",
         "AAAABQAAAAAAAAAAAAAADlByZWNpb3NGaWphZG9zAAAAAAABAAAAD3ByZWNpb3NfZmlqYWRvcwAAAAADAAAAAAAAAAZtb25lZGEAAAAAABMAAAABAAAAAAAAAAZodWVsbGEAAAAAAAsAAAAAAAAAAAAAAApjb21lbnRhcmlvAAAAAAALAAAAAAAAAAI=",
+        "AAAABQAAAENFbCBtdXNlbyBkZSB1bmEgc2FsYSBhcHJvYsOzIHF1ZSB1biBhcnRpc3RhIHNlIHN1bWUgYSBzdXMgbXVlc3RyYXMuAAAAAAAAAAAPQXJ0aXN0YUFwcm9iYWRvAAAAAAEAAAAQYXJ0aXN0YV9hcHJvYmFkbwAAAAIAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAEAAAAAAAAAB2FydGlzdGEAAAAAEwAAAAEAAAAC",
         "AAAABQAAAFxTZSBwcm9wdXNvIHVuIGNhbWJpbyBzZW5zaWJsZS4gU2UgcHVlZGUgYXBsaWNhciBlbnRyZSBgYXBsaWNhYmxlX2Rlc2RlYAp5IGBhcGxpY2FibGVfaGFzdGFgLgAAAAAAAAAPQ2FtYmlvUHJvcHVlc3RvAAAAAAEAAAAQY2FtYmlvX3Byb3B1ZXN0bwAAAAMAAAAAAAAABmNhbWJpbwAAAAAH0AAAAAZDYW1iaW8AAAAAAAAAAAAAAAAAD2FwbGljYWJsZV9kZXNkZQAAAAAGAAAAAAAAAAAAAAAPYXBsaWNhYmxlX2hhc3RhAAAAAAYAAAAAAAAAAg==",
         "AAAABQAAAEdVbiBhcnRpc3RhIGFjZXB0w7MgZWwgcmVwYXJ0byBkZSBsYSBtdWVzdHJhIGRlIHVuYSBzYWxhIHBhcmEgc3VzIG9icmFzLgAAAAAAAAAAD011ZXN0cmFBY2VwdGFkYQAAAAABAAAAEG11ZXN0cmFfYWNlcHRhZGEAAAAFAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAdhcnRpc3RhAAAAABMAAAAAAAAAAAAAAAZudW1lcm8AAAAAAAQAAAAAAAAAAAAAAAVkZXNkZQAAAAAAAAYAAAAAAAAAAAAAAA5wYXJ0ZV9zYWxhX2JwcwAAAAAABAAAAAAAAAAC",
         "AAAABQAAAAAAAAAAAAAAD1NhbGFQYXRyb2NpbmFkYQAAAAABAAAAEHNhbGFfcGF0cm9jaW5hZGEAAAAEAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAVxdWllbgAAAAAAABMAAAAAAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAg==",
         "AAAABQAAADhVbmEgcGFydGUgZGUgdW4gcGFnbyBxdWVkw7MgYW5vdGFkYSBhIG5vbWJyZSBkZSBhbGd1aWVuLgAAAAAAAAAPU2FsZG9BY3JlZGl0YWRvAAAAAAEAAAAQc2FsZG9fYWNyZWRpdGFkbwAAAAMAAAAAAAAADGJlbmVmaWNpYXJpbwAAABMAAAABAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAVtb250bwAAAAAAAAsAAAAAAAAAAg==",
+        "AAAABQAAAGVFbCBtdXNlbyBmaWrDsyBsbyBtw6F4aW1vIHF1ZSBlbCBmb25kbyBkZSBzdSBzYWxhIHBhZ2EgcG9yIGNhZGEgaHVlbGxhIG8KY29udGludWFjacOzbiBlbiBlc2EgbW9uZWRhLgAAAAAAAAAAAAAPVG9wZUZvbmRvRmlqYWRvAAAAAAEAAAARdG9wZV9mb25kb19maWphZG8AAAAAAAADAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAAAAAAAAR0b3BlAAAACwAAAAAAAAAC",
         "AAAABQAAAEZVbiBhcnRpc3RhIHNlIHNhbGnDsyBkZSBsYSBtdWVzdHJhIGRlIHVuYSBzYWxhOiBzdSBhY3VlcmRvIHlhIG5vIHZhbGUuAAAAAAAAAAAAEU11ZXN0cmFBYmFuZG9uYWRhAAAAAAAAAQAAABJtdWVzdHJhX2FiYW5kb25hZGEAAAAAAAIAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAEAAAAAAAAAB2FydGlzdGEAAAAAEwAAAAAAAAAC",
         "AAAABQAAAD9FbCBtdXNlbyBkZSB1bmEgc2FsYSBpbnZpdMOzIGEgdW4gdmlzaXRhbnRlIGEgZGVqYXIgdW5hIGh1ZWxsYS4AAAAAAAAAABFWaXNpdGFudGVJbnZpdGFkbwAAAAAAAAEAAAASdmlzaXRhbnRlX2ludml0YWRvAAAAAAACAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAAAAAAAAZjdWVudGEAAAAAABMAAAAAAAAAAg==",
         "AAAABQAAAClTZSBjYW5jZWzDsyB1biBjYW1iaW8gc2Vuc2libGUgcHJvcHVlc3RvLgAAAAAAAAAAAAASUHJvcHVlc3RhQ2FuY2VsYWRhAAAAAAABAAAAE3Byb3B1ZXN0YV9jYW5jZWxhZGEAAAAAAQAAAAAAAAAGY2FtYmlvAAAAAAfQAAAABkNhbWJpbwAAAAAAAAAAAAI=",
         "AAAAAAAAADRDdcOhbnRvIHF1ZWRhIGVuIGVsIGZvbmRvIGRlIHBhdHJvY2luaW8gZGUgdW5hIHNhbGEuAAAABWZvbmRvAAAAAAAAAgAAAAAAAAAEc2FsYQAAA+4AAAAgAAAAAAAAAAZtb25lZGEAAAAAABMAAAABAAAACw==",
         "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",
-        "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",
+        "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",
-        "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",
+        "AAAAAAAAAitFbCBtdXNlbyBxdWUgYWJyacOzIGxhIHNhbGEgcmVnaXN0cmEgbGEgbGxlZ2FkYSBkZSB1bmEgcGVyc29uYSBhbAplbmN1ZW50cm8gcHJlc2VuY2lhbDogbGEgcXVlIG1vc3Ryw7Mgc3UgUVIgZW4gbGEgZW50cmFkYS4gRXNlIHJlZ2lzdHJvCmVzIGxvIHF1ZSBkZXNwdcOpcyBsZSBwZXJtaXRlIHJlY2liaXIgbGEgbW9uZWRhICJFc3R1dmUgYWjDrSIgKHZlcgpgcmVnaXN0cmFkYWApLiBNaWVudHJhcyBubyBzZSB1c2UsIGFkZW3DoXMsIGVsIGZvbmRvIGRlIGxhIHNhbGEgbGUgcGFnYQp1bmEgaHVlbGxhIGVuIGxhIHNhbGEgbyB1bmEgY29udGludWFjacOzbiBzb2JyZSB1bmEgb2JyYSBkZSBsYSBzYWxhIChxdWUKbm8gc2VhIHN1eWEpLCB1bmEgc29sYSB2ZXogcG9yIHJlZ2lzdHJvICh2ZXIgYGludml0YWRhYCkuIFNvbG8gZWwgbXVzZW8KZGVjaWRlIGEgcXVpw6luIHJlZ2lzdHJhLCBhc8OtIG5hZGllIHB1ZWRlIHZhY2lhciBlbCBmb25kbyBjcmVhbmRvCmN1ZW50YXMuIFVuIHJlZ2lzdHJvIHlhIHVzYWRvIHNlIHB1ZWRlIHJlbm92YXIgcGFyYSBvdHJvIGVuY3VlbnRyby4AAAAAEXJlZ2lzdHJhcl9sbGVnYWRhAAAAAAAAAgAAAAAAAAAEc2FsYQAAA+4AAAAgAAAAAAAAAAZjdWVudGEAAAAAABMAAAABAAAD6QAAAAIAAAfQAAAADzo6dW1icmFsOjpFcnJvcgA=",
         "AAAAAAAAAOpNb2RlcmFjacOzbjogZWwgYWRtaW5pc3RyYWRvciBkZSBVbWJyYWwgcmV0aXJhIHVuYSBodWVsbGEuIE5vIGJvcnJhIGVsCnJlZ2lzdHJvIHkgZWwgYXZpc28gZGljZSBxdWUgZnVlIHBvciBtb2RlcmFjacOzbi4gVG9kbyBsbyBxdWUgY3VlbGdhCmRlIGVzYSBodWVsbGEgKG8gdG9kYSBsYSBjYWRlbmEsIHNpIGVzIGxhIG9icmEgcmHDrXopIGRlamEgZGUgYWRtaXRpcgpjb250aW51YWNpb25lcyB5IGFwb3lvcy4AAAAAAAdtb2RlcmFyAAAAAAEAAAAAAAAAAmlkAAAAAAPuAAAAIAAAAAEAAAPpAAAAAgAAB9AAAAAFRXJyb3IAAAA=",
         "AAAAAAAAAC9MYSBtdWVzdHJhIGRlIHVuYSBzYWxhLCBzaSBhbGd1bmEgdmV6IHR1dm8gdW5hLgAAAAAHbXVlc3RyYQAAAAABAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAD6AAAB9AAAAAHTXVlc3RyYQA=",
         "AAAAAAAAAAAAAAAHb2J0ZW5lcgAAAAABAAAAAAAAAAJpZAAAAAAD7gAAACAAAAABAAAD6QAAB9AAAAAGSHVlbGxhAAAAAAfQAAAABUVycm9yAAAA",
@@ -638,16 +704,20 @@ export class Client extends ContractClient {
         "AAAAAAAAAHpDdWFscXVpZXJhIHB1ZWRlIHJlbm92YXIgbGEgdmlnZW5jaWEgZGUgdW5hIGh1ZWxsYSBwYXJhIHF1ZSBubyBzZQphcmNoaXZlIHBvciBmYWx0YSBkZSBtb3ZpbWllbnRvLiBObyBjYW1iaWEgbmluZ8O6biBkYXRvLgAAAAAAB3Jlbm92YXIAAAAAAQAAAAAAAAACaWQAAAAAA+4AAAAgAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
         "AAAAAAAAAGRFbCBhdXRvciByZXRpcmEgc3UgaHVlbGxhOiBkZWphIGRlIGFkbWl0aXIgY29tZW50YXJpb3MgeSBhcG95b3MuCkVsIHJlZ2lzdHJvIGhpc3TDs3JpY28gbm8gc2UgYm9ycmEuAAAAB3JldGlyYXIAAAAAAgAAAAAAAAAFYXV0b3IAAAAAAAATAAAAAAAAAAJpZAAAAAAD7gAAACAAAAABAAAD6QAAAAIAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAAG9WZXJzacOzbiBkZSBsYSBmb3JtYSBkZSBsb3MgZGF0b3MgZ3VhcmRhZG9zLiBVbiBjb250cmF0byBhbnRlcmlvciBhCmVzdGUgbsO6bWVybyBubyBsYSBndWFyZGFiYTogY3VlbnRhIGNvbW8gMS4AAAAAB3ZlcnNpb24AAAAAAAAAAAEAAAAE",
+        "AAAAAAAAAC1TaSBlbCBtdXNlbyBkZSBsYSBzYWxhIGFwcm9iw7MgYSBlc2UgYXJ0aXN0YS4AAAAAAAAIYXByb2JhZG8AAAACAAAAAAAAAARzYWxhAAAD7gAAACAAAAAAAAAAB2FydGlzdGEAAAAAEwAAAAEAAAAB",
         "AAAAAAAAAlJDb250aW7DumEgdW5hIGh1ZWxsYSBleGlzdGVudGUuIFVuYSBwYXJ0ZSBkZWwgcGFnbyBxdWVkYSBhIG5vbWJyZSBkZWwKYXJ0aXN0YSBxdWUgYWJyacOzIGxhIG9icmEgKHNlYSBjdWFsIHNlYSBlbCBuaXZlbCBkZSBsYSBjYWRlbmEpIHkgZWwKcmVzdG8gdmEgYSBVbWJyYWwuIFF1aWVuIGVzY3JpYmnDsyBsYSBodWVsbGEgY29udGludWFkYSBubyBjb2JyYS4KRmFsbGEgc2kgbGEgaHVlbGxhIGNvbnRpbnVhZGEgbyBsYSBvYnJhIHJhw616IGZ1ZXJvbiByZXRpcmFkYXMuClNpIGxhIG9icmEgZXMgZGUgdW5hIHNhbGEsIGVsIG11c2VvIGludml0w7MgYSBxdWllbiBjb21lbnRhLCBlbCBmb25kbwphbGNhbnphIHkgbm8gZXMgc3UgcHJvcGlhIG9icmEsIHBhZ2EgZWwgZm9uZG8gZGUgbGEgc2FsYSAoY29uIGVsCm1pc21vIHJlcGFydG8pIHkgbGEgY29udGludWFjacOzbiBxdWVkYSBtYXJjYWRhIGNvbW8gcHJlc2VuY2lhbC4gU2kKZmFsdGEgYWxnbyBkZSBlc28sIHBhZ2EgcXVpZW4gY29tZW50YSB5IGxhIGludml0YWNpw7NuIG5vIHNlIGdhc3RhLgpgcHJlY2lvX21heGA6IGxvIG3DoXhpbW8gcXVlIGFjZXB0YSBwYWdhciBxdWllbiBmaXJtYS4AAAAAAAhjb21lbnRhcgAAAAYAAAAAAAAABWF1dG9yAAAAAAAAEwAAAAAAAAAGZGlnZXN0AAAAAAPuAAAAIAAAAAAAAAAFcGFkcmUAAAAAAAPuAAAAIAAAAAAAAAARYWRtaXRlX3Jlc3B1ZXN0YXMAAAAAAAABAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAACnByZWNpb19tYXgAAAAAAAsAAAABAAAD6QAAAAIAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAADlTaSB1bmEgY3VlbnRhIHRpZW5lIHVuYSBpbnZpdGFjacOzbiBzaW4gdXNhciBlbiB1bmEgc2FsYS4AAAAAAAAIaW52aXRhZGEAAAACAAAAAAAAAARzYWxhAAAD7gAAACAAAAAAAAAABmN1ZW50YQAAAAAAEwAAAAEAAAAB",
+        "AAAAAAAAAU5TaSBgYXV0b3JgIHB1ZWRlIGV4cG9uZXIgZ3JhdGlzIHVuYSBvYnJhIGVuIGVzYSBzYWxhIGFob3JhIG1pc21vOiBsYSBzYWxhCmV4aXN0ZSwgVU1CUkFMIGxlIGNhcmfDsyB1bmEgbXVlc3RyYSBxdWUgdG9kYXbDrWEgbm8gdGVybWluw7MgKGVuIGN1cnNvIG8KcG9yIGVtcGV6YXIpIHkgYGF1dG9yYCBlcyBlbCBtdXNlbyBkZSBsYSBzYWxhIG8gZXMgdW4gYXJ0aXN0YSBxdWUgZWwKbXVzZW8gYXByb2LDsyB5IGZpcm3DsyBlc2EgbWlzbWEgbXVlc3RyYS4gQ3VhbHF1aWVyIG90cm8gY2FzbyBwYWdhIGVsCnByZWNpbyBkZSBleHBvbmVyIGVuIGxhIHdlYiAoYHByZWNpb3MuaHVlbGxhYCkuAAAAAAANZXhwb25lX2dyYXRpcwAAAAAAAAIAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAAAAAAFYXV0b3IAAAAAAAATAAAAAQAAAAE=",
         "AAAAAAAAABdRdWnDqW4gYWJyacOzIHVuYSBzYWxhLgAAAAAIbXVzZW9fZGUAAAABAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAD6QAAABMAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAACpMYSBwcm9wdWVzdGEgcGVuZGllbnRlIGRlIHVuIHRpcG8sIHNpIGhheS4AAAAAAAlwcm9wdWVzdGEAAAAAAAABAAAAAAAAAAR0aXBvAAAH0AAAAApUaXBvQ2FtYmlvAAAAAAABAAAD6AAAB9AAAAAJUHJvcHVlc3RhAAAA",
         "AAAAAAAAANBVbiBtdXNlbyBvIGluc3RpdHVjacOzbiBhYnJlIHN1IHNhbGEgZGVudHJvIGRlIFVtYnJhbC4gRWwgaWRlbnRpZmljYWRvcgpsbyBjYWxjdWxhIGVsIGNvbnRyYXRvIGEgcGFydGlyIGRlIGxhIGN1ZW50YSBkZWwgbXVzZW8geSB1bmEgYHNlbWlsbGFgCih2ZXIgYGlkX3NhbGFgKSwgYXPDrSBuYWRpZSBwdWVkZSBvY3VwYXIgZWwgZGUgb3Ryby4gTG8gZGV2dWVsdmUuAAAACmFicmlyX3NhbGEAAAAAAAIAAAAAAAAABW11c2VvAAAAAAAAEwAAAAAAAAAHc2VtaWxsYQAAAAPuAAAAIAAAAAEAAAPpAAAD7gAAACAAAAfQAAAABUVycm9yAAAA",
+        "AAAAAAAAAHJQYXJ0ZSBkZWwgYXJ0aXN0YSBxdWUgbGUgdG9jYSBhIHVuYSBvYnJhIChwb3Igc3Ugb2JyYSByYcOteikgZnVlcmEgZGUKdW5hIG11ZXN0cmE6IGxhIHF1ZSByZWfDrWEgY3VhbmRvIHNlIGV4cHVzby4AAAAAAApwYXJ0ZV9vYnJhAAAAAAABAAAAAAAAAARyYWl6AAAD7gAAACAAAAABAAAABA==",
         "AAAAAAAAAMdDdWFscXVpZXJhIChlbCBtdXNlbyBvIHF1aWVuIGxvIGFwb3llKSBwb25lIHBsYXRhIGVuIGVsIGZvbmRvIGRlIHVuYQpzYWxhLiBFc2UgZm9uZG8gbGUgcGFnYSBhIGNhZGEgdmlzaXRhbnRlIHF1ZSBlbCBtdXNlbyBpbnZpdMOzIHVuYQpodWVsbGEgZW4gbGEgc2FsYSBvIHVuYSBjb250aW51YWNpw7NuIHNvYnJlIHVuYSBvYnJhIGRlIGxhIHNhbGEuAAAAAApwYXRyb2NpbmFyAAAAAAAEAAAAAAAAAAVxdWllbgAAAAAAABMAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAAAAAAGbW9uZWRhAAAAAAATAAAAAAAAAAVtb250bwAAAAAAAAsAAAABAAAD6QAAAAIAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAAIVTaSBsYSBzYWxhIGludml0w7MgYWxndW5hIHZleiBhIGVzYSBjdWVudGEsIGhheWEgdXNhZG8gbyBubyBsYQppbnZpdGFjacOzbi4gU2lydmUgcGFyYSBkYXIgZmUgZGUgcXVlIGVzdHV2byAoZWwgY29udHJhdG8gZGUgbW9uZWRhcykuAAAAAAAACnJlZ2lzdHJhZGEAAAAAAAIAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAAAAAAGY3VlbnRhAAAAAAATAAAAAQAAAAE=",
+        "AAAAAAAAAH5MbyBtw6F4aW1vIHF1ZSBlbCBmb25kbyBkZSB1bmEgc2FsYSBwYWdhIHBvciB1bmEgaHVlbGxhIG8gdW5hCmNvbnRpbnVhY2nDs24gZW4gZXNhIG1vbmVkYS4gMCBzaSBlbCBtdXNlbyB0b2RhdsOtYSBubyBsbyBmaWrDsy4AAAAAAAp0b3BlX2ZvbmRvAAAAAAACAAAAAAAAAARzYWxhAAAD7gAAACAAAAAAAAAABm1vbmVkYQAAAAAAEwAAAAEAAAAL",
         "AAAAAAAAAAAAAAALcGFydGVfYXV0b3IAAAAAAAAAAAEAAAAE",
         "AAAAAAAAAD1TZWd1bmRvcyBlbnRyZSBwcm9wb25lciB1biBjYW1iaW8gc2Vuc2libGUgeSBwb2RlciBhcGxpY2FybG8uAAAAAAAAC3BsYXpvX2F2aXNvAAAAAAAAAAABAAAABg==",
-        "AAAAAAAAAyZEZWphIHVuYSBodWVsbGEgbnVldmEuIEVsIHByZWNpbyBjb21wbGV0byB2YSBhbCBtdXNlbyBVbWJyYWwuClBhcmEgbm9tYnJhciB1bmEgc2FsYSBoYWNlIGZhbHRhIHVuIHbDrW5jdWxvIHJlYWwgY29uIGVsbGE6IHVuYQppbnZpdGFjacOzbiBzaW4gdXNhciwgc2VyIGVsIG11c2VvIHF1ZSBsYSBhYnJpw7MgbyBoYWJlciBhY2VwdGFkbyBzdQptdWVzdHJhIChlbiBjdXJzbyBvIHBvciBlbXBlemFyKS4gU2kgbm8sIGZhbGxhIGNvbiBgTm9BdXRvcml6YWRvYC4KQ29uIGludml0YWNpw7NuIHkgZm9uZG8gc3VmaWNpZW50ZSBwYWdhIGVsIGZvbmRvIGRlIGxhIHNhbGEgeSBubyBlbAphdXRvciwgeSBsYSBodWVsbGEgcXVlZGEgbWFyY2FkYSBjb21vIHByZXNlbmNpYWwuIFNpIGVsIGZvbmRvIG5vCmFsY2FuemEgeSBsYSBpbnZpdGFjacOzbiBlcyBzdSDDum5pY28gdsOtbmN1bG8sIGZhbGxhIGNvbgpgRm9uZG9JbnN1ZmljaWVudGVgIGVuIHZleiBkZSBjb2JyYXJsZTsgZWwgbXVzZW8geSBlbCBhcnRpc3RhIGNvbgptdWVzdHJhIGFjZXB0YWRhIHBhZ2FuIGVsbG9zIHkgbGEgaW52aXRhY2nDs24gcXVlZGEgc2luIGdhc3Rhci4KRGV2dWVsdmUgYHRydWVgIHNpIGxhIHBhZ8OzIGVsIGZvbmRvLgpFbCBpZGVudGlmaWNhZG9yIGxvIGNhbGN1bGEgZWwgY29udHJhdG8gKHZlciBgaWRfZGVgKS4KYHByZWNpb19tYXhgOiBsbyBtw6F4aW1vIHF1ZSBhY2VwdGEgcGFnYXIgcXVpZW4gZmlybWEuIFNpIGVsIHByZWNpbwpjYW1iacOzIHkgZXMgbWF5b3IsIGxhIGFjY2nDs24gZmFsbGEgZW4gdmV6IGRlIGNvYnJhciBkZSBtw6FzLgAAAAAADGRlamFyX2h1ZWxsYQAAAAYAAAAAAAAABWF1dG9yAAAAAAAAEwAAAAAAAAAGZGlnZXN0AAAAAAPuAAAAIAAAAAAAAAARYWRtaXRlX3Jlc3B1ZXN0YXMAAAAAAAABAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAACnByZWNpb19tYXgAAAAAAAsAAAAAAAAABHNhbGEAAAPoAAAD7gAAACAAAAABAAAD6QAAAAEAAAfQAAAABUVycm9yAAAA",
+        "AAAAAAAAA75EZWphIHVuYSBodWVsbGEgbnVldmEgKGV4cG9uZSB1bmEgb2JyYSkuIEVsIHByZWNpbyB2YSBhbCBtdXNlbyBVbWJyYWwuCioqRW4gdW4gVU1CUkFMIEFCSUVSVE8gcHJlc2VuY2lhbCBlcyBncmF0aXMqKiBwYXJhIGVsIG11c2VvIHkgcGFyYSBsb3MKYXJ0aXN0YXMgcXVlIGZpcm1hcm9uIHN1IG11ZXN0cmEgKHZlciBgZXhwb25lX2dyYXRpc2ApOiBubyBzZSBjb2JyYSB5CmxhIG9icmEgcXVlZGEgYW5vdGFkYSBlbiBsYSBzYWxhLiBTaW4gc2FsYSwgbyBjb24gdW5hIHNhbGEgc2luIG11ZXN0cmEKdmlnZW50ZSAoZXhwb3NpY2nDs24gZW4gbGEgd2ViKSwgY3Vlc3RhIGBwcmVjaW9zLmh1ZWxsYWAuClBhcmEgbm9tYnJhciB1bmEgc2FsYSBoYWNlIGZhbHRhIHVuIHbDrW5jdWxvIHJlYWw6IHVuYSBpbnZpdGFjacOzbiBzaW4KdXNhciwgc2VyIGVsIG11c2VvIG8gaGFiZXIgYWNlcHRhZG8gc3UgbXVlc3RyYSAoZW4gY3Vyc28gbyBwb3IgZW1wZXphcik7CnNpIG5vLCBgTm9BdXRvcml6YWRvYC4gQ29uIGludml0YWNpw7NuIHkgZm9uZG8gc3VmaWNpZW50ZSBwYWdhIGVsIGZvbmRvCmRlIGxhIHNhbGEgeSBsYSBodWVsbGEgcXVlZGEgcHJlc2VuY2lhbDsgc2kgZWwgZm9uZG8gbm8gYWxjYW56YSB5IGxhCmludml0YWNpw7NuIGVzIHN1IMO6bmljbyB2w61uY3VsbywgZmFsbGEgY29uIGBGb25kb0luc3VmaWNpZW50ZWAuCkRldnVlbHZlIGB0cnVlYCBzaSBsYSBwYWfDsyBlbCBmb25kbyAoZ3JhdGlzIG8gcGFnYW5kbyB1bm8gbWlzbW8sIGBmYWxzZWApLgpFbCBpZGVudGlmaWNhZG9yIGxvIGNhbGN1bGEgZWwgY29udHJhdG8gKHZlciBgaWRfZGVgKS4KYHByZWNpb19tYXhgOiBsbyBtw6F4aW1vIHF1ZSBhY2VwdGEgcGFnYXIgcXVpZW4gZmlybWE7IHNpIGVsIHByZWNpbwpzdWJpw7MsIGZhbGxhIGVuIHZleiBkZSBjb2JyYXIgZGUgbcOhcy4gTm8gc2UgY29tcGFyYSBzaSBlcyBncmF0aXMuAAAAAAAMZGVqYXJfaHVlbGxhAAAABgAAAAAAAAAFYXV0b3IAAAAAAAATAAAAAAAAAAZkaWdlc3QAAAAAA+4AAAAgAAAAAAAAABFhZG1pdGVfcmVzcHVlc3RhcwAAAAAAAAEAAAAAAAAABm1vbmVkYQAAAAAAEwAAAAAAAAAKcHJlY2lvX21heAAAAAAACwAAAAAAAAAEc2FsYQAAA+gAAAPuAAAAIAAAAAEAAAPpAAAAAQAAB9AAAAAPOjp1bWJyYWw6OkVycm9yAA==",
         "AAAAAAAAAEFDdWFscXVpZXJhIHB1ZWRlIHJlbm92YXIgbGEgdmlnZW5jaWEgZGUgdW5hIHNhbGEgeSBkZSBzdSBtdWVzdHJhLgAAAAAAAAxyZW5vdmFyX3NhbGEAAAABAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAD6QAAAAIAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAAPxgcGFydGVfYXV0b3JfYnBzYDogcXXDqSBwYXJ0ZSBkZSB1bmEgY29udGludWFjacOzbiB2YSBhbCBhcnRpc3RhIHF1ZQphYnJpw7MgbGEgb2JyYSwgZW4gcHVudG9zIGLDoXNpY29zICg1MDAwID0gNTAlKS4gRWwgcmVzdG8gdmEgYSBVbWJyYWwuCmBwbGF6b19hdmlzb2A6IHNlZ3VuZG9zIGVudHJlIHByb3BvbmVyIHVuIGNhbWJpbyBzZW5zaWJsZSB5IHBvZGVyCmFwbGljYXJsbyAoZW50cmUgMzYwMCB5IDkwIGTDrWFzKS4gUXVlZGEgZmlqby4AAAANX19jb25zdHJ1Y3RvcgAAAAAAAAQAAAAAAAAABWFkbWluAAAAAAAAEwAAAAAAAAAGdGVzb3JvAAAAAAATAAAAAAAAAA9wYXJ0ZV9hdXRvcl9icHMAAAAABAAAAAAAAAALcGxhem9fYXZpc28AAAAABgAAAAA=",
         "AAAAAAAAAY1VbWJyYWwgYWJyZSBsYSBtdWVzdHJhIGNvbiBmZWNoYSBkZSB1bmEgc2FsYSwgYSBwZWRpZG8gZGUgc3UgbXVzZW8uCk1pZW50cmFzIGR1cmEsIGNhZGEgY29udGludWFjacOzbiBzb2JyZSB1bmEgb2JyYSBkZSBlc2Egc2FsYSBsZSBkZWphCmEgbGEgc2FsYSBgcGFydGVfc2FsYV9icHNgIChkZSAwIGEgNDAlKSwgcXVlIHNlIGFjdWVyZGEgcGFyYSBjYWRhCm11ZXN0cmEgeSBxdWVkYSBwdWJsaWNhZG8uIEVsIGFydGlzdGEgbnVuY2EgYmFqYSBkZWwgcGlzby4gRW1waWV6YQpjb21vIG11Y2hvIDEgZMOtYSBhbnRlcyBkZSBob3kgeSAzNjUgZMOtYXMgZGVzcHXDqXMsIGR1cmEgY29tbyBtdWNobyAxODAKZMOtYXMgeSB1bmEgc2FsYSBubyBwdWVkZSB0ZW5lciBkb3MgbXVlc3RyYXMgYSBsYSB2ZXouAAAAAAAADWFicmlyX211ZXN0cmEAAAAAAAAEAAAAAAAAAARzYWxhAAAD7gAAACAAAAAAAAAABWRlc2RlAAAAAAAABgAAAAAAAAAFaGFzdGEAAAAAAAAGAAAAAAAAAA5wYXJ0ZV9zYWxhX2JwcwAAAAAABAAAAAEAAAPpAAAAAgAAB9AAAAAFRXJyb3IAAAA=",
@@ -662,11 +732,14 @@ export class Client extends ContractClient {
         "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",
-        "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",
+        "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",
         "AAAAAAAAAJpDdWFscXVpZXJhIHB1ZWRlIHJlbm92YXIgbGEgdmlnZW5jaWEgZGVsIGFjdWVyZG8gZGUgdW4gYXJ0aXN0YSBjb24gbGEKbXVlc3RyYSBkZSB1bmEgc2FsYTogaGFzdGEgZWwgZmluIGRlIGVzYSBtdWVzdHJhLCB5IGNvbW8gbcOtbmltbyBsYQp2aWRhIGRlIHNpZW1wcmUuAAAAAAAPcmVub3Zhcl9hY3VlcmRvAAAAAAIAAAAAAAAABHNhbGEAAAPuAAAAIAAAAAAAAAAHYXJ0aXN0YQAAAAATAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
+        "AAAAAAAAATNFbCBtdXNlbyBkZSBsYSBzYWxhIGZpamEgbG8gbcOheGltbyBxdWUgc3UgZm9uZG8gcGFnYSBwb3IgdW5hIGh1ZWxsYSBvCnVuYSBjb250aW51YWNpw7NuIGVuIGVzYSBtb25lZGEuIFNpIGVsIHByZWNpbyBzdWJlIHBvciBlbmNpbWEgZGUgZXNlCnRvcGUsIGVsIGZvbmRvIGRlamEgZGUgcGFnYXIgaGFzdGEgcXVlIGVsIG11c2VvIGxvIGFjZXB0ZTogbmFkaWUgbcOhcwpwdWVkZSBoYWNlciBxdWUgZWwgZm9uZG8gcGFndWUgdW4gcHJlY2lvIHF1ZSBlbCBtdXNlbyBubyB2aW8uIENvbgp0b3BlIDAgZWwgZm9uZG8gcXVlZGEgZW4gcGF1c2EuAAAAABBmaWphcl90b3BlX2ZvbmRvAAAAAwAAAAAAAAAEc2FsYQAAA+4AAAAgAAAAAAAAAAZtb25lZGEAAAAAABMAAAAAAAAABHRvcGUAAAALAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
         "AAAAAAAAANNFbCBhcnRpc3RhIHNlIHNhbGUgZGUgbGEgbXVlc3RyYSBkZSB1bmEgc2FsYSBxdWUgaGFiw61hIGFjZXB0YWRvLiBEZXNkZQplc2UgbW9tZW50byBzdXMgb2JyYXMgZGUgZXNhIHNhbGEgdnVlbHZlbiBhbCByZXBhcnRvIGRlIHNpZW1wcmUuIFB1ZWRlCnZvbHZlciBhIGFjZXB0YXJsYSBjb24gYGFjZXB0YXJfbXVlc3RyYWAuIEZhbGxhIHNpIG5vIHRpZW5lIGFjdWVyZG8uAAAAABBzYWxpcl9kZV9tdWVzdHJhAAAAAgAAAAAAAAAHYXJ0aXN0YQAAAAATAAAAAAAAAARzYWxhAAAD7gAAACAAAAABAAAD6QAAAAIAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAADFFbCBhZG1pbmlzdHJhZG9yIGNhbmNlbGEgdW5hIHByb3B1ZXN0YSBwZW5kaWVudGUuAAAAAAAAEmNhbmNlbGFyX3Byb3B1ZXN0YQAAAAAAAQAAAAAAAAAEdGlwbwAAB9AAAAAKVGlwb0NhbWJpbwAAAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
+        "AAAAAAAAAMFDb21vIGBjb21lbnRhcmAsIHBlcm8gcXVpZW4gZmlybWEgZWxpZ2UgY3XDoW50byBwYWdhOiBlbCBwcmVjaW8gZXMgZWwKbcOtbmltbyB5IHRvZG8gZWwgbW9udG8gc2UgcmVwYXJ0ZSBpZ3VhbC4gU2kgcGFnYSBlbCBmb25kbyBkZSBsYSBzYWxhLApjdWJyZSBlbCBwcmVjaW8geSBsYSBkaWZlcmVuY2lhIHNhbGUgZGUgcXVpZW4gZmlybWEuAAAAAAAAEmNvbWVudGFyX2Nvbl9tb250bwAAAAAABgAAAAAAAAAFYXV0b3IAAAAAAAATAAAAAAAAAAZkaWdlc3QAAAAAA+4AAAAgAAAAAAAAAAVwYWRyZQAAAAAAA+4AAAAgAAAAAAAAABFhZG1pdGVfcmVzcHVlc3RhcwAAAAAAAAEAAAAAAAAABm1vbmVkYQAAAAAAEwAAAAAAAAAFbW9udG8AAAAAAAALAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
         "AAAAAAAAAF9BcGxpY2EgbGEgcGFydGUgZGVsIGFydGlzdGEgcHJvcHVlc3RhLCBzaSB5YSBwYXPDsyBlbCBwbGF6by4gTG9zIHNhbGRvcwp5YSBhbm90YWRvcyBubyBjYW1iaWFuLgAAAAATYXBsaWNhcl9wYXJ0ZV9hdXRvcgAAAAAAAAAAAQAAA+kAAAACAAAH0AAAAAVFcnJvcgAAAA==",
         "AAAAAAAAAEpQcm9wb25lIGNhbWJpYXIgbGEgcGFydGUgcXVlIHJlY2liZSBlbCBhcnRpc3RhLiBOdW5jYSBwb3IgZGViYWpvIGRlbCBwaXNvLgAAAAAAFHByb3BvbmVyX3BhcnRlX2F1dG9yAAAAAQAAAAAAAAAPcGFydGVfYXV0b3JfYnBzAAAAAAQAAAABAAAD6QAAAAYAAAfQAAAABUVycm9yAAAA",
         "AAAAAAAAAHZBcGxpY2EgbGEgYWN0dWFsaXphY2nDs24gcHJvcHVlc3RhLCBzaSB5YSBwYXPDsyBlbCBwbGF6by4gU2luIHBlcmRlcgpodWVsbGFzLCBzYWxkb3MgbmkgZm9uZG9zLiBTb2xvIGVsIGFkbWluaXN0cmFkb3IuAAAAAAAVYXBsaWNhcl9hY3R1YWxpemFjaW9uAAAAAAAAAAAAAAEAAAPpAAAAAgAAB9AAAAAFRXJyb3IAAAA=",
@@ -682,7 +755,8 @@ export class Client extends ContractClient {
         cobrar: this.txFromJSON<Result<i128>>,
         tesoro: this.txFromJSON<string>,
         id_sala: this.txFromJSON<Buffer>,
-        invitar: this.txFromJSON<Result<void>>,
+        registrar_llegada: this.txFromJSON<Result<void>>,
+        expone_gratis: this.txFromJSON<boolean>,
         moderar: this.txFromJSON<Result<void>>,
         muestra: this.txFromJSON<Option<Muestra>>,
         obtener: this.txFromJSON<Result<Huella>>,
@@ -690,13 +764,16 @@ export class Client extends ContractClient {
         renovar: this.txFromJSON<Result<void>>,
         retirar: this.txFromJSON<Result<void>>,
         version: this.txFromJSON<u32>,
+        aprobado: this.txFromJSON<boolean>,
         comentar: this.txFromJSON<Result<void>>,
         invitada: this.txFromJSON<boolean>,
         museo_de: this.txFromJSON<Result<string>>,
         propuesta: this.txFromJSON<Option<Propuesta>>,
         abrir_sala: this.txFromJSON<Result<Buffer>>,
+        parte_obra: this.txFromJSON<u32>,
         patrocinar: this.txFromJSON<Result<void>>,
         registrada: this.txFromJSON<boolean>,
+        tope_fondo: this.txFromJSON<i128>,
         parte_autor: this.txFromJSON<u32>,
         plazo_aviso: this.txFromJSON<u64>,
         dejar_huella: this.txFromJSON<Result<boolean>>,
@@ -714,10 +791,13 @@ export class Client extends ContractClient {
         cerrar_muestra: this.txFromJSON<Result<void>>,
         proponer_admin: this.txFromJSON<Result<u64>>,
         aceptar_muestra: this.txFromJSON<Result<void>>,
+        aprobar_artista: this.txFromJSON<Result<void>>,
         proponer_tesoro: this.txFromJSON<Result<u64>>,
         renovar_acuerdo: this.txFromJSON<Result<void>>,
+        fijar_tope_fondo: this.txFromJSON<Result<void>>,
         salir_de_muestra: this.txFromJSON<Result<void>>,
         cancelar_propuesta: this.txFromJSON<Result<void>>,
+        comentar_con_monto: this.txFromJSON<Result<void>>,
         aplicar_parte_autor: this.txFromJSON<Result<void>>,
         proponer_parte_autor: this.txFromJSON<Result<u64>>,
         aplicar_actualizacion: this.txFromJSON<Result<void>>,

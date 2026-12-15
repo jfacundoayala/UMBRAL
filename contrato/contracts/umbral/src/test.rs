@@ -440,12 +440,15 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
     assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * P_HUELLA);
 
     // El museo invita a los tres visitantes.
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     assert_eq!(m.env.auths()[0].0, museo);
-    m.c.invitar(&sala, &m.beto);
-    m.c.invitar(&sala, &m.caro);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.caro);
     assert!(m.c.invitada(&sala, &m.ana));
-    assert_eq!(m.c.try_invitar(&sala, &m.ana), Err(Ok(Error::YaInvitada)));
+    assert_eq!(
+        m.c.try_registrar_llegada(&sala, &m.ana),
+        Err(Ok(Error::YaInvitada))
+    );
 
     // Ana no paga: paga el fondo de la sala, y el dinero llega al museo Umbral.
     let pagada = m.c.dejar_huella(
@@ -507,7 +510,7 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
 fn una_continuacion_queda_en_la_sala_de_la_huella_original() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, P_HUELLA);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -713,7 +716,7 @@ fn en_una_huella_mayor_el_fondo_cubre_el_precio_y_la_persona_la_diferencia() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 3 * P_HUELLA);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -722,7 +725,7 @@ fn en_una_huella_mayor_el_fondo_cubre_el_precio_y_la_persona_la_diferencia() {
         &MAX,
         &Some(sala.clone()),
     );
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     let fondo = m.c.fondo(&sala, &m.moneda);
     let monto = P_COMENTARIO + 4 * XLM;
     m.c.comentar_con_monto(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &monto);
@@ -834,13 +837,13 @@ fn sin_invitacion_del_museo_el_fondo_no_paga() {
         .dejar_huella(&m.caro, &h(&m.env, 101), &true, &m.moneda, &MAX, &None));
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_HUELLA);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_HUELLA);
-    // No se puede invitar a una sala que no existe.
+    // No se puede registrar una llegada en una sala que no existe.
     assert_eq!(
-        m.c.try_invitar(&h(&m.env, 250), &m.caro),
+        m.c.try_registrar_llegada(&h(&m.env, 250), &m.caro),
         Err(Ok(Error::SalaNoExiste))
     );
     // La invitación se gasta al usarla.
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     assert!(m.c.dejar_huella(
         &m.beto,
         &h(&m.env, 102),
@@ -1115,12 +1118,12 @@ fn nadie_cobra_ni_invita_con_la_firma_de_otro() {
             address: &m.beto,
             invoke: &MockAuthInvoke {
                 contract: &m.c.address,
-                fn_name: "invitar",
+                fn_name: "registrar_llegada",
                 args: (sala.clone(), m.beto.clone()).into_val(&m.env),
                 sub_invokes: &[],
             },
         }])
-        .try_invitar(&sala, &m.beto);
+        .try_registrar_llegada(&sala, &m.beto);
     assert!(r.is_err());
     assert!(!m.c.invitada(&sala, &m.beto));
 }
@@ -1156,7 +1159,7 @@ fn los_avisos_distinguen_moderacion_de_retiro_y_muestran_el_uso_del_fondo() {
     );
 
     let (_museo, sala) = sala_con_fondo(&m, 4 * USDC);
-    m.c.invitar(&sala, &m.caro);
+    m.c.registrar_llegada(&sala, &m.caro);
     assert!(m.c.dejar_huella(
         &m.caro,
         &h(&m.env, 103),
@@ -1237,7 +1240,7 @@ fn sala_con_obra() -> (Mundo, Address, BytesN<32>, BytesN<32>) {
     // El museo invita a Ana y pone justo lo que cuesta su obra: así la obra
     // tiene un vínculo real con la sala y el fondo queda en cero.
     let (museo, sala) = sala_con_fondo(&m, m.c.precios(&m.moneda).huella);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2211,7 +2214,7 @@ fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
 fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
     let m = mundo_spec();
     let (museo, sala) = sala_con_fondo(&m, 4 * USDC);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2240,7 +2243,7 @@ fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
 fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
     let m = mundo_spec();
     let (_museo, sala) = sala_con_fondo(&m, 4 * USDC);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2250,11 +2253,14 @@ fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
         &Some(sala.clone())
     ));
     assert!(!m.c.invitada(&sala, &m.ana));
-    // Otro encuentro: el museo la vuelve a invitar.
-    m.c.invitar(&sala, &m.ana);
+    // Otro encuentro: el museo registra de nuevo su llegada.
+    m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.invitada(&sala, &m.ana));
-    // Pero no se puede invitar dos veces sin usarla.
-    assert_eq!(m.c.try_invitar(&sala, &m.ana), Err(Ok(Error::YaInvitada)));
+    // Pero no se puede registrar dos veces sin usarlo.
+    assert_eq!(
+        m.c.try_registrar_llegada(&sala, &m.ana),
+        Err(Ok(Error::YaInvitada))
+    );
     assert!(m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 102),
@@ -2644,7 +2650,7 @@ fn custodia_cierra(m: &Mundo, saldos: &[&Address], salas: &[&BytesN<32>]) {
 fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, P_HUELLA - 1);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
 
     // Al fondo le falta una unidad: falla en vez de cobrarle a Ana.
     let r = m.c.try_dejar_huella(
@@ -2687,7 +2693,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 100 * P_HUELLA);
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_HUELLA);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
 
     // Quien administra sube el precio hasta todo lo que hay en el fondo.
     m.c.fijar_precios(
@@ -2734,7 +2740,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
 fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 10 * P_HUELLA);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     m.c.fijar_precios(
         &m.moneda,
         &Precios {
@@ -2767,7 +2773,7 @@ fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
 
     // Con tope 0 el fondo queda en pausa.
     m.c.fijar_tope_fondo(&sala, &m.moneda, &0);
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     let r = m.c.try_dejar_huella(
         &m.beto,
         &h(&m.env, 102),
@@ -2790,7 +2796,7 @@ fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
     // Caro pone plata en el fondo: el tope sigue sin fijar y el fondo no paga.
     m.c.patrocinar(&m.caro, &sala, &m.moneda, &(3 * P_HUELLA));
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     let r = m.c.try_dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2830,7 +2836,7 @@ fn un_invitado_no_paga_si_el_fondo_esta_en_otra_moneda() {
     let otra_tk = token::TokenClient::new(&m.env, &otra);
     // El fondo está en la primera moneda; Ana intenta en la segunda.
     let (_museo, sala) = sala_con_fondo(&m, 3 * P_HUELLA);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     let r = m.c.try_dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2876,7 +2882,7 @@ fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
     let otro_museo = Address::generate(&m.env);
     token::StellarAssetClient::new(&m.env, &m.moneda).mint(&otro_museo, &(1_000 * XLM));
     let otra_sala = m.c.abrir_sala(&otro_museo, &h(&m.env, 201));
-    m.c.invitar(&otra_sala, &m.caro);
+    m.c.registrar_llegada(&otra_sala, &m.caro);
     let r = m.c.try_dejar_huella(
         &m.caro,
         &h(&m.env, 101),
@@ -2931,7 +2937,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     );
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
-    // La acepta (aunque no haya empezado) y ya puede; paga ella.
+    // La acepta (aunque no haya empezado) y ya puede. Es un UMBRAL ABIERTO presencial: no paga nada.
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(
         &m.ana,
@@ -2949,7 +2955,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
         &MAX,
         &Some(sala.clone())
     ));
-    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - P_HUELLA);
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
     let obra = m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 102)));
     assert_eq!(obra.sala, Some(sala.clone()));
     assert!(!obra.presencial);
@@ -2966,7 +2972,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
         &Some(sala.clone()),
     );
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
-    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - P_HUELLA);
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
 }
 
 // D. El artista puede salirse de una muestra que aceptó.
@@ -3137,7 +3143,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     let yo = m.c.address.clone();
     // Fondo: 2 USDC para la obra de Ana y 3 más.
     let (_museo, sala) = sala_con_fondo(&m, 5 * USDC);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -3150,7 +3156,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     let comentario = m.c.id_de(&m.beto, &h(&m.env, 102));
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(
         m.env.events().all().filter_by_contract(&yo),
@@ -3197,7 +3203,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     assert!(!m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 103))).presencial);
 
     // También vale sobre una respuesta: la sala es la de la obra raíz.
-    m.c.invitar(&sala, &m.caro);
+    m.c.registrar_llegada(&sala, &m.caro);
     m.c.comentar(
         &m.caro,
         &h(&m.env, 104),
@@ -3235,7 +3241,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
         },
     );
     m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     let contrato_antes = m.tk.balance(&m.c.address);
     assert_eq!(contrato_antes, 3 * USDC);
@@ -3275,7 +3281,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
     let (m, museo, sala, obra) = sala_con_obra();
     // El fondo quedó en cero después de la obra de Ana.
     assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     m.c.patrocinar(&museo, &sala, &m.moneda, &(USDC - 1));
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
@@ -3304,9 +3310,9 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
 #[test]
 fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
     let (m, museo, sala, obra) = sala_con_obra();
-    // Hay fondo de sobra y el museo vuelve a invitar a Ana.
+    // Hay fondo de sobra y el museo vuelve a registrar la llegada de Ana.
     m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     let ana_antes = m.tk.balance(&m.ana);
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
@@ -3340,7 +3346,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
 
     // El museo se invitó a sí mismo y el fondo no alcanza: publica igual,
     // pagando él, sin marca de presencial y sin gastar la invitación.
-    m.c.invitar(&sala, &museo);
+    m.c.registrar_llegada(&sala, &museo);
     assert!(!m.c.dejar_huella(
         &museo,
         &h(&m.env, 101),
@@ -3356,12 +3362,13 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     assert!(!m.c.obtener(&m.c.id_de(&museo, &h(&m.env, 101))).presencial);
     custodia_cierra(&m, &[&museo], &[&sala]);
 
-    // Lo mismo para una artista con muestra aceptada e invitación.
+    // Una artista con muestra aceptada expone gratis, aunque además tenga registro: no se toca el fondo
+    // ni se gasta el registro.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     assert!(!m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 102),
@@ -3370,11 +3377,12 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
         &MAX,
         &Some(sala.clone())
     ));
-    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - P_HUELLA);
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
     assert!(m.c.invitada(&sala, &m.ana));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), P_HUELLA - 1);
 
-    // Con la invitación como único vínculo, sigue fallando sin cobrar.
-    m.c.invitar(&sala, &m.beto);
+    // Con el registro como único vínculo, sigue fallando sin cobrar.
+    m.c.registrar_llegada(&sala, &m.beto);
     let r = m.c.try_dejar_huella(
         &m.beto,
         &h(&m.env, 103),
@@ -3386,7 +3394,8 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
 
-    // Cuando el fondo alcanza, al museo también le paga el fondo.
+    // Cerrada la muestra ya no hay exposición gratis. Cuando el fondo alcanza, al museo le paga el fondo.
+    m.c.cerrar_muestra(&museo, &sala);
     m.c.patrocinar(&museo, &sala, &m.moneda, &1);
     assert!(m.c.dejar_huella(
         &museo,
@@ -3414,7 +3423,7 @@ fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
 
     // Beto tiene invitación a esta sala, pero comenta una obra de afuera:
     // paga él y la invitación queda sin usar.
-    m.c.invitar(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.beto);
     m.c.dejar_huella(&m.caro, &h(&m.env, 110), &true, &m.moneda, &MAX, &None);
     let afuera = m.c.id_de(&m.caro, &h(&m.env, 110));
     m.c.comentar(&m.beto, &h(&m.env, 111), &afuera, &true, &m.moneda, &MAX);
@@ -3516,7 +3525,7 @@ fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 2 * P_HUELLA);
     assert!(!m.c.registrada(&sala, &m.ana));
-    m.c.invitar(&sala, &m.ana);
+    m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.registrada(&sala, &m.ana));
     // Usa la invitación: deja de estar disponible pero sigue registrada.
     m.c.dejar_huella(
@@ -3675,7 +3684,7 @@ fn propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto() {
         let bps_sala = 1 + (azar(&mut semilla) % 4_000) as u32;
         let m = mundo_de_caso(PARTE_AUTOR);
         let (museo, sala) = sala_con_fondo(&m, P_HUELLA);
-        m.c.invitar(&sala, &m.ana);
+        m.c.registrar_llegada(&sala, &m.ana);
         m.c.dejar_huella(
             &m.ana,
             &h(&m.env, 1),
@@ -3712,4 +3721,282 @@ fn propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto() {
         );
         assert_eq!(m.tk.balance(&m.c.address), artista + sala_cobra);
     }
+}
+
+// ---------- Exponer es gratis en un UMBRAL ABIERTO presencial ----------
+
+/// Una sala con muestra de UMBRAL cargada, sin fondo: el museo, Ana aprobada y firmada, Beto aprobado
+/// pero sin firmar, y Caro sin ningún vínculo.
+fn sala_en_muestra() -> (Mundo, Address, BytesN<32>) {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo_spec();
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
+    m.c.aprobar_artista(&sala, &m.beto);
+    (m, museo, sala)
+}
+
+#[test]
+fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
+    let (m, museo, sala) = sala_en_muestra();
+    assert!(m.c.expone_gratis(&sala, &m.ana));
+    assert!(m.c.expone_gratis(&sala, &museo));
+
+    let ana_antes = m.tk.balance(&m.ana);
+    let museo_antes = m.tk.balance(&museo);
+    let tesoro_antes = m.tk.balance(&m.tesoro);
+    // Ni siquiera hace falta aceptar un precio: no se cobra, así que no se compara.
+    let paga_el_fondo = m.c.dejar_huella(
+        &m.ana,
+        &h(&m.env, 101),
+        &true,
+        &m.moneda,
+        &0,
+        &Some(sala.clone()),
+    );
+    assert!(!paga_el_fondo);
+    m.c.dejar_huella(
+        &museo,
+        &h(&m.env, 102),
+        &true,
+        &m.moneda,
+        &0,
+        &Some(sala.clone()),
+    );
+
+    assert_eq!(m.tk.balance(&m.ana), ana_antes);
+    assert_eq!(m.tk.balance(&museo), museo_antes);
+    assert_eq!(m.tk.balance(&m.tesoro), tesoro_antes);
+    assert_eq!(m.tk.balance(&m.c.address), 0);
+
+    // La obra queda anotada en la sala, a nombre de su artista, y no cuenta como "pagada por el fondo".
+    let obra = m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101)));
+    assert!(obra.activa);
+    assert_eq!(obra.sala, Some(sala.clone()));
+    assert_eq!(obra.artista, m.ana);
+    assert!(!obra.presencial);
+    assert_eq!(m.c.parte_obra(&m.c.id_de(&m.ana, &h(&m.env, 101))), 8_000);
+
+    // Lo que viene después funciona igual: una huella sobre esa obra reparte 50 / 20 / 30 en la muestra.
+    m.c.comentar(
+        &m.caro,
+        &h(&m.env, 103),
+        &m.c.id_de(&m.ana, &h(&m.env, 101)),
+        &true,
+        &m.moneda,
+        &USDC,
+    );
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+}
+
+#[test]
+fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
+    let (m, museo, sala) = sala_en_muestra();
+    // Sin sala: es la exposición en la web. Paga igual que siempre.
+    let antes = m.tk.balance(&m.ana);
+    m.c.dejar_huella(
+        &m.ana,
+        &h(&m.env, 104),
+        &true,
+        &m.moneda,
+        &(2 * USDC),
+        &None,
+    );
+    assert_eq!(m.tk.balance(&m.ana), antes - 2 * USDC);
+    assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC);
+    // Y el museo también paga si expone sin sala.
+    let antes = m.tk.balance(&museo);
+    m.c.dejar_huella(
+        &museo,
+        &h(&m.env, 105),
+        &true,
+        &m.moneda,
+        &(2 * USDC),
+        &None,
+    );
+    assert_eq!(m.tk.balance(&museo), antes - 2 * USDC);
+    // La web sigue cuidando el precio que vio quien firma.
+    assert_eq!(
+        m.c.try_dejar_huella(&m.ana, &h(&m.env, 106), &true, &m.moneda, &(USDC), &None),
+        Err(Ok(Error::PrecioSuperado))
+    );
+    let _ = sala;
+}
+
+#[test]
+fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
+    let (m, museo, sala) = sala_en_muestra();
+    // Beto: aprobado por el museo pero sin firmar la muestra. Caro: sin ningún vínculo.
+    for (quien, n) in [(&m.beto, 110u8), (&m.caro, 111u8)] {
+        assert!(!m.c.expone_gratis(&sala, quien));
+        let antes = m.tk.balance(quien);
+        assert_eq!(
+            m.c.try_dejar_huella(
+                quien,
+                &h(&m.env, n),
+                &true,
+                &m.moneda,
+                &MAX,
+                &Some(sala.clone())
+            ),
+            Err(Ok(Error::NoAutorizado))
+        );
+        assert_eq!(m.tk.balance(quien), antes);
+    }
+    // Con precio_max en 0 y sin ser gratis, el precio vuelve a mandar.
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &m.beto,
+            &h(&m.env, 112),
+            &true,
+            &m.moneda,
+            &0,
+            &Some(sala.clone())
+        ),
+        Err(Ok(Error::PrecioSuperado))
+    );
+    // Una sala que no existe no es gratis ni deja exponer.
+    let falsa = h(&m.env, 250);
+    assert!(!m.c.expone_gratis(&falsa, &museo));
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &museo,
+            &h(&m.env, 113),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(falsa)
+        ),
+        Err(Ok(Error::SalaNoExiste))
+    );
+}
+
+#[test]
+fn una_sala_abierta_por_cualquiera_sin_muestra_de_umbral_no_da_gratis() {
+    let m = mundo_spec();
+    // Cualquiera puede abrir una sala, pero sin muestra cargada por UMBRAL no es un UMBRAL ABIERTO.
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    assert!(!m.c.expone_gratis(&sala, &museo));
+    let antes = m.tk.balance(&museo);
+    m.c.dejar_huella(
+        &museo,
+        &h(&m.env, 120),
+        &true,
+        &m.moneda,
+        &(2 * USDC),
+        &Some(sala.clone()),
+    );
+    assert_eq!(m.tk.balance(&museo), antes - 2 * USDC);
+    assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC);
+    // Tampoco se salva quien llega con la sala de otro por el lado del artista.
+    assert_eq!(
+        m.c.try_dejar_huella(&m.ana, &h(&m.env, 121), &true, &m.moneda, &MAX, &Some(sala)),
+        Err(Ok(Error::NoAutorizado))
+    );
+}
+
+#[test]
+fn al_terminar_o_cerrarse_la_muestra_exponer_vuelve_a_costar() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala) = sala_en_muestra();
+    m.c.dejar_huella(
+        &m.ana,
+        &h(&m.env, 130),
+        &true,
+        &m.moneda,
+        &MAX,
+        &Some(sala.clone()),
+    );
+    assert_eq!(m.tk.balance(&m.tesoro), 0);
+
+    // El museo la cierra antes de tiempo: ya no hay UMBRAL ABIERTO.
+    m.c.cerrar_muestra(&museo, &sala);
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    assert!(!m.c.expone_gratis(&sala, &museo));
+    let antes = m.tk.balance(&museo);
+    m.c.dejar_huella(
+        &museo,
+        &h(&m.env, 131),
+        &true,
+        &m.moneda,
+        &(2 * USDC),
+        &Some(sala.clone()),
+    );
+    assert_eq!(m.tk.balance(&museo), antes - 2 * USDC);
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &m.ana,
+            &h(&m.env, 132),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(sala.clone())
+        ),
+        Err(Ok(Error::NoAutorizado))
+    );
+
+    // Una muestra nueva no hereda la firma de la anterior: Ana tiene que firmar otra vez.
+    m.c.abrir_muestra(&sala, &1_100, &(1_100 + 3 * DIA_S), &2_000);
+    assert!(m.c.expone_gratis(&sala, &museo));
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &1_100, &(1_100 + 3 * DIA_S), &2_000);
+    assert!(m.c.expone_gratis(&sala, &m.ana));
+
+    // Pasada la fecha de fin deja de ser gratis.
+    m.env
+        .ledger()
+        .with_mut(|l| l.timestamp = 1_100 + 3 * DIA_S + 1);
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    assert!(!m.c.expone_gratis(&sala, &museo));
+}
+
+#[test]
+fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
+    let (m, _museo, sala) = sala_en_muestra();
+    m.c.salir_de_muestra(&m.ana, &sala);
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    assert_eq!(
+        m.c.try_dejar_huella(&m.ana, &h(&m.env, 140), &true, &m.moneda, &MAX, &Some(sala)),
+        Err(Ok(Error::NoAutorizado))
+    );
+}
+
+#[test]
+fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone() {
+    let (m, museo, sala) = sala_en_muestra();
+    // El museo se registra a sí mismo (como hacía para que el fondo le pagara) y hay fondo de sobra.
+    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    m.c.registrar_llegada(&sala, &museo);
+    let antes = m.tk.balance(&museo);
+    let paga_el_fondo = m.c.dejar_huella(
+        &museo,
+        &h(&m.env, 150),
+        &true,
+        &m.moneda,
+        &MAX,
+        &Some(sala.clone()),
+    );
+    // Es gratis por ser de la muestra: no se toca el fondo ni se gasta el registro.
+    assert!(!paga_el_fondo);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * USDC);
+    assert!(m.c.invitada(&sala, &museo));
+    assert_eq!(m.tk.balance(&museo), antes);
+
+    // Un visitante registrado que no es artista de la muestra sigue como antes: lo paga el fondo.
+    m.c.registrar_llegada(&sala, &m.caro);
+    assert!(!m.c.expone_gratis(&sala, &m.caro));
+    assert!(m.c.dejar_huella(
+        &m.caro,
+        &h(&m.env, 151),
+        &true,
+        &m.moneda,
+        &MAX,
+        &Some(sala.clone())
+    ));
+    assert_eq!(m.c.fondo(&sala, &m.moneda), USDC);
+    assert_eq!(m.tk.balance(&m.c.address), USDC);
 }

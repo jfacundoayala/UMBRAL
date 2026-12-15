@@ -6,9 +6,9 @@
 //! Así una cuenta cualquiera que abre una sala no puede repartir sellos.
 //!
 //! Cuando alguien llega, la sala lo registra en el contrato de UMBRAL
-//! (`invitar`) y con otra firma le emite su sello acá. El sello se emite solo
+//! (`registrar_llegada`) y con otra firma le emite su sello acá. El sello se emite solo
 //! si la sala es la del encuentro, si firmó su museo, si esa persona fue
-//! registrada en la sala (aunque ya haya usado la invitación) y si el
+//! registrada en la sala (aunque ya haya usado el registro) y si el
 //! encuentro está en fecha. Cada cuenta tiene como máximo un sello por
 //! encuentro. El museo da fe de que la persona estuvo: el contrato comprueba
 //! la firma, la fecha y el registro, no la presencia física.
