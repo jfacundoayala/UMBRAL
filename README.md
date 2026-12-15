@@ -39,7 +39,7 @@
 
 **Built in Resistencia, Chaco, Argentina.** Built for FLAT 2026, the art and technology hackathon by BAF and Stellar. Applying to the Instawards (BAF × Stellar Argentina, December 2026).
 
-**Contents** · [The visit in 30 seconds](#the-visit-in-30-seconds) · [Try the demo](#try-the-demo-in-one-minute) · [Links](#links) · [How it works](#how-it-works) · [Why Stellar](#why-stellar) · [Business model](#business-model) · [Architecture](#architecture) · [Run it](#run-it) · [Contracts](#contracts-on-testnet) · [Quality](#quality-and-security) · [Instawards sprint](#the-30-day-instawards-sprint) · [Roadmap](#roadmap-what-comes-next) · [AI and prior work](#ai-and-prior-work) · [Team](#team)
+**Contents** · [The visit in 30 seconds](#the-visit-in-30-seconds) · [Try the demo](#try-the-demo-in-one-minute) · [Links](#links) · [How it works](#how-it-works) · [Why Stellar](#why-stellar) · [Business model](#business-model) · [Architecture](#architecture) · [Run it](#run-it) · [Contracts](#contracts-on-testnet) · [Quality](#quality-and-security) · [Instawards sprint](#the-30-day-instawards-sprint) · [Roadmap](#what-comes-next) · [AI and prior work](#ai-and-prior-work) · [Team](#team)
 
 ## The visit in 30 seconds
 
@@ -247,9 +247,7 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 2. **A Stellar account in one touch (USD 1,600).** Passkey sign-up with an OpenZeppelin Smart Account and a relayer that pays the fee. No seed phrase, no XLM, and the key never leaves the phone.
 3. **The whole visit, proven on a phone (USD 1,700).** Door and gallery screens, a public demo, a private test with at least five invited visitors, real costs measured from on-chain fees and an anchor test with SEP-10, SEP-45 and SEP-24.
 
-## Roadmap: what comes next
-
-The full list, including every idea for a second Instaward, is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+## What comes next
 
 1. **The Instawards sprint on testnet**, described above.
 2. **The Soroban Audit Bank**, with the security report and the threat model from Deliverable 1.
@@ -257,7 +255,15 @@ The full list, including every idea for a second Instaward, is in [`docs/ROADMAP
 4. **Cash out to pesos** through a local anchor, for museums and artists.
 5. **The 2028 Biennial**, its 40th anniversary edition, with marks to every sculptor while they carve in the open.
 6. **Night of Museums and gallery events** across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city.
-7. **Ideas for a second Instaward**, outside the approved sprint. The notes we keep adding are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+7. **Ideas for a second Instaward** (outside the approved sprint; notes we keep adding as we find them):
+   - **Earnings report per work.** *Change:* add a screen, or a report, that shows how much each work generated, instead of only the artist's total balance. It is calculated from the marks recorded on-chain for each work, with no contract change. *Improvement:* the artist and the venue can see which works bring in the most, and the artist can check that every mark reached them. *Effect:* more trust and clearer numbers for museums and artists, and useful data for reporting to funders.
+   - **UMBRAL collects and sends crypto.** *Change:* instead of each artist and venue withdrawing from the contract with their own wallet, UMBRAL collects the payments and sends each artist and each venue their share in crypto, in XLM or in USDC. *Improvement:* museums and artists who do not want to use a wallet still get paid. *Effect:* more venues can join. It needs a legal review first, because UMBRAL would hold other people's money before sending it.
+   - **One wallet per artist.** *Change:* make sure each artist has a single wallet that receives the marks of all their works, instead of a separate wallet for each work. Today the contract already keeps one balance per artist and per payment currency, and the artist withdraws it all at once with `cobrar`. The work is to check the web and the payout flow follow the same rule. *Improvement:* the artist manages one account only. *Effect:* fewer mistakes and less confusion when collecting.
+   - **Remove the venue fund that pays visitors' marks.** *Change:* remove the contract and server code where a venue loads a fund (`patrocinar`) that pays the mark of a person the venue registered, and that can pay an artist's exhibiting cost. *Improvement:* museums do not use wallets and do not load funds, so this is unused code that still has to be reviewed and secured. *Effect:* fewer functions, fewer security risks and simpler rules. If it is removed, the old names left from "invitar" (`invitada`, `YaInvitada`, `VisitanteInvitado`, `Invitacion`) should be renamed in the same change.
+   - **Clarify "withdraw my mark".** *Change:* the web shows the same button, "Retirar mi huella", on an artist's work and on a visitor's mark. Show "Retirar mi obra" on a work and "Retirar mi comentario" on a visitor's mark, and explain what is deleted: the content is deleted from the database, while the payment record and the content code stay on-chain. Withdrawing a work also stops new marks and gifts on that work. *Improvement:* people understand what they are withdrawing and what remains. *Effect:* fewer mistakes, and privacy texts that match what really happens.
+   - **The visitor scans the entrance QR, and UMBRAL hands out the coin.** *Change:* today the visitor shows a QR with their account and the venue scans it from the event screen, then signs the registration (`registrar_llegada`) and the coin (`emitir`). Change it so the visitor scans a QR placed at the entrance: if they have no account, the web sends them to create one; if they have one, they receive the coin. The "I was there" coin is UMBRAL's, a special edition in collaboration with each museum, so UMBRAL should be the one handing it out, not the museum. *Improvement:* the venue does not need a person, a screen or a wallet at the door, and the visit is faster. *Effect:* a door that works with nobody attending it. It changes the web and probably the coin contract, which today lets the venue sign the coin.
+   - **Only UMBRAL can open a venue on mainnet.** *Change:* today `abrir_sala` lets any account open a venue in its own name, because it only asks for the signature of whoever opens it. On mainnet, require the admin signature (the 2-of-3 multisig), so only UMBRAL can open venues. On testnet it can stay as it is. *Improvement:* nobody outside UMBRAL can create venues that look official. *Effect:* the list of venues on mainnet is controlled by UMBRAL.
+   - **Move the coin contract admin to the 2-of-3 multisig.** *Change:* the coin contract has its own admin, separate from the main contract. Move it to the same 2-of-3 multisig. *Improvement:* today, if the coin contract stayed on a single key, that one key could change its code or its admin, for example to stop handing out coins or to change how they work. *Effect:* neither contract can be changed by one person alone. The approved deliverable speaks of the multisig admin; moving the coin contract too closes that gap.
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 
