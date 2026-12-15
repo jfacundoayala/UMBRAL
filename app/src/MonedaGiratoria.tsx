@@ -1,13 +1,13 @@
-// La moneda de cada UMBRAL ABIERTO como un objeto: se inclina al pasar, se arrastra para darla vuelta
-// y muestra su canto y su dorso. Quieta, se mece en el aire para que se lea su volumen.
-// Envuelve la cara de Moneda.tsx sin tocarla. El dorso lleva el logo de UMBRAL en el mismo material.
+// Each UMBRAL ABIERTO coin as an object: it tilts on hover, it is dragged to flip it
+// and it shows its edge and its back. At rest, it rocks in the air so its volume can be read.
+// It wraps the face from Moneda.tsx without touching it. The back carries the UMBRAL logo in the same material.
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { Moneda, tramaDe } from "./Moneda";
 import { Movible } from "./Movible";
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./MonedaGiratoria.css";
 
-/** El canto de cada material, de la luz a la sombra. Los mismos tonos que la cara de Moneda.tsx. */
+/** The edge of each material, from light to shadow. The same tones as the face in Moneda.tsx. */
 const CANTOS: Record<string, string[]> = {
   camara: ["#B39770", "#7E6645", "#5C4A32", "#3F3223"],
   cultura: ["#EFE8D9", "#D2C7AF", "#B8AC92", "#9C9078"],
@@ -22,7 +22,7 @@ const CANTOS: Record<string, string[]> = {
 const GRAFITO = ["#8E8D87", "#5E5D59", "#41403D", "#2C2B29"];
 const CLAROS = new Set(["cultura", "bienal"]);
 
-// Una moneda fuera de la pantalla no se anima ni dibuja su canto: en un celular, nueve monedas girando a la vez traban la página.
+// A coin off screen is not animated and its edge is not drawn: on a phone, nine coins spinning at once stall the page.
 let vigia: IntersectionObserver | undefined;
 function mirar(el: HTMLElement) {
   if (typeof IntersectionObserver === "undefined") return () => {};
@@ -61,7 +61,7 @@ function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: 
       <circle r="151" fill={`url(#md-canto-${id})`} />
       <circle r="140" fill={`url(#md-cara-${id})`} />
       <circle r="129" fill="none" stroke={tinta} strokeOpacity=".35" strokeWidth={chico ? 5 : 3} />
-      {/* La trama propia de esta moneda, entre el borde y el texto. Sale de su número. */}
+      {/* This coin's own pattern, between the rim and the text. It comes from its number. */}
       {!chico && numero !== undefined && (
         <g fill="none" stroke={tinta} strokeOpacity=".5" strokeWidth=".9">
           {tramaDe(numero, anfitrion?.trim() || "UMBRAL ABIERTO", 119.5, 0.4).map((d, i) => (
@@ -69,7 +69,7 @@ function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: 
           ))}
         </g>
       )}
-      {/* El logo de UMBRAL en relieve, del color del metal. */}
+      {/* The UMBRAL logo in relief, in the color of the metal. */}
       <g transform={`translate(0 ${chico ? -2 : -14}) scale(${(chico ? 210 : 150) / LOGO_ANCHO}) translate(${-LOGO_ANCHO / 2} ${-LOGO_ALTO / 2})`}>
         <path d={LOGO_CLARO} fill={tinta} fillOpacity=".42" fillRule="evenodd" />
         <path d={LOGO_OSCURO} fill={tono ?? tinta} fillOpacity=".92" fillRule="evenodd" />
@@ -90,7 +90,7 @@ function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: 
   );
 }
 
-/** Mismas props que Moneda, más `grosor` del canto en píxeles. */
+/** Same props as Moneda, plus `grosor` of the edge in pixels. */
 export function MonedaGiratoria({ tema, className = "", chico = false, anfitrion, tono, numero, grosor }: Props) {
   const c = CANTOS[tema] ?? GRAFITO;
   const g = grosor ?? (chico ? 7 : 16);

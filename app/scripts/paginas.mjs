@@ -1,13 +1,13 @@
-// Después de `vite build`: un HTML por página pública, con su título, descripción y dirección propios.
-// La web es una sola página (SPA): sin esto, quien no corre JavaScript (buscadores, redes) ve en todas
-// las direcciones el mismo título. Los datos salen de src/titulos.ts.
+// After `vite build`: one HTML file per public page, with its own title, description and address.
+// The site is a single page (SPA): without this, whoever does not run JavaScript (search engines, social sites) sees
+// the same title at every address. The data comes from src/titulos.ts.
 //
-// Deja en dist/:
-//   index.html            la portada, con su dirección canónica
-//   <camino>/index.html   cada página de PAGINAS
-//   app.html              la app sin datos de página: la usan las direcciones con id (/obra/<id>, /sello/<n>…)
-//   privada.html          igual, con noindex: pantallas de la sala o de una persona
-//   404.html              para lo que no es ninguna pantalla (noindex, con enlace a la portada)
+// It leaves in dist/:
+//   index.html            the home page, with its canonical address
+//   <path>/index.html     each page in PAGINAS
+//   app.html              the app with no page data: used by addresses with an id (/obra/<id>, /sello/<n>…)
+//   privada.html          the same, with noindex: screens for the room or for one person
+//   404.html              for what is not any screen (noindex, with a link to the home page)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ import { createServer } from "vite";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(raiz, "dist");
 
-// titulos.ts trae componentes con CSS: se carga con el servidor de Vite, que sabe leerlos.
+// titulos.ts brings components with CSS: it is loaded with Vite's server, which knows how to read them.
 const vite = await createServer({ root: raiz, logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false } });
 let t;
 let config;
@@ -29,7 +29,7 @@ try {
 
 const escapar = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Cambia el valor de una etiqueta que ya está en index.html. Si no está, corta: mejor fallar que publicar mal. */
+/** Changes the value of a tag that is already in index.html. If it is not there, it stops: better to fail than to publish wrong. */
 function reemplazar(html, patron, nueva) {
   if (!patron.test(html)) throw new Error(`paginas.mjs: no encontré ${patron} en dist/index.html`);
   return html.replace(patron, nueva);
@@ -43,7 +43,7 @@ function conDatos(base, { titulo, descripcion, url }) {
   html = reemplazar(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapar(url)}" />`);
   html = reemplazar(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${escapar(titulo)}" />`);
   if (url !== `${t.SITIO}/`) {
-    // La portada conserva sus textos para redes; el resto usa su propia descripción.
+    // The home page keeps its texts for social sites; the rest use their own description.
     html = reemplazar(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapar(descripcion)}" />`);
     html = reemplazar(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${escapar(descripcion)}" />`);
   }
@@ -56,8 +56,8 @@ if (base.includes('rel="canonical"')) throw new Error("paginas.mjs: dist/index.h
 writeFileSync(join(dist, "app.html"), base);
 writeFileSync(join(dist, "privada.html"), base.replace("</head>", `    <meta name="robots" content="noindex" />\n  </head>`));
 
-// La foto grande de arriba se pide junto con el HTML, sin esperar al JavaScript que la muestra
-// (es lo primero que se ve: Lighthouse la marca como el elemento más grande).
+// The large photo at the top is requested with the HTML, without waiting for the JavaScript that shows it
+// (it is the first thing seen: Lighthouse marks it as the largest element).
 const FOTO_PRINCIPAL = {
   "/instituciones": '<link rel="preload" as="image" href="/para-quien/salas.webp" imagesrcset="/para-quien/salas-480.webp 480w, /para-quien/salas-800.webp 800w, /para-quien/salas.webp 1200w" imagesizes="(max-width: 900px) 92vw, 620px" fetchpriority="high" />',
 };
@@ -103,9 +103,9 @@ writeFileSync(
 
 console.log(`paginas.mjs: ${hechas.length} páginas (${hechas.join(" ")}), app.html, privada.html y 404.html`);
 
-// La política de seguridad (vercel.json) tiene que dejar consultar la red que usa la web. Si se cambia
-// de red (por ejemplo, a la principal) y no se agrega acá, la web publicada no podría leer nada:
-// mejor que el armado falle ahora.
+// The security policy (vercel.json) has to allow querying the network the site uses. If the
+// network is changed (for example, to mainnet) and it is not added here, the published site could not read anything:
+// better for the build to fail now.
 const vercel = JSON.parse(readFileSync(join(raiz, "vercel.json"), "utf8"));
 const csp = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === "Content-Security-Policy")?.value ?? "";
 const conectar = (csp.match(/connect-src ([^;]+)/)?.[1] ?? "").split(/\s+/);

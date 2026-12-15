@@ -1,11 +1,11 @@
-// La moneda de cada UMBRAL ABIERTO: una medalla redonda en relieve, con el material de su anfitrión,
-// y su motivo al centro en trazo fino. Cada tema tiene su dibujo, y uno que no
-// se conoce lleva el isotipo de UMBRAL. Late al tocarla. Las que ya dibujó Lucía usan su imagen (IMAGENES).
+// The coin of each UMBRAL ABIERTO: a round medal in relief, in its host's material,
+// with its motif in the center in a fine line. Each theme has its drawing, and one that is not
+// known carries the UMBRAL isotype. It pulses when tapped. The ones Lucía already drew use her image (IMAGENES).
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./Moneda.css";
 
-/** Las estrías del canto. Son largas y se recortan con el círculo de la moneda. */
+/** The ridges of the edge. They are long and are clipped by the coin's circle. */
 const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   const a = (i / 96) * Math.PI * 2;
   const c = Math.cos(a);
@@ -13,7 +13,7 @@ const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   return `M${(c * 128).toFixed(1)} ${(s * 128).toFixed(1)} L${(c * 172).toFixed(1)} ${(s * 172).toFixed(1)}`;
 }).join(" ");
 
-/** Espiral del fósil (un amonite), de afuera hacia el centro. */
+/** Spiral of the fossil (an ammonite), from the outside toward the center. */
 const ESPIRAL = (() => {
   const puntos: string[] = [];
   for (let i = 0; i <= 120; i++) {
@@ -24,7 +24,7 @@ const ESPIRAL = (() => {
   return `M${puntos.join(" L")}`;
 })();
 
-/** Costillas del amonite: rayas cortas sobre la primera vuelta. */
+/** Ribs of the ammonite: short lines on the first turn. */
 const COSTILLAS = Array.from({ length: 14 }, (_, i) => {
   const t = (i / 14) * Math.PI * 2;
   const r1 = 58 * Math.exp(-0.16 * t);
@@ -34,7 +34,7 @@ const COSTILLAS = Array.from({ length: 14 }, (_, i) => {
   return `M${(c * r1).toFixed(1)} ${(s * r1).toFixed(1)} L${(c * (r2 + 3)).toFixed(1)} ${(s * (r2 + 3)).toFixed(1)}`;
 }).join(" ");
 
-/** Cada motivo se dibuja en un cuadro de unos 130 de lado, centrado en 0 0. */
+/** Each motif is drawn in a box of about 130 on a side, centered on 0 0. */
 const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: string }> = {
   escultura: {
     nombre: "dos formas que se entrelazan",
@@ -99,18 +99,18 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
     ),
     acento: <circle cx="36" cy="-12" r="6" />,
   },
-  // Dibujos propios, sin copiar logos, guardas ni diseños reales.
+  // Our own drawings, without copying logos, borders or real designs.
   bienal: {
     nombre: "un bloque a medio tallar y una gubia",
     trazo: (
       <>
-        {/* El bloque de abajo, todavía sin tallar, con sus vetas. */}
+        {/* The block below, still uncarved, with its grain. */}
         <path d="M-44 58 V14 H34 V58 Z" />
         <path d="M-36 28 H-8 M-30 40 H18 M-36 50 H2" strokeWidth="1.3" />
-        {/* La forma que va saliendo de arriba del bloque. */}
+        {/* The shape emerging from the top of the block. */}
         <path d="M-32 14 C-38 -10 -22 -26 -12 -40 C-2 -56 18 -54 16 -36 C14 -22 2 -10 14 14" />
         <path d="M-4 -30 C0 -24 0 -18 -4 -12" strokeWidth="1.3" />
-        {/* La gubia, apoyada donde se está tallando. */}
+        {/* The gouge, resting where it is being carved. */}
         <g transform="translate(54 -50) rotate(45)">
           <path d="M-5 6 C-8 -6 -8 -16 -6 -24 C-3 -30 3 -30 6 -24 C8 -16 8 -6 5 6 Z" />
           <path d="M-5 6 H5 V10 H-5 Z M0 10 V28 M-4 28 C-4 34 4 34 4 28" />
@@ -124,10 +124,10 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
     nombre: "una vasija de barro",
     trazo: (
       <>
-        {/* Boca abierta con su labio, cuello corto, cuerpo ancho y base plana. */}
+        {/* Open mouth with its lip, short neck, wide body and flat base. */}
         <path d="M-24 -54 C-14 -47 14 -47 24 -54" />
         <path d="M-17 -49 C-12 -42 -12 -37 -18 -31 C-46 -15 -54 14 -37 36 C-29 46 -21 50 -14 52 H14 C21 50 29 46 37 36 C54 14 46 -15 18 -31 C12 -37 12 -42 17 -49" />
-        {/* Una sola línea incisa en el hombro, simple. */}
+        {/* A single incised line on the shoulder, simple. */}
         <path d="M-39 -8 C-14 0 14 0 39 -8" strokeWidth="1.5" />
         <path d="M-26 60 C-10 64 10 64 26 60" strokeWidth="1.3" />
       </>
@@ -143,7 +143,7 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
         {/* La imagen impresa: un paisaje en tallas paralelas. */}
         <path d="M-42 8 C-26 -12 -10 -6 2 -20 C12 -32 26 -22 42 -28" />
         <path d="M-34 14 C-20 2 -8 6 4 -6 M-18 18 C-4 10 10 10 26 2 M10 -12 C20 -18 30 -14 38 -18" strokeWidth="1.3" />
-        {/* La gubia, abajo del marco. */}
+        {/* The gouge, below the frame. */}
         <rect x="-50" y="40" width="40" height="12" rx="6" />
         <path d="M-10 46 H32 M32 46 L40 42 M32 46 L40 50" />
       </>
@@ -191,30 +191,30 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
   },
 };
 
-// ---------------------------------------------------------------- Identidad de cada moneda
+// ---------------------------------------------------------------- Identity of each coin
 
 /**
- * Toda la colección es redonda (identidad de Lucía, 28/11). Cada institución se distingue por su material:
- * colores, textura, canto y relieve. Acabados mates, pátinas naturales y luz suave, como en un catálogo de museo.
+ * The whole collection is round (Lucía's identity, 28 Nov). Each institution is distinguished by its material:
+ * colors, texture, edge and relief. Matte finishes, natural patinas and soft light, as in a museum catalogue.
  */
 type Textura = "grano" | "piedra" | "papel" | "textil" | "organico" | "patina";
 type Canto = "estrias" | "perlas" | "liso";
 type Material = {
   nombre: string;
-  /** Del borde exterior al interior: luz, medio, sombra, fondo. */
+  /** From the outer rim to the inner: light, middle, shadow, ground. */
   canto: string[];
-  /** La cara, de la luz a la sombra. */
+  /** The face, from light to shadow. */
   cara: string[];
   grafila: string;
-  /** El trazo del motivo y el texto del borde. En piedra clara van oscuros. */
+  /** The motif's stroke and the rim text. On light stone they go dark. */
   motivo: string;
   texto: string;
   huella: string;
   textura: Textura;
   bordeTrabajado: Canto;
-  /** Un segundo color, para la pátina o las vetas. */
+  /** A second color, for the patina or the grain. */
   segundo?: string;
-  /** Materiales claros: el relieve se marca con sombra y no con luz. */
+  /** Light materials: the relief is marked with shadow and not with light. */
   claro?: boolean;
 };
 
@@ -312,7 +312,7 @@ const MATERIALES: Record<string, Material> = {
     segundo: "#5B5546",
     claro: true,
   },
-  // El MUSEUM y la galería quedan fuera de la colección inicial, pero sus monedas de ejemplo se siguen viendo.
+  // The MUSEUM and the gallery stay outside the initial collection, but their sample coins can still be seen.
   escultura: {
     nombre: "bronce",
     canto: ["#B88A68", "#87603F", "#634530", "#463122"],
@@ -338,8 +338,8 @@ const MATERIALES: Record<string, Material> = {
 };
 
 /**
- * Las monedas que dibujó Lucía (lámina del 28/11), recortadas redondas en public/monedas.
- * Si el tema tiene la suya, la cara es esa imagen. Si no, se dibuja como antes.
+ * The coins Lucía drew (plate of 28 Nov), cropped round in public/monedas.
+ * If the theme has its own, the face is that image. If not, it is drawn as before.
  */
 const IMAGENES: Record<string, string> = {
   camara: "una cámara de fotos y ondas de sonido",
@@ -351,13 +351,13 @@ const IMAGENES: Record<string, string> = {
   bienal: "arcos de piedra que se cruzan",
 };
 
-/** Sin tema conocido: grafito, como el sello de siempre. */
+/** With no known theme: graphite, like the usual coin. */
 const GRAFITO: Material = MATERIALES.grabado;
 
-/** Un círculo como camino cerrado (para recortes y trazos). */
+/** A circle as a closed path (for clips and strokes). */
 const circulo = (r: number) => `M${r} 0 A${r} ${r} 0 1 1 ${-r} 0 A${r} ${r} 0 1 1 ${r} 0 Z`;
 
-/** Una curva cerrada a partir de un radio que cambia con el ángulo. */
+/** A closed curve from a radius that changes with the angle. */
 function polar(radio: (a: number) => number) {
   const pts = Array.from({ length: 180 }, (_, i) => {
     const a = (i / 180) * Math.PI * 2;
@@ -367,7 +367,7 @@ function polar(radio: (a: number) => number) {
   return `M${pts.join(" L")} Z`;
 }
 
-/** Un número al azar, siempre el mismo para la misma semilla. */
+/** A random number, always the same for the same seed. */
 function azar(semilla: number) {
   let s = semilla >>> 0;
   return () => {
@@ -379,8 +379,8 @@ function azar(semilla: number) {
 }
 
 /**
- * La huella de cada moneda: un guilloché, ondas entrelazadas como las de un billete o una medalla.
- * Cuántas ondas tiene, qué tan altas son y cómo se cruzan sale del número de la moneda y del anfitrión. No hay dos iguales.
+ * Each coin's mark: a guilloche, interwoven waves like those of a banknote or a medal.
+ * How many waves it has, how high they are and how they cross comes from the coin's number and the host. No two are alike.
  */
 export function tramaDe(numero: number, anfitrion = "", base = 94, escala = 1) {
   let semilla = Math.imul(numero, 2654435761);
@@ -396,12 +396,12 @@ export function tramaDe(numero: number, anfitrion = "", base = 94, escala = 1) {
   );
 }
 
-/** Lo que distingue a la moneda de cada lugar, en palabras: de qué está hecha y qué lleva dibujado. */
+/** What distinguishes each place's coin, in words: what it is made of and what it has drawn on it. */
 export function rasgosDe(tema: string) {
   return { material: (MATERIALES[tema] ?? GRAFITO).nombre, dibujo: IMAGENES[tema] ?? MOTIVOS[tema]?.nombre ?? "el isotipo de UMBRAL" };
 }
 
-/** Lo que dice el borde, con el nombre del anfitrión y el número de la moneda si los hay. Un nombre corto se repite para que las letras no queden separadas. */
+/** What the rim says, with the host's name and the coin's number if there are any. A short name is repeated so the letters are not left apart. */
 function textoDelBorde(anfitrion?: string, numero?: number) {
   const quien = anfitrion?.trim() || "UMBRAL ABIERTO";
   const vuelta = `${quien} · ESTUVE AHÍ · `;
@@ -411,12 +411,12 @@ function textoDelBorde(anfitrion?: string, numero?: number) {
   return partes.join("").trim();
 }
 
-/** La textura del material, como un filtro que se recorta con la cara. Muy sutil: tiene que sentirse, no verse. */
+/** The material's texture, like a filter clipped to the face. Very subtle: it should be felt, not seen. */
 function Textura({ id, m }: { id: string; m: Material }) {
   const f = `mo-textura-${id}`;
   switch (m.textura) {
     case "piedra":
-      // Poros y motas de la piedra: ruido fino con manchas oscuras.
+      // Pores and specks of the stone: fine noise with dark spots.
       return (
         <filter id={f}>
           <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="11" />
@@ -425,7 +425,7 @@ function Textura({ id, m }: { id: string; m: Material }) {
         </filter>
       );
     case "papel":
-      // Fibras largas y horizontales, como un papel viejo.
+      // Long horizontal fibers, like old paper.
       return (
         <filter id={f}>
           <feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="2" seed="3" />
@@ -434,7 +434,7 @@ function Textura({ id, m }: { id: string; m: Material }) {
         </filter>
       );
     case "organico":
-      // Relieve orgánico: vetas grandes y blandas, como una roca con su fósil.
+      // Organic relief: large, soft veins, like a rock with its fossil.
       return (
         <filter id={f}>
           <feTurbulence type="turbulence" baseFrequency=".03" numOctaves="3" seed="5" />
@@ -443,7 +443,7 @@ function Textura({ id, m }: { id: string; m: Material }) {
         </filter>
       );
     case "patina":
-      // Manchas de pátina oliva sobre el bronce.
+      // Spots of olive patina on the bronze.
       return (
         <filter id={f}>
           <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="3" seed="17" />
@@ -452,7 +452,7 @@ function Textura({ id, m }: { id: string; m: Material }) {
         </filter>
       );
     default:
-      // Grano muy fino del metal (también sirve de base para la terracota).
+      // Very fine grain of the metal (it also serves as the base for the terracotta).
       return (
         <filter id={f}>
           <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" />
@@ -463,17 +463,17 @@ function Textura({ id, m }: { id: string; m: Material }) {
   }
 }
 
-/** Un canal de un color hex, de 0 a 1, para las matrices de color. */
+/** One channel of a hex color, from 0 to 1, for the color matrices. */
 function hex(c: string, canal: number) {
   return (parseInt(c.slice(1 + canal * 2, 3 + canal * 2), 16) / 255).toFixed(3);
 }
 
 /**
- * `chico`: sin el texto del borde, para la figurita de la colección.
- * `anfitrion`: nombre corto en mayúsculas de la institución. Va en el borde en lugar de UMBRAL ABIERTO.
- * `tono`: color del acento del anfitrión. Pinta el punto del motivo y las ondas.
- * `numero`: el número de la moneda. Va en el borde, discreto, y arma la huella propia de esa moneda.
- * El material sale del tema, así cada institución tiene su moneda dentro de la misma familia.
+ * `chico`: without the rim text, for the collection's small figure.
+ * `anfitrion`: the institution's short name in capitals. It goes on the rim instead of UMBRAL ABIERTO.
+ * `tono`: the host's accent color. It paints the motif's dot and the waves.
+ * `numero`: the coin's number. It goes on the rim, quietly, and builds that coin's own mark.
+ * The material comes from the theme, so each institution has its coin inside the same family.
  */
 export function Moneda({ tema, className = "", chico = false, anfitrion, tono, numero }: { tema: string; className?: string; chico?: boolean; anfitrion?: string; tono?: string; numero?: number }) {
   const id = useId().replace(/:/g, "");
@@ -483,11 +483,11 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
   const motivo = MOTIVOS[tema];
   const m = MATERIALES[tema] ?? GRAFITO;
   const borde = textoDelBorde(anfitrion, numero);
-  // El texto da una vuelta de 712. Hasta 72 letras entra a 10,5 px. Si es más largo, se achica para que nunca se pise.
+  // The text goes around a circle of 712. Up to 72 letters fit at 10.5 px. If it is longer, it shrinks so it never overlaps.
   const letra = borde.length > 72 ? Math.max(7, (10.5 * 72) / borde.length) : undefined;
   const estilo = { "--mo-luz": m.motivo, ...(tono ? { "--mo-acento": tono, "--mo-onda": tono } : {}) } as CSSProperties;
   const quien = anfitrion?.trim() || "UMBRAL ABIERTO";
-  // En la piedra clara el relieve se marca más con sombra; en el metal, con una luz mate.
+  // On the light stone the relief shows more with shadow; on the metal, with a matte light.
   const luz = m.claro ? 0.5 : 0.22;
   const sombra = m.claro ? 0.45 : 0.6;
   const imagen = IMAGENES[tema];
@@ -510,14 +510,14 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
           </clipPath>
         </defs>
         <image href={`${import.meta.env.BASE_URL}monedas/${chico ? "" : "grande/"}${tema}.webp`} x="-151" y="-151" width="302" height="302" preserveAspectRatio="xMidYMid slice" clipPath={u("forma")} />
-        {/* El latido al tocarla, como en las otras. */}
+        {/* The pulse when it is tapped, as on the others. */}
         {latidos > 0 && (
           <g key={latidos} fill="none">
             <circle r="40" className="mo-latido" />
             <circle r="40" className="mo-latido mo-latido-2" />
           </g>
         )}
-        {/* El número de esta moneda, chico, abajo, entre el nombre y el canto. */}
+        {/* This coin's number, small, at the bottom, between the name and the edge. */}
         {!chico && numero !== undefined && (
           <g>
             <rect x="-21" y="135" width="42" height="14" rx="7" fill="#1E1B18" fillOpacity=".6" />
@@ -542,13 +542,13 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
       tabIndex={chico ? -1 : 0}
     >
       <defs>
-        {/* Canto: el material con una luz suave arriba a la izquierda. */}
+        {/* Edge: the material with a soft light at the top left. */}
         <linearGradient id={`mo-canto-${id}`} x1="0" y1="0" x2="1" y2="1">
           {m.canto.map((c, i) => (
             <stop key={i} offset={[0, 0.35, 0.7, 1][i]} stopColor={c} />
           ))}
         </linearGradient>
-        {/* Cara: mate, con la luz muy abierta. */}
+        {/* Face: matte, with the light spread wide. */}
         <radialGradient id={`mo-cara-${id}`} cx=".36" cy=".32" r=".9">
           {m.cara.map((c, i) => (
             <stop key={i} offset={[0, 0.45, 0.8, 1][i]} stopColor={c} />
@@ -577,7 +577,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
         </filter>
         <Textura id={id} m={m} />
         {m.textura === "textil" && (
-          // La trama de un tejido, muy suave sobre la terracota.
+          // The weave of a textile, very soft on the terracotta.
           <pattern id={`mo-trama-${id}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path d="M0 1.75 H7 M0 5.25 H7" stroke="#3A1E12" strokeOpacity=".16" strokeWidth="1.4" />
             <path d="M1.75 0 V3.5 M5.25 3.5 V7" stroke="#F6E5D4" strokeOpacity=".1" strokeWidth="1.4" />
@@ -589,12 +589,12 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
         <path id={`mo-giro-${id}`} d="M0 -114 A114 114 0 1 1 -0.1 -114" />
       </defs>
 
-      {/* Canto redondo, con su borde trabajado. */}
+      {/* Round edge, with its worked rim. */}
       <circle r="151" fill={u("canto")} />
       {m.bordeTrabajado === "estrias" && <path d={ESTRIAS} stroke="#000" strokeOpacity=".32" strokeWidth={chico ? 3 : 1.5} clipPath={u("forma")} />}
       {m.bordeTrabajado === "liso" && <circle r="146" fill="none" stroke="#000" strokeOpacity=".22" strokeWidth="1.2" />}
 
-      {/* Cara, levemente hundida, con la textura de su material y la gráfila en relieve. */}
+      {/* Face, slightly recessed, with its material's texture and the beading in relief. */}
       <circle r="140" fill={u("cara")} />
       <circle r="140" fill="#000" filter={u("textura")} />
       {m.textura === "textil" && <circle r="140" fill={u("trama")} />}
@@ -608,7 +608,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
         </g>
       )}
       {m.bordeTrabajado !== "perlas" && <circle r="129" fill="none" stroke={m.grafila} strokeWidth={chico ? 5 : 3.5} filter={u("relieve")} />}
-      {/* La huella de esta moneda, que sale de su número. Sin número, un anillo punteado. */}
+      {/* This coin's mark, which comes from its number. With no number, a dotted ring. */}
       {!chico &&
         (numero !== undefined ? (
           <g fill="none" stroke={m.huella} strokeWidth="1.1" opacity=".7">
@@ -620,7 +620,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
           <circle r="98" fill="none" stroke={m.huella} strokeOpacity=".6" strokeWidth="1" strokeDasharray="2 5" />
         ))}
 
-      {/* Onda que sale del centro, y el latido al tocarla. */}
+      {/* A wave that comes out of the center, and the pulse when it is tapped. */}
       <circle r="40" className="mo-onda" fill="none" />
       {latidos > 0 && (
         <g key={latidos} fill="none">
@@ -639,7 +639,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
         </g>
       )}
 
-      {/* El motivo al centro, en trazo fino, con un punto de acento. */}
+      {/* The motif in the center, in a fine line, with an accent dot. */}
       <g className="mo-motivo" filter={u("relieve")} transform={chico ? "scale(1.3)" : "scale(1.15)"}>
         {motivo ? (
           <>

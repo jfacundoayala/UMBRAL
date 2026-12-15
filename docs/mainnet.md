@@ -1,33 +1,33 @@
-# Pasar UMBRAL a mainnet
+# Moving UMBRAL to mainnet
 
-Guía para desplegar el contrato en la red principal de Stellar, donde los fondos son reales. **Nada de esto se ejecutó en mainnet.** El script se probó entero en la red de pruebas y en modo simulación, que no envía nada.
+A guide to deploy the contract on the Stellar mainnet, where the funds are real. **None of this was executed on mainnet.** The script was tested in full on testnet and in simulation mode, which sends nothing.
 
-## Qué hace `contrato/mainnet.sh`
+## What `contrato/mainnet.sh` does
 
-1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a`, release contrato-7, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, sin espera en la de pruebas; el contrato que hoy corre en testnet se desplegó con 24 horas).
-3. Fija precios en XLM y en USDC.
-4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
+1. Checks that the wasm is the verified one, the same one that runs on testnet. Its sha256 is passed in `WASM_ESPERADO` (today `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a`, release contrato-7, see [contract.md](contract.md)). It does not recompile: if the file does not match, it stops.
+2. Uploads the code and deploys the contract, with admin, treasury, the artist's share (65%) and the notice period for sensitive changes (7 days by default on mainnet, no wait on testnet; the contract running on testnet today was deployed with 24 hours).
+3. Sets prices in XLM and in USDC.
+4. Runs a small test in XLM, with cents: exhibits a work, continues it and the artist withdraws.
 
-Antes de **cada** paso que gasta, muestra qué va a hacer y cuánto cuesta, y espera que escribas `SI`. En mainnet, además, al empezar pide escribir `MAINNET`. Con cualquier otra respuesta corta sin enviar nada.
+Before **each** step that spends, it shows what it is going to do and how much it costs, and it waits for you to type `SI`. On mainnet, in addition, at the start it asks you to type `MAINNET`. Any other answer stops it without sending anything.
 
-La clave no se lee, no se imprime ni se copia. El script solo le pasa el alias `umbral-main` a stellar-cli para que firme (`--source-account umbral-main`). Para simular usa la dirección pública, que no necesita la clave.
+The key is not read, not printed and not copied. The script only passes the alias `umbral-main` to stellar-cli so that it signs (`--source-account umbral-main`). To simulate it uses the public address, which does not need the key.
 
-## Datos de la red (verificados el 27/11/2026)
+## Network data (checked on 27 Nov 2026)
 
-| Dato | Valor | Fuente |
+| Data | Value | Source |
 |---|---|---|
-| Frase de la red | `Public Global Stellar Network ; September 2015` | [Stellar Docs](https://developers.stellar.org/docs/tools/cli/agent-cli/reference/troubleshooting) |
-| RPC de mainnet | `https://mainnet.sorobanrpc.com` (público, sin registrarse) | [Proveedores de RPC](https://developers.stellar.org/docs/data/apis/rpc/providers) y [Stellar Docs](https://developers.stellar.org/docs/tools/cli/agent-cli/reference/troubleshooting) |
-| USDC, emisor | `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` | [Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses) |
-| USDC, contrato (SAC) | `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` | [Stellar Docs](https://developers.stellar.org/docs/build/agentic-payments/x402/index#mainnet-usdc) |
-| XLM, contrato (SAC) | `CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA` | Derivado con stellar-cli (abajo) |
+| Network passphrase | `Public Global Stellar Network ; September 2015` | [Stellar Docs](https://developers.stellar.org/docs/tools/cli/agent-cli/reference/troubleshooting) |
+| Mainnet RPC | `https://mainnet.sorobanrpc.com` (public, no sign-up) | [RPC providers](https://developers.stellar.org/docs/data/apis/rpc/providers) and [Stellar Docs](https://developers.stellar.org/docs/tools/cli/agent-cli/reference/troubleshooting) |
+| USDC, issuer | `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` | [Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses) |
+| USDC, contract (SAC) | `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` | [Stellar Docs](https://developers.stellar.org/docs/build/agentic-payments/x402/index#mainnet-usdc) |
+| XLM, contract (SAC) | `CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA` | Derived with stellar-cli (below) |
 
-- La Stellar Development Foundation no da un RPC público para mainnet ([Stellar Docs](https://developers.stellar.org/docs/learn/fundamentals/stellar-stack#rpc)).
-- `mainnet.sorobanrpc.com` sirve para empezar. Para producción conviene un proveedor con acuerdo de servicio, de la misma lista: Gateway, Nodies, OnFinality, Lightsail, Ankr y otros.
-- Con la variable `RPC=…` se usa otro.
+- The Stellar Development Foundation does not offer a public RPC for mainnet ([Stellar Docs](https://developers.stellar.org/docs/learn/fundamentals/stellar-stack#rpc)).
+- `mainnet.sorobanrpc.com` is enough to start. For production a provider with a service agreement is better, from the same list: Gateway, Nodies, OnFinality, Lightsail, Ankr and others.
+- With the variable `RPC=…` another one is used.
 
-No hace falta creerle a una dirección copiada: los SAC se derivan del activo, sin cuenta y sin gastar.
+There is no need to trust a copied address: the SACs are derived from the asset, with no account and with no spend.
 
 ```bash
 stellar contract id asset --asset USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN \
@@ -38,106 +38,106 @@ stellar contract id asset --asset native \
 # CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA
 ```
 
-## Cuánto cuesta (estimado)
+## How much it costs (estimate)
 
-Las cifras se midieron con una versión anterior del código, de 26 KB. El código actual pesa 44,6 KB, así que la subida cuesta más que lo que dice la tabla. Antes de desplegar hay que volver a simular con `SIMULAR=1`, que da el número del momento.
+The figures were measured with an earlier version of the code, of 26 KB. The current code weighs 44.6 KB, so the upload costs more than the table says. Before deploying, simulate again with `SIMULAR=1`, which gives the number of the moment.
 
-| Paso | Testnet (medido) | Mainnet (estimado) |
+| Step | Testnet (measured) | Mainnet (estimate) |
 |---|---|---|
-| Subir el wasm (26 KB) | 3,07 XLM | **30,75 XLM** (simulado en mainnet) |
-| Desplegar | 0,005 XLM | ~0,1 XLM |
-| Precios en XLM | 0,12 XLM | ~1,3 XLM |
-| Precios en USDC | 0,04 XLM | ~0,5 XLM |
-| Exponer (comisión) | 0,14 XLM | ~1,4 XLM |
-| Continuar (comisión) | 0,22 XLM | ~2,2 XLM |
-| Cobrar | 0,001 XLM | ~0,01 XLM |
-| **Total** | **~3,6 XLM** | **~36 XLM** |
+| Upload the wasm (26 KB) | 3.07 XLM | **30.75 XLM** (simulated on mainnet) |
+| Deploy | 0.005 XLM | ~0.1 XLM |
+| Prices in XLM | 0.12 XLM | ~1.3 XLM |
+| Prices in USDC | 0.04 XLM | ~0.5 XLM |
+| Exhibit (fee) | 0.14 XLM | ~1.4 XLM |
+| Continue (fee) | 0.22 XLM | ~2.2 XLM |
+| Withdraw | 0.001 XLM | ~0.01 XLM |
+| **Total** | **~3.6 XLM** | **~36 XLM** |
 
-- La subida es el único paso que se pudo simular en mainnet antes de desplegar. Subir los mismos 26 KB cuesta 3,07 XLM en testnet y 30,75 XLM en mainnet, porque en mainnet guardar datos sale unas 10 veces más.
-- Los otros pasos se estimaron con lo medido en testnet multiplicado por 10, para quedar del lado seguro.
-- Los precios de la prueba (0,05 + 0,02 XLM) vuelven a la misma cuenta cuando admin, tesoro y artista son la misma.
-- **Conviene tener más de 60 XLM** en la cuenta, más la reserva mínima de la red (1 XLM por cuenta y 0,5 XLM por cada activo aceptado, como USDC).
-- Las comisiones cambian con el uso de la red: el script muestra el costo antes de cada paso, y la simulación da el número del momento.
+- The upload is the only step that could be simulated on mainnet before deploying. Uploading the same 26 KB costs 3.07 XLM on testnet and 30.75 XLM on mainnet, because on mainnet storing data costs about 10 times more.
+- The other steps were estimated from what was measured on testnet multiplied by 10, to stay on the safe side.
+- The test prices (0.05 + 0.02 XLM) return to the same account when admin, treasury and artist are the same.
+- **It is wise to hold more than 60 XLM** in the account, plus the network's minimum reserve (1 XLM per account and 0.5 XLM for each accepted asset, such as USDC).
+- Fees change with network use: the script shows the cost before each step, and the simulation gives the number of the moment.
 
-## La comisión que paga UMBRAL
+## The fee UMBRAL pays
 
-La función `patrocinar` paga la comisión de cada acción de la web con una cuenta propia de UMBRAL. En la red de pruebas esa cuenta se creó y se cargó sola. En la red principal:
+The `patrocinar` function pays the fee of each web action with a UMBRAL account of its own. On testnet that account was created and funded on its own. On mainnet:
 
-1. Poner en la función las variables `UMBRAL_RPC`, `UMBRAL_HORIZON`, `UMBRAL_FRASE` ("Public Global Stellar Network ; September 2015"), `UMBRAL_CONTRATO` y `UMBRAL_SELLOS` de la red principal.
-2. Subir `UMBRAL_TOPE_COMISION` a unos 30000000 (3 XLM): en la red principal una huella puede costar hasta ~2,2 XLM de comisión.
-3. Borrar la clave de pruebas (`delete from privado.ajustes where clave = 'clave_patrocinio'`). Con `GET /functions/v1/patrocinar` la función crea una cuenta nueva y dice cuál es. Hay que mandarle XLM, por ejemplo 100 XLM para unas 50 huellas al precio más alto estimado, y vigilar el saldo con ese mismo GET.
-4. Mientras no tenga saldo, la web no se traba: si UMBRAL no puede pagar, la acción la manda la persona y paga ella la comisión.
+1. Put the mainnet variables `UMBRAL_RPC`, `UMBRAL_HORIZON`, `UMBRAL_FRASE` ("Public Global Stellar Network ; September 2015"), `UMBRAL_CONTRATO` and `UMBRAL_SELLOS` in the function.
+2. Raise `UMBRAL_TOPE_COMISION` to about 30000000 (3 XLM): on mainnet a mark can cost up to ~2.2 XLM in fees.
+3. Delete the test key (`delete from privado.ajustes where clave = 'clave_patrocinio'`). With `GET /functions/v1/patrocinar` the function creates a new account and says which one it is. XLM has to be sent to it, for example 100 XLM for about 50 marks at the highest estimated price, and the balance is watched with that same GET.
+4. While it has no balance, the web does not get stuck: if UMBRAL cannot pay, the person sends the action and pays the fee themselves.
 
-## Pasos
+## Steps
 
-Todo se corre en Linux o WSL, desde la carpeta del repo.
+Everything runs on Linux or WSL, from the repo folder.
 
 ```bash
-export ADMIN=G...   # la dirección PÚBLICA de umbral-main (se ve con: stellar keys address umbral-main)
+export ADMIN=G...   # the PUBLIC address of umbral-main (seen with: stellar keys address umbral-main)
 export WASM_ESPERADO=c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a
 ```
 
-1. **Simular** (no envía nada, no usa la clave):
+1. **Simulate** (sends nothing, does not use the key):
    ```bash
    SIMULAR=1 RED=mainnet ./contrato/mainnet.sh
    ```
-   Dice si la subida se puede armar y cuánto cuesta.
-2. **Desplegar y probar** (pide `MAINNET` y después `SI` en cada paso):
+   It says whether the upload can be built and how much it costs.
+2. **Deploy and test** (asks for `MAINNET` and then `SI` at each step):
    ```bash
    RED=mainnet ./contrato/mainnet.sh
    ```
-   Al final imprime el contrato y el enlace a la cuenta en Stellar Expert. El registro queda en `~/umbral-mainnet-<fecha>.log`, y solo tiene datos públicos.
-3. **Si se corta a la mitad**, se sigue desde los precios sin volver a desplegar:
+   At the end it prints the contract and the link to the account on Stellar Expert. The log stays in `~/umbral-mainnet-<fecha>.log`, and it only has public data.
+3. **If it stops halfway**, continue from the prices without deploying again:
    ```bash
    CONTRATO=C... RED=mainnet ./contrato/mainnet.sh
    ```
-4. **Simular con el contrato ya creado** (precios y exponer):
+4. **Simulate with the contract already created** (prices and exhibit):
    ```bash
    SIMULAR=1 CONTRATO=C... RED=mainnet ./contrato/mainnet.sh
    ```
-5. **Precios de verdad.** La prueba deja precios de centavos. Para cambiarlos, en unidades mínimas (1 XLM o 1 USDC = 10.000.000):
+5. **Real prices.** The test leaves prices of cents. To change them, in minimum units (1 XLM or 1 USDC = 10,000,000):
    ```bash
    stellar contract invoke --id C... --source-account umbral-main \
      --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015" \
      -- fijar_precios --moneda CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75 \
-     --precios '{"huella":"100000000","comentario":"50000000"}'    # 10 USDC exponer, 5 USDC la huella
+     --precios '{"huella":"100000000","comentario":"50000000"}'    # 10 USDC to exhibit, 5 USDC the mark
    ```
 
-Otras variables:
-- `TESORO=G...`: adónde va la parte de UMBRAL. Por defecto, la misma cuenta.
-- `PARTE_AUTOR_BPS=6500`: la parte del artista fuera de una exposición (65%, igual que en testnet; nunca menos de 3000).
-- `PLAZO_AVISO`: segundos entre proponer y aplicar un cambio sensible. Por defecto 604800 (7 días) en la red principal y 259200 (3 días) en la de pruebas.
-- `PRECIO_XLM_HUELLA` y los demás `PRECIO_…`: los precios de la prueba.
-- `RPC=https://...`: otro proveedor de RPC.
+Other variables:
+- `TESORO=G...`: where UMBRAL's share goes. By default, the same account.
+- `PARTE_AUTOR_BPS=6500`: the artist's share outside an exhibition (65%, the same as on testnet; never less than 3000).
+- `PLAZO_AVISO`: seconds between proposing and applying a sensitive change. By default 604800 (7 days) on mainnet and 259200 (3 days) on testnet.
+- `PRECIO_XLM_HUELLA` and the other `PRECIO_…`: the test prices.
+- `RPC=https://...`: another RPC provider.
 
-## Cómo se probó
+## How it was tested
 
-**En testnet**, con una versión anterior del código (reparto 70/30) y una cuenta descartable nueva, sin usar `umbral-main`. El recorrido entero salió bien, con contrato [`CCHCSYFT…FB5D`](https://stellar.expert/explorer/testnet/contract/CCHCSYFTVJMTIJGAZ3YNCPFRIKTZE2NCTP7N4IA7Q5QO4T42XCPIFB5D):
-- precios en XLM y USDC;
-- exponer (0,05 XLM);
-- continuar (0,02 XLM: 0,014 para el artista);
-- cobrar (0,014 XLM; el saldo quedó en 0).
+**On testnet**, with an earlier version of the code (70/30 split) and a new disposable account, without using `umbral-main`. The whole walkthrough succeeded, with contract [`CCHCSYFT…FB5D`](https://stellar.expert/explorer/testnet/contract/CCHCSYFTVJMTIJGAZ3YNCPFRIKTZE2NCTP7N4IA7Q5QO4T42XCPIFB5D):
+- prices in XLM and USDC;
+- exhibit (0.05 XLM);
+- continue (0.02 XLM: 0.014 for the artist);
+- withdraw (0.014 XLM; the balance went to 0).
 
-La cuenta gastó 0,53 XLM en comisiones. La subida no se cobró porque ese código ya estaba en testnet.
+The account spent 0.53 XLM in fees. The upload was not charged because that code was already on testnet.
 
-**Con `SIMULAR=1`:**
-- en testnet, el saldo de la cuenta no cambió;
-- en mainnet, se simuló solo la subida, con una cuenta pública cualquiera como origen, sin firmar.
+**With `SIMULAR=1`:**
+- on testnet, the account balance did not change;
+- on mainnet, only the upload was simulated, with any public account as the source, without signing.
 
-**Corte:** responder algo distinto de `SI` corta el script antes de enviar.
+**Stop:** answering something other than `SI` stops the script before sending.
 
-## Qué falta para que la app use mainnet (no está hecho)
+## What is left for the app to use mainnet (not done)
 
 - `app/src/config.ts`:
-  - `RED` apunta a testnet: RPC, frase, explorador y Horizon. Hay que pasar a los de mainnet y sacar Friendbot, que no existe en mainnet.
-  - `XLM_ID` y el emisor de `USDC` también son de testnet.
-  - `VITE_CONTRATO_ID` y `VITE_MONEDA_ID` se cambian por variables de entorno.
-- `supabase/functions/publicar` y `supabase/functions/retirar` leen la red de pruebas para confirmar los comprobantes.
-- El aviso "Red de pruebas de Stellar" de la app.
-- Antes de producción, la cuenta de administrador pasa a varias firmas: una cuenta de Stellar que pide 2 de 3 claves, en manos de personas distintas (por ejemplo Facundo, Lucía y alguien de la institución del piloto), cada una en su propio dispositivo. Se hace con `proponer_admin` / `aplicar_admin`, que firma la cuenta nueva. Dos claves en la misma computadora no suman seguridad, por eso se arma recién cuando estén las tres personas.
-- En testnet el tesoro está aparte de la cuenta de administración desde el 06/12/2026; en mainnet se despliega así desde el primer día (`TESORO` distinto de `ADMIN`). El flujo `vigilar-propuestas` ya avisa si aparece un cambio propuesto que no estaba anunciado. Con el plazo de aviso de 7 días que usa `mainnet.sh` en la red principal, hay tiempo de sobra para frenarlo.
-- `WASM_ESPERADO` es `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7), la versión que corre en testnet desde el 06/12/2026.
-- La cuenta que paga las comisiones: en mainnet su clave va en un secreto de la función (no en la base), con saldo para pocos días, y se recarga desde una cuenta que no está en línea. Los topes por día se ajustan con `UMBRAL_TOPE_DIA` y `UMBRAL_TOPE_DIA_CUENTA`.
-- `app/vercel.json`: la lista de servidores permitidos (CSP) nombra los de testnet. Se cambian por los de mainnet, uno por uno, y se saca Friendbot.
-- El contrato de monedas: `mainnet.sh` despliega hoy el contrato principal. Falta sumarle el despliegue del de monedas y unirlo al principal.
-- Ante un incidente: `quitar_moneda` para USDC y XLM corta en el momento toda entrada de plata (huellas, comentarios, apoyos y fondos) sin trabar los cobros ni los retiros. Después se propone el arreglo con su plazo de aviso.
+  - `RED` points to testnet: RPC, passphrase, explorer and Horizon. They have to move to the mainnet ones and Friendbot has to be removed, because it does not exist on mainnet.
+  - `XLM_ID` and the `USDC` issuer are also testnet ones.
+  - `VITE_CONTRATO_ID` and `VITE_MONEDA_ID` are changed through environment variables.
+- `supabase/functions/publicar` and `supabase/functions/retirar` read testnet to confirm the receipts.
+- The app's "Red de pruebas de Stellar" notice.
+- Before production, the admin account moves to several signatures: a Stellar account that requires 2 of 3 keys, held by different people (for example Facundo, Lucía and someone from the pilot institution), each on their own device. It is done with `proponer_admin` / `aplicar_admin`, which the new account signs. Two keys on the same computer do not add security, so it is set up only when the three people are there.
+- On testnet the treasury has been separate from the admin account since 6 Dec 2026; on mainnet it is deployed that way from day one (`TESORO` different from `ADMIN`). The `watch-proposals` workflow already warns if a proposed change appears that was not announced. With the 7-day notice period that `mainnet.sh` uses on mainnet, there is plenty of time to stop it.
+- `WASM_ESPERADO` is `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7), the version running on testnet since 6 Dec 2026.
+- The account that pays the fees: on mainnet its key goes in a function secret (not in the database), with a balance for a few days, and it is topped up from an account that is not online. The daily caps are adjusted with `UMBRAL_TOPE_DIA` and `UMBRAL_TOPE_DIA_CUENTA`.
+- `app/vercel.json`: the list of allowed servers (CSP) names the testnet ones. They are changed to the mainnet ones, one by one, and Friendbot is removed.
+- The coin contract: `mainnet.sh` deploys the main contract today. The coin contract's deployment still has to be added and joined to the main one.
+- In an incident: `quitar_moneda` for USDC and XLM cuts off all incoming money at once (marks, comments, supports and funds) without blocking withdrawals of balances or of marks. Then the fix is proposed with its notice period.

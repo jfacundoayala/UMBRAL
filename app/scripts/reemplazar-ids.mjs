@@ -1,15 +1,15 @@
-// Después de la siembra: cambia en la web los ids fijos de la colección vieja por los de la nueva.
+// After seeding: replaces the old collection's fixed ids on the site with the new ones.
 //
-// Lee el mapa que dejó sembrar.mjs (privado/siembra/mapa-<contrato>.json) y:
-//   1. muestra la tabla id viejo → id nuevo de cada id que aparece escrito en el código;
-//   2. renombra las miniaturas de public/muestra/<id>.webp;
-//   3. propone la fecha DESDE_COLECCION nueva (un minuto antes de la primera huella sembrada).
+// Reads the map that sembrar.mjs left (privado/siembra/mapa-<contract>.json) and:
+//   1. shows the old id → new id table for every id written in the code;
+//   2. renames the thumbnails in public/muestra/<id>.webp;
+//   3. proposes the new DESDE_COLECCION date (one minute before the first seeded mark).
 //
-// Uso (desde app/):
-//   UMBRAL_CONTRATO=C... node scripts/reemplazar-ids.mjs            solo muestra; no cambia nada
-//   UMBRAL_CONTRATO=C... node scripts/reemplazar-ids.mjs --aplicar  cambia los archivos y renombra las miniaturas
-// Opción: --mapa=<ruta> para usar otro archivo de mapa.
-// No toca docs/ (los enlaces viejos de docs/txs.md siguen valiendo como historia): solo los lista.
+// Usage (from app/):
+//   UMBRAL_CONTRATO=C... node scripts/reemplazar-ids.mjs            only shows; changes nothing
+//   UMBRAL_CONTRATO=C... node scripts/reemplazar-ids.mjs --aplicar  changes the files and renames the thumbnails
+// Option: --mapa=<path> to use another map file.
+// It does not touch docs/ (the old links in docs/transactions.md still stand as history): it only lists them.
 import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,17 +25,17 @@ if (!existsSync(ARCHIVO_MAPA)) {
 }
 
 const mapa = JSON.parse(readFileSync(ARCHIVO_MAPA, "utf8"));
-const cambios = new Map(); // id viejo → id nuevo
+const cambios = new Map(); // old id → new id
 const sinSembrar = new Set();
 for (const [viejo, v] of Object.entries(mapa)) {
   const id = viejo.replace(/^sala:/, "");
   if (!v.nuevo) continue;
-  // Una sala vale apenas se abrió; una huella, cuando quedó publicada.
+  // A room counts as soon as it was opened; a mark, when it was published.
   if (viejo.startsWith("sala:") || v.publicada) cambios.set(id, v.nuevo);
   else sinSembrar.add(id);
 }
 
-/** Archivos de código donde puede haber un id escrito. */
+/** Code files where an id may be written. */
 function archivosDe(carpeta, extensiones) {
   if (!existsSync(carpeta)) return [];
   return readdirSync(carpeta).flatMap((nombre) => {
@@ -50,7 +50,7 @@ const ID = /\b[0-9a-f]{64}\b/g;
 const rel = (ruta) => relative(RAIZ, ruta).replaceAll("\\", "/");
 
 let tocados = 0;
-const faltan = new Map(); // id viejo que está en el código pero no en el mapa → archivos
+const faltan = new Map(); // old id that is in the code but not in the map → files
 console.log(`Mapa: ${rel(ARCHIVO_MAPA)} (${cambios.size} ids con reemplazo)${APLICAR ? "" : "  — solo muestra; para cambiar: --aplicar"}\n`);
 for (const ruta of CODIGO) {
   const texto = readFileSync(ruta, "utf8");
@@ -95,7 +95,7 @@ if (faltan.size) {
 const enDocs = SOLO_AVISO.map((ruta) => [rel(ruta), (readFileSync(ruta, "utf8").match(ID) ?? []).filter((id) => cambios.has(id)).length]).filter(([, n]) => n);
 if (enDocs.length) console.log(`\nEn la documentación quedan ids viejos (no se tocan): ${enDocs.map(([r, n]) => `${r} (${n})`).join(", ")}`);
 
-// La fecha desde la que El cielo muestra la colección: un minuto antes de la primera huella sembrada.
+// The date from which The sky shows the collection: one minute before the first seeded mark.
 const env = Object.fromEntries(
   ["VITE_SUPABASE_URL", "VITE_SUPABASE_CLAVE_PUBLICA"].map((k) => [k, process.env[k]]),
 );

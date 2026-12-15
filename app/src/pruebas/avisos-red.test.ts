@@ -38,7 +38,7 @@ describe("firmas que pide una cuenta", () => {
     expect(firmasNecesarias(0, [1])).toBe(1);
   });
   it("una multifirma 2 de 3 pide dos", () => {
-    // Tres firmas de peso 1, umbral 2, y la llave original en 0.
+    // Three signatures of weight 1, threshold 2, and the original key at 0.
     expect(firmasNecesarias(2, [1, 1, 1, 0])).toBe(2);
   });
   it("si las firmas no alcanzan el umbral, da null", () => {

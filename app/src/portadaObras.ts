@@ -1,21 +1,21 @@
-// Las obras que muestra la portada. Cada una se busca en la base por su id y, si ese id ya no está
-// (la colección se volvió a sembrar), por su título, que no cambia entre siembras. Los ids escritos acá
-// los actualiza scripts/reemplazar-ids.mjs, las que no tienen id se resuelven solas por el título.
-// Todo lo demás (foto, cantidad de huellas y la huella que se cita) se lee en vivo de la base.
+// The works the home page shows. Each one is looked up in the database by its id and, if that id is no longer there
+// (the collection was seeded again), by its title, which does not change between seedings. The ids written here
+// are updated by scripts/reemplazar-ids.mjs; the ones with no id resolve themselves by title.
+// Everything else (photo, number of marks and the mark that is quoted) is read live from the database.
 import { constelacion, obras, type Huella } from "./base";
 
 export type ObraDePortada = {
-  /** Id de la obra, si se conoce. Sin id, se busca por título entre las obras de El cielo. */
+  /** The work's id, if it is known. Without an id, it is looked up by title among The sky's works. */
   id?: string;
-  /** Qué es, en una o dos palabras. No está en la base: lo dice la descripción de la obra. */
+  /** What it is, in one or two words. It is not in the database: the work's description says it. */
   disciplina: string;
-  /** Título de la obra tal como está publicada. Es la clave estable: identifica la tarjeta. */
+  /** The work's title as it is published. It is the stable key: it identifies the card. */
   titulo: string;
-  /** Foto liviana servida con la web, si hay. Si no, se usa la de la obra. */
+  /** A light photo served with the site, if there is one. If not, the work's photo is used. */
   imagen?: string;
 };
 
-/** Seis obras distintas y de la vida de la gente: una escultura, la calle, una receta de familia, un perro, una carta y la lluvia. */
+/** Six different works from people's lives: a sculpture, the street, a family recipe, a dog, a letter and the rain. */
 export const OBRAS_DE_PORTADA: ObraDePortada[] = [
   { id: "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493", disciplina: "Escultura", titulo: "Entre raíces", imagen: "/portada/entre-raices.webp" },
   { id: "fff1ace5e8ddb5d557093fad8df5efafadc6c7c1020bcdad1441b89c16c2da3a", disciplina: "En la calle", titulo: "Vereda de lapacho" },
@@ -25,33 +25,33 @@ export const OBRAS_DE_PORTADA: ObraDePortada[] = [
   { id: "1abffc0842e173a77c6f9360a16be2f72e543a32ea609321e767077e79182c28", disciplina: "La lluvia", titulo: "Lluvia en el techo de chapa" },
 ];
 
-/** La obra que se usa de ejemplo en "Cómo funciona" (por su título). */
+/** The work used as the example in "Cómo funciona" (by its title). */
 export const OBRA_DE_EJEMPLO = "La sopa paraguaya de Mirta";
 
 export type EnVivo = { obra: Huella; huellas: Huella[] };
 
-/** La portada no nombra la ciudad ni la provincia: una huella que las nombra no se cita ahí. */
+/** The home page does not name the city or the province: a mark that names them is not quoted there. */
 const NOMBRA_LUGAR = /resistencia|chaco|chaque/i;
 
-/** Las huellas que se pueden citar en la portada: publicadas, dejadas sobre la obra misma y sin nombrar el lugar. */
+/** The marks that can be quoted on the home page: published, left on the work itself and without naming the place. */
 export function citables(v: EnVivo): Huella[] {
   return v.huellas.filter((h) => h.estado === "publicada" && h.padre === v.obra.id && !!h.texto && !NOMBRA_LUGAR.test(h.texto));
 }
 
 const igual = (a?: string | null, b?: string | null) => (a ?? "").normalize("NFC").trim().toLowerCase() === (b ?? "").normalize("NFC").trim().toLowerCase();
 
-/** El id con el que se busca cada obra de la portada: el suyo si está en El cielo, si no el de la obra
- *  de El cielo con el mismo título, y si tampoco, el que tenía escrito (puede seguir abriéndose por su enlace). */
+/** The id each home-page work is looked up with: its own if it is in The sky, otherwise the work
+ *  in The sky with the same title, and if not that either, the one that was written (it can still be opened by its link). */
 export function idsDePortada(entradas: ObraDePortada[], cielo: (Pick<Huella, "id" | "titulo"> & { foto_ruta?: string | null; respuestas_publicadas?: number })[]): Map<string, string> {
   const ids = new Map<string, string>();
   const usada = (id: string) => [...ids.values()].includes(id);
   for (const o of entradas) {
     const id = cielo.find((h) => h.id === o.id)?.id ?? cielo.find((h) => igual(h.titulo, o.titulo))?.id ?? o.id;
-    // Una misma obra no ocupa dos tarjetas.
+    // The same work does not take two cards.
     if (id && !usada(id)) ids.set(o.titulo, id);
   }
-  // Si alguna de las elegidas todavía no está publicada, su lugar lo ocupa otra obra de El cielo
-  // (primero las que tienen foto y más huellas). La tira siempre muestra la misma cantidad, todas distintas.
+// If one of the chosen ones is not published yet, its place is taken by another work from The sky
+// (first the ones with a photo and more marks). The strip always shows the same number, all different.
   const resto = cielo.filter((h) => h.titulo && !usada(h.id) && !ids.has(h.titulo));
   const conMasHuellas = (lista: typeof resto) => [...lista].sort((x, y) => (y.respuestas_publicadas ?? 0) - (x.respuestas_publicadas ?? 0));
   for (const h of [...conMasHuellas(resto.filter((x) => x.foto_ruta)), ...conMasHuellas(resto.filter((x) => !x.foto_ruta))]) {
@@ -61,7 +61,7 @@ export function idsDePortada(entradas: ObraDePortada[], cielo: (Pick<Huella, "id
   return ids;
 }
 
-/** Lee de la base cada obra de la portada con sus huellas, por título. La que falla o ya no está, queda afuera. */
+/** Reads each home-page work and its marks from the database, by title. The one that fails or is no longer there is left out. */
 export async function obrasDePortadaEnVivo(): Promise<Map<string, EnVivo>> {
   const cielo = await obras("nuevas").catch(() => []);
   const leidas = await Promise.all(

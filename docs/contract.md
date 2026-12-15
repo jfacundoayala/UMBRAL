@@ -1,0 +1,98 @@
+# The contract
+
+A Soroban contract (soroban-sdk 30), in `contrato/contracts/umbral/src/lib.rs`. Deployed on testnet: [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72).
+
+## Functions and who can call them
+
+| Function | Who signs | What it does |
+|---|---|---|
+| `dejar_huella` | Whoever exhibits the work | Exhibits a work. In an in-person UMBRAL ABIERTO it is free for the museum and for the artists who signed their show (see `expone_gratis`). Outside that, that is on the web, the price goes entirely to umbral. If it belongs to someone the room registered on arrival at an event, the room's fund pays. |
+| `comentar` | Whoever leaves the mark | Leaves a mark on a work (or on another mark, if it accepts replies). If the work belongs to a room and the room invited whoever leaves it, the room's fund can pay. Outside a show, the artist's share (`parte_autor`, 65% since 5 Dec 2026) is credited to their name and the rest goes to UMBRAL. During a show the artist accepted, umbral receives 30%, the room its share and the artist the rest, never less than 30%. |
+| `apoyar` | Whoever supports | A support of any amount, split the same as a mark outside an exhibition (65% for the artist and 35% for UMBRAL). |
+| `cobrar` | The artist | Withdraws their whole balance in one currency. |
+| `retirar` | Whoever wrote the mark | Marks it as withdrawn. |
+| `renovar`, `renovar_saldo`, `renovar_fondo`, `renovar_sala`, `renovar_acuerdo` | Anyone | Extend the lifetime of a mark, of an unwithdrawn balance, of a fund, of a room or of an artist's agreement with a show. |
+| `abrir_sala` | The museum | Registers a room in its name. The contract calculates the identifier from the museum's account and a seed (`id_sala`), so nobody can take someone else's. It returns it. |
+| `patrocinar` | Whoever contributes | Loads funds into a room. They are not returned to whoever funded it. In practice the fund belongs to the museum: it can withdraw it or register itself, so whoever contributes is donating to the museum. |
+| `retirar_fondo` | The museum of the room | Withdraws what was not used of the fund. It goes to the museum. |
+| `fijar_tope_fondo` | The museum of the room | Sets the most its fund pays for a mark or a continuation. When the museum loads the fund, the cap is set to the prices of that moment; if a price rises afterwards, the fund stops paying until the museum accepts it. With a cap of 0 the fund is paused (since contrato-8). Anyone can read `tope_fondo`. |
+| `registrar_llegada` | The museum of the room | Registers whoever arrived at the event and scanned their QR at the entrance (it used to be called `invitar`). The registration is used only once. |
+| `abrir_muestra` | The admin | Opens a room's show: dates (up to 180 days, with a start between 1 day before and 365 days after today) and the room's share (0% to 40%). A room cannot have two shows at once. |
+| `cerrar_muestra` | The museum of the room or the admin | Closes the show before its date. |
+| `salir_de_muestra` | The artist | Leaves a show they accepted. From that moment the usual split returns. |
+| `aprobar_artista` | The museum of the room | Approves an artist to join the shows of its room. Without that approval, nobody enters an exhibition the museum did not choose (since contrato-7). |
+| `aceptar_muestra` | The artist | Accepts the split of that show: they sign the dates and the room's share they saw. Without this signature, their work stays out. If another show is opened, even if it starts the same day, they have to sign again. Since contrato-7 the museum has to have approved them first (the museum itself does not need it). |
+| `fijar_precios` | The admin | Prices per currency. They apply going forward. No notice period: whoever pays is covered by `precio_max`. |
+| `quitar_moneda` | The admin | Stops accepting a currency for new payments. Balances and funds already stored can still be withdrawn. |
+| `moderar` | The admin | Withdraws a mark by moderation. It is recorded that it was by moderation. |
+| `proponer_parte_autor` / `aplicar_parte_autor` | The admin | Changes the artist's share, in two steps. Never less than 30%. Balances already recorded do not change. |
+| `proponer_actualizacion` / `aplicar_actualizacion` | The admin | Changes the contract code for one already uploaded to the network, in two steps, without losing marks, balances or funds. |
+| `proponer_tesoro` / `aplicar_tesoro` | The admin | Changes the account that receives umbral's share, in two steps. |
+| `proponer_admin` / `aplicar_admin` | The admin proposes and the new one applies | Passes the contract to another account (for example, one with several signatures). The new account signs it, so it is not handed to one that nobody controls. It deletes the other pending proposals. |
+| `cancelar_propuesta` | The admin | Cancels a pending proposal. |
+| `obtener`, `saldo`, `precios`, `id_de`, `id_sala`, `invitada`, `expone_gratis`, `museo_de`, `muestra`, `acepto_muestra`, `aprobado`, `fondo`, `parte_autor`, `tesoro`, `administrador`, `plazo_aviso`, `propuesta` | Nobody (read) | Queries. |
+
+**Who pays each mark.** The model is that each person pays for their own. It is split in the same payment: outside an exhibition, the artist's share in force (`parte_autor`, 65% since 5 Dec 2026) is credited to their name and the rest goes to UMBRAL; in an exhibition, the room is paid as well. The contract allows a room's fund to pay the mark of whoever the room invited, but today the funds of the sample rooms are at 0, so each person pays for their mark. UMBRAL pays the network fee: it is cents (a mark paid 0.30 to 0.38 XLM on testnet, about 4 cents of a dollar). Since 5 Dec 2026 it really pays it: the person signs their action and the server function `patrocinar` (supabase/functions/patrocinar, different from the contract function `patrocinar`, which loads a room's fund) wraps it in a sponsored transaction (fee bump) of a UMBRAL account, which is the one that pays the fee. It only sponsors actions of the UMBRAL contracts, with a cap of 2 XLM per operation and limits per person and per minute, and it simulates first so it does not pay for something the network is going to reject. The first mark like that: [6dd0d011…](https://stellar.expert/explorer/testnet/tx/6dd0d0117b582b9e314c047352f97c0f9ca0dfc927a43d023496538c196ef9ae), a fee of 0.20 XLM paid by UMBRAL. The person's account still has to exist on the network; passkey sign-in is what solves that.
+
+**Changes in two steps.** The four sensitive changes (the artist's share, the code, the treasury and the admin) are not applied on the spot: first they are proposed, and what changes and from when is published. They can be applied only when the notice period has passed, which is set at deploy (between 1 hour and 90 days; only on testnet is 0 allowed, to test changes without waiting) and is read with `plazo_aviso`. On mainnet it is deployed with 7 days. The new contrato-9 contracts go to testnet with a period of 0; the one running on testnet today has 24 hours. A proposal that is not applied expires after 14 days. Anyone can see the pending proposal with `propuesta`.
+
+Every action that charges carries `precio_max`: if the price rose above what the signer accepted, the action fails instead of charging more.
+
+## Storage and lifetime
+
+- **Instance:** admin, treasury, the artist's share, the notice period, pending proposals and prices per currency.
+- **Persistent:** marks, rooms, shows, artist agreements, funds, invitations and balances.
+- **Lifetime (TTL):** 120 days. It renews itself on every action that touches the datum, and anyone can renew a mark with `renovar`.
+- **What is stored of each mark:** author, the artist who exhibited the work, the content code (32 bytes), the mark it is born from, the work the chain started with, the room, whether a room's fund paid it by invitation (an in-person event), whether it accepts replies and whether it is active. If the root work is withdrawn, its whole chain stops accepting continuations and supports. The content (texts, photos, audio) does not go on the network.
+- **Balances:** artists accumulate their share and withdraw it together, so there is not a transfer for every payment.
+
+## Events
+
+`Creado`, `HuellaDejada`, `HuellaApoyada`, `HuellaRetirada`, `Cobro`, `SaldoAcreditado`, `SalaAbierta`, `SalaPatrocinada`, `VisitanteInvitado`, `FondoUsado`, `FondoRetirado`, `TopeFondoFijado`, `MuestraAbierta`, `MuestraCerrada`, `ArtistaAprobado`, `MuestraAceptada`, `MuestraAbandonada`, `PreciosFijados`, `MonedaQuitada`, `CambioPropuesto`, `CambioAplicado` and `PropuestaCancelada`.
+
+The server uses `HuellaDejada` to confirm that a receipt is the one for that mark before publishing it.
+
+## Tests
+
+128 automated tests (`cd contrato && cargo test`), 110 of the main contract and 18 of the NFT contract. The main contract's tests cover who can sign each action, splits, the artist's floor, shows and signatures, invitations and funds, charges (including a token that rejects the payment), absurd amounts, prices that rise, units that are not lost, updates and lifetime. The NFT contract's tests run against the real main contract and cover that a coin is issued only at enabled events and on the date, only the museum signs it, only to whoever the room registered, one per person and event, that it is not transferred and not approved to third parties, and that a change of admin or of code waits for the notice period.
+
+## The "I was there" NFT contract
+
+A second Soroban contract, in `contrato/contracts/sellos/src/lib.rs`. Deployed on testnet: [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB). Name "UMBRAL Estuve ahí", symbol `ESTUVE`.
+
+It issues one unique coin per person and per in-person event. It proves that the person was there, which is why it is not transferred. It does not store rooms or registrations of its own: it reads them from the main contract.
+
+| Function | Who signs | What it does |
+|---|---|---|
+| `habilitar(sala, nombre, tema, desde, hasta)` | The UMBRAL admin | Turns a room of the main contract into an event, with its name, the theme of its coin (for example escultura, camara, fosil or pintura) and the dates on which it is handed out (up to 366 days). The room has to exist. Once it has handed out coins, the dates can be changed but not the name or the theme. |
+| `emitir(sala, cuenta)` | The museum of the room | Issues the coin of whoever arrived. Only if the event is enabled, it is on the date and the room registered that account in the main contract (`registrada`, it counts even if the invitation was already used). One per person and per event. It returns the coin's number. |
+| `renovar(id)` | Anyone | Extends the lifetime of a coin and of the data that goes with it. |
+| `proponer_admin`, `aplicar_admin`, `proponer_actualizacion`, `aplicar_actualizacion`, `cancelar_propuestas` | The admin (and the new admin when applying) | Change admin or code in two steps: it is proposed, the main contract's notice period is waited, and only then it is applied. A proposal expires after 14 days. |
+| `fijar_uri_base` | The admin | Changes the address from which wallets and explorers read each coin's data (`token_uri` = that address + number). |
+| `transfer`, `transfer_from`, `approve`, `approve_for_all` | Nobody | They always fail. |
+| `encuentro`, `asistentes`, `cantidad_encuentros`, `encuentros(desde, cuantos)`, `sellos_de`, `sello`, `sello_en`, `total`, `owner_of`, `balance`, `token_uri`, `name`, `symbol`, `umbral`, `admin` | Nobody (read) | Queries. |
+
+**Why two signatures.** UMBRAL decides which events exist, so nobody opens a room on their own and coins get issued. The museum is the one at the event and sees the person arrive, so the coin proves something that happened face to face and not only that UMBRAL said so. In a pilot, UMBRAL can open the room in the museum's name and be at the door.
+
+**What each coin stores:** the account, the room, the museum that issued it and the time.
+
+## Build it the same way it was deployed
+
+From 3 Dec to 5 Dec 2026, the code installed on the network was `74ed4a83…6019` (main contract) and `4ee2074b…e552` (coins), compiled with `stellar contract build --locked` on the fixed image of stellar-cli 30.0.1 with Rust 1.99.1. The previous version (`b20adb9a…afbd`) was verified byte for byte in a [public run](https://github.com/jfacundoayala/umbral/actions/runs/46139902038) of the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
+**Verifiable version of this code.** The same code of commit `fb1818f`, compiled on the same image and with the source data SEP-58 asks for (`source_uri`, `source_sha256`, `bldimg` and `bldopt`), gives `cdd91916…c49d` (main contract) and `270ea613…4668` (coins). The source code is in the [contrato-5 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) (sha256 `db54ce07a0d42759e0fd880277a8d219990913d68f8ff5c07f2ca9fad98e457f`). Both were verified locally with `stellar contract verify`. The code change was proposed on 3 Dec on both contracts ([main](https://stellar.expert/explorer/testnet/tx/3f21c5e50b5cc750feaaa0fe0c7b5f0024b61d58120552d2417a035ffd46872b), [coins](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb)) and applies from 4 Dec at 22:51 UTC, when the notice period passes. Then the verification workflow is run on both ids.
+
+**Contrato-6 (65/35 contributions).** On 4 Dec the main contract's code proposal was replaced by a new one: voluntary contributions are split the same as a mark outside an exhibition (the artist's share in force, `ParteAutor`), instead of a fixed 80/20. Code in the [contrato-6 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) (sha256 `bca8a7478eb84099f969a15ac132735a812510872b3383f44e522e601ec47069`), wasm `f691ffc6…5444`, [proposal](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92), applicable from 5 Dec at 06:12 UTC. That same day the artist's share of 65% is applied ([proposal](https://stellar.expert/explorer/testnet/tx/d8f79a75baeced0b599df6abc0cf54d052bf8cb03b6453c1c11f4758c8e79d6d)). The coin contract stays with the contrato-5 proposal.
+
+**Applied on 5 Dec 2026.** The coin contract has the contrato-5 code installed ([tx 6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be)) and the main contract the contrato-6 code ([tx 439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c)). On both, `stellar contract info meta` shows the `source_uri` of its release. Since that day, outside an exhibition the artist receives 65% and UMBRAL 35% ([tx 30c18e86…](https://stellar.expert/explorer/testnet/tx/30c18e8640e18b21ffed15835d39499504fa26ac0cf55439daf63e4c22efdd9b); `parte_autor` returns 6500). **Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: coins `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
+
+**Contrato-7: the museum chooses who enters its exhibition.** Until contrato-6, any artist could accept a room's show and keep the 35/35/30 split without the museum choosing them. Contrato-7 adds `aprobar_artista`: the museum approves each artist and only then can that artist accept the show. Code in the [contrato-7 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) (commit 63f91f4, sha256 `f687b8407e479123f9349c485a58eccb896cde54aa93cbf2ffed6d0d20066c0a`), wasm `c3672b04…2e4a` compiled with the pinned image and verified locally. Uploaded in tx [b9d32f2a…](https://stellar.expert/explorer/testnet/tx/b9d32f2a3c0ea4de99de1009220a9b7ef053fce6dc1ab3c33967c4c2ae745bdc) and proposed in [12e1059d…](https://stellar.expert/explorer/testnet/tx/12e1059db19e0dcb43d9d5e18f00dbd5b9b13af9c089444a641850b3baf38c17), applicable from 6 Dec 2026 at 09:02 UTC. 124 contract tests pass, three of them new for this case.
+
+**A separate treasury.** UMBRAL's share stops arriving at the admin account: it moves to an account of its own, `GCZZ…NQHY`, which only collects and cannot change anything in the contract ([proposal 57a897ed…](https://stellar.expert/explorer/testnet/tx/57a897eda83acb70e56bc9dd458c0af9bad8f5554096c86e2e4a7906f495752b), applicable the same 6 Dec). That way, whoever holds the admin key does not touch the money already collected, and whoever holds the treasury key does not touch the contract.
+
+**Applied on 6 Dec 2026.** The main contract has the contrato-7 code installed ([tx 3325c6b7…](https://stellar.expert/explorer/testnet/tx/3325c6b72c249b5384dd13be72294cf7b1c715e6dce9973e309781e7d0eba67c)): the wasm the network returns gives sha256 `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (44,649 bytes) and `stellar contract info meta` shows the release's `source_uri`. UMBRAL's share already arrives at the separate treasury ([tx 54d37531…](https://stellar.expert/explorer/testnet/tx/54d37531de22c56c77d111b99a0b724090f0276af7f6034da1ce556fb4184a7b); `tesoro` returns `GCZZ…NQHY`). **Public verification:** the verify-contract workflow recompiled the release and came back "Verified" byte for byte (44,649 bytes, `c3672b04…2e4a`) in [run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068).
+
+**Contrato-8: a room's fund only pays prices the museum saw.** Until contrato-7, the fund paid an invited person's mark at the current price, whatever it was. Contrato-8 adds a cap per room and per currency that the museum decides (`fijar_tope_fondo`): it is set only when the museum loads the fund and, if a price rises afterwards, the fund waits for the museum to accept it. Code in the [contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8) (commit 797ae40, sha256 `fdf00fa9cfb0258a34719c91aa5592faeb3b298f2dcf8e4d19b5149d9c24f62f`), wasm `9053e1f4…ddc2` (46,268 bytes) compiled with the pinned image. Uploaded in tx [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90) and proposed in [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) on 6 Dec 2026, applicable from 7 Dec 2026 at 19:39 UTC. **Public verification:** the verify-contract workflow recompiled the release and came back "Verified" byte for byte in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870). 128 contract tests pass, four of them new for this case.
+
+**Proposal monitoring.** The [vigilar-propuestas](../.github/workflows/watch-proposals.yml) workflow reads the main contract's pending proposals on the network every 6 hours. If one appears that is not announced in this document, it opens a notice in the repo. With the contract running on testnet today, every sensitive change waits 24 hours, so there is a full day to react if the admin key were used without permission. With the new contracts on testnet (period 0) the monitoring only leaves a record, because a change can be applied as soon as it is proposed: what protects there is the 2-of-3 multisig. On mainnet, with 7 days, it gives time to react again.
+
+`contrato/rust-toolchain.toml` pins Rust 1.100.0 for compiling locally.

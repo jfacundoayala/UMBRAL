@@ -1,21 +1,21 @@
-// Publica una huella SOLO si el pago está en la red de Stellar.
-// El navegador deja un borrador invisible y, después de firmar, llama acá con el
-// comprobante. Esta función no le cree al navegador: lee el contrato y compara.
+// Publishes a mark ONLY if the payment is on the Stellar network.
+// The browser leaves an invisible draft and, after signing, calls here with the
+// receipt. This function does not trust the browser: it reads the contract and compares.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, BASE_FEE, Contract, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-// Solo el contrato vigente: una huella se publica si se pagó con los precios y el reparto de hoy.
-// (retirar y limpiar siguen mirando también el anterior, para las huellas que ya se publicaron ahí.)
+// Only the current contract: a mark is published if it was paid with today's prices and split.
+// (retirar and limpiar keep looking at the previous one too, for marks already published there.)
 const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS_PUBLICAR") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72").split(",");
-// Cuenta cualquiera que exista en la red: solo se usa para consultar, no firma nada.
+// Any account that exists on the network: it is only used to query, it signs nothing.
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
-// Solo la web de UMBRAL (y sus vistas previas y localhost) puede llamar desde un navegador.
-// UMBRAL_ORIGENES, si está, es la lista exacta (separada por comas). Sin cabecera Origin
-// (la base, la función limpiar) se atiende igual: no es un navegador.
+// Only the UMBRAL web (and its previews and localhost) can call from a browser.
+// UMBRAL_ORIGENES, if set, is the exact list (comma-separated). With no Origin header
+// (the database, the limpiar function) it is served anyway: that is not a browser.
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
 const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
@@ -30,7 +30,7 @@ const HEX64 = /^[0-9a-f]{64}$/;
 const sha256 = async (b: Uint8Array | ArrayBuffer) => Buffer.from(await crypto.subtle.digest("SHA-256", b)).toString("hex");
 const hexDe = (v: unknown) => (v == null ? null : Buffer.from(v as Uint8Array).toString("hex"));
 
-/** Misma cuenta que hace la app (app/src/umbral.ts, documentoOrdenado). Si cambia allá, cambia acá. */
+/** Same account the app uses (app/src/umbral.ts, documentoOrdenado). If it changes there, it changes here. */
 function documentoOrdenado(d: Record<string, string | null | undefined>): string {
   const t = (x?: string | null) => (x ?? "").normalize("NFC");
   return JSON.stringify({
@@ -68,15 +68,15 @@ async function atender(req: Request): Promise<Response> {
   } catch {
     return responder(400, { error: "Pedido mal armado." });
   }
-  // El comprobante es opcional: la huella guardada en el contrato ya prueba el pago (el contrato
-  // la registra solo después de cobrarla). Sin comprobante, se busca en los eventos recientes.
+  // The receipt is optional: the mark stored in the contract already proves payment (the contract
+  // records it only after charging). Without a receipt, it is looked up in recent events.
   if (!HEX64.test(id) || (tx_hash !== "" && !HEX64.test(tx_hash))) return responder(400, { error: "Falta el id o el comprobante está mal." });
 
   const servicio = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const base = createClient(Deno.env.get("SUPABASE_URL")!, servicio);
 
-  // Límite por IP (guardada como SHA-256): 30 pedidos por minuto. No cuentan la función
-  // limpiar (firma con la clave de servicio) ni el reintento de la base (clave interna).
+  // Limit per IP (stored as SHA-256): 30 requests per minute. The limpiar function
+  // (it signs with the service key) and the database retry (internal key) do not count.
   if (req.headers.get("Authorization") !== `Bearer ${servicio}`) {
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "sin-ip";
     const { data: permitido } = await base.rpc("permitir_pedido", {
@@ -84,7 +84,7 @@ async function atender(req: Request): Promise<Response> {
       p_tope: 30,
       p_interno: req.headers.get("x-umbral-interno") ?? null,
     });
-    // Si la base no contesta, no se frena a nadie: el límite es una protección, no una condición.
+    // If the database does not answer, nobody is stopped: the limit is a protection, not a requirement.
     if (permitido === false) return responder(429, { error: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo." });
   }
 
@@ -94,9 +94,9 @@ async function atender(req: Request): Promise<Response> {
   if (h.estado === "publicada") return responder(200, { ok: true, ya_estaba: true });
   if (h.estado !== "pendiente") return responder(409, { error: "Esa huella fue retirada." });
 
-  // Primero la red: si no está pagada no se baja ningún archivo (una llamada sin pagar cuesta
-  // una sola consulta).
-  // 1. El contrato tiene que tener esa huella, con ese autor, artista, código, padre y sala.
+  // The network first: if it is not paid, no file is downloaded (an unpaid call costs
+  // a single query).
+  // 1. The contract has to have that mark, with that author, artist, code, parent and room.
   const red = new rpc.Server(RPC);
   let enRed: Record<string, unknown> | undefined;
   let CONTRATO = "";
@@ -126,7 +126,7 @@ async function atender(req: Request): Promise<Response> {
     enRed.activa === true;
   if (!coincide) return responder(409, { error: "Lo que está en la red no coincide con el borrador." });
 
-  // 2. El contenido guardado tiene que dar el mismo código que se firmó.
+  // 2. The stored content has to produce the same code that was signed.
   const archivo = async (deposito: string, ruta: string | null) => {
     if (!ruta) return "";
     const { data, error } = await base.storage.from(deposito).download(ruta);
@@ -143,18 +143,18 @@ async function atender(req: Request): Promise<Response> {
   const codigo = await sha256(new TextEncoder().encode(documentoOrdenado({ ...h, foto, audio })));
   if (codigo !== h.digest) return responder(409, { error: "El contenido no coincide con lo que se firmó." });
 
-  // 3. Sin comprobante, se busca el evento huella_dejada de este id (la red guarda unos 7 días de eventos).
+  // 3. Without a receipt, the huella_dejada event for this id is looked up (the network keeps about 7 days of events).
   if (!tx_hash) {
     try {
       const ultimo = (await red.getLatestLedger()).sequence;
-      // El pago es posterior al borrador: se empieza a buscar desde ahí (un bloque cada ~5 segundos).
+      // The payment is after the draft: the search starts from there (one ledger about every 5 seconds).
       const atras = Math.ceil((Date.now() - Date.parse(h.recibido)) / 5000) + 200;
       const filters: rpc.Api.EventFilter[] = [{
         type: "contract",
         contractIds: [CONTRATO],
         topics: [[xdr.ScVal.scvSymbol("huella_dejada").toXDR("base64"), xdr.ScVal.scvBytes(Buffer.from(id, "hex")).toXDR("base64")]],
       }];
-      // La red revisa un tramo por pedido y devuelve un cursor para seguir.
+      // The network reviews one span per request and returns a cursor to continue.
       let ev = await red.getEvents({ startLedger: Math.max(1, ultimo - atras), filters, limit: 1 });
       for (let i = 0; i < 20 && !ev.events.length && ev.cursor; i++) {
         if (Number(BigInt(ev.cursor.split("-")[0]) >> 32n) >= ultimo) break;
@@ -162,16 +162,16 @@ async function atender(req: Request): Promise<Response> {
       }
       tx_hash = ev.events[0]?.txHash ?? "";
     } catch {
-      /* se publica sin enlace al comprobante: el pago ya quedó probado en el paso 1 */
+      /* published without a link to the receipt: payment was already proved in step 1 */
     }
   }
 
   let monedaRed = "";
-  // 4. Si hay comprobante, tiene que ser una transacción exitosa que registró esta huella.
+  // 4. If there is a receipt, it has to be a successful transaction that recorded this mark.
   if (tx_hash) try {
     const t = await red.getTransaction(tx_hash);
     if (t.status !== "SUCCESS") return responder(402, { error: "Ese comprobante no figura como exitoso en la red." });
-    // Busca el evento HuellaDejada de este contrato con este id como tema.
+    // Looks for the HuellaDejada event of this contract with this id as the topic.
     const eventos = t.events.contractEventsXdr.flat();
     const registrada = eventos.some((e) => {
       if (!e.contractId || StrKey.encodeContract(Buffer.from(String(e.contractId), "hex")) !== CONTRATO) return false;
@@ -179,7 +179,7 @@ async function atender(req: Request): Promise<Response> {
       return nombre === "huella_dejada" && hexDe(huella) === id;
     });
     if (!registrada) return responder(409, { error: "Ese comprobante no es el de esta huella." });
-    // La moneda la dice la red: la del movimiento ("transfer") de la transacción, no la que mandó el navegador.
+    // The currency is what the network says: the one in the transaction's "transfer" movement, not the one the browser sent.
     for (const e of eventos) {
       if (!e.contractId) continue;
       const c = StrKey.encodeContract(Buffer.from(String(e.contractId), "hex"));
@@ -192,11 +192,11 @@ async function atender(req: Request): Promise<Response> {
     return responder(502, { error: "No se pudo leer el comprobante. Probá de nuevo." });
   }
 
-  // 5. Recién ahora se publica.
+  // 5. Only now is it published.
   const cambios: Record<string, string | null> = { estado: "publicada", tx_hash: tx_hash || null };
   if (monedaRed && monedaRed !== h.moneda) cambios.moneda = monedaRed;
   const { error: e2 } = await base.from("huellas").update(cambios).eq("id", id).eq("estado", "pendiente");
-  // 23505: el comprobante ya figura en otra huella. Cualquier otro error es pasajero: se puede reintentar.
+  // 23505: the receipt is already on another mark. Any other error is transient: it can be retried.
   if (e2?.code === "23505") return responder(409, { error: "Ese comprobante ya se usó para otra huella." });
   if (e2) return responder(500, { error: "No se pudo publicar. Probá de nuevo." });
   return responder(200, { ok: true, tx_hash: tx_hash || null });

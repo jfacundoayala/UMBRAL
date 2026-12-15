@@ -1,7 +1,7 @@
-// UMBRAL ABIERTO en persona: el sello "Estuve ahí" prueba que la persona estuvo en la sala.
-// 1. Quien va muestra "Mi código para el UMBRAL ABIERTO" (un QR con su cuenta pública).
-// 2. La sala lo escanea al llegar y lo registra (firma la cuenta que abrió la sala). Con una segunda firma le emite su NFT del UMBRAL ABIERTO.
-// 3. Quien la sala registró expone su obra con #/abrir?sala=…: la paga el fondo y sale el sello.
+// In-person UMBRAL ABIERTO: the "Estuve ahí" coin proves the person was in the room.
+// 1. Whoever goes shows "Mi código para el UMBRAL ABIERTO" (a QR with their public account).
+// 2. The room scans it on arrival and registers them (the account that opened the room signs). With a second signature it issues their UMBRAL ABIERTO NFT.
+// 3. Whoever the room registered exhibits their work with #/abrir?sala=…: the fund pays and the coin comes out.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { corta, mensajeError } from "./comun";
 import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
@@ -13,7 +13,7 @@ import { Cargando } from "./Cargando";
 const red = () => import("./umbral");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
 
-/** Un QR en SVG, armado en el navegador (qrcode se baja recién acá). */
+/** A QR in SVG, built in the browser (qrcode is downloaded only here). */
 function useQr(texto: string | null) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
@@ -39,7 +39,7 @@ function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
   );
 }
 
-/** #/codigo?sala=…: el QR con la cuenta de quien va al UMBRAL ABIERTO. */
+/** #/codigo?sala=…: the QR with the account of whoever is going to the UMBRAL ABIERTO. */
 export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
   const svg = useQr(sesion.cuenta);
   return (
@@ -72,7 +72,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
 type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 const conDetector = () => "BarcodeDetector" in window;
 
-/** Lee QR con la cámara mientras está abierta. Si el navegador no puede, no se muestra. */
+/** Reads QR codes with the camera while it is open. If the browser cannot, it is not shown. */
 function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
@@ -108,7 +108,7 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
   return error ? <p className="error">{error}</p> : <video ref={video} className="encuentro-video" muted playsInline />;
 }
 
-/** #/puerta/{sala}: la sala escanea el código de quien está ahí y lo registra. */
+/** #/puerta/{sala}: the room scans the code of whoever is there and registers them. */
 export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const [museo, setMuseo] = useState<string | null | undefined>(undefined);
   const [texto, setTexto] = useState("");
@@ -148,7 +148,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     try {
       const umbral = await red();
       const yo = sesion.cuenta;
-      // Si ya tiene la moneda de este encuentro no se la registra de nuevo (sería otra obra gratis).
+      // If they already have this event's coin they are not registered again (that would be another free work).
       const final = await registrarLlegada(
         {
           haySellos: umbral.haySellos,

@@ -1,6 +1,6 @@
 import { STELLAR_LOGO } from "./stellar-logo";
 
-/** "Funciona sobre Stellar": la marca de Stellar con su nombre, enlazada a stellar.org. */
+/** "Funciona sobre Stellar": the Stellar mark with its name, linked to stellar.org. */
 export function StellarMarca({ className }: { className?: string }) {
   return (
     <a className={`stellar-marca ${className ?? ""}`} href="https://stellar.org" target="_blank" rel="noopener noreferrer">

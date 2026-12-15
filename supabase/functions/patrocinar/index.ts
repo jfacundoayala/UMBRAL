@@ -1,13 +1,13 @@
-// UMBRAL paga la comisión de la red ("transacción patrocinada", fee bump).
-// La persona firma su acción con su billetera, como siempre. El navegador la manda acá
-// en vez de a la red. Esta función revisa que sea una acción de UMBRAL (revisar.ts),
-// la simula para no pagar por algo que la red va a rechazar, la envuelve en otra
-// transacción firmada por la cuenta de UMBRAL y la manda. La red le cobra la comisión
-// a UMBRAL y la persona solo paga lo que la acción cuesta (por ejemplo, la huella).
+// UMBRAL pays the network fee ("sponsored transaction", fee bump).
+// The person signs their action with their wallet, as always. The browser sends it here
+// instead of to the network. This function checks that it is a UMBRAL action (revisar.ts),
+// simulates it so it does not pay for something the network is going to reject, wraps it in another
+// transaction signed by the UMBRAL account and sends it. The network charges the fee
+// to UMBRAL and the person only pays what the action costs (for example, the mark).
 //
-// La clave de la cuenta que paga la crea esta función la primera vez y la guarda en la
-// base (privado.ajustes, solo la ve el servidor). En la red de pruebas se carga sola.
-// GET devuelve la cuenta que paga y su saldo, para controlarla.
+// The paying account's key is created by this function the first time and stored in the
+// database (privado.ajustes; only the server sees it). On the test network it is funded on its own.
+// GET returns the paying account and its balance, so it can be checked.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Address, BASE_FEE, Keypair, rpc, Transaction, TransactionBuilder } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
@@ -20,11 +20,11 @@ const PRUEBAS = FRASE.startsWith("Test");
 const CONTRATO = Deno.env.get("UMBRAL_CONTRATO") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = Deno.env.get("UMBRAL_SELLOS") ?? "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 const TOPE = Number(Deno.env.get("UMBRAL_TOPE_COMISION") ?? TOPE_POR_DEFECTO);
-// Topes por día: cuántas acciones paga UMBRAL en total y a una misma cuenta. Con el tope de comisión,
-// fijan lo máximo que puede gastar la cuenta que paga en un día, pase lo que pase.
+// Daily caps: how many actions UMBRAL pays in total and for the same account. Together with the fee cap,
+// they set the most the paying account can spend in a day, whatever happens.
 const TOPE_DIA = Number(Deno.env.get("UMBRAL_TOPE_DIA") ?? 3000);
 const TOPE_DIA_CUENTA = Number(Deno.env.get("UMBRAL_TOPE_DIA_CUENTA") ?? 60);
-// Lo máximo que UMBRAL paga para entrar al bloque, por operación (la web manda la tarifa base).
+// The most UMBRAL pays to get into the ledger, per operation (the web sends the base fee).
 const TARIFA_MAX = 100n * BigInt(BASE_FEE);
 const REGLAS = { contratos: { [CONTRATO]: ACCIONES_UMBRAL, [SELLOS]: ACCIONES_SELLOS }, tope: TOPE };
 
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
   return r;
 });
 
-/** La clave de la cuenta que paga. La primera vez la crea y la guarda. */
+/** The paying account's key. The first time it creates it and stores it. */
 let pagadora: Keypair | null = null;
 async function clave(): Promise<Keypair> {
   const { data: guardada, error } = await base.rpc("clave_patrocinio", { p_nueva: null });
@@ -66,28 +66,28 @@ async function clave(): Promise<Keypair> {
   let secreta = guardada as string | null;
   if (!secreta) {
     const { data, error: e2 } = await base.rpc("clave_patrocinio", { p_nueva: Keypair.random().secret() });
-    if (e2 || !data) throw e2 ?? new Error("sin clave");
+    if (e2 || !data) throw e2 ?? new Error("no key");
     secreta = data as string;
   }
   return Keypair.fromSecret(secreta);
 }
 
-/** La cuenta que paga, ya creada en la red. En la red de pruebas se carga sola. */
+/** The paying account, already created on the network. On the test network it is funded on its own. */
 async function cuentaQuePaga(): Promise<Keypair> {
   if (pagadora) return pagadora;
   const k = await clave();
   try {
     await red.getAccount(k.publicKey());
   } catch {
-    if (!PRUEBAS) throw new Error(`La cuenta que paga (${k.publicKey()}) no tiene saldo en la red.`);
+    if (!PRUEBAS) throw new Error(`The paying account (${k.publicKey()}) has no balance on the network.`);
     const f = await fetch(`https://friendbot.stellar.org/?addr=${k.publicKey()}`);
-    if (!f.ok) throw new Error("No se pudo cargar la cuenta que paga.");
+    if (!f.ok) throw new Error("Could not fund the paying account.");
   }
   pagadora = k;
   return k;
 }
 
-/** GET: qué cuenta paga y cuánto le queda. Aunque todavía no exista en la red, dice cuál es. */
+/** GET: which account pays and how much it has left. Even if it does not exist on the network yet, it says which one it is. */
 async function estado(): Promise<Response> {
   const k = PRUEBAS ? await cuentaQuePaga() : await clave();
   const r = await fetch(`${HORIZON}/accounts/${k.publicKey()}`);
@@ -117,11 +117,11 @@ async function atender(req: Request): Promise<Response> {
   const motivo = revisar(tx, (d) => Address.fromScAddress(d as never).toString(), REGLAS);
   if (motivo) return responder(400, { error: motivo });
 
-  // La firma tiene que ser de la cuenta que dice firmar (si no, la red la rechazaría igual).
+  // The signature has to be from the account that claims to sign (otherwise the network would reject it anyway).
   try {
     const persona = Keypair.fromPublicKey(tx.source);
     const hash = tx.hash();
-    // Según la versión del SDK, la firma viene como bytes o envuelta en un objeto con `value`.
+    // Depending on the SDK version, the signature comes as bytes or wrapped in an object with `value`.
     const firmaDe = (s: unknown) => {
       const f = (s as { signature: unknown }).signature as Uint8Array | { value: Uint8Array };
       return "value" in f ? f.value : f;
@@ -131,7 +131,7 @@ async function atender(req: Request): Promise<Response> {
     return responder(400, { error: "La firma no es de esa cuenta." });
   }
 
-  // Los límites cierran si la base no contesta: esta función gasta plata de UMBRAL.
+  // The limits fail closed if the database does not answer: this function spends UMBRAL's money.
   const limite = async (funcion: "permitir_pedido" | "permitir_por_dia", clave: string, tope: number): Promise<Response | null> => {
     const args = funcion === "permitir_pedido" ? { p_clave: await sha256(clave), p_tope: tope, p_interno: null } : { p_clave: await sha256(clave), p_tope: tope };
     const { data, error } = await base.rpc(funcion, args);
@@ -142,12 +142,12 @@ async function atender(req: Request): Promise<Response> {
   const porIp = await limite("permitir_pedido", `patrocinar:${ip}`, 20);
   if (porIp) return porIp;
 
-  // Si la red la va a rechazar, no se paga: se devuelve el motivo para que la web lo diga en palabras.
+  // If the network is going to reject it, it is not paid: the reason is returned so the web can say it in words.
   const sim = await red.simulateTransaction(tx);
   if (rpc.Api.isSimulationError(sim)) return responder(422, { error: sim.error });
   if (!rpc.Api.isSimulationSuccess(sim)) return responder(400, { error: "La acción cambió desde que se preparó. Probá de nuevo." });
 
-  // Lo que la acción declara usar tiene que ser lo que de verdad necesita (ver revisar.ts).
+  // What the action declares it uses has to be what it really needs (see revisar.ts).
   const env = tx.toEnvelope();
   const ext = env.value.tx.ext;
   const recursosDe = (d: { resources: { footprint: { readOnly: unknown[]; readWrite: unknown[] }; instructions: number; diskReadBytes: number; writeBytes: number }; resourceFee: unknown }): Recursos => ({
@@ -167,8 +167,8 @@ async function atender(req: Request): Promise<Response> {
   if (porOperacion > TARIFA_MAX) return responder(400, { error: "La comisión es más alta de lo que paga UMBRAL." });
   const tarifa = porOperacion > BigInt(BASE_FEE) ? porOperacion.toString() : BASE_FEE;
 
-  // Recién ahora, con una acción que UMBRAL va a pagar, cuentan los límites por cuenta y en total:
-  // así nadie los llena con pedidos de relleno para dejar afuera a los demás.
+  // Only now, with an action UMBRAL is going to pay, do the per-account and total limits count:
+  // so nobody fills them with filler requests to keep everyone else out.
   for (const [funcion, clave, tope] of [
     ["permitir_pedido", `patrocinar-cuenta:${tx.source}`, 8],
     ["permitir_pedido", "patrocinar-total", 120],
@@ -187,6 +187,6 @@ async function atender(req: Request): Promise<Response> {
   const hash = Buffer.from(envuelta.hash()).toString("hex");
   if (r.status === "PENDING" || r.status === "DUPLICATE") return responder(200, { hash, interna: Buffer.from(tx.hash()).toString("hex") });
   if (r.status === "TRY_AGAIN_LATER") return responder(503, { error: "La red está ocupada.", status: "TRY_AGAIN_LATER" });
-  console.error("rechazada", r.status, r.errorResult);
+  console.error("rejected", r.status, r.errorResult);
   return responder(422, { error: "La red rechazó la acción." });
 }

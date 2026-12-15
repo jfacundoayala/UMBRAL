@@ -1,6 +1,6 @@
-// Isotipo de UMBRAL. Los tres contornos originales de Lucía, abiertos abajo a la izquierda, en el color del texto
-// que lo rodea (currentColor), y al centro la estrella orgánica (opción 03): seis puntas irregulares y redondeadas,
-// en el verde del acento. SelloVivo.tsx usa los mismos contornos y la misma estrella.
+// UMBRAL isotype. Lucía's three original outlines, open at the bottom left, in the color of the text
+// around it (currentColor), and at the center the organic star (option 03): six irregular, rounded points,
+// in the accent green. SelloVivo.tsx uses the same outlines and the same star.
 
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_COLOR_CLARO, LOGO_COLOR_OSCURO, LOGO_OSCURO } from "./logo";
 
@@ -10,7 +10,7 @@ export const CONTORNOS = [
   "M-14.1 -35.2L-10.7 -35.3L-7.3 -35.0L-3.9 -34.4L-0.5 -33.5L2.9 -32.2L6.2 -30.6L9.5 -28.7L12.6 -26.6L15.7 -24.1L18.6 -21.4L21.5 -18.4L24.1 -15.1L26.7 -11.7L29.1 -8.4L31.2 -5.2L33.1 -2.2L34.6 0.8L35.9 3.6L36.8 6.3L37.5 8.9L37.9 11.4L37.9 13.7L37.7 16.0L37.1 18.1L36.3 20.1L35.1 21.9L33.6 23.7L31.8 25.3L29.6 26.8L27.1 28.2L24.3 29.5L21.1 30.6L17.5 31.5L13.6 31.9L9.6 31.8L5.6 31.3L1.5 30.5L-2.6 29.3L-6.6 27.9L-10.6 26.2L-14.5 24.2L-18.3 22.0L-21.9 19.7L-25.4 17.2L-28.7 14.6L-31.7 11.9L-34.5 9.1L-37.1 6.4L-39.3 3.6L-41.1 0.9L-42.6 -1.7",
 ];
 
-// Puntas de la estrella: ángulo en grados (0 = derecha, -90 = arriba) y largo. Irregulares a propósito.
+// Points of the star: angle in degrees (0 = right, -90 = up) and length. Irregular on purpose.
 const PUNTAS: [number, number][] = [
   [-92, 19],
   [-31, 15],
@@ -26,7 +26,7 @@ const pol = (grados: number, r: number) => {
   return [R(Math.cos(a) * r), R(Math.sin(a) * r)];
 };
 
-// Curvas suaves: cada punta se redondea con una curva que pasa cerca de su extremo, y cada valle también.
+// Soft curves: each point is rounded with a curve that passes near its tip, and each valley too.
 function estrella() {
   const n = PUNTAS.length;
   const valles = PUNTAS.map(([g], i) => {
@@ -47,7 +47,7 @@ function estrella() {
 }
 export const ESTRELLA = estrella();
 
-/** El logo de UMBRAL: dos cintas que se enlazan (logo.ts). `grosor` y `estrella` quedan por compatibilidad. */
+/** The UMBRAL logo: two ribbons that link (logo.ts). `grosor` and `estrella` remain for compatibility. */
 export function Isotipo({
   className,
   titulo,

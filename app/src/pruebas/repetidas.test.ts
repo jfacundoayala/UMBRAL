@@ -1,4 +1,4 @@
-// Una obra nunca se ve dos veces, ni en El cielo ni en la tira de la portada.
+// A work is never seen twice, neither in The sky nor in the home-page strip.
 import { describe, expect, it } from "vitest";
 import { deLasPruebas, sinRepetidas } from "../base";
 import { idsDePortada, OBRAS_DE_PORTADA } from "../portadaObras";

@@ -1,7 +1,7 @@
-// Tarjeta para compartir una obra. Los buscadores y las redes no leen lo que va después del "#",
-// así que /o/<id> (regla en vercel.json) llega acá: se devuelve un HTML chico con el título, la descripción
-// y la foto de la obra, y el navegador de una persona salta enseguida a la ficha (#/obra/<id>).
-// Lee con la clave pública de Supabase, la misma que usa la web: solo ve lo publicado.
+// Share card for a work. Search engines and social sites do not read what comes after "#",
+// so /o/<id> (rule in vercel.json) lands here: a small HTML page is returned with the title, the description
+// and the photo of the work, and a person's browser jumps straight to the work page (#/obra/<id>).
+// It reads with Supabase's public key, the same one the site uses: it only sees what is published.
 
 const entorno = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 const SUPABASE_URL = entorno.VITE_SUPABASE_URL ?? "https://nznearthcpgbeyyeuhyy.supabase.co";
@@ -12,7 +12,7 @@ type Obra = { id: string; titulo: string | null; nombre: string | null; descripc
 const escapar = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-/** Recorta en la última palabra entera antes del largo y agrega "…". */
+/** Cuts at the last whole word before the limit and adds "…". */
 export function recortar(t: string, largo = 160): string {
   const limpio = t.replace(/\s+/g, " ").trim();
   if (limpio.length <= largo) return limpio;
@@ -21,7 +21,7 @@ export function recortar(t: string, largo = 160): string {
   return `${(espacio > largo * 0.6 ? corte.slice(0, espacio) : corte).replace(/[\s.,;:]+$/, "")}…`;
 }
 
-/** El HTML de la tarjeta. `origen` es https://<dominio>, sin barra al final. */
+/** The card HTML. `origen` is https://<domain>, with no trailing slash. */
 export function tarjeta(origen: string, id: string, obra: Obra | null): string {
   const ficha = `/#/obra/${id}`;
   const titulo = obra?.titulo?.trim() || "Una obra en UMBRAL";
@@ -61,7 +61,7 @@ export function tarjeta(origen: string, id: string, obra: Obra | null): string {
 
 const ID = /^[0-9a-f]{64}$/;
 
-/** Arma la respuesta. `leer` se puede cambiar en las pruebas. */
+/** Builds the response. `leer` can be replaced in tests. */
 export async function responder(url: string, leer: typeof fetch = fetch): Promise<Response> {
   const pedido = new URL(url);
   const id = pedido.searchParams.get("id") ?? "";
@@ -77,7 +77,7 @@ export async function responder(url: string, leer: typeof fetch = fetch): Promis
     );
     if (r.ok) obra = ((await r.json()) as Obra[])[0] ?? null;
   } catch {
-    // Sin base, igual se devuelve una tarjeta general que lleva a la ficha.
+    // Without the database, a generic card that leads to the work page is still returned.
   }
   return new Response(tarjeta(pedido.origin, id, obra), {
     status: 200,

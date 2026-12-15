@@ -1,19 +1,19 @@
 # umbral-app
 
-App web de UMBRAL: React 19, Vite y TypeScript.
+UMBRAL web app: React 19, Vite and TypeScript.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # compila y revisa tipos
+npm run build    # builds and checks types
 npm run lint
 ```
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `src/config.ts` | Red, contrato, monedas y base de datos. Solo datos públicos. |
-| `src/billetera.ts` | Ingreso y firma con Stellar Wallets Kit. |
-| `src/umbral.ts` | Acciones del contrato y cálculo del código de cada huella. |
-| `src/contrato/cliente.ts` | Cliente generado desde el contrato compilado. No se edita a mano. |
+| `src/config.ts` | Network, contract, currencies and database. Public data only. |
+| `src/billetera.ts` | Sign-in and signing with Stellar Wallets Kit. |
+| `src/umbral.ts` | Contract actions and the content code of each mark. |
+| `src/contrato/cliente.ts` | Client generated from the compiled contract. Not edited by hand. |
 
-Las variables `VITE_CONTRATO_ID`, `VITE_MONEDA_ID`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_CLAVE_PUBLICA` cambian los valores por defecto. Ninguna es secreta.
+The variables `VITE_CONTRATO_ID`, `VITE_MONEDA_ID`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_CLAVE_PUBLICA` override the defaults. None of them is secret.

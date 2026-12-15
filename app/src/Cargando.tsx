@@ -1,5 +1,5 @@
-// Aviso de carga: los tres contornos del isotipo girando despacio y una palabra. Aparece con un pequeño retraso
-// para que no parpadee cuando los datos llegan enseguida.
+// Loading notice: the three outlines of the isotype turning slowly, and a word. It appears after a short delay
+// so it does not flicker when the data arrives right away.
 import { CONTORNOS } from "./Isotipo";
 
 export function Cargando({ texto = "Cargando…", hoja = false }: { texto?: string; hoja?: boolean }) {

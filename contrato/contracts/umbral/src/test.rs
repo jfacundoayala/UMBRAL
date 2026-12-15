@@ -3,14 +3,14 @@
 use super::*;
 use soroban_sdk::{testutils::Address as _, token, Address, BytesN, Env};
 
-const XLM: i128 = 10_000_000; // 1 unidad con 7 decimales
+const XLM: i128 = 10_000_000; // 1 unit with 7 decimals
 const P_HUELLA: i128 = 5 * XLM;
 const P_COMENTARIO: i128 = 2 * XLM;
 const APOYO: i128 = 3 * XLM;
 const PARTE_AUTOR: u32 = 3_000; // 30%
-/// Quien paga acepta cualquier precio (para las pruebas que no miran eso).
+/// Whoever pays accepts any price (for the tests that do not look at that).
 const MAX: i128 = i128::MAX;
-/// Plazo de aviso de las pruebas: el mínimo, 1 hora.
+/// Notice period of the tests: the minimum, 1 hour.
 const PLAZO: u64 = 3_600;
 
 struct Mundo {
@@ -73,13 +73,13 @@ fn mundo_con(parte_autor: u32) -> Mundo {
     }
 }
 
-/// Pasa el tiempo (en segundos).
+/// Advances the time (in seconds).
 fn esperar(m: &Mundo, segundos: u64) {
     use soroban_sdk::testutils::Ledger as _;
     m.env.ledger().with_mut(|l| l.timestamp += segundos);
 }
 
-/// Cambia la parte del autor en dos pasos: propone, espera el plazo y aplica.
+/// Changes the artist's share in two steps: proposes, waits for the period and applies.
 fn cambiar_parte(m: &Mundo, bps: u32) {
     m.c.proponer_parte_autor(&bps);
     esperar(m, PLAZO);
@@ -204,13 +204,13 @@ fn apoyar_es_voluntario_y_reparte_como_una_huella_fuera_de_muestra() {
     assert_eq!(m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))).apoyos, 1);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), APOYO * parte / 10_000);
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - APOYO);
-    // Umbral se queda con el resto del apoyo.
+    // Umbral keeps the rest of the support.
     assert_eq!(
         m.tk.balance(&m.tesoro),
         P_HUELLA + APOYO - APOYO * parte / 10_000
     );
 
-    // Se puede apoyar más de una vez.
+    // It can be supported more than once.
     m.c.apoyar(
         &m.caro,
         &m.c.id_de(&m.ana, &h(&m.env, 101)),
@@ -299,12 +299,12 @@ fn solo_el_autor_puede_retirar_su_huella() {
 
     m.c.retirar(&m.ana, &m.c.id_de(&m.ana, &h(&m.env, 101)));
     assert!(!m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))).activa);
-    // El registro sigue existiendo y conserva su código.
+    // The record still exists and keeps its code.
     assert_eq!(
         m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))).digest,
         h(&m.env, 101)
     );
-    // Y ya no admite apoyos.
+    // And it no longer accepts supports.
     assert_eq!(
         m.c.try_apoyar(
             &m.caro,
@@ -348,7 +348,7 @@ fn se_puede_pagar_en_una_segunda_moneda() {
         &MAX,
     );
 
-    // El saldo de Ana queda separado por moneda.
+    // Ana's balance stays separate per currency.
     assert_eq!(m.c.saldo(&m.ana, &usdc), (XLM / 2) * 30 / 100);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 0);
     assert_eq!(tk_usdc.balance(&m.beto), 1_000 * XLM - XLM / 2);
@@ -439,7 +439,7 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
     assert_eq!(m.c.museo_de(&sala), museo);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * P_HUELLA);
 
-    // El museo invita a los tres visitantes.
+    // The museum invites the three visitors.
     m.c.registrar_llegada(&sala, &m.ana);
     assert_eq!(m.env.auths()[0].0, museo);
     m.c.registrar_llegada(&sala, &m.beto);
@@ -450,7 +450,7 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
         Err(Ok(Error::YaInvitada))
     );
 
-    // Ana no paga: paga el fondo de la sala, y el dinero llega al museo Umbral.
+    // Ana does not pay: the room's fund pays, and the money reaches the Umbral museum.
     let pagada = m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -468,8 +468,8 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
         Some(sala.clone())
     );
 
-    // Ana ya gastó su invitación: una segunda huella en la misma sala no
-    // entra (ya no tiene vínculo con la sala) y no se le cobra nada.
+    // Ana already used her invitation: a second mark in the same room does not
+    // go through (she no longer has a link to the room) and nothing is charged to her.
     let r = m.c.try_dejar_huella(
         &m.ana,
         &h(&m.env, 102),
@@ -482,7 +482,7 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
     assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
     assert_eq!(m.c.fondo(&sala, &m.moneda), P_HUELLA);
 
-    // Beto usa lo que queda del fondo; a Caro ya no le alcanza y no paga ella.
+    // Beto uses what is left of the fund; there is not enough left for Caro and she does not pay.
     assert!(m.c.dejar_huella(
         &m.beto,
         &h(&m.env, 103),
@@ -565,7 +565,7 @@ fn salas_inexistentes_o_repetidas_se_rechazan() {
 #[test]
 fn el_artista_original_cobra_en_toda_la_cadena() {
     let m = mundo();
-    // Ana abre la obra, Beto la continúa, Caro continúa a Beto.
+    // Ana opens the work, Beto continues it, Caro continues Beto.
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
         &m.beto,
@@ -585,7 +585,7 @@ fn el_artista_original_cobra_en_toda_la_cadena() {
     );
 
     let parte = P_COMENTARIO * 30 / 100;
-    // Ana cobra lo mismo en las dos continuaciones. Beto, que solo respondió, no cobra.
+    // Ana is paid the same on both continuations. Beto, who only replied, is not paid.
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * parte);
     assert_eq!(m.c.saldo(&m.beto, &m.moneda), 0);
     assert_eq!(m.tk.balance(&m.c.address), 2 * parte);
@@ -652,7 +652,7 @@ fn cambiar_la_parte_general_no_toca_las_obras_ya_expuestas() {
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     cambiar_parte(&m, 5_000);
 
-    // La obra ya expuesta sigue en 30%: en una huella y en un aporte.
+    // The work already exhibited stays at 30%: on a continuation and on a support.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     m.c.apoyar(&m.caro, &obra, &m.moneda, &APOYO);
     assert_eq!(m.c.parte_obra(&obra), 3_000);
@@ -661,7 +661,7 @@ fn cambiar_la_parte_general_no_toca_las_obras_ya_expuestas() {
         (P_COMENTARIO + APOYO) * 30 / 100
     );
 
-    // Una obra nueva toma la parte nueva.
+    // A new work takes the new share.
     m.c.dejar_huella(&m.caro, &h(&m.env, 103), &true, &m.moneda, &MAX, &None);
     let nueva = m.c.id_de(&m.caro, &h(&m.env, 103));
     m.c.comentar(&m.beto, &h(&m.env, 104), &nueva, &true, &m.moneda, &MAX);
@@ -674,7 +674,7 @@ fn una_obra_sin_parte_guardada_queda_con_la_de_antes_del_primer_cambio() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
-    // Como una obra expuesta con la versión anterior del contrato.
+    // Like a work exhibited with the previous version of the contract.
     m.env.as_contract(&m.c.address, || {
         m.env
             .storage()
@@ -772,7 +772,7 @@ fn los_avisos_del_contrato_tienen_la_forma_esperada() {
         &m.moneda,
         &MAX,
     );
-    // Solo los avisos de Umbral (los del token van aparte): el saldo de Ana y la huella nueva.
+    // Only Umbral's events (the token's go separately): Ana's balance and the new mark.
     assert_eq!(
         m.env.events().all().filter_by_contract(&yo),
         std::vec![
@@ -808,7 +808,7 @@ fn renovar_extiende_la_vigencia_sin_tocar_el_dato() {
         })
     };
     let inicial = ttl(&m);
-    // Pasan 60 días sin movimiento.
+    // 60 days pass with no activity.
     m.env.ledger().with_mut(|l| l.sequence_number += 60 * DIA);
     assert!(ttl(&m) < inicial);
     m.c.renovar(&m.c.id_de(&m.ana, &h(&m.env, 101)));
@@ -820,8 +820,8 @@ fn renovar_extiende_la_vigencia_sin_tocar_el_dato() {
 fn sin_invitacion_del_museo_el_fondo_no_paga() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 5 * P_HUELLA);
-    // Caro no fue invitada: aunque haya fondo, no puede nombrar la sala. El
-    // fondo queda igual y, sin sala, paga ella como siempre.
+    // Caro was not invited: even if there is a fund, she cannot name the room. The
+    // fund stays the same and, with no room, she pays as usual.
     let r = m.c.try_dejar_huella(
         &m.caro,
         &h(&m.env, 101),
@@ -837,12 +837,12 @@ fn sin_invitacion_del_museo_el_fondo_no_paga() {
         .dejar_huella(&m.caro, &h(&m.env, 101), &true, &m.moneda, &MAX, &None));
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_HUELLA);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_HUELLA);
-    // No se puede registrar una llegada en una sala que no existe.
+    // An arrival cannot be registered in a room that does not exist.
     assert_eq!(
         m.c.try_registrar_llegada(&h(&m.env, 250), &m.caro),
         Err(Ok(Error::SalaNoExiste))
     );
-    // La invitación se gasta al usarla.
+    // The invitation is spent when it is used.
     m.c.registrar_llegada(&sala, &m.beto);
     assert!(m.c.dejar_huella(
         &m.beto,
@@ -886,18 +886,18 @@ fn el_identificador_depende_del_autor_y_del_contenido() {
     let d = h(&m.env, 101);
     assert_ne!(m.c.id_de(&m.ana, &d), m.c.id_de(&m.beto, &d));
     assert_ne!(m.c.id_de(&m.ana, &d), m.c.id_de(&m.ana, &h(&m.env, 102)));
-    // Beto copia el contenido de Ana: queda como otra huella, no le saca la suya.
+    // Beto copies Ana's content: it is another mark, and it does not take hers.
     m.c.dejar_huella(&m.ana, &d, &true, &m.moneda, &MAX, &None);
     m.c.dejar_huella(&m.beto, &d, &true, &m.moneda, &MAX, &None);
     assert_eq!(m.c.obtener(&m.c.id_de(&m.ana, &d)).autor, m.ana);
     assert_eq!(m.c.obtener(&m.c.id_de(&m.beto, &d)).autor, m.beto);
 }
 
-// ---------- Pruebas sumadas después de las auditorías ----------
+// ---------- Tests added after the audits ----------
 
-const USDC: i128 = 10_000_000; // 1 USDC con 7 decimales
+const USDC: i128 = 10_000_000; // 1 USDC with 7 decimals
 
-/// Un mundo con los números del SPEC: 2 USDC la huella, 1 USDC continuar, 80% al artista.
+/// A world with the SPEC numbers: 2 USDC for the mark, 1 USDC to continue, 80% for the artist.
 fn mundo_spec() -> Mundo {
     let m = mundo_con(8_000);
     m.c.fijar_precios(
@@ -916,7 +916,7 @@ fn los_numeros_del_spec_cierran() {
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let respuesta = m.c.id_de(&m.beto, &h(&m.env, 102));
 
-    // Dejar una huella: 2 USDC, todo para Umbral.
+    // Leave a mark: 2 USDC, all of it for Umbral.
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -928,12 +928,12 @@ fn los_numeros_del_spec_cierran() {
     assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 0);
 
-    // Continuar la obra: 1 USDC, 0,80 al artista y 0,20 a Umbral.
+    // Continue the work: 1 USDC, 0.80 for the artist and 0.20 for Umbral.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC + USDC * 2 / 10);
 
-    // Continuar una respuesta: igual. 0,80 al artista, nada para quien respondió.
+    // Continue a reply: the same. 0.80 for the artist, nothing for whoever replied.
     m.c.comentar(
         &m.caro,
         &h(&m.env, 103),
@@ -946,14 +946,14 @@ fn los_numeros_del_spec_cierran() {
     assert_eq!(m.c.saldo(&m.beto, &m.moneda), 0);
     assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC + 2 * (USDC * 2 / 10));
 
-    // Apoyar la respuesta de Beto con 1 USDC: 0,80 al artista, 0,20 a Umbral.
+    // Support Beto's reply with 1 USDC: 0.80 for the artist, 0.20 for Umbral.
     m.c.apoyar(&m.caro, &respuesta, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 3 * (USDC * 8 / 10));
     assert_eq!(m.c.saldo(&m.beto, &m.moneda), 0);
 
-    // Lo que guarda el contrato es exactamente lo que le debe al artista.
+    // What the contract holds is exactly what it owes the artist.
     assert_eq!(m.tk.balance(&m.c.address), m.c.saldo(&m.ana, &m.moneda));
-    // Ana cobra todo y el contrato queda en cero.
+    // Ana withdraws everything and the contract is left at zero.
     let antes = m.tk.balance(&m.ana);
     let cobrado = m.c.cobrar(&m.ana, &m.moneda);
     assert_eq!(m.tk.balance(&m.ana), antes + cobrado);
@@ -964,7 +964,7 @@ fn los_numeros_del_spec_cierran() {
 fn si_el_precio_subio_la_accion_falla_y_no_cobra() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
-    // Ana vio 2 USDC, pero el precio pasó a 3 antes de que firmara.
+    // Ana saw 2 USDC, but the price went to 3 before she signed.
     m.c.fijar_precios(
         &m.moneda,
         &Precios {
@@ -1061,8 +1061,8 @@ fn con_montos_impares_no_se_pierde_ni_aparece_ninguna_unidad() {
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     m.c.apoyar(&m.caro, &obra, &m.moneda, &1);
-    // De 3 unidades: 1 al artista y 2 a Umbral. Del apoyo de 1: todo a Umbral
-    // (el redondeo siempre queda de su lado).
+    // Of 3 units: 1 for the artist and 2 for Umbral. Of the support of 1: all of it for Umbral
+    // (the rounding always stays on its side).
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 1);
     assert_eq!(m.tk.balance(&m.c.address), 1);
     assert_eq!(m.tk.balance(&m.tesoro), 1 + 2 + 1);
@@ -1081,7 +1081,7 @@ fn un_saldo_ya_anotado_no_cambia_si_cambia_el_porcentaje() {
     cambiar_parte(&m, 3_000);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
-    // La obra ya estaba expuesta: sigue con su 80%.
+    // The work was already exhibited: it keeps its 80%.
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 16 / 10);
 }
 
@@ -1097,7 +1097,7 @@ fn nadie_cobra_ni_invita_con_la_firma_de_otro() {
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     let (_museo, sala) = sala_con_fondo(&m, 2 * USDC);
 
-    // Beto firma un pedido para cobrar el saldo de Ana: no vale.
+    // Beto signs a request to withdraw Ana's balance: it is not valid.
     let r =
         m.c.mock_auths(&[MockAuth {
             address: &m.beto,
@@ -1112,7 +1112,7 @@ fn nadie_cobra_ni_invita_con_la_firma_de_otro() {
     assert!(r.is_err());
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
 
-    // Beto firma una invitación en la sala del museo: no vale.
+    // Beto signs an invitation in the museum's room: it is not valid.
     let r =
         m.c.mock_auths(&[MockAuth {
             address: &m.beto,
@@ -1210,8 +1210,8 @@ fn cobrar_y_apoyar_tambien_renuevan_la_vigencia_del_contrato() {
     assert_eq!(ttl(&m), VIDA);
 }
 
-/// La app calcula el identificador en el navegador antes de pagar. Este valor
-/// sale de esa misma cuenta hecha con el SDK de JavaScript: tienen que coincidir.
+/// The app calculates the identifier in the browser before paying. This value
+/// comes from that same account built with the JavaScript SDK: they have to match.
 #[test]
 fn el_identificador_coincide_con_el_que_calcula_la_app() {
     let m = mundo();
@@ -1230,15 +1230,15 @@ fn el_identificador_coincide_con_el_que_calcula_la_app() {
     );
 }
 
-// ---------- Muestra con fecha de una sala ----------
+// ---------- A room's show with dates ----------
 
 const DIA_S: u64 = 86_400;
 
-/// Una sala con una obra de Ana adentro, con los números del SPEC.
+/// A room with one of Ana's works in it, with the SPEC numbers.
 fn sala_con_obra() -> (Mundo, Address, BytesN<32>, BytesN<32>) {
     let m = mundo_spec();
-    // El museo invita a Ana y pone justo lo que cuesta su obra: así la obra
-    // tiene un vínculo real con la sala y el fondo queda en cero.
+    // The museum invites Ana and puts in exactly what her work costs: that way the work
+    // has a real link to the room and the fund is left at zero.
     let (museo, sala) = sala_con_fondo(&m, m.c.precios(&m.moneda).huella);
     m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.dejar_huella(
@@ -1276,10 +1276,10 @@ fn durante_la_muestra_la_continuacion_reparte_50_20_30() {
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
     assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 3 / 10);
-    // Lo que guarda el contrato es exactamente lo que deben cobrar artista y sala.
+    // What the contract holds is exactly what the artist and the room are owed.
     assert_eq!(m.tk.balance(&m.c.address), USDC * 7 / 10);
 
-    // La sala cobra su parte como cualquier artista.
+    // The room withdraws its share the same way any artist does.
     let antes = m.tk.balance(&museo);
     assert_eq!(m.c.cobrar(&museo, &m.moneda), USDC * 2 / 10);
     assert_eq!(m.tk.balance(&museo) - antes, USDC * 2 / 10);
@@ -1301,12 +1301,12 @@ fn antes_y_despues_de_la_muestra_el_reparto_es_el_de_siempre() {
         &2_000,
     );
 
-    // Todavía no empezó.
+    // It has not started yet.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
 
-    // Ya terminó.
+    // It has already ended.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + 3 * DIA_S);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * (USDC * 8 / 10));
@@ -1322,13 +1322,13 @@ fn la_muestra_no_cambia_las_obras_de_afuera_ni_el_apoyo() {
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
 
-    // Una obra que no es de la sala: 80 y 20, como siempre.
+    // A work that does not belong to the room: 80 and 20, as usual.
     m.c.dejar_huella(&m.caro, &h(&m.env, 110), &true, &m.moneda, &MAX, &None);
     let afuera = m.c.id_de(&m.caro, &h(&m.env, 110));
     m.c.comentar(&m.beto, &h(&m.env, 111), &afuera, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.caro, &m.moneda), USDC * 8 / 10);
 
-    // El apoyo a una obra de la sala sigue siendo 80 para el artista.
+    // A support for a work from the room is still 80 for the artist.
     m.c.apoyar(&m.beto, &obra, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
@@ -1344,7 +1344,7 @@ fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
-    // Con la sala en su tope (40%), el artista queda justo en el piso (30%).
+    // With the room at its cap (40%), the artist lands exactly on the floor (30%).
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 3 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 4 / 10);
     assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 3 / 10);
@@ -1377,7 +1377,7 @@ fn una_muestra_con_fechas_malas_o_superpuesta_se_rechaza() {
     m.env.ledger().with_mut(|l| l.timestamp = 10 * DIA_S);
     let ahora = 10 * DIA_S;
     let mal = Err(Ok(Error::MuestraInvalida));
-    // Termina antes de empezar, ya pasó, o dura más de 180 días.
+    // It ends before it starts, it has already passed, or it lasts more than 180 days.
     assert_eq!(
         m.c.try_abrir_muestra(&sala, &(ahora + 5), &(ahora + 5), &2_000),
         mal
@@ -1390,7 +1390,7 @@ fn una_muestra_con_fechas_malas_o_superpuesta_se_rechaza() {
         m.c.try_abrir_muestra(&sala, &ahora, &(ahora + 181 * DIA_S), &2_000),
         mal
     );
-    // Empieza más de un día antes de hoy, o más de un año después.
+    // It starts more than one day before today, or more than a year later.
     assert_eq!(
         m.c.try_abrir_muestra(&sala, &(ahora - 2 * DIA_S), &(ahora + DIA_S), &2_000),
         mal
@@ -1404,19 +1404,19 @@ fn una_muestra_con_fechas_malas_o_superpuesta_se_rechaza() {
         ),
         mal
     );
-    // Una sala que no existe.
+    // A room that does not exist.
     assert_eq!(
         m.c.try_abrir_muestra(&h(&m.env, 250), &ahora, &(ahora + DIA_S), &2_000),
         Err(Ok(Error::SalaNoExiste))
     );
 
     m.c.abrir_muestra(&sala, &ahora, &(ahora + DIA_S), &2_000);
-    // Mientras dura no se puede abrir otra.
+    // While it lasts, another one cannot be opened.
     assert_eq!(
         m.c.try_abrir_muestra(&sala, &(ahora + 10), &(ahora + 2 * DIA_S), &2_000),
         mal
     );
-    // Cuando terminó, sí.
+    // Once it has ended, it can.
     m.env.ledger().with_mut(|l| l.timestamp = ahora + 2 * DIA_S);
     m.c.abrir_muestra(&sala, &(ahora + 2 * DIA_S), &(ahora + 3 * DIA_S), &2_000);
 }
@@ -1430,7 +1430,7 @@ fn solo_umbral_abre_una_muestra() {
     let (m, museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     let args = (sala.clone(), 1_000u64, 1_000 + DIA_S, 2_000u32);
-    // El museo de la sala o un tercero firman el pedido: no alcanza.
+    // The room's museum or a third party signs the request: that is not enough.
     for quien in [&museo, &m.beto] {
         let r =
             m.c.mock_auths(&[MockAuth {
@@ -1445,14 +1445,14 @@ fn solo_umbral_abre_una_muestra() {
             .try_abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
         assert!(r.is_err());
     }
-    // Sin ninguna firma, tampoco.
+    // With no signature at all, it is not enough either.
     m.env.set_auths(&[]);
     assert!(m
         .c
         .try_abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000)
         .is_err());
     assert_eq!(m.c.muestra(&sala), None);
-    // Con la firma del administrador, sí.
+    // With the admin's signature, it is.
     let r =
         m.c.mock_auths(&[MockAuth {
             address: &m.admin,
@@ -1472,12 +1472,12 @@ fn la_parte_de_la_sala_se_elige_en_cada_muestra_con_tope_de_40() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    // Más de 40% se rechaza.
+    // More than 40% is rejected.
     assert_eq!(
         m.c.try_abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_001),
         Err(Ok(Error::PorcentajeInvalido))
     );
-    // Un museo de mucho peso: 40% sala, 30% artista, 30% Umbral.
+    // A museum with a large share: 40% room, 30% artist, 30% Umbral.
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
@@ -1498,7 +1498,7 @@ fn una_muestra_con_la_sala_al_0_es_como_no_tener_muestra() {
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &0);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
-    // El artista recibe su parte de siempre (80%) y Umbral el 20%, no el 30%.
+    // The artist receives their usual share (80%) and Umbral 20%, not 30%.
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
     assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 2 / 10);
@@ -1512,19 +1512,19 @@ fn sin_la_firma_del_artista_la_muestra_no_le_cambia_el_reparto() {
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
 
-    // Ana no aceptó: cobra su 80% y la sala nada.
+    // Ana did not accept: she receives her 80% and the room receives nothing.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
 
-    // Que acepte otro artista no cambia nada para Ana.
+    // Another artist accepting changes nothing for Ana.
     m.c.aprobar_artista(&sala, &m.caro);
     m.c.aceptar_muestra(&m.caro, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     m.c.comentar(&m.beto, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * (USDC * 8 / 10));
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
 
-    // Cuando Ana acepta, vale desde ahí en adelante.
+    // When Ana accepts, it applies from then on.
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &4_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
@@ -1541,18 +1541,18 @@ fn el_artista_acepta_solo_el_porcentaje_que_vio_y_solo_esa_muestra() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    // Todavía no hay muestra.
+    // There is no show yet.
     assert_eq!(
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000),
         Err(Ok(Error::MuestraInvalida))
     );
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
-    // Vio 10% y la muestra dice 20%: no vale.
+    // She saw 10% and the show says 20%: it is not valid.
     assert_eq!(
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &1_000),
         Err(Ok(Error::PorcentajeInvalido))
     );
-    // Vio otras fechas: tampoco vale.
+    // She saw other dates: that is not valid either.
     assert_eq!(
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000),
         Err(Ok(Error::MuestraInvalida))
@@ -1560,7 +1560,7 @@ fn el_artista_acepta_solo_el_porcentaje_que_vio_y_solo_esa_muestra() {
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
 
-    // Termina esa muestra y la sala abre otra con 40%: el acuerdo viejo no sirve.
+    // That show ends and the room opens another one at 40%: the old agreement does not apply.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + 2 * DIA_S);
     assert_eq!(
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000),
@@ -1596,7 +1596,7 @@ fn una_muestra_nueva_con_la_misma_fecha_de_inicio_pide_otra_firma() {
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 100), &0);
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + 200);
-    // Misma fecha de inicio, otro porcentaje: el acuerdo viejo no sirve.
+    // Same start date, a different percentage: the old agreement does not apply.
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &4_000);
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
@@ -1644,7 +1644,7 @@ fn solo_el_administrador_actualiza_el_contrato() {
     let (museo, _sala) = sala_con_fondo(&m, 0);
     m.c.proponer_actualizacion(&h(&m.env, 7));
     esperar(&m, PLAZO);
-    // Un museo o un tercero que firman no pueden proponer, aplicar ni cancelar.
+    // A museum or a third party who signs cannot propose, apply or cancel.
     for quien in [&museo, &m.beto] {
         let r =
             m.c.mock_auths(&[MockAuth {
@@ -1697,7 +1697,7 @@ fn solo_el_administrador_actualiza_el_contrato() {
     );
 }
 
-// ---------- Versión 3: cambios sensibles en dos pasos ----------
+// ---------- Version 3: sensitive changes in two steps ----------
 
 #[test]
 fn el_constructor_publica_su_aviso_y_guarda_el_plazo() {
@@ -1781,7 +1781,7 @@ fn la_parte_del_autor_no_cambia_antes_del_plazo() {
     );
     assert_eq!(m.c.parte_autor(), 8_000);
 
-    // Mientras tanto se sigue cobrando con la parte vieja.
+    // Meanwhile payments continue with the old share.
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
         &m.beto,
@@ -1797,7 +1797,7 @@ fn la_parte_del_autor_no_cambia_antes_del_plazo() {
     m.c.aplicar_parte_autor();
     assert_eq!(m.c.parte_autor(), 5_000);
     assert_eq!(m.c.propuesta(&TipoCambio::ParteAutor), None);
-    // Ya se usó: no se puede aplicar dos veces.
+    // It was already used: it cannot be applied twice.
     assert_eq!(
         m.c.try_aplicar_parte_autor(),
         Err(Ok(Error::NoHayPropuesta))
@@ -1845,7 +1845,7 @@ fn cancelar_una_propuesta_impide_aplicarla() {
         Err(Ok(Error::NoHayPropuesta))
     );
 
-    // Cancelar una no toca las de otro tipo.
+    // Cancelling one does not touch those of another type.
     m.c.proponer_parte_autor(&5_000);
     m.c.proponer_actualizacion(&h(&m.env, 7));
     m.c.cancelar_propuesta(&TipoCambio::Codigo);
@@ -1908,7 +1908,7 @@ fn el_admin_nuevo_firma_al_aplicar_y_el_viejo_deja_de_mandar() {
     assert_eq!(m.c.try_aplicar_admin(), Err(Ok(Error::PlazoNoCumplido)));
     esperar(&m, PLAZO);
 
-    // El admin viejo solo no puede aplicarlo: tiene que firmar el nuevo.
+    // The old admin alone cannot apply it: the new one has to sign.
     let r =
         m.c.mock_auths(&[MockAuth {
             address: &m.admin,
@@ -1927,7 +1927,7 @@ fn el_admin_nuevo_firma_al_aplicar_y_el_viejo_deja_de_mandar() {
     assert_eq!(m.env.auths()[0].0, nuevo);
     assert_eq!(m.c.administrador(), nuevo);
 
-    // Ahora administra el nuevo.
+    // The new one administers it now.
     m.c.quitar_moneda(&m.moneda);
     assert_eq!(m.env.auths()[0].0, nuevo);
     let precios = Precios {
@@ -1973,8 +1973,8 @@ fn la_actualizacion_no_se_aplica_antes_del_plazo() {
         Err(Ok(Error::PlazoNoCumplido))
     );
     esperar(&m, PLAZO);
-    // Pasado el plazo, el contrato ya no lo frena: falla solo porque ese
-    // código no está subido a la red de prueba.
+    // Once the period has passed, the contract no longer stops it: it fails only because that
+    // code is not uploaded to the testnet.
     let r = m.c.try_aplicar_actualizacion();
     assert!(r.is_err());
     assert_ne!(r, Err(Ok(Error::PlazoNoCumplido)));
@@ -1994,7 +1994,7 @@ fn sin_firma_del_admin_no_se_propone_ni_se_cancela() {
     assert!(m.c.propuesta(&TipoCambio::ParteAutor).is_some());
 }
 
-// ---------- Versión 3: obra raíz ----------
+// ---------- Version 3: root work ----------
 
 #[test]
 fn cada_huella_guarda_la_obra_raiz() {
@@ -2020,7 +2020,7 @@ fn moderar_la_obra_raiz_corta_comentar_y_apoyar_en_toda_la_cadena() {
     let saldo = m.c.saldo(&m.ana, &m.moneda);
 
     m.c.moderar(&obra);
-    // La respuesta de Beto sigue activa, pero su obra raíz no.
+    // Beto's reply is still active, but its root work is not.
     assert!(m.c.obtener(&r1).activa);
     let beto_antes = m.tk.balance(&m.beto);
     let caro_antes = m.tk.balance(&m.caro);
@@ -2038,7 +2038,7 @@ fn moderar_la_obra_raiz_corta_comentar_y_apoyar_en_toda_la_cadena() {
     );
     assert_eq!(m.tk.balance(&m.beto), beto_antes);
     assert_eq!(m.tk.balance(&m.caro), caro_antes);
-    // Lo que el artista ya tenía anotado no cambia.
+    // What the artist already had recorded does not change.
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), saldo);
 }
 
@@ -2076,7 +2076,7 @@ fn moderar_una_respuesta_no_corta_el_resto_de_la_obra() {
     m.c.apoyar(&m.caro, &obra, &m.moneda, &USDC);
 }
 
-// ---------- Versión 3: muestras ----------
+// ---------- Version 3: shows ----------
 
 #[test]
 fn una_muestra_de_180_dias_que_empieza_dentro_de_un_ano_se_acepta() {
@@ -2121,11 +2121,11 @@ fn el_museo_cierra_su_muestra_y_el_reparto_vuelve_al_de_siempre() {
     assert_eq!(m.c.muestra(&sala).unwrap().hasta, 1_000 + DIA_S - 1);
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
 
-    // En el mismo momento ya rige el reparto de siempre.
+    // At that same moment the usual split is already in force.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
-    // Ya no hay muestra en curso para cerrar, y se puede abrir otra enseguida.
+    // There is no longer a show in progress to close, and another one can be opened right away.
     assert_eq!(
         m.c.try_cerrar_muestra(&museo, &sala),
         Err(Ok(Error::MuestraInvalida))
@@ -2138,7 +2138,7 @@ fn el_admin_cierra_una_muestra_por_empezar_y_otro_no_puede() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, _museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
-    // Una muestra que empieza dentro de un año traba la sala hasta que se cierra.
+    // A show that starts within a year locks the room until it is closed.
     m.c.abrir_muestra(
         &sala,
         &(1_000 + 300 * DIA_S),
@@ -2150,7 +2150,7 @@ fn el_admin_cierra_una_muestra_por_empezar_y_otro_no_puede() {
         Err(Ok(Error::MuestraInvalida))
     );
 
-    // Beto no es ni el museo ni el admin.
+    // Beto is neither the museum nor the admin.
     assert_eq!(
         m.c.try_cerrar_muestra(&m.beto, &sala),
         Err(Ok(Error::NoAutorizado))
@@ -2161,7 +2161,7 @@ fn el_admin_cierra_una_muestra_por_empezar_y_otro_no_puede() {
     assert!(cerrada.desde <= cerrada.hasta);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
 
-    // Sin muestra, o en una sala que no existe, no hay nada para cerrar.
+    // With no show, or in a room that does not exist, there is nothing to close.
     let otra = m.c.abrir_sala(&m.caro, &h(&m.env, 201));
     assert_eq!(
         m.c.try_cerrar_muestra(&m.caro, &otra),
@@ -2184,7 +2184,7 @@ fn nadie_cierra_una_muestra_sin_firmar() {
     assert_eq!(m.c.muestra(&sala).unwrap().hasta, 1_000 + DIA_S);
 }
 
-// ---------- Versión 3: salas ----------
+// ---------- Version 3: rooms ----------
 
 #[test]
 fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
@@ -2194,21 +2194,21 @@ fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
     let sala = m.c.abrir_sala(&museo, &semilla);
     assert_eq!(sala, m.c.id_sala(&museo, &semilla));
     assert_eq!(m.c.museo_de(&sala), museo);
-    // Otra cuenta con la misma semilla abre otra sala: no ocupa la del museo.
+    // Another account with the same seed opens another room: it does not take the museum's.
     let otra = m.c.abrir_sala(&m.beto, &semilla);
     assert_ne!(otra, sala);
     assert_eq!(m.c.museo_de(&sala), museo);
     assert_eq!(m.c.museo_de(&otra), m.beto);
-    // Lleva el prefijo "sala": no coincide con el identificador de una huella.
+    // It carries the "sala" prefix: it does not match a mark identifier.
     assert_ne!(m.c.id_sala(&museo, &semilla), m.c.id_de(&museo, &semilla));
-    // Y es exactamente sha256("sala" ++ cuenta en XDR ++ semilla).
+    // And it is exactly sha256("sala" ++ account in XDR ++ seed).
     let mut datos = soroban_sdk::Bytes::from_slice(&m.env, b"sala");
     datos.append(&soroban_sdk::xdr::ToXdr::to_xdr(museo.clone(), &m.env));
     datos.append(&soroban_sdk::Bytes::from(semilla.clone()));
     assert_eq!(sala, m.env.crypto().sha256(&datos).to_bytes());
 }
 
-// ---------- Versión 3: menores ----------
+// ---------- Version 3: smaller cases ----------
 
 #[test]
 fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
@@ -2223,7 +2223,7 @@ fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
         &MAX,
         &Some(sala.clone()),
     );
-    // El museo deja una obra en su sala y la paga él: no prueba presencia.
+    // The museum leaves a work in its room and pays for it: that does not prove presence.
     assert!(!m.c.dejar_huella(
         &museo,
         &h(&m.env, 102),
@@ -2253,10 +2253,10 @@ fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
         &Some(sala.clone())
     ));
     assert!(!m.c.invitada(&sala, &m.ana));
-    // Otro encuentro: el museo registra de nuevo su llegada.
+    // Another event: the museum registers their arrival again.
     m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.invitada(&sala, &m.ana));
-    // Pero no se puede registrar dos veces sin usarlo.
+    // But it cannot be registered twice without using it.
     assert_eq!(
         m.c.try_registrar_llegada(&sala, &m.ana),
         Err(Ok(Error::YaInvitada))
@@ -2313,7 +2313,7 @@ fn se_renuevan_saldos_fondos_y_salas_sin_tocar_los_datos() {
     assert_eq!(m.c.fondo(&sala, &m.moneda), 4 * USDC);
     assert_eq!(m.c.museo_de(&sala), museo);
 
-    // Lo que no existe no se puede renovar.
+    // What does not exist cannot be renewed.
     assert_eq!(
         m.c.try_renovar_saldo(&m.caro, &m.moneda),
         Err(Ok(Error::NadaParaCobrar))
@@ -2366,12 +2366,12 @@ fn quitar_una_moneda_frena_los_pagos_nuevos_pero_no_los_cobros() {
     );
     assert_eq!(m.c.try_quitar_moneda(&m.moneda).err(), no);
 
-    // Lo ya guardado se sigue cobrando y retirando.
+    // What is already stored can still be withdrawn.
     assert_eq!(m.c.cobrar(&m.ana, &m.moneda), USDC * 8 / 10);
     m.c.retirar_fondo(&sala, &m.moneda, &(4 * USDC));
     assert_eq!(m.tk.balance(&m.c.address), 0);
 
-    // Se puede volver a aceptar cargándole precios.
+    // It can be accepted again by loading prices for it.
     m.c.fijar_precios(
         &m.moneda,
         &Precios {
@@ -2382,9 +2382,9 @@ fn quitar_una_moneda_frena_los_pagos_nuevos_pero_no_los_cobros() {
     m.c.apoyar(&m.caro, &obra, &m.moneda, &USDC);
 }
 
-// ---------- Revisión de la versión 3 ----------
+// ---------- Review of version 3 ----------
 
-/// Cuánto dura una propuesta aplicable en el contrato (14 días).
+/// How long an applicable proposal lasts in the contract (14 days).
 const VIGENCIA: u64 = 14 * DIA_S;
 
 #[test]
@@ -2397,19 +2397,19 @@ fn una_propuesta_vence_a_los_14_dias_y_se_puede_volver_a_proponer() {
             .aplicable_hasta,
         PLAZO + VIGENCIA
     );
-    // Justo en el último segundo todavía vale (lo probamos con otra propuesta).
+    // On the very last second it still counts (we check that with another proposal).
     m.c.proponer_tesoro(&m.beto);
     esperar(&m, PLAZO + VIGENCIA);
     m.c.aplicar_tesoro();
     assert_eq!(m.c.tesoro(), m.beto);
-    // Un segundo después, vencida.
+    // One second later, it has expired.
     esperar(&m, 1);
     assert_eq!(
         m.c.try_aplicar_parte_autor(),
         Err(Ok(Error::PropuestaVencida))
     );
     assert_eq!(m.c.parte_autor(), 8_000);
-    // Se vuelve a proponer y, con un plazo nuevo, se aplica.
+    // It is proposed again and, with a new period, it is applied.
     m.c.proponer_parte_autor(&5_000);
     assert_eq!(
         m.c.try_aplicar_parte_autor(),
@@ -2418,7 +2418,7 @@ fn una_propuesta_vence_a_los_14_dias_y_se_puede_volver_a_proponer() {
     esperar(&m, PLAZO);
     m.c.aplicar_parte_autor();
     assert_eq!(m.c.parte_autor(), 5_000);
-    // Una vencida también se puede cancelar.
+    // An expired one can be cancelled too.
     m.c.proponer_actualizacion(&h(&m.env, 7));
     esperar(&m, PLAZO + VIGENCIA + 1);
     assert_eq!(
@@ -2500,14 +2500,14 @@ fn muestra_y_acuerdo_viven_al_menos_hasta_el_fin_de_la_muestra() {
     };
     let muestra = Clave::Muestra(sala.clone());
     let acuerdo = Clave::Acuerdo(sala.clone(), m.ana.clone());
-    // 170 días en ledgers de 5 segundos, más un día de margen: más que la vida de siempre.
+    // 170 days in 5-second ledgers, plus one day of margin: longer than the usual lifetime.
     let esperado = (170 * DIA_S / 5) as u32 + DIA;
     assert!(esperado > VIDA);
     assert!(ttl(&m, &muestra) >= esperado - 1);
     assert!(ttl(&m, &acuerdo) >= esperado - 1);
-    // Pasan 150 días sin tocar la muestra ni el acuerdo: con la vida de
-    // siempre (120) ya se habrían archivado. A los 100 alguien renueva otra
-    // cosa (una huella), así la instancia del contrato sigue viva.
+    // 150 days pass without touching the show or the agreement: with the usual
+    // lifetime (120) they would already have been archived. At day 100 someone renews something
+    // else (a mark), so the contract instance stays alive.
     m.env.ledger().with_mut(|l| l.sequence_number += 100 * DIA);
     m.c.renovar(&_obra);
     m.env.ledger().with_mut(|l| {
@@ -2516,7 +2516,7 @@ fn muestra_y_acuerdo_viven_al_menos_hasta_el_fin_de_la_muestra() {
     });
     assert!(ttl(&m, &muestra) > 0);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
-    // renovar_acuerdo lo lleva de nuevo hasta el fin de la muestra (o la vida de siempre).
+    // `renovar_acuerdo` carries it again up to the end of the show (or the usual lifetime).
     m.c.renovar_acuerdo(&sala, &m.ana);
     assert_eq!(ttl(&m, &acuerdo), VIDA);
     assert_eq!(
@@ -2563,15 +2563,15 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
     m.env.ledger().with_mut(|l| l.timestamp = 2_000);
     m.c.cerrar_muestra(&museo, &sala);
-    // La sala reabre una muestra con los mismos valores: es la número 2.
+    // The room reopens a show with the same values: it is number 2.
     m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
     assert_eq!(m.c.muestra(&sala).unwrap().numero, 2);
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
-    // El acuerdo viejo no revive: Ana cobra su 80% y la sala nada.
+    // The old agreement does not come back: Ana receives her 80% and the room receives nothing.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
-    // Aceptar con el número viejo no vale; con el nuevo, sí.
+    // Accepting with the old number is not valid; with the new one, it is.
     assert_eq!(
         m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000),
         Err(Ok(Error::MuestraInvalida))
@@ -2583,7 +2583,7 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
 }
 
-/// Wasm de Umbral compilado con `stellar contract build` y copiado acá.
+/// Umbral wasm compiled with `stellar contract build` and copied here.
 const WASM_UMBRAL: &[u8] = include_bytes!("../testdata/umbral.wasm");
 
 #[test]
@@ -2615,7 +2615,7 @@ fn una_actualizacion_real_se_aplica_despues_del_plazo_y_conserva_los_datos() {
     );
     assert_eq!(m.c.propuesta(&TipoCambio::Codigo), None);
 
-    // Ahora corre el código subido, con los mismos datos.
+    // It now runs the uploaded code, with the same data.
     assert_eq!(m.c.obtener(&obra), huella);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 4 * USDC);
@@ -2623,16 +2623,16 @@ fn una_actualizacion_real_se_aplica_despues_del_plazo_y_conserva_los_datos() {
     assert_eq!(m.c.administrador(), m.admin);
     assert_eq!(m.c.parte_autor(), 8_000);
     assert_eq!(m.c.plazo_aviso(), PLAZO);
-    // Y sigue funcionando: Ana cobra lo suyo.
+    // And it still works: Ana withdraws what is hers.
     assert_eq!(m.c.cobrar(&m.ana, &m.moneda), USDC * 8 / 10);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
 }
 
-// ---------- Arreglos de sala, invitaciones y redondeo ----------
+// ---------- Fixes for rooms, invitations and rounding ----------
 
-/// Lo que el contrato tiene en custodia tiene que ser exactamente lo que debe:
-/// los saldos a cobrar más lo que queda en los fondos.
+/// What the contract holds in custody has to be exactly what it owes:
+/// the balances to withdraw plus what is left in the funds.
 fn custodia_cierra(m: &Mundo, saldos: &[&Address], salas: &[&BytesN<32>]) {
     let mut debe: i128 = 0;
     for cuenta in saldos {
@@ -2644,7 +2644,7 @@ fn custodia_cierra(m: &Mundo, saldos: &[&Address], salas: &[&BytesN<32>]) {
     assert_eq!(m.tk.balance(&m.c.address), debe);
 }
 
-// B. Invitado sin fondo no paga de su bolsillo.
+// B. An invited person with no fund does not pay out of their own pocket.
 
 #[test]
 fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
@@ -2652,7 +2652,7 @@ fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
     let (museo, sala) = sala_con_fondo(&m, P_HUELLA - 1);
     m.c.registrar_llegada(&sala, &m.ana);
 
-    // Al fondo le falta una unidad: falla en vez de cobrarle a Ana.
+    // The fund is one unit short: it fails instead of charging Ana.
     let r = m.c.try_dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -2671,7 +2671,7 @@ fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
         Err(Ok(Error::NoExiste))
     );
 
-    // Cuando el fondo alcanza, la misma invitación sirve.
+    // When the fund is enough, the same invitation works.
     m.c.patrocinar(&museo, &sala, &m.moneda, &1);
     assert!(m.c.dejar_huella(
         &m.ana,
@@ -2686,7 +2686,7 @@ fn un_invitado_sin_fondo_no_paga_de_su_bolsillo() {
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 }
 
-// El fondo de la sala solo paga precios que el museo vio.
+// A room's fund only pays prices the museum saw.
 
 #[test]
 fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
@@ -2695,7 +2695,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_HUELLA);
     m.c.registrar_llegada(&sala, &m.ana);
 
-    // Quien administra sube el precio hasta todo lo que hay en el fondo.
+    // Whoever administers it raises the price up to everything in the fund.
     m.c.fijar_precios(
         &m.moneda,
         &Precios {
@@ -2717,7 +2717,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
     assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
     assert!(m.c.invitada(&sala, &m.ana));
 
-    // Con el precio de antes, el fondo vuelve a pagar.
+    // With the previous price, the fund pays again.
     m.c.fijar_precios(
         &m.moneda,
         &Precios {
@@ -2771,7 +2771,7 @@ fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
     ));
     assert_eq!(m.c.fondo(&sala, &m.moneda), 8 * P_HUELLA);
 
-    // Con tope 0 el fondo queda en pausa.
+    // With a cap of 0 the fund is paused.
     m.c.fijar_tope_fondo(&sala, &m.moneda, &0);
     m.c.registrar_llegada(&sala, &m.beto);
     let r = m.c.try_dejar_huella(
@@ -2793,7 +2793,7 @@ fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
 fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 0);
-    // Caro pone plata en el fondo: el tope sigue sin fijar y el fondo no paga.
+    // Caro puts money into the fund: the cap stays unset and the fund does not pay.
     m.c.patrocinar(&m.caro, &sala, &m.moneda, &(3 * P_HUELLA));
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.ana);
@@ -2834,7 +2834,7 @@ fn un_invitado_no_paga_si_el_fondo_esta_en_otra_moneda() {
         },
     );
     let otra_tk = token::TokenClient::new(&m.env, &otra);
-    // El fondo está en la primera moneda; Ana intenta en la segunda.
+    // The fund is in the first currency; Ana tries the second one.
     let (_museo, sala) = sala_con_fondo(&m, 3 * P_HUELLA);
     m.c.registrar_llegada(&sala, &m.ana);
     let r = m.c.try_dejar_huella(
@@ -2848,7 +2848,7 @@ fn un_invitado_no_paga_si_el_fondo_esta_en_otra_moneda() {
     assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
     assert_eq!(otra_tk.balance(&m.ana), 1_000 * XLM);
     assert!(m.c.invitada(&sala, &m.ana));
-    // Sin sala, paga ella como siempre y la invitación queda sin usar.
+    // With no room, she pays as usual and the invitation stays unused.
     assert!(!m
         .c
         .dejar_huella(&m.ana, &h(&m.env, 101), &true, &otra, &MAX, &None));
@@ -2856,7 +2856,7 @@ fn un_invitado_no_paga_si_el_fondo_esta_en_otra_moneda() {
     assert!(m.c.invitada(&sala, &m.ana));
 }
 
-// E. Nadie dice que su obra es de una sala sin un vínculo real.
+// E. Nobody claims their work belongs to a room without a real link.
 
 #[test]
 fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
@@ -2878,7 +2878,7 @@ fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
         Err(Ok(Error::NoExiste))
     );
 
-    // Una invitación a otra sala no sirve para esta.
+    // An invitation to another room does not work for this one.
     let otro_museo = Address::generate(&m.env);
     token::StellarAssetClient::new(&m.env, &m.moneda).mint(&otro_museo, &(1_000 * XLM));
     let otra_sala = m.c.abrir_sala(&otro_museo, &h(&m.env, 201));
@@ -2892,7 +2892,7 @@ fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
         &Some(sala.clone()),
     );
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
-    // Y el museo de otra sala tampoco puede nombrar esta.
+    // And another room's museum cannot name this one either.
     let r = m.c.try_dejar_huella(
         &otro_museo,
         &h(&m.env, 102),
@@ -2912,7 +2912,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     let (museo, sala) = sala_con_fondo(&m, 5 * P_HUELLA);
     let museo_antes = m.tk.balance(&museo);
 
-    // El museo dueño de la sala: paga él, el fondo no se toca.
+    // The museum that owns the room pays; the fund is not touched.
     assert!(!m.c.dejar_huella(
         &museo,
         &h(&m.env, 101),
@@ -2924,7 +2924,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     assert_eq!(m.tk.balance(&museo), museo_antes - P_HUELLA);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_HUELLA);
 
-    // Ana todavía no aceptó la muestra: no puede.
+    // Ana has not accepted the show yet: she cannot.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &(1_000 + DIA_S), &(1_000 + 3 * DIA_S), &2_000);
     let r = m.c.try_dejar_huella(
@@ -2937,7 +2937,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     );
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
-    // La acepta (aunque no haya empezado) y ya puede. Es un UMBRAL ABIERTO presencial: no paga nada.
+    // She accepts it (even though it has not started) and then she can. It is an in-person UMBRAL ABIERTO: she pays nothing.
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(
         &m.ana,
@@ -2961,7 +2961,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     assert!(!obra.presencial);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_HUELLA);
 
-    // Terminada la muestra, el acuerdo ya no la vincula con la sala.
+    // Once the show has ended, the agreement no longer links her to the room.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000 + 4 * DIA_S);
     let r = m.c.try_dejar_huella(
         &m.ana,
@@ -2975,7 +2975,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
     assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
 }
 
-// D. El artista puede salirse de una muestra que aceptó.
+// D. The artist can leave a show they accepted.
 
 #[test]
 fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
@@ -2994,7 +2994,7 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
 
-    // cerrar_muestra es del museo o del administrador: el artista no puede.
+    // `cerrar_muestra` belongs to the museum or the admin: the artist cannot call it.
     assert_eq!(
         m.c.try_cerrar_muestra(&m.ana, &sala),
         Err(Ok(Error::NoAutorizado))
@@ -3011,14 +3011,14 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
         .to_xdr(&m.env, &yo)]
     );
     assert!(!m.c.acepto_muestra(&sala, &m.ana));
-    // La muestra de la sala sigue igual para los demás.
+    // The room's show stays the same for everyone else.
     assert_eq!(m.c.muestra(&sala).unwrap().hasta, 1_000 + 7 * DIA_S);
 
-    // Desde ese momento: 80 para el artista, nada para la sala.
+    // From that moment: 80 for the artist, nothing for the room.
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10 + USDC * 8 / 10);
     assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
-    // Ya sin acuerdo, tampoco puede sumar obras nuevas a esa sala.
+    // With no agreement left, they cannot add new works to that room either.
     let r = m.c.try_dejar_huella(
         &m.ana,
         &h(&m.env, 104),
@@ -3029,7 +3029,7 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
     );
     assert_eq!(r, Err(Ok(Error::NoAutorizado)));
 
-    // Puede volver a aceptar la misma muestra.
+    // They can accept the same show again.
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     assert!(m.c.acepto_muestra(&sala, &m.ana));
@@ -3042,7 +3042,7 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
         IntoVal,
     };
     let (m, _museo, sala, _obra) = sala_con_obra();
-    // Sala que no existe, y sala sin acuerdo de esa cuenta.
+    // A room that does not exist, and a room with no agreement from that account.
     assert_eq!(
         m.c.try_salir_de_muestra(&m.ana, &h(&m.env, 250)),
         Err(Ok(Error::SalaNoExiste))
@@ -3059,13 +3059,13 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
     );
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + DIA_S), &2_000);
-    // Beto no tiene acuerdo, aunque Ana sí.
+    // Beto has no agreement, even though Ana does.
     assert_eq!(
         m.c.try_salir_de_muestra(&m.beto, &sala),
         Err(Ok(Error::MuestraInvalida))
     );
 
-    // Beto firma la salida de Ana: no vale.
+    // Beto signs Ana leaving: it is not valid.
     let r =
         m.c.mock_auths(&[MockAuth {
             address: &m.beto,
@@ -3080,7 +3080,7 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
     assert!(r.is_err());
     assert!(m.c.acepto_muestra(&sala, &m.ana));
 
-    // Salir dos veces: la segunda ya no tiene acuerdo.
+    // Leaving twice: the second time there is no longer an agreement.
     m.env.mock_all_auths();
     m.c.salir_de_muestra(&m.ana, &sala);
     assert_eq!(
@@ -3089,30 +3089,30 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
     );
 }
 
-// I. Redondeo parejo: lo que sobra queda del lado de Umbral.
+// I. Even rounding: what is left over stays on Umbral's side.
 
 #[test]
 fn en_un_apoyo_el_redondeo_queda_del_lado_de_umbral() {
-    // Con la parte del artista en 80%: el apoyo se reparte como una huella.
+    // With the artist's share at 80%, the support is split like a mark.
     let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
-    // 7 unidades: el 80% es 5,6. El artista recibe 5 y Umbral 2.
+    // 7 units: 80% is 5.6. The artist receives 5 and Umbral 2.
     m.c.apoyar(&m.caro, &obra, &m.moneda, &7);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 5);
     assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + 2);
-    // 4 unidades: 3,2. El artista recibe 3 y Umbral 1.
+    // 4 units: 3.2. The artist receives 3 and Umbral 1.
     m.c.apoyar(&m.caro, &obra, &m.moneda, &4);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 5 + 3);
     assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + 2 + 1);
-    // No se pierde ni aparece nada.
+    // Nothing is lost and nothing appears.
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - 11);
     custodia_cierra(&m, &[&m.ana], &[]);
 }
 
 #[test]
 fn un_apoyo_de_una_sola_unidad_no_falla_y_va_entero_a_umbral() {
-    // Con la parte del artista en 80%: el apoyo se reparte como una huella.
+    // With the artist's share at 80%, the support is split like a mark.
     let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
@@ -3122,18 +3122,18 @@ fn un_apoyo_de_una_sola_unidad_no_falla_y_va_entero_a_umbral() {
     assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + 1);
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - 1);
     assert_eq!(m.c.obtener(&obra).apoyos, 1);
-    // No queda un saldo en cero anotado: no hay nada para cobrar.
+    // A zero balance is not recorded: there is nothing to withdraw.
     assert_eq!(
         m.c.try_cobrar(&m.ana, &m.moneda),
         Err(Ok(Error::NadaParaCobrar))
     );
-    // Con 5 unidades ya le tocan 4 al artista.
+    // With 5 units the artist already gets 4.
     m.c.apoyar(&m.caro, &obra, &m.moneda, &5);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 4);
     assert_eq!(m.tk.balance(&m.tesoro), P_HUELLA + 1 + 1);
 }
 
-// A. El encuentro en persona también le paga a quien hizo la obra.
+// A. The in-person event also pays whoever made the work.
 
 #[test]
 fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
@@ -3141,7 +3141,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
     let yo = m.c.address.clone();
-    // Fondo: 2 USDC para la obra de Ana y 3 más.
+    // Fund: 2 USDC for Ana's work and 3 more.
     let (_museo, sala) = sala_con_fondo(&m, 5 * USDC);
     m.c.registrar_llegada(&sala, &m.ana);
     m.c.dejar_huella(
@@ -3186,7 +3186,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
         ]
     );
 
-    // Beto no pagó; el fondo bajó 1 USDC; Ana tiene su 80% y Umbral el 20%.
+    // Beto did not pay; the fund went down by 1 USDC; Ana has her 80% and Umbral the 20%.
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * USDC);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
@@ -3196,13 +3196,13 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     assert_eq!(m.c.obtener(&obra).respuestas, 1);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 
-    // La invitación se gastó: el siguiente comentario lo paga Beto.
+    // The invitation was spent: Beto pays for the next comment.
     m.c.comentar(&m.beto, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM - USDC);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * USDC);
     assert!(!m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 103))).presencial);
 
-    // También vale sobre una respuesta: la sala es la de la obra raíz.
+    // It also applies to a reply: the room is the root work's room.
     m.c.registrar_llegada(&sala, &m.caro);
     m.c.comentar(
         &m.caro,
@@ -3218,7 +3218,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
     assert!(m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 104))).presencial);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 
-    // Ana cobra todo y el contrato se queda solo con el fondo.
+    // Ana withdraws everything and the contract is left holding only the fund.
     assert_eq!(m.c.cobrar(&m.ana, &m.moneda), 3 * (USDC * 8 / 10));
     assert_eq!(m.tk.balance(&m.c.address), USDC);
 }
@@ -3231,7 +3231,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + 7 * DIA_S), &2_000);
     m.c.aprobar_artista(&sala, &m.ana);
     m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &(1_000 + 7 * DIA_S), &2_000);
-    // Un precio impar, para que haya redondeo: 1 USDC y 3 unidades.
+    // An odd price, so there is rounding: 1 USDC and 3 units.
     let precio = USDC + 3;
     m.c.fijar_precios(
         &m.moneda,
@@ -3248,7 +3248,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
 
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
 
-    // Mismo reparto que un comentario pago en muestra: 50 / 20 / 30.
+    // The same split as a paid comment during a show: 50 / 20 / 30.
     let para_ana = precio * 5 / 10;
     let para_sala = precio * 2 / 10;
     let para_umbral = precio - para_ana - para_sala;
@@ -3257,19 +3257,19 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
     assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, para_umbral);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * USDC - precio);
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
-    // Del contrato solo salió lo de Umbral.
+    // Only Umbral's share left the contract.
     assert_eq!(contrato_antes - m.tk.balance(&m.c.address), para_umbral);
-    // Saldo del contrato == suma de saldos + fondo restante.
+    // Contract balance == sum of balances + remaining fund.
     custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
 
-    // Un comentario pago por Caro reparte igual y la cuenta sigue cerrando.
+    // A comment Caro pays for splits the same way and the books still balance.
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * para_ana);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 2 * para_sala);
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - precio);
     custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
 
-    // Todos retiran lo suyo y el contrato queda en cero.
+    // Everyone withdraws what is theirs and the contract is left at zero.
     m.c.cobrar(&m.ana, &m.moneda);
     m.c.cobrar(&museo, &m.moneda);
     m.c.retirar_fondo(&sala, &m.moneda, &(3 * USDC - precio));
@@ -3279,14 +3279,14 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
 #[test]
 fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
     let (m, museo, sala, obra) = sala_con_obra();
-    // El fondo quedó en cero después de la obra de Ana.
+    // The fund was left at zero after Ana's work.
     assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.patrocinar(&museo, &sala, &m.moneda, &(USDC - 1));
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
-    // Al fondo le falta una unidad: Beto no queda trabado, paga él como
-    // siempre, y la invitación le queda para otra vez.
+    // The fund is one unit short: Beto is not stuck, he pays as
+    // usual, and the invitation is left for another time.
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM - USDC);
     assert_eq!(m.tk.balance(&m.tesoro) - tesoro_antes, USDC * 2 / 10);
@@ -3297,7 +3297,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
     assert!(!m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 102))).presencial);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 
-    // Con el fondo completo, la misma invitación sirve.
+    // With the fund complete, the same invitation works.
     m.c.patrocinar(&museo, &sala, &m.moneda, &1);
     m.c.comentar(&m.beto, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM - USDC);
@@ -3310,13 +3310,13 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
 #[test]
 fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
     let (m, museo, sala, obra) = sala_con_obra();
-    // Hay fondo de sobra y el museo vuelve a registrar la llegada de Ana.
+    // There is fund to spare and the museum registers Ana's arrival again.
     m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
     m.c.registrar_llegada(&sala, &m.ana);
     let ana_antes = m.tk.balance(&m.ana);
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
-    // Ana comenta su propia obra: el fondo no se usa para pagarle a ella.
+    // Ana comments on her own work: the fund is not used to pay her.
     m.c.comentar(&m.ana, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.tk.balance(&m.ana), ana_antes - USDC);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * USDC);
@@ -3327,7 +3327,7 @@ fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
     assert!(!m.c.obtener(&comentario).presencial);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 
-    // Tampoco sobre una respuesta de otro en su obra: la artista sigue siendo ella.
+    // Not on someone else's reply to her work either: she is still the artist.
     m.c.comentar(&m.beto, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
     let de_beto = m.c.id_de(&m.beto, &h(&m.env, 103));
     m.c.comentar(&m.ana, &h(&m.env, 104), &de_beto, &true, &m.moneda, &MAX);
@@ -3344,8 +3344,8 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     let (museo, sala) = sala_con_fondo(&m, P_HUELLA - 1);
     let museo_antes = m.tk.balance(&museo);
 
-    // El museo se invitó a sí mismo y el fondo no alcanza: publica igual,
-    // pagando él, sin marca de presencial y sin gastar la invitación.
+    // The museum invited itself and the fund is not enough: it publishes anyway,
+    // paying itself, with no in-person mark and without spending the invitation.
     m.c.registrar_llegada(&sala, &museo);
     assert!(!m.c.dejar_huella(
         &museo,
@@ -3362,8 +3362,8 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     assert!(!m.c.obtener(&m.c.id_de(&museo, &h(&m.env, 101))).presencial);
     custodia_cierra(&m, &[&museo], &[&sala]);
 
-    // Una artista con muestra aceptada expone gratis, aunque además tenga registro: no se toca el fondo
-    // ni se gasta el registro.
+    // An artist with an accepted show exhibits for free, even if they also have a registration: the fund is not touched
+    // and the registration is not spent.
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
     m.c.abrir_muestra(&sala, &1_000, &(1_000 + DIA_S), &2_000);
     m.c.aprobar_artista(&sala, &m.ana);
@@ -3381,7 +3381,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     assert!(m.c.invitada(&sala, &m.ana));
     assert_eq!(m.c.fondo(&sala, &m.moneda), P_HUELLA - 1);
 
-    // Con el registro como único vínculo, sigue fallando sin cobrar.
+    // With the registration as the only link, it still fails without charging.
     m.c.registrar_llegada(&sala, &m.beto);
     let r = m.c.try_dejar_huella(
         &m.beto,
@@ -3394,7 +3394,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
     assert_eq!(r, Err(Ok(Error::FondoInsuficiente)));
     assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
 
-    // Cerrada la muestra ya no hay exposición gratis. Cuando el fondo alcanza, al museo le paga el fondo.
+    // With the show closed there is no longer a free exhibition. When the fund is enough, the fund pays for the museum.
     m.c.cerrar_muestra(&museo, &sala);
     m.c.patrocinar(&museo, &sala, &m.moneda, &1);
     assert!(m.c.dejar_huella(
@@ -3415,14 +3415,14 @@ fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
     let (m, museo, sala, obra) = sala_con_obra();
     m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
 
-    // Caro no fue invitada: paga ella, el fondo no se toca.
+    // Caro was not invited: she pays, and the fund is not touched.
     m.c.comentar(&m.caro, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - USDC);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * USDC);
     assert!(!m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 102))).presencial);
 
-    // Beto tiene invitación a esta sala, pero comenta una obra de afuera:
-    // paga él y la invitación queda sin usar.
+    // Beto has an invitation to this room, but he comments on a work from outside:
+    // he pays and the invitation stays unused.
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.dejar_huella(&m.caro, &h(&m.env, 110), &true, &m.moneda, &MAX, &None);
     let afuera = m.c.id_de(&m.caro, &h(&m.env, 110));
@@ -3438,7 +3438,7 @@ fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
 fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
     use soroban_sdk::testutils::{IssuerFlags, StellarAssetIssuer as _};
     let m = mundo();
-    // Una moneda cuyo emisor puede bloquear cuentas, como USDC.
+    // A currency whose issuer can block accounts, like USDC.
     let sac = m
         .env
         .register_stellar_asset_contract_v2(Address::generate(&m.env));
@@ -3470,14 +3470,14 @@ fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
     let en_el_contrato = tk.balance(&m.c.address);
     let antes = tk.balance(&m.ana);
 
-    // El emisor bloquea a Ana: la transferencia del cobro se rechaza.
+    // The issuer blocks Ana: the withdrawal transfer is rejected.
     emisor.set_authorized(&m.ana, &false);
     assert!(m.c.try_cobrar(&m.ana, &moneda).is_err());
     assert_eq!(m.c.saldo(&m.ana, &moneda), saldo);
     assert_eq!(tk.balance(&m.c.address), en_el_contrato);
     assert_eq!(tk.balance(&m.ana), antes);
 
-    // Se levanta el bloqueo: cobra una vez y el segundo intento no paga.
+    // The block is lifted: she withdraws once and the second attempt pays nothing.
     emisor.set_authorized(&m.ana, &true);
     assert_eq!(m.c.cobrar(&m.ana, &moneda), saldo);
     assert_eq!(tk.balance(&m.ana), antes + saldo);
@@ -3488,7 +3488,7 @@ fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
     );
 }
 
-// ---------- Arreglos de la auditoría del 3/12 ----------
+// ---------- Fixes from the 3 Dec audit ----------
 
 #[test]
 fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
@@ -3500,7 +3500,7 @@ fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     m.c.comentar(&m.caro, &h(&m.env, 103), &r1, &true, &m.moneda, &MAX);
     m.c.moderar(&r1);
-    // r2 sigue activa, pero cuelga de una respuesta moderada: no admite más.
+    // r2 is still active, but it hangs from a moderated reply: it accepts nothing more.
     assert!(m.c.obtener(&r2).activa);
     assert_eq!(
         m.c.try_comentar(&m.ana, &h(&m.env, 104), &r2, &true, &m.moneda, &MAX),
@@ -3510,7 +3510,7 @@ fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
         m.c.try_apoyar(&m.ana, &r2, &m.moneda, &USDC),
         Err(Ok(Error::Retirada))
     );
-    // El resto de la obra sigue abierta.
+    // The rest of the work stays open.
     m.c.comentar(&m.ana, &h(&m.env, 105), &obra, &true, &m.moneda, &MAX);
 }
 
@@ -3527,7 +3527,7 @@ fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
     assert!(!m.c.registrada(&sala, &m.ana));
     m.c.registrar_llegada(&sala, &m.ana);
     assert!(m.c.registrada(&sala, &m.ana));
-    // Usa la invitación: deja de estar disponible pero sigue registrada.
+    // The invitation is used: it is no longer available, but it stays registered.
     m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -3540,7 +3540,7 @@ fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
     assert!(m.c.registrada(&sala, &m.ana));
 }
 
-// La muestra de una sala: solo entra el artista que el museo aprobó.
+// A room's show: only the artist the museum approved can enter.
 
 #[test]
 fn sin_aprobacion_del_museo_no_se_acepta_la_muestra() {
@@ -3555,7 +3555,7 @@ fn sin_aprobacion_del_museo_no_se_acepta_la_muestra() {
         Err(Ok(Error::NoAutorizado))
     );
     assert!(!m.c.acepto_muestra(&sala, &m.caro));
-    // Sin muestra aceptada ni invitación, tampoco puede nombrar la sala.
+    // With no accepted show and no invitation, they cannot name the room either.
     let r = m.c.try_dejar_huella(
         &m.caro,
         &h(&m.env, 251),
@@ -3588,22 +3588,22 @@ fn solo_el_museo_de_la_sala_aprueba_artistas() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
     m.c.aprobar_artista(&sala, &m.caro);
-    // La única firma que pidió fue la del museo de esa sala.
+    // The only signature it asked for was that room's museum.
     assert_eq!(m.env.auths().len(), 1);
     assert_eq!(m.env.auths()[0].0, museo);
-    // Una sala que no existe no se puede aprobar.
+    // A room that does not exist cannot be approved.
     assert_eq!(
         m.c.try_aprobar_artista(&h(&m.env, 252), &m.caro),
         Err(Ok(Error::SalaNoExiste))
     );
 }
 
-// ---------- Propiedades del reparto ----------
-// Muchos montos y porcentajes generados con una semilla fija (así cualquier
-// falla se repite igual). Para todos vale lo mismo: no se pierde ni aparece
-// ninguna unidad, y cada parte es la que corresponde, redondeada para abajo.
+// ---------- Properties of the split ----------
+// Many amounts and percentages, generated with a fixed seed (so any
+// failure repeats the same way). The same holds for all of them: no unit is lost or appears,
+// and each share is the one that applies, rounded down.
 
-/// Generador simple y repetible (xorshift).
+/// Simple, repeatable generator (xorshift).
 fn azar(semilla: &mut u64) -> u64 {
     *semilla ^= *semilla << 13;
     *semilla ^= *semilla >> 7;
@@ -3611,7 +3611,7 @@ fn azar(semilla: &mut u64) -> u64 {
     *semilla
 }
 
-/// Un mundo nuevo por caso, sin guardar la foto de cada uno en `test_snapshots`.
+/// A fresh world per case, without saving each one's snapshot in `test_snapshots`.
 fn mundo_de_caso(parte_autor: u32) -> Mundo {
     use soroban_sdk::testutils::EnvTestConfig;
     let env = Env::new_with_config(EnvTestConfig {
@@ -3643,7 +3643,7 @@ fn mundo_de_caso(parte_autor: u32) -> Mundo {
     }
 }
 
-/// Entre el precio y 100 XLM más, con montos impares incluidos.
+/// Between the price and 100 XLM more, odd amounts included.
 fn monto_al_azar(semilla: &mut u64) -> i128 {
     P_COMENTARIO + (azar(semilla) % (100 * XLM as u64)) as i128
 }
@@ -3656,7 +3656,7 @@ fn propiedad_fuera_de_muestra_el_reparto_cierra_para_cualquier_monto() {
         let m = mundo_de_caso(parte);
         m.c.dejar_huella(&m.ana, &h(&m.env, 1), &true, &m.moneda, &MAX, &None);
         let obra = m.c.id_de(&m.ana, &h(&m.env, 1));
-        // Cambiar la parte general no puede tocar esta obra.
+        // Changing the general share cannot touch this work.
         cambiar_parte(&m, PISO_AUTOR_BPS + (azar(&mut semilla) % 7_001) as u32);
 
         let monto = monto_al_azar(&mut semilla);
@@ -3723,10 +3723,10 @@ fn propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto() {
     }
 }
 
-// ---------- Exponer es gratis en un UMBRAL ABIERTO presencial ----------
+// ---------- Exhibiting is free at an in-person UMBRAL ABIERTO ----------
 
-/// Una sala con muestra de UMBRAL cargada, sin fondo: el museo, Ana aprobada y firmada, Beto aprobado
-/// pero sin firmar, y Caro sin ningún vínculo.
+/// A room with a UMBRAL show loaded and no fund: the museum, Ana approved and signed, Beto approved
+/// but without signing, and Caro with no link at all.
 fn sala_en_muestra() -> (Mundo, Address, BytesN<32>) {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo_spec();
@@ -3748,7 +3748,7 @@ fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
     let ana_antes = m.tk.balance(&m.ana);
     let museo_antes = m.tk.balance(&museo);
     let tesoro_antes = m.tk.balance(&m.tesoro);
-    // Ni siquiera hace falta aceptar un precio: no se cobra, así que no se compara.
+    // There is not even a need to accept a price: nothing is charged, so nothing is compared.
     let paga_el_fondo = m.c.dejar_huella(
         &m.ana,
         &h(&m.env, 101),
@@ -3772,7 +3772,7 @@ fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
     assert_eq!(m.tk.balance(&m.tesoro), tesoro_antes);
     assert_eq!(m.tk.balance(&m.c.address), 0);
 
-    // La obra queda anotada en la sala, a nombre de su artista, y no cuenta como "pagada por el fondo".
+    // The work is recorded in the room, under its artist's name, and it does not count as "paid by the fund".
     let obra = m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101)));
     assert!(obra.activa);
     assert_eq!(obra.sala, Some(sala.clone()));
@@ -3780,7 +3780,7 @@ fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
     assert!(!obra.presencial);
     assert_eq!(m.c.parte_obra(&m.c.id_de(&m.ana, &h(&m.env, 101))), 8_000);
 
-    // Lo que viene después funciona igual: una huella sobre esa obra reparte 50 / 20 / 30 en la muestra.
+    // What comes next works the same way: a mark on that work splits 50 / 20 / 30 during the show.
     m.c.comentar(
         &m.caro,
         &h(&m.env, 103),
@@ -3796,7 +3796,7 @@ fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
 #[test]
 fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
     let (m, museo, sala) = sala_en_muestra();
-    // Sin sala: es la exposición en la web. Paga igual que siempre.
+    // With no room: it is the exhibition on the web. It costs the same as always.
     let antes = m.tk.balance(&m.ana);
     m.c.dejar_huella(
         &m.ana,
@@ -3808,7 +3808,7 @@ fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
     );
     assert_eq!(m.tk.balance(&m.ana), antes - 2 * USDC);
     assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC);
-    // Y el museo también paga si expone sin sala.
+    // And the museum pays too if it exhibits with no room.
     let antes = m.tk.balance(&museo);
     m.c.dejar_huella(
         &museo,
@@ -3819,7 +3819,7 @@ fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
         &None,
     );
     assert_eq!(m.tk.balance(&museo), antes - 2 * USDC);
-    // La web sigue cuidando el precio que vio quien firma.
+    // The web still guards the price that the signer saw.
     assert_eq!(
         m.c.try_dejar_huella(&m.ana, &h(&m.env, 106), &true, &m.moneda, &(USDC), &None),
         Err(Ok(Error::PrecioSuperado))
@@ -3830,7 +3830,7 @@ fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
 #[test]
 fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
     let (m, museo, sala) = sala_en_muestra();
-    // Beto: aprobado por el museo pero sin firmar la muestra. Caro: sin ningún vínculo.
+    // Beto: approved by the museum but without signing the show. Caro: with no link at all.
     for (quien, n) in [(&m.beto, 110u8), (&m.caro, 111u8)] {
         assert!(!m.c.expone_gratis(&sala, quien));
         let antes = m.tk.balance(quien);
@@ -3847,7 +3847,7 @@ fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
         );
         assert_eq!(m.tk.balance(quien), antes);
     }
-    // Con precio_max en 0 y sin ser gratis, el precio vuelve a mandar.
+    // With `precio_max` at 0 and it not being free, the price is in force again.
     assert_eq!(
         m.c.try_dejar_huella(
             &m.beto,
@@ -3859,7 +3859,7 @@ fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
         ),
         Err(Ok(Error::PrecioSuperado))
     );
-    // Una sala que no existe no es gratis ni deja exponer.
+    // A room that does not exist is not free and does not allow exhibiting.
     let falsa = h(&m.env, 250);
     assert!(!m.c.expone_gratis(&falsa, &museo));
     assert_eq!(
@@ -3878,7 +3878,7 @@ fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
 #[test]
 fn una_sala_abierta_por_cualquiera_sin_muestra_de_umbral_no_da_gratis() {
     let m = mundo_spec();
-    // Cualquiera puede abrir una sala, pero sin muestra cargada por UMBRAL no es un UMBRAL ABIERTO.
+    // Anyone can open a room, but without a show loaded by UMBRAL it is not an UMBRAL ABIERTO.
     let (museo, sala) = sala_con_fondo(&m, 0);
     assert!(!m.c.expone_gratis(&sala, &museo));
     let antes = m.tk.balance(&museo);
@@ -3892,7 +3892,7 @@ fn una_sala_abierta_por_cualquiera_sin_muestra_de_umbral_no_da_gratis() {
     );
     assert_eq!(m.tk.balance(&museo), antes - 2 * USDC);
     assert_eq!(m.tk.balance(&m.tesoro), 2 * USDC);
-    // Tampoco se salva quien llega con la sala de otro por el lado del artista.
+    // It does not help, either, to arrive with someone else's room on the artist's side.
     assert_eq!(
         m.c.try_dejar_huella(&m.ana, &h(&m.env, 121), &true, &m.moneda, &MAX, &Some(sala)),
         Err(Ok(Error::NoAutorizado))
@@ -3913,7 +3913,7 @@ fn al_terminar_o_cerrarse_la_muestra_exponer_vuelve_a_costar() {
     );
     assert_eq!(m.tk.balance(&m.tesoro), 0);
 
-    // El museo la cierra antes de tiempo: ya no hay UMBRAL ABIERTO.
+    // The museum closes it early: there is no longer an UMBRAL ABIERTO.
     m.c.cerrar_muestra(&museo, &sala);
     assert!(!m.c.expone_gratis(&sala, &m.ana));
     assert!(!m.c.expone_gratis(&sala, &museo));
@@ -3939,14 +3939,14 @@ fn al_terminar_o_cerrarse_la_muestra_exponer_vuelve_a_costar() {
         Err(Ok(Error::NoAutorizado))
     );
 
-    // Una muestra nueva no hereda la firma de la anterior: Ana tiene que firmar otra vez.
+    // A new show does not inherit the previous signature: Ana has to sign again.
     m.c.abrir_muestra(&sala, &1_100, &(1_100 + 3 * DIA_S), &2_000);
     assert!(m.c.expone_gratis(&sala, &museo));
     assert!(!m.c.expone_gratis(&sala, &m.ana));
     m.c.aceptar_muestra(&m.ana, &sala, &2, &1_100, &(1_100 + 3 * DIA_S), &2_000);
     assert!(m.c.expone_gratis(&sala, &m.ana));
 
-    // Pasada la fecha de fin deja de ser gratis.
+    // Past the end date it stops being free.
     m.env
         .ledger()
         .with_mut(|l| l.timestamp = 1_100 + 3 * DIA_S + 1);
@@ -3968,7 +3968,7 @@ fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
 #[test]
 fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone() {
     let (m, museo, sala) = sala_en_muestra();
-    // El museo se registra a sí mismo (como hacía para que el fondo le pagara) y hay fondo de sobra.
+    // The museum registers itself (as it used to, so the fund would pay) and there is fund to spare.
     m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
     m.c.registrar_llegada(&sala, &museo);
     let antes = m.tk.balance(&museo);
@@ -3980,13 +3980,13 @@ fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone()
         &MAX,
         &Some(sala.clone()),
     );
-    // Es gratis por ser de la muestra: no se toca el fondo ni se gasta el registro.
+    // It is free because it belongs to the show: the fund is not touched and the registration is not spent.
     assert!(!paga_el_fondo);
     assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * USDC);
     assert!(m.c.invitada(&sala, &museo));
     assert_eq!(m.tk.balance(&museo), antes);
 
-    // Un visitante registrado que no es artista de la muestra sigue como antes: lo paga el fondo.
+    // A registered visitor who is not an artist of the show stays as before: the fund pays.
     m.c.registrar_llegada(&sala, &m.caro);
     assert!(!m.c.expone_gratis(&sala, &m.caro));
     assert!(m.c.dejar_huella(

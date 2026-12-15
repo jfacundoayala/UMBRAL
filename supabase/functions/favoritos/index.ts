@@ -1,13 +1,13 @@
-// Guarda o quita un favorito. Gratis, pero solo con cuenta: la billetera firma un
-// mensaje (no una transacción, no cuesta nada) y acá se comprueba esa firma.
-// La firma nombra la acción y la huella, y vale pocos minutos (ver firma.ts).
+// Saves or removes a favorite. Free, but only with an account: the wallet signs a
+// message (not a transaction, it costs nothing) and the signature is checked here.
+// The signature names the action and the mark, and is good for a few minutes (see firma.ts).
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { StrKey } from "npm:@stellar/stellar-sdk@17.5.0";
 import { firmaValida, mensajeDe, vigente, type Accion } from "./firma.ts";
 
-// Solo la web de UMBRAL (y sus vistas previas y localhost) puede llamar desde un navegador.
-// UMBRAL_ORIGENES, si está, es la lista exacta (separada por comas). Sin cabecera Origin
-// (la base, la función limpiar) se atiende igual: no es un navegador.
+// Only the UMBRAL web (and its previews and localhost) can call from a browser.
+// UMBRAL_ORIGENES, if set, is the exact list (comma-separated). With no Origin header
+// (the database, the limpiar function) it is served anyway: that is not a browser.
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
 const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));

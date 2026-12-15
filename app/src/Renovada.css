@@ -1,8 +1,8 @@
-/* Lavada de cara (30/11). Mantiene la identidad de Lucía: marfil, oliva, bronce, la serif, las monedas y
-   las esquinas rectas. Cambia el aire: letra grande, menos mayúsculas espaciadas, fotos grandes, cabecera
-   que acompaña y bloques con una sola idea. Se carga al final para pisar lo anterior. */
+/* A fresh coat (30 Nov). It keeps Lucía's identity: ivory, olive, bronze, the serif, the coins and
+   the square corners. It changes the air: large type, fewer spaced capitals, large photos, a header
+   that stays with you and blocks with a single idea. It loads last so it overrides what came before. */
 
-/* ---------- Toda la web ---------- */
+/* ---------- The whole site ---------- */
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -27,7 +27,7 @@ nav a[aria-current="page"] { background: var(--petroleo); color: #fff; }
 .pie a { text-decoration: none; }
 .pie a:hover { text-decoration: underline; color: var(--tinta); }
 
-/* ---------- Portada ---------- */
+/* ---------- Home page ---------- */
 .lp { overflow-x: clip; }
 .lp em { font-style: normal; color: var(--acento); }
 .lp-ceja { margin: 0 0 18px; font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--petroleo); }
@@ -61,7 +61,7 @@ nav a[aria-current="page"] { background: var(--petroleo); color: #fff; }
 @keyframes lp-flota { 50% { transform: translateY(-8px); } }
 @keyframes lp-entra { from { opacity: 0; transform: translateY(18px); } }
 
-/* Los bloques aparecen al bajar, donde el navegador lo permite. Sin eso se ven siempre. */
+/* The blocks appear as you scroll, where the browser allows it. Without that they are always visible. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .lp-sube { animation: lp-entra linear both; animation-timeline: view(); animation-range: entry 0% entry 38%; }
@@ -157,15 +157,15 @@ nav a[aria-current="page"] { background: var(--petroleo); color: #fff; }
   .lp-ficha-b { display: none; }
 }
 
-/* En el celular la cabecera no acompaña: ocupa dos renglones y taparía mucho. */
+/* On a phone the header does not stay fixed: it takes two lines and would cover a lot. */
 @media (max-width: 720px) { header { position: static; } }
-/* Al llegar a una exposición desde la portada, que no quede debajo de la cabecera. */
+/* When arriving at an exhibition from the home page, it should not sit under the header. */
 .sala { scroll-margin-top: 84px; }
 
-/* Ventanita de entrada: el enlace para quien no tiene billetera. */
+/* Sign-in window: the link for whoever does not have a wallet. */
 .pb-enlace { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--petroleo); text-decoration: underline; cursor: pointer; min-height: 24px; }
 
-/* ---------- Páginas de adentro: el mismo aire que la portada ---------- */
+/* ---------- Inner pages: the same air as the home page ---------- */
 h1.titulo { font-size: clamp(36px, 4.6vw, 68px); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
 .hoja { max-width: 1360px; margin: 0 auto; padding: clamp(32px, 5vw, 72px) var(--margen); }
 .sub { font-size: 18px; color: var(--tenue); }
@@ -177,7 +177,7 @@ h1.titulo { font-size: clamp(36px, 4.6vw, 68px); line-height: 1; letter-spacing:
 .tarjeta .titulo { font-size: 25px; font-weight: 400; line-height: 1.1; }
 .tarjeta img { background: var(--mineral); }
 
-/* Para instituciones y Qué es UMBRAL */
+/* For institutions and Qué es UMBRAL */
 main .inst, main .que-es { max-width: 1360px; padding: clamp(32px, 6vh, 72px) var(--margen) clamp(48px, 8vw, 104px); }
 main .inst h2, main .que-es h2 { font-weight: 400; font-size: clamp(32px, 4vw, 58px); line-height: 1.03; letter-spacing: -.02em; margin: 10px 0 clamp(24px, 3.4vw, 48px); max-width: 17em; text-wrap: balance; }
 main .inst-bloque, main .qe-bloque { padding: clamp(56px, 8vw, 112px) 0; border-bottom-color: color-mix(in srgb, var(--mineral) 60%, transparent); }
@@ -191,7 +191,7 @@ main .inst-bajada { margin: 24px 0 0; font-size: clamp(18px, 1.4vw, 21px); max-w
 main .inst-botones { justify-content: flex-start; margin-top: 32px; }
 main .inst-botones .btn, main .qe-botones .btn { padding: 16px 26px; font-size: 16.5px; }
 main .inst-portada .rotulo { font-size: 15px; letter-spacing: .06em; text-transform: none; font-weight: 600; }
-/* Los números de una noche de ejemplo, arriba de todo: lo concreto antes que la promesa. */
+/* The numbers of a sample night, at the very top: the concrete thing before the promise. */
 .inst-hero-cifras { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: var(--mineral); border: 1px solid var(--mineral); }
 .inst-hero-cifras li { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--superficie); }
 .inst-hero-cifras li:last-child { background: var(--petroleo); color: var(--marfil); }
@@ -268,7 +268,7 @@ main .qe-cuenta p:last-child { font-family: var(--serif); font-size: clamp(22px,
 main .qe-lista li { font-size: 18.5px; padding-left: 20px; }
 main .qe-bienal-foto img { box-shadow: 0 40px 80px -40px rgba(33, 30, 25, .55); }
 
-/* Exposiciones, Mi UMBRAL y la ficha de cada obra */
+/* Exposiciones, Mi UMBRAL and each work's page */
 main .expos-cabeza { max-width: 1360px; }
 main .entrar-pag .titulo { font-size: clamp(38px, 5vw, 72px); max-width: 15em; }
 main .entrar-botones .btn { padding: 16px 26px; font-size: 16.5px; }
@@ -298,16 +298,16 @@ main .mis-obras-lista b { font-size: 24px; }
   main .inst-barra span { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 12px; }
   main .inst-botones .btn, main .qe-botones .btn, main .entrar-botones .btn { width: 100%; text-align: center; }
 }
-/* Los encabezados de página no son la cabecera del sitio: no acompañan ni llevan fondo. */
+/* Page headings are not the site header: they do not stay fixed and they have no background. */
 main .inst-portada, main .qe-portada { position: static; z-index: auto; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 0; padding-right: 0; padding-top: 0; }
 main .qe-portada { display: block; }
-/* Los ejemplos del museo y de la Bienal (Ejemplos.tsx): en /instituciones uno debajo del otro, en la portada después de las monedas. */
+/* The museum and Biennial examples (Ejemplos.tsx): on /instituciones one under the other, on the home page after the coins. */
 main .inst .ej-bloque + .ej-bloque { padding-top: clamp(48px, 7vw, 96px); }
 main .lp2 .ej-bloque { max-width: 1280px; margin: 0 auto; padding: clamp(48px, 8vh, 96px) var(--margen); border-top: 1px solid var(--mineral); border-bottom: 0; }
 main .lp2 .ej-bloque + .ej-bloque { border-top: 0; padding-top: 0; }
 main .lp2 .ej-bloque .lp-btn { margin-top: 28px; }
 
-/* ---------- Portada: cada exposición con su moneda (LasMonedas.tsx) ---------- */
+/* ---------- Home page: each exhibition with its coin (LasMonedas.tsx) ---------- */
 .lp-mo-bajada { margin: 0 0 clamp(24px, 3vw, 40px); font-size: clamp(18px, 1.4vw, 21px); color: var(--tenue); max-width: 34em; }
 .lp-monedas .lp-cabeza { margin-bottom: 16px; }
 .lp-mo { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 2px; background: var(--mineral); border: 1px solid var(--mineral); }

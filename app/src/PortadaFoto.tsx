@@ -1,19 +1,19 @@
-// La foto de la obra (o de la exposición) a todo el ancho, con el título encima: lo primero que ve
-// quien llega desde el QR de la cartela es la obra que tiene enfrente.
+// The photo of the work (or of the exhibition) full width, with the title on top: the first thing
+// someone arriving from the label's QR sees is the work in front of them.
 import type { ReactNode } from "react";
 import "./PortadaFoto.css";
 
 type Props = {
   foto: string;
-  /** Otra versión de la foto por si la primera no carga (la miniatura, por ejemplo). */
+  /** Another version of the photo in case the first one does not load (the thumbnail, for example). */
   alterna?: string;
   rotulo?: ReactNode;
   titulo: ReactNode;
-  /** Línea en cursiva bajo el título: la autoría o el lugar. */
+  /** Italic line under the title: the authorship or the place. */
   bajada?: ReactNode;
   volver?: { texto: string; href?: string; alTocar?: () => void };
   children?: ReactNode;
-  /** Id para el h1, si otra parte de la página lo nombra. */
+  /** Id for the h1, if another part of the page names it. */
   idTitulo?: string;
 };
 

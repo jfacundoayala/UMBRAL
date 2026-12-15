@@ -4,7 +4,7 @@ import { codigoDeArchivo } from "../umbral";
 
 const archivo = (bytes: number, tipo = "image/jpeg", nombre = "obra.jpg") => new File([new Uint8Array(bytes)], nombre, { type: tipo });
 
-/** Imagen falsa: anota a qué medida se dibujó y devuelve bytes fijos del tipo pedido (o PNG si "no sabe" WebP). */
+/** Fake image: records the size it was drawn at and returns fixed bytes of the requested type (or PNG if it "does not know" WebP). */
 function herramientas(ancho: number, alto: number, opciones: { sinWebp?: boolean; salida?: number } = {}) {
   const dibujos: { ancho: number; alto: number; tipo: string }[] = [];
   let cerrada = false;

@@ -1,4 +1,4 @@
-// Las pantallas, en el orden de la demo: portada → obras → ficha (continuar, apoyar) → abrir → cobrar.
+// The screens, in demo order: home page → works → work page (continue, support) → open → collect.
 import { abiertoDe } from "./VitrinaAbierto";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { audioValido, fotoValida } from "./archivos";
@@ -27,25 +27,25 @@ import { CartelaEnSala } from "./Cartela";
 import { codigoCorto } from "./placa-firma";
 import { SITIO } from "./titulos";
 
-// Lo que habla con la red (stellar-sdk y la billetera) se baja recién cuando hace falta:
-// el cielo y la ficha se dibujan sin esperarlo.
+// What talks to the network (stellar-sdk and the wallet) downloads only when it is needed:
+// The sky and the work page are drawn without waiting for it.
 const red = () => import("./umbral");
-/** Espera a que la página termine de cargar y el navegador quede libre. */
+/** Waits until the page has finished loading and the browser is idle. */
 const enCalma = () =>
   new Promise<void>((listo) => {
     const esperar = () => ("requestIdleCallback" in window ? requestIdleCallback(() => listo(), { timeout: 2500 }) : setTimeout(listo, 1200));
     if (document.readyState === "complete") esperar();
     else addEventListener("load", esperar, { once: true });
   });
-/** Para lo que se lee de la red al abrir una pantalla (precios, reparto, sello): el cliente del contrato
- *  se baja después de mostrar la obra, así no compite con la foto. Lo que dispara la persona usa `red()`. */
+/** For what is read from the network when a screen opens (prices, split, coin): the contract client
+ *  downloads after the work is shown, so it does not compete with the photo. What the person triggers uses `red()`. */
 const redLuego = () => enCalma().then(red);
 const acciones = () => import("./acciones");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
 
 export type Sesion = { cuenta: string | null; moneda: Moneda; cambiarMoneda: (m: Moneda) => void; entrar: () => Promise<string | null> };
 
-/** Estado de una acción con pago: lo que pasa ahora, el error o el comprobante final. */
+/** State of an action with a payment: what is happening now, the error or the final receipt. */
 function useAccion() {
   const [paso, setPaso] = useState("");
   const [error, setError] = useState("");
@@ -67,7 +67,7 @@ function useAccion() {
   return { paso, error, hecho, ocupado, correr, setError };
 }
 
-/** Después de dejar una huella: invitación chica a contar cómo fue. */
+/** After leaving a mark: a small invitation to say how it went. */
 const OPINAR = <a className="opinar" href="/opinion?desde=huella">Contanos qué te pareció</a>;
 
 function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: string; opinar?: boolean }) {
@@ -93,7 +93,7 @@ function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: 
 type Precios = { huella: bigint; continuar: bigint };
 
 const CLAVE_PRECIOS = "umbral-precios";
-/** El último precio que se leyó en este navegador. */
+/** The last price read in this browser. */
 function preciosGuardados(moneda: string): Precios | null {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE_PRECIOS) ?? "{}")[moneda];
@@ -108,13 +108,13 @@ function guardarPrecios(moneda: string, p: Precios) {
     todos[moneda] = { huella: String(p.huella), continuar: String(p.continuar) };
     localStorage.setItem(CLAVE_PRECIOS, JSON.stringify(todos));
   } catch {
-    // Sin lugar para guardar: la próxima vez se vuelve a leer.
+    // No place to store it: next time it is read again.
   }
 }
 
-/** Precios en la moneda con la que se paga y, como referencia, en USDC: el precio se dice siempre en USDC.
- *  `precios` es lo que dice el contrato ahora (con eso se firma). `conocidos` es eso o, mientras llega,
- *  lo último que se leyó en este navegador: sirve para mostrar el precio sin esperar. */
+/** Prices in the currency used to pay and, as a reference, in USDC: the price is always stated in USDC.
+ *  `precios` is what the contract says now (that is what is signed). `conocidos` is that or, until it arrives,
+ *  the last thing read in this browser: it is used to show the price without waiting. */
 function usePrecios(moneda: string) {
   const [leidos, setLeidos] = useState<{ moneda: string; precios: Precios } | null>(null);
   const [enUsdc, setEnUsdc] = useState<Precios | null>(() => preciosGuardados(MONEDAS[0].id));
@@ -132,7 +132,7 @@ function usePrecios(moneda: string) {
         }
       })
       .catch(() => vivo && setFallo(moneda));
-    // Si la referencia no se puede leer, se muestra solo lo que se paga.
+    // If the reference cannot be read, only what is paid is shown.
     redLuego()
       .then((r) => r.preciosVigentes(MONEDAS[0].id))
       .then((p) => {
@@ -148,12 +148,12 @@ function usePrecios(moneda: string) {
   return { precios, conocidos: precios ?? guardados, enUsdc, error: fallo === moneda && !precios };
 }
 
-/** "5 dólares", o "5 dólares (50 en saldo de prueba)" si se paga con otra moneda: primero el precio en dólares, después lo que sale de la cuenta. */
+/** "5 dólares", or "5 dólares (50 en saldo de prueba)" if paying with another currency: first the price in dollars, then what leaves the account. */
 function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
 }
 
-/** Corta un texto en la última palabra entera antes de `n` letras. */
+/** Cuts a text at the last whole word before `n` letters. */
 const recorte = (t: string, n: number) => {
   const limpio = t.replace(/\s+/g, " ").trim();
   if (limpio.length <= n) return limpio;
@@ -161,8 +161,8 @@ const recorte = (t: string, n: number) => {
   return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), n * 0.6)).replace(/[,.;:]$/, "")}…`;
 };
 
-/** Cómo se reparte hoy el pago a esta obra, en %, leído de la red. `null` mientras carga o si falla. */
-/** `aporte`: un aporte no pasa por la exposición, se reparte siempre como una huella fuera de ella. */
+/** How the payment to this work is split today, in %, read from the network. `null` while it loads or if it fails. */
+/** `aporte`: a contribution does not go through the exhibition; it is always split like a mark outside it. */
 function useRepartoNumeros(obra: Huella, aporte = false) {
   const [r, setR] = useState<RepartoObra | null>(null);
   const sala = aporte ? null : obra.sala;
@@ -179,13 +179,13 @@ function useRepartoNumeros(obra: Huella, aporte = false) {
   return r;
 }
 
-/** La frase del reparto para el formulario de pago. Mientras se lee de la red, la frase general. */
+/** The split sentence for the payment form. While it is read from the network, the general sentence. */
 function useRepartoDeObra(obra: Huella, aporte = false) {
   const r = useRepartoNumeros(obra, aporte);
   return r ? textoReparto(r) : "Una parte va directo a quien hizo la obra.";
 }
 
-/** Con qué se paga. Va en cada formulario de pago, no en el menú. */
+/** What is used to pay. It goes in each payment form, not in the menu. */
 function ElegirMoneda({ sesion }: { sesion: Sesion }) {
   return (
     <label className="campo moneda-pago">
@@ -213,7 +213,7 @@ function BotonEntrar({ sesion, texto, boton = "Entrar" }: { sesion: Sesion; text
 // ---------------------------------------------------------------- Cielo
 
 export function Cielo() {
-  // Sin orden por cantidad de huellas: la cantidad no mide el valor de una obra.
+  // No ordering by number of marks: the number does not measure a work's value.
   const orden: Orden = ORDEN_INICIAL;
   const [lista, setLista] = useState<Huella[] | null>(null);
   const [error, setError] = useState("");
@@ -257,7 +257,7 @@ export function Cielo() {
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i < 2 ? "high" : "auto"}
                   onError={(e) => {
-                    // Si la miniatura falla, vuelve a la foto firmada.
+                    // If the thumbnail fails, fall back to the signed photo.
                     const firmada = urlFoto(o.foto_ruta ?? "");
                     if (e.currentTarget.src !== firmada) e.currentTarget.src = firmada;
                   }}
@@ -283,16 +283,16 @@ export function Cielo() {
   );
 }
 
-// ---------------------------------------------------------------- Ficha de una obra
+// ---------------------------------------------------------------- A work's page
 
 export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: Sesion; desdePlaca?: { firma: string }; dejar?: boolean }) {
-  // Llegada desde la placa: se comprueba que la haya firmado quien expuso la obra.
+  // Arrival from the plaque: it is checked that whoever exhibited the work signed it.
   const [placaOk, setPlacaOk] = useState<boolean | null>(null);
   const [datos, setDatos] = useState<{ obra: Huella | null; huellas: Huella[] } | null>(null);
   const [error, setError] = useState("");
   const [elegida, setElegida] = useState(id);
   const [vuelta, setVuelta] = useState(0);
-  const [publicada, setPublicada] = useState<string | null>(null); // "" = publicada sin enlace al comprobante
+  const [publicada, setPublicada] = useState<string | null>(null); // "" = published with no link to the receipt
   const [sello, setSello] = useState<{ obra: string; museo: string } | null>(null);
   const salaObra = datos?.obra?.sala ?? null;
   const txObra = datos?.obra?.tx_hash ?? null;
@@ -310,7 +310,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     };
   }, [firmaPlaca, idObra, autorObra, digestObra]);
 
-  // Sello de presencia: la obra se abrió por invitación de una sala y la pagó su fondo (se lee en la red).
+  // Presence coin: the work was opened by a room's invitation and its fund paid (read on the network).
   useEffect(() => {
     if (!salaObra || !txObra || !idObra) return;
     let vivo = true;
@@ -333,7 +333,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     };
   }, [id, vuelta]);
 
-  // Llegada con ?dejar (el botón "Dejar mi huella" de la portada): va al formulario y pone el cursor ahí.
+  // Arrival with ?dejar (the home page's "Dejar mi huella" button): it goes to the form and puts the cursor there.
   const cargada = !!datos?.obra;
   useEffect(() => {
     if (!dejar || !cargada) return;
@@ -354,10 +354,10 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     );
   }
   const actual = [obra, ...huellas].find((h) => h.id === elegida) ?? obra;
-  // La placa con QR va al lado de una obra que se puede visitar: una escultura, un mural, una pintura.
+  // The QR plaque goes beside a work that can be visited: a sculpture, a mural, a painting.
   const conPlaca = obra.estado !== "retirada" && esObraFisica(obra);
 
-  // Con foto, la obra abre a todo el ancho con su título encima (y la cabecera de abajo se oculta).
+  // With a photo, the work opens full width with its title on top (and the heading below is hidden).
   const conPortada = !!obra.foto_ruta && obra.estado !== "retirada";
   const abierto = abiertoDe(obra.id);
   const irAlFormulario = () => {
@@ -389,7 +389,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     <section className={`ficha-obra${conPortada ? " con-portada" : ""}`}>
       <div className="cielo-obra">
         {!conPortada && <button className="volver" onClick={() => ir("/obras")}>← Las obras</button>}
-        {/* En el celular, arriba van el título y una miniatura: quien escanea la placa ve enseguida que llegó a la obra. */}
+        {/* On a phone, the title and a thumbnail go on top: whoever scans the plaque sees right away that they reached the work. */}
         {!conPortada && <div className="obra-cabeza">
           {obra.foto_ruta && obra.estado !== "retirada" && (
             <button
@@ -429,12 +429,12 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             ? "Todavía no tiene huellas. Dejá la primera y contá qué sentiste al verla."
             : `${huellas.length} ${huellas.length === 1 ? "huella" : "huellas"}. La obra está en el centro y cada huella sale de aquella a la que responde. Tocá cualquiera para leerla y dejarle tu huella.`}
         </p>
-        {/* El hilo va en una lámina: la foto de la obra, lavada y desenfocada, hace de fondo, como un boceto sobre su propia imagen. */}
+        {/* The thread sits on a plate: the work's photo, washed and blurred, is the background, like a sketch over its own image. */}
         <figure
           className={`hilo-lamina${obra.foto_ruta && obra.estado !== "retirada" ? " con-foto" : ""}`}
           style={obra.foto_ruta && obra.estado !== "retirada" ? ({ "--foto": `url("${urlTarjeta(obra.id, obra.foto_ruta)}")` } as CSSProperties) : undefined}
         >
-          {/* Notas al margen: frases de las huellas, como apuntes a lápiz en el borde de la lámina. */}
+          {/* Margin notes: phrases from the marks, like pencil notes on the edge of the plate. */}
           <ul className="hilo-notas" aria-hidden="true">
             {huellas
               .filter((x) => x.estado !== "retirada" && x.texto)
@@ -484,7 +484,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
             <Apoyar obra={obra} sesion={sesion} />
           </>
         ) : (
-          // Obra de un contrato anterior. Sigue en la red y se puede mirar, pero el contrato de hoy no la conoce.
+          // A work from an earlier contract. It stays on the network and can be looked at, but today's contract does not know it.
           <section className="caja aviso-anterior">
             <h2 className="h3">Una obra de una versión anterior</h2>
             <p>Esta obra quedó guardada de una versión anterior del museo. Se puede mirar, pero ya no recibe huellas.</p>
@@ -580,8 +580,8 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
   );
 }
 
-/** Comparte el link /o/<id>: al pegarlo en WhatsApp o en una red se ve la foto y el título de la obra.
- *  En el celular abre el menú de compartir; en la compu copia el link. */
+/** Shares the link /o/<id>: pasting it in WhatsApp or on a social site shows the work's photo and title.
+ *  On a phone it opens the share menu; on a computer it copies the link. */
 function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
   const [aviso, setAviso] = useState("");
   const link = `${location.origin}/o/${id}`;
@@ -590,7 +590,7 @@ function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
       try {
         await navigator.share({ title: titulo ?? "Una obra en UMBRAL", text: titulo ? `"${titulo}" en UMBRAL` : "Una obra en UMBRAL", url: link });
       } catch {
-        // La persona cerró el menú: no hay nada que avisar.
+        // The person closed the menu: there is nothing to report.
       }
       return;
     }
@@ -613,8 +613,8 @@ function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
   );
 }
 
-/** A dónde va tu huella: el % que aplica hoy el contrato a esta obra, leído en vivo. Si la obra está en una
- *  exposición abierta que su artista aceptó, el reparto es entre la artista, la institución y UMBRAL. */
+/** Where your mark goes: the % the contract applies to this work today, read live. If the work is in an
+ *  open exhibition its artist accepted, the split is between the artist, the institution and UMBRAL. */
 function RepartoFicha({ obra }: { obra: Huella }) {
   const r = useRepartoNumeros(obra);
   if (!r) return null;
@@ -669,8 +669,8 @@ function Retirar({ h, cuenta, alRetirar }: { h: Huella; cuenta: string; alRetira
               try {
                 await (await red()).retirar(cuenta, firmar, h.id);
               } catch (e) {
-                // Si ya estaba retirada en la red (un intento anterior que se cortó) o la red no confirmó,
-                // igual se borra el contenido: borrarRetirada espera a que la red lo confirme.
+                // If it was already withdrawn on the network (an earlier attempt that was cut off) or the network did not confirm,
+                // the content is deleted anyway: borrarRetirada waits until the network confirms it.
                 if (!(e instanceof PagoSinConfirmar) && mensajeError(e) !== "Esa huella fue retirada.") throw e;
               }
               avance("Borrando el contenido…");
@@ -729,8 +729,8 @@ function Favorito({ huella, sesion }: { huella: string; sesion: Sesion }) {
   );
 }
 
-/** El documento se guarda mientras no cambie lo escrito: si la firma falla y la persona reintenta,
- *  se usa el mismo borrador en vez de dejar otro (la base acepta pocos borradores por hora). */
+/** The document is kept as long as what was written does not change: if signing fails and the person retries,
+ *  the same draft is used instead of leaving another (the database accepts few drafts per hour). */
 function useDocumento(clave: string, armar: () => Omit<Documento, "sal" | "creado">) {
   const ref = useRef<{ clave: string; doc: Documento } | null>(null);
   return () => {
@@ -748,8 +748,8 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
   const numeros = useRepartoNumeros(obra);
   const a = useAccion();
   const limpio = texto.trim();
-  // El monto arranca en el precio y la persona puede escribir cualquier monto mayor, sin tope.
-  // `null` mientras no lo tocó: así sigue al precio si cambia la moneda o llega el precio leído de la red.
+  // The amount starts at the price and the person can type any higher amount, with no cap.
+  // `null` until they touch it: that way it follows the price if the currency changes or the price read from the network arrives.
   const [montoTexto, setMontoTexto] = useState<string | null>(null);
   const doc = useDocumento(`${sesion.cuenta}|${sesion.moneda.id}|${padre.id}|${limpio}|${nombre.trim()}`, () => ({ texto: limpio, nombre: nombre.trim() }));
   const precio = precios?.continuar;
@@ -807,7 +807,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
           aria-describedby="monto-huella-ayuda"
           onChange={(e) => setMontoTexto(e.target.value)}
           onBlur={() => {
-            // Menos que el mínimo no: al salir del campo vuelve al mínimo.
+            // Less than the minimum, no: when leaving the field it returns to the minimum.
             if (monto && !monto.ok) setMontoTexto(null);
           }}
         />
@@ -879,10 +879,10 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
   );
 }
 
-// ---------------------------------------------------------------- Abrir una obra
+// ---------------------------------------------------------------- Open a work
 
-/** Si la persona llegó desde una sala: de qué museo es, si exponer ahí es gratis (UMBRAL ABIERTO presencial)
- *  y si el fondo le paga la obra. */
+/** If the person arrived from a room: which museum it is, whether exhibiting there is free (in-person UMBRAL ABIERTO)
+ *  and whether the fund pays for the work. */
 function useInvitacion(sala: string | undefined, cuenta: string | null, moneda: string) {
   const [datos, setDatos] = useState<{ museo: string | null; invitada: boolean; fondo: bigint; gratis: boolean } | null>(null);
   useEffect(() => {
@@ -941,7 +941,7 @@ const IconoAudio = () => (
   </svg>
 );
 
-/** Zona para tocar o soltar un archivo. El input queda oculto a la vista, pero se usa con teclado y lector. */
+/** Area for tapping or dropping a file. The input stays hidden from view, but it is used with the keyboard and a screen reader. */
 function ZonaArchivo({ tipo, etiqueta, ayuda, accept, archivo, url, aviso, alElegir }: {
   tipo: "foto" | "audio";
   etiqueta: string;
@@ -1103,8 +1103,8 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     return true;
   };
 
-  // La vista previa se dibuja en dos lugares: al costado en la compu y, en pantallas angostas,
-  // justo antes de firmar, para ver cómo queda la obra antes de pagar.
+  // The preview is drawn in two places: beside the form on a computer and, on narrow screens,
+  // just before signing, to see how the work looks before paying.
   const previa = (
     <>
       <p className="rotulo">Así se va a ver</p>

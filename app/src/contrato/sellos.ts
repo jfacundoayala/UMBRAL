@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Generado desde el contrato de sellos con: stellar contract bindings typescript. No editar a mano.
+// Generated from the coin contract with: stellar contract bindings typescript. Do not edit by hand.
 import { Buffer } from "buffer";
 import { Address } from "@stellar/stellar-sdk";
 import { AssembledTransaction, Client as ContractClient, Spec as ContractSpec } from "@stellar/stellar-sdk/contract";
@@ -32,59 +32,59 @@ if (typeof window !== "undefined") {
 
 export const Errors = {
   /**
-   * Esa cuenta ya tiene el sello de ese encuentro.
+   * That account already has the coin for that event.
    */
   1: {message:"YaTieneSello"},
   /**
-   * Ese sello no existe.
+   * That coin does not exist.
    */
   2: {message:"NoExiste"},
   /**
-   * Los sellos no se transfieren.
+   * The coins are not transferred.
    */
   3: {message:"NoSeTransfiere"},
   /**
-   * UMBRAL no habilitó esa sala como encuentro.
+   * UMBRAL did not enable that room as an event.
    */
   4: {message:"EncuentroNoHabilitado"},
   /**
-   * La sala no existe en el contrato de UMBRAL.
+   * The room does not exist in the UMBRAL contract.
    */
   5: {message:"SalaNoExiste"},
   /**
-   * La sala no registró a esa persona.
+   * The room did not register that person.
    */
   6: {message:"NoRegistrada"},
   /**
-   * El nombre del encuentro está vacío o es muy largo.
+   * The event name is empty or too long.
    */
   7: {message:"NombreInvalido"},
   /**
-   * El encuentro ya entregó sellos: no se le puede cambiar el nombre ni el tema.
+   * The event already handed out coins: its name and theme cannot be changed.
    */
   8: {message:"YaEntregoSellos"},
   /**
-   * El encuentro no está en fecha (todavía no empezó o ya terminó).
+   * The event is not in its dates (it has not started yet or it already ended).
    */
   9: {message:"FueraDeFecha"},
   /**
-   * Las fechas no sirven: termina antes de empezar o dura más de un año.
+   * The dates do not work: it ends before it starts or it lasts more than a year.
    */
   10: {message:"FechasInvalidas"},
   /**
-   * No hay ninguna propuesta de ese tipo pendiente.
+   * There is no pending proposal of that type.
    */
   11: {message:"NoHayPropuesta"},
   /**
-   * Todavía no pasó el plazo de aviso de esa propuesta.
+   * That proposal's notice period has not passed yet.
    */
   12: {message:"PlazoNoCumplido"},
   /**
-   * La propuesta venció sin aplicarse: hay que volver a proponerla.
+   * The proposal expired without being applied: it has to be proposed again.
    */
   13: {message:"PropuestaVencida"},
   /**
-   * La dirección base de los enlaces está vacía o es muy larga.
+   * The base address of the links is empty or too long.
    */
   14: {message:"UriInvalida"}
 }
@@ -99,8 +99,8 @@ export interface Sello {
 
 
 /**
- * Un encuentro habilitado: su nombre, el tema de la moneda (por ejemplo
- * "escultura", "camara", "radio") y entre qué fechas da sellos (segundos desde 1970).
+ * An enabled event: its name, the coin's theme (for example
+ * "escultura", "camara", "radio") and between which dates it gives coins (seconds since 1970).
  */
 export interface Encuentro {
   desde: u64;
@@ -113,7 +113,7 @@ export interface Encuentro {
 
 
 /**
- * Un cambio propuesto y desde cuándo se puede aplicar.
+ * A proposed change and from when it can be applied.
  */
 export interface PropuestaAdmin {
   aplicable_desde: u64;
@@ -155,8 +155,8 @@ export interface Client {
 
   /**
    * Construct and simulate a emitir transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo de la sala emite el sello de quien llegó y la sala registró,
-   * mientras el encuentro está en fecha. Uno por cuenta y por encuentro.
+   * The room's museum issues the coin of whoever arrived and the room registered,
+   * while the event is within its dates. One per account and per event.
    */
   emitir: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u32>>>
 
@@ -172,7 +172,7 @@ export interface Client {
 
   /**
    * Construct and simulate a approve transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Nadie puede autorizar a otro a mover un sello.
+   * Nobody can authorize someone else to move a coin.
    */
   approve: ({approver, approved, token_id, live_until_ledger}: {approver: string, approved: string, token_id: u32, live_until_ledger: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -183,7 +183,7 @@ export interface Client {
 
   /**
    * Construct and simulate a renovar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede extender la vida de un sello y de los datos que lo acompañan, para que no se archive.
+   * Anyone can extend the life of a coin and of the data that goes with it, so it is not archived.
    */
   renovar: ({id}: {id: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -194,13 +194,13 @@ export interface Client {
 
   /**
    * Construct and simulate a sello_en transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El sello de una cuenta en un encuentro, si lo tiene.
+   * An account's coin for an event, if they have one.
    */
   sello_en: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Option<u32>>>
 
   /**
    * Construct and simulate a transfer transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Los sellos no se transfieren: prueban que esa persona estuvo ahí.
+   * The coins are not transferred: they prove that person was there.
    */
   transfer: ({from, to, token_id}: {from: string, to: string, token_id: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -211,41 +211,41 @@ export interface Client {
 
   /**
    * Construct and simulate a encuentro transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El encuentro, si UMBRAL lo habilitó.
+   * The event, if UMBRAL enabled it.
    */
   encuentro: ({sala}: {sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Option<Encuentro>>>
 
   /**
    * Construct and simulate a habilitar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * UMBRAL habilita una sala como encuentro, con su nombre, el tema de su
-   * moneda y las fechas en que da sellos. Solo con la firma del
-   * administrador. Mientras no entregó ningún sello se puede corregir;
-   * después solo se pueden cambiar las fechas.
+   * UMBRAL enables a room as an event, with its name, its coin's theme
+   * and the dates on which it gives coins. Only with the
+   * admin's signature. While it has not handed out any coin it can be corrected;
+   * afterwards only the dates can be changed.
    */
   habilitar: ({sala, nombre, tema, desde, hasta}: {sala: Buffer, nombre: string, tema: string, desde: u64, hasta: u64}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a sellos_de transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Los sellos de una cuenta, en el orden en que los recibió.
+   * An account's coins, in the order they were received.
    */
   sellos_de: ({cuenta}: {cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Array<u32>>>
 
   /**
    * Construct and simulate a token_uri transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Enlace a los datos del sello (nombre, descripción e imagen, en JSON).
+   * Link to the coin's data (name, description and image, as JSON).
    */
   token_uri: ({token_id}: {token_id: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<string>>>
 
   /**
    * Construct and simulate a asistentes transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cuántas personas recibieron el sello de ese encuentro.
+   * How many people received the coin for that event.
    */
   asistentes: ({sala}: {sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
    * Construct and simulate a encuentros transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Los encuentros habilitados, en orden, desde la posición `desde` (empieza en 0).
-   * Devuelve hasta `cuantos` (como máximo 100 por página).
+   * The enabled events, in order, from position `desde` (starts at 0).
+   * Returns up to `cuantos` (100 per page at most).
    */
   encuentros: ({desde, cuantos}: {desde: u32, cuantos: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Array<Buffer>>>
 
@@ -256,7 +256,7 @@ export interface Client {
 
   /**
    * Construct and simulate a aplicar_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica el administrador propuesto. Firman el actual y el nuevo.
+   * Applies the proposed admin. The current one and the new one sign.
    */
   aplicar_admin: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -267,14 +267,14 @@ export interface Client {
 
   /**
    * Construct and simulate a fijar_uri_base transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cambia la dirección base de los enlaces (por ejemplo, al pasar a un dominio propio).
-   * No mueve nada de valor: no espera plazo.
+   * Changes the base address of the links (for example, when moving to its own domain).
+   * It moves nothing of value: it does not wait for a notice period.
    */
   fijar_uri_base: ({uri_base}: {uri_base: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone un administrador nuevo. Se aplica pasado el plazo de aviso del contrato de UMBRAL.
+   * Proposes a new admin. It is applied after the UMBRAL contract's notice period.
    */
   proponer_admin: ({nuevo}: {nuevo: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
@@ -285,32 +285,32 @@ export interface Client {
 
   /**
    * Construct and simulate a propuesta_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * La propuesta de administrador pendiente, si hay.
+   * The pending admin proposal, if there is one.
    */
   propuesta_admin: (options?: MethodOptions) => Promise<AssembledTransaction<Option<PropuestaAdmin>>>
 
   /**
    * Construct and simulate a propuesta_codigo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * La propuesta de código pendiente, si hay.
+   * The pending code proposal, if there is one.
    */
   propuesta_codigo: (options?: MethodOptions) => Promise<AssembledTransaction<Option<PropuestaCodigo>>>
 
   /**
    * Construct and simulate a sellos_de_pagina transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Una página de los sellos de una cuenta, desde la posición `desde`
-   * (empieza en 0). Devuelve hasta `cuantos` (como máximo 100).
+   * A page of an account's coins, from position `desde`
+   * (starts at 0). Returns up to `cuantos` (100 at most).
    */
   sellos_de_pagina: ({cuenta, desde, cuantos}: {cuenta: string, desde: u32, cuantos: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Array<u32>>>
 
   /**
    * Construct and simulate a cancelar_propuestas transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Descarta las propuestas pendientes (de administrador y de código).
+   * Discards the pending proposals (admin and code).
    */
   cancelar_propuestas: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a cantidad_encuentros transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cuántos encuentros hay habilitados.
+   * How many events are enabled.
    */
   cantidad_encuentros: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
@@ -321,13 +321,13 @@ export interface Client {
 
   /**
    * Construct and simulate a aplicar_actualizacion transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica el código propuesto, pasado el plazo de aviso.
+   * Applies the proposed code, after the notice period.
    */
   aplicar_actualizacion: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_actualizacion transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone reemplazar el código por uno ya subido a la red.
+   * Proposes replacing the code with one already uploaded to the network.
    */
   proponer_actualizacion: ({wasm_hash}: {wasm_hash: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 

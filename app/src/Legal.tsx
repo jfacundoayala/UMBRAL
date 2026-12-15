@@ -1,9 +1,10 @@
-// Términos y privacidad: el texto original está en docs/; antes de compilar se copia a src/legal/.
+// Terms and privacy. The visitor-facing text lives in src/legal and stays in Spanish.
+// The English versions are docs/terms.md and docs/privacy.md.
 import type { ReactNode } from "react";
 import privacidad from "./legal/privacidad.md?raw";
 import terminos from "./legal/terminos.md?raw";
 
-/** Negritas y enlaces dentro de una línea. */
+/** Bold text and links inside a line. */
 function enLinea(texto: string): ReactNode[] {
   const partes: ReactNode[] = [];
   const re = /\*\*(.+?)\*\*|\[(.+?)\]\((.+?)\)/g;
@@ -26,7 +27,7 @@ function enLinea(texto: string): ReactNode[] {
   return partes;
 }
 
-/** Markdown simple: títulos, párrafos, listas y tablas. Alcanza para estos dos documentos. */
+/** Simple Markdown: headings, paragraphs, lists and tables. Enough for these two documents. */
 function Markdown({ texto }: { texto: string }) {
   const bloques: ReactNode[] = [];
   const lineas = texto.replace(/\r/g, "").split("\n");
@@ -61,7 +62,7 @@ function Markdown({ texto }: { texto: string }) {
       const [cabeza, ...cuerpo] = filas;
       bloques.push(
         <p className="tabla-pista" key={`p${i}`} aria-hidden="true">Deslizá la tabla hacia el costado para ver todo →</p>,
-        // Se puede enfocar para moverla con las flechas del teclado.
+        // It can be focused so it can be scrolled with the keyboard arrows.
         <div className="tabla" key={i} tabIndex={0} role="region" aria-label="Tabla (se desliza hacia el costado)">
           <table>
             <thead><tr>{cabeza.map((c, k) => <th key={k}>{enLinea(c)}</th>)}</tr></thead>

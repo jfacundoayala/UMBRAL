@@ -1,11 +1,11 @@
-/* Pantallas "Exponer una obra" y "Cobrar": sobrias, de museo, con aire y bordes finos. */
+/* Screens "Exponer una obra" and "Cobrar": sober, museum-like, with air and thin borders. */
 
 .hoja.exponer, .hoja.cobro { max-width: 1180px; margin: 0 auto; padding-top: clamp(28px, 5vw, 64px); padding-bottom: 56px; }
 .hoja.cobro { max-width: 1040px; }
 .form-cabeza { max-width: 44em; margin-bottom: clamp(24px, 4vw, 44px); }
 .form-cabeza .sub { font-size: 15px; color: var(--tenue); margin-bottom: 0; }
 
-/* ---------- Exponer: dos columnas ---------- */
+/* ---------- Exhibiting: two columns ---------- */
 .exponer-grilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, .9fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
 .form-pasos { min-width: 0; }
 
@@ -28,7 +28,7 @@
 .form-pasos input::placeholder, .form-pasos textarea::placeholder { color: var(--tenue); }
 .form-pasos .campo small { color: var(--tenue); }
 
-/* Zona de archivo */
+/* File area */
 .archivo { display: flex; flex-direction: column; gap: 8px; }
 .archivo-rotulo { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
 .archivo-rotulo span { text-transform: none; letter-spacing: 0; color: var(--tenue); }
@@ -52,7 +52,7 @@
 .btn.chico { padding: 6px 10px; font-size: 12px; letter-spacing: .12em; }
 .archivo-aviso { font-size: 12.5px; }
 
-/* Derechos como tarjetas */
+/* Rights as cards */
 .derechos.tarjetas-derechos { border: 0; padding: 0; gap: 10px; }
 .derechos.tarjetas-derechos legend { padding: 0; margin-bottom: 10px; font-size: 13.5px; }
 .opcion-derecho { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--mineral); cursor: pointer; transition: border-color .15s, background .15s; font-size: 13.5px; line-height: 1.45; }
@@ -65,7 +65,7 @@
 .opcion-derecho b { font-family: var(--serif); font-weight: 500; font-size: 18px; line-height: 1.2; }
 .tarjetas-derechos small { margin-top: 4px; }
 
-/* Firmar */
+/* Sign */
 .check.permiso { font-size: 14px; padding: 14px 16px; border: 1px solid var(--mineral); gap: 12px; }
 .check.permiso:has(input:checked) { border-color: var(--petroleo); }
 .check.permiso input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; }
@@ -77,7 +77,7 @@
 .resumen .pedir-cuenta p { font-size: 13.5px; }
 .btn.grande { padding: 16px 22px; font-size: 13px; letter-spacing: .2em; width: 100%; }
 
-/* Vista previa tipo ficha de museo */
+/* Preview in the style of a museum record */
 aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0; }
 .previa .rotulo { margin: 0; }
 .ficha-museo { border: 1px solid var(--mineral); background: var(--superficie); }
@@ -95,7 +95,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .ficha-datos dd small { font-size: 12px; color: var(--petroleo); }
 .previa-nota { margin: 0; font-size: 12.5px; color: var(--tenue); }
 
-/* ---------- Cobrar ---------- */
+/* ---------- Collect ---------- */
 .cobro-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--tinta); }
 .cobro-pasos li { padding: 28px 28px 8px 0; display: flex; flex-direction: column; gap: 6px; }
 .cobro-pasos li + li { padding-left: 28px; border-left: 1px solid var(--mineral); }
@@ -126,7 +126,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .cobro-resultado .estado:has(.error) { border-color: var(--error); }
 .cobro-como { margin-top: 40px; }
 
-/* ---------- Celular ---------- */
+/* ---------- Phone ---------- */
 @media (max-width: 860px) {
   .exponer-grilla { grid-template-columns: minmax(0, 1fr); }
   aside.previa { position: static; }
@@ -153,7 +153,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
   .cobro-entrar .btn { width: 100%; }
 }
 
-/* ---------- Opinión ---------- */
+/* ---------- Feedback ---------- */
 .hoja.opinion { max-width: 720px; margin: 0 auto; padding-top: clamp(28px, 5vw, 56px); padding-bottom: 56px; }
 .opinion-form { display: flex; flex-direction: column; gap: 24px; }
 .opinion-form .derechos { display: flex; flex-direction: column; margin: 0; }
@@ -161,7 +161,7 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
 .opinion-form .opcion-derecho input { margin: 0; }
 .opinar { white-space: nowrap; }
 
-/* ---------- Encuentro en persona ---------- */
+/* ---------- In-person event ---------- */
 .hoja.encuentro { max-width: 880px; margin: 0 auto; padding-top: clamp(28px, 5vw, 56px); padding-bottom: 56px; }
 .encuentro-qr { width: min(100%, 320px); aspect-ratio: 1; margin: 8px 0 14px; background: var(--marfil); }
 .encuentro-qr.chico { width: min(100%, 200px); }
@@ -175,19 +175,19 @@ aside.previa { position: sticky; top: 24px; padding: 0; gap: 12px; min-width: 0;
   .encuentro-sala { border-left: 0; padding-left: 0; border-top: 1px solid var(--mineral); padding-top: 18px; }
 }
 
-/* Compartir la obra */
+/* Share the work */
 .compartir { margin: 10px 0 0; }
 .compartir-aviso { margin: 6px 0 0; min-height: 1.4em; font-size: 15px; color: var(--petroleo); overflow-wrap: anywhere; }
 
-/* Encuentro: la frase arriba y el botón abajo, para que no se corte en el celular */
+/* Event: the phrase on top and the button below, so it is not cut off on a phone */
 .entrar-para { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0 0 14px; }
 .entrar-para .sub { margin: 0; }
 
-/* Opinión: las cinco preguntas con la misma letra (son preguntas, no rótulos) */
+/* Feedback: the five questions in the same type (they are questions, not labels) */
 .opinion-form .campo > span,
 .opinion-form .derechos.tarjetas-derechos legend { font-size: 16px; letter-spacing: normal; text-transform: none; }
 
-/* Exponer en pantallas angostas: la vista previa va justo antes de firmar, no después del botón de pagar */
+/* Exhibiting on narrow screens: the preview goes just before signing, not after the pay button */
 .previa-angosta { display: none; }
 @media (max-width: 860px) {
   aside.previa { display: none; }

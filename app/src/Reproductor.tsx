@@ -1,9 +1,9 @@
-// Reproductor del audio de una obra: botón redondo y una línea de ondas que se pinta a medida que suena.
+// Player for a work's audio: a round button and a line of waves that fills in as it plays.
 import { useEffect, useRef, useState } from "react";
 
 const BARRAS = 64;
 
-/** Picos del audio, para dibujar la onda. Si no se puede leer el archivo, devuelve null y se dibuja una onda pareja. */
+/** Peaks of the audio, to draw the wave. If the file cannot be read, returns null and a smooth wave is drawn. */
 async function picos(src: string): Promise<number[] | null> {
   try {
     const datos = await (await fetch(src)).arrayBuffer();

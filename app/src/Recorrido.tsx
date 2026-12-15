@@ -1,5 +1,5 @@
-// El recorrido en dos minutos: lo que conviene tocar para entender UMBRAL y, al lado de cada paso,
-// su comprobante público en la red de pruebas. Pensado para quien evalúa el proyecto.
+// The two-minute walkthrough: what to tap to understand UMBRAL and, next to each step,
+// its public receipt on the test network. Meant for someone evaluating the project.
 import { CONTRATO_ID, SELLOS_ID } from "./config";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./Recorrido.css";

@@ -1,7 +1,7 @@
-// El título, la descripción, la dirección principal y si los buscadores la guardan, para cada pantalla.
-// Con direcciones comunes, cada pantalla es una página para Google: necesita su propio título.
-// scripts/paginas.mjs usa PAGINAS al compilar: arma un HTML por página con estos datos,
-// así los buscadores y las redes los ven aunque no corran JavaScript.
+// The title, the description, the main address and whether search engines store it, for each screen.
+// With ordinary addresses, each screen is a page for Google: it needs its own title.
+// scripts/paginas.mjs uses PAGINAS at build time: it builds one HTML file per page with this data,
+// so search engines and social sites see it even if they do not run JavaScript.
 import type { Ruta } from "./comun";
 import { ABIERTOS } from "./VitrinaAbierto";
 
@@ -34,7 +34,7 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
 const DESCRIPCION_PORTADA =
   "Andá al museo y dejá tu huella en el arte. Exposiciones presenciales que arman museos, galerías y la Bienal en Resistencia, con entrada gratis y una moneda que prueba que estuviste.";
 
-/** Lo que muestran Google y las redes debajo del título. */
+/** What Google and social sites show under the title. */
 const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   portada: DESCRIPCION_PORTADA,
   cielo: "Las obras que artistas dejaron en UMBRAL. Mirá cada una y, si te mueve, dejale tu huella. Una parte va directo a quien la hizo.",
@@ -48,7 +48,7 @@ const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   recorrido: "UMBRAL en 2 minutos: del museo que abre su exposición al artista que cobra, con el comprobante público de cada paso.",
 };
 
-/** Las páginas públicas con dirección fija (las del sitemap). De cada una sale un HTML propio al compilar. */
+/** The public pages with a fixed address (the ones in the sitemap). Each one gets its own HTML at build time. */
 export const PAGINAS: { camino: string; pantalla: Ruta["pantalla"] }[] = [
   { camino: "/", pantalla: "portada" },
   { camino: "/exposiciones", pantalla: "exposiciones" },
@@ -62,10 +62,10 @@ export const PAGINAS: { camino: string; pantalla: Ruta["pantalla"] }[] = [
   { camino: "/privacidad", pantalla: "privacidad" },
 ];
 
-/** Pantallas de uso en la sala o de una sola persona: no van a los buscadores. */
+/** Screens used in the room or by one person: they do not go to search engines. */
 export const PRIVADAS: Ruta["pantalla"][] = ["abrir", "cobrar", "codigo", "puerta", "placa", "entrar", "opinion"];
 
-/** El título completo de una pantalla, con la marca. */
+/** A screen's full title, with the brand. */
 export function tituloDe(ruta: Ruta): string {
   let titulo = TITULOS[ruta.pantalla];
   if (ruta.pantalla === "exposiciones" && ruta.ver) titulo = ABIERTOS.find((a) => a.tema === ruta.ver)?.titulo ?? titulo;
@@ -109,7 +109,7 @@ export function aplicarTitulo(ruta: Ruta) {
   meta("property", "og:title", titulo);
   meta("property", "og:url", canonica);
 
-  // Una dirección que no es ninguna pantalla cae en la portada: esa no se guarda.
+  // An address that is not any screen falls through to the home page: that one is not stored.
   const desconocida = ruta.pantalla === "portada" && location.pathname !== "/";
   if (PRIVADAS.includes(ruta.pantalla) || desconocida) meta("name", "robots", "noindex");
   else document.querySelector('meta[name="robots"]')?.remove();

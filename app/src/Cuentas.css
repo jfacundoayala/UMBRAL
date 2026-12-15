@@ -1,4 +1,4 @@
-/* Cuentas claras (ver Cuentas.tsx). */
+/* Clear accounts (see Cuentas.tsx). */
 .cuentas { max-width: 980px; }
 .cuentas .sub { max-width: 46em; }
 .cuentas h2.h3 { font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); font-weight: 400; margin: 48px 0 16px; }

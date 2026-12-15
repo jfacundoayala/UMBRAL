@@ -1,19 +1,19 @@
-// El monto de una huella sobre una obra. Empieza en el precio que fija el contrato (hoy 5 dólares) y
-// quien la deja puede escribir cualquier monto mayor: 5,01, 5,10, 60… Sin tope y sin opciones fijas.
-// Menos que el precio, no: la web no deja firmar y el contrato también lo rechaza (comentar_con_monto
-// falla si el monto es menor al precio), así nadie lo saltea hablándole directo al contrato.
+// The amount of a mark on a work. It starts at the price the contract sets (today 5 dollars) and
+// whoever leaves it can type any higher amount: 5.01, 5.10, 60… No cap and no fixed options.
+// Less than the price, no: the site does not allow signing and the contract rejects it too (comentar_con_monto
+// fails if the amount is below the price), so nobody skips it by talking to the contract directly.
 import type { RepartoObra } from "./reparto";
 
-/** Decimales de USDC y XLM en la red. */
+/** Decimals of USDC and XLM on the network. */
 export const DECIMALES = 7;
 const UNIDAD = 10n ** BigInt(DECIMALES);
-/** Lo máximo que entra en un i128 del contrato. No es un tope de la huella: es un número imposible de pagar. */
+/** The maximum that fits in a contract i128. It is not a cap on the mark: it is a number impossible to pay. */
 const I128_MAX = (1n << 127n) - 1n;
 
 export type MontoLeido = { ok: true; minimas: bigint } | { ok: false; motivo: string };
 
-/** Pasa lo que escribió la persona ("5", "5,01", "5.10", "60") a unidades mínimas.
- *  Acepta coma o punto para los decimales, hasta 7. No acepta separadores de miles. */
+/** Turns what the person typed ("5", "5,01", "5.10", "60") into minimum units.
+ *  It accepts a comma or a dot for decimals, up to 7. It does not accept thousands separators. */
 export function aMinimas(texto: string): bigint | null {
   const limpio = texto.trim().replace(",", ".");
   const m = /^(\d+)(?:\.(\d*))?$/.exec(limpio) ?? /^()\.(\d+)$/.exec(limpio);
@@ -24,14 +24,14 @@ export function aMinimas(texto: string): bigint | null {
   return BigInt(enteros) * UNIDAD + BigInt(decimales.padEnd(DECIMALES, "0"));
 }
 
-/** Unidades mínimas a un texto para el campo, sin ceros de más: 50000000n → "5", 51000000n → "5,1". */
+/** Minimum units to a text for the field, without extra zeros: 50000000n → "5", 51000000n → "5,1". */
 export function aTexto(minimas: bigint): string {
   const enteros = minimas / UNIDAD;
   const resto = (minimas % UNIDAD).toString().padStart(DECIMALES, "0").replace(/0+$/, "");
   return resto ? `${enteros},${resto}` : enteros.toString();
 }
 
-/** Revisa el monto contra el mínimo (el precio que el contrato cobra por una huella sobre una obra). */
+/** Checks the amount against the minimum (the price the contract charges for a mark on a work). */
 export function leerMonto(texto: string, minimo: bigint, nombreMinimo: string): MontoLeido {
   if (texto.trim() === "") return { ok: false, motivo: `Escribí cuánto querés dejar. El mínimo es ${nombreMinimo}.` };
   const minimas = aMinimas(texto);
@@ -43,8 +43,8 @@ export function leerMonto(texto: string, minimo: bigint, nombreMinimo: string): 
 
 export type RepartoEnMinimas = { artista: bigint; institucion: bigint; umbral: bigint };
 
-/** Cuánto le toca a cada uno de un monto, igual que el contrato (cobrar_y_repartir): cada parte se
- *  redondea para abajo y lo que sobra del redondeo va a UMBRAL. */
+/** What each party gets from an amount, the same way as the contract (cobrar_y_repartir): each share is
+ *  rounded down and what is left from rounding goes to UMBRAL. */
 export function repartirMonto(monto: bigint, r: RepartoObra): RepartoEnMinimas {
   const bps = (pct: number) => BigInt(Math.round(pct * 100));
   const artista = (monto * bps(r.artista)) / 10_000n;
@@ -52,8 +52,8 @@ export function repartirMonto(monto: bigint, r: RepartoObra): RepartoEnMinimas {
   return { artista, institucion, umbral: monto - artista - institucion };
 }
 
-/** Qué función del contrato usar. Con el monto justo, `comentar` (anda también en el contrato publicado
- *  hoy y protege con precio_max). Con un monto mayor, `comentar_con_monto`, que existe desde contrato-9. */
+/** Which contract function to use. With the exact amount, `comentar` (it also works on the contract published
+ *  today and protects with precio_max). With a higher amount, `comentar_con_monto`, which exists since contrato-9. */
 export function funcionParaMonto(monto: bigint, precio: bigint): "comentar" | "comentar_con_monto" {
   return monto > precio ? "comentar_con_monto" : "comentar";
 }

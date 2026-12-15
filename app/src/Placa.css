@@ -1,9 +1,9 @@
 .placa-pantalla { display: grid; gap: 28px; justify-items: center; padding: 24px 16px 56px; }
 .placa-acciones { max-width: 560px; display: grid; gap: 12px; justify-items: start; }
 
-/* Placa vertical 12 × 18 cm (Lucía, 27/11): símbolo, marca, lema, obra, QR firmado y llamado. Sin precios ni jerga. */
-/* Placa vertical 12 × 18 cm (Lucía, 27/11): símbolo, marca, lema, obra, QR firmado y llamado. Sin precios ni jerga.
-   Las medidas van en cqw (ancho de la placa) para que en pantalla y en papel guarde la misma proporción. */
+/* Vertical plaque, 12 × 18 cm (Lucía, 27 Nov): symbol, mark, motto, work, signed QR and call to action. No prices or jargon. */
+/* Vertical plaque, 12 × 18 cm (Lucía, 27 Nov): symbol, mark, motto, work, signed QR and call to action. No prices or jargon.
+   Measurements are in cqw (the plaque's width) so the screen and the paper keep the same proportion. */
 .placa-marco { container-type: inline-size; width: min(100%, 420px); }
 .placa {
   width: 100%;
@@ -43,10 +43,10 @@
   .placa-qr svg path { fill-opacity: 1; }
 }
 
-/* Nombres de quienes acompañaron la obra, como los que se graban al pie de una escultura. */
+/* Names of the people who accompanied the work, like the ones carved at the foot of a sculpture. */
 .placa-acompanaron { font: 400 2.5cqw/1.35 var(--sans); color: var(--tenue); margin: 2cqw 0 0; max-width: 90%; }
 .placa-acompanaron span { display: block; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--petroleo); margin-bottom: .6cqw; }
-/* En papel la placa va clara, con tinta oscura: no se imprime un fondo grafito. */
+/* On paper the plaque is light, with dark ink: a graphite background is not printed. */
 @media print {
   .placa { background: #fff; color: #191919; border-color: #191919; }
   .placa-iso, .placa-marca, .placa-lema, .placa-letra, .placa-acompanaron span { color: #191919; }
@@ -54,7 +54,7 @@
   .placa-autor, .placa-libre, .placa-pie, .placa-acompanaron { color: #444; }
 }
 
-/* La cartela impresa: 15 × 10 cm apaisada (Cartela.css). */
+/* The printed label: 15 × 10 cm landscape (Cartela.css). */
 .placa-marco:has(.cartela-papel) { width: min(100%, 560px); container-type: normal; }
 .cartela-papel { box-shadow: 0 20px 40px -24px rgba(33, 30, 25, .5); border: 1px solid #CFC6B4; border-top: 0; }
 @media print {

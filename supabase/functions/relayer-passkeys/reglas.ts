@@ -1,54 +1,54 @@
-// PROTOTIPO (semana 1 del Instaward): reglas del relayer que paga las comisiones de las cuentas con passkey.
-// Todavía no hay función desplegada: esto son solo las reglas, sin red ni secretos, para probarlas antes.
+// PROTOTYPE (Instaward week 1): rules for the relayer that pays fees for passkey accounts.
+// There is no deployed function yet: these are only the rules, with no network and no secrets, so they can be tested first.
 //
-// Por qué hace falta: una cuenta con passkey es un contrato (dirección C...). Un contrato no puede firmar
-// una transacción ni pagar su comisión, así que un relayer arma la transacción con su propia cuenta y paga.
-// La persona firma solo la "autorización" de su acción (auth entry) con el dedo o la cara.
-// Esa plata de comisiones es de UMBRAL: estas reglas deciden qué se paga y qué no.
+// Why it is needed: a passkey account is a contract (a C... address). A contract cannot sign
+// a transaction or pay its fee, so a relayer builds the transaction with its own account and pays.
+// The person signs only the "authorization" of their action (auth entry) with a fingerprint or face.
+// That fee money belongs to UMBRAL: these rules decide what gets paid and what does not.
 //
-// Reglas, en simple:
-// 1. Solo se pagan acciones de la visita, de los contratos de UMBRAL (lista cerrada).
-// 2. Cada autorización tiene que venir de una dirección (la cuenta de la persona), nunca de la cuenta
-//    que manda la transacción: si no, alguien podría hacer que la cuenta del relayer autorice cosas.
-// 3. Lo que autoriza la persona tiene que ser exactamente la acción que se manda, y adentro solo puede
-//    haber pagos en las monedas aceptadas (el USDC de la huella).
-// 4. Quien firma tiene que ser el autor de la acción.
-// 5. Nunca se limita el MONTO de la huella (100 USDC o más es válido). Los topes son sobre la comisión
-//    de la red, la cantidad de pedidos y el gasto total del día.
-// 6. Hay un freno general: si se pausa o se llega al gasto del día, no se paga nada más.
+// The rules, in short:
+// 1. Only visit actions are paid, from UMBRAL contracts (a closed list).
+// 2. Every authorization has to come from an address (the person's account), never from the account
+//    that sends the transaction: otherwise someone could make the relayer account authorize things.
+// 3. What the person authorizes has to be exactly the action being sent, and inside it there can
+//    only be payments in the accepted currencies (the mark's USDC).
+// 4. The signer has to be the author of the action.
+// 5. The mark AMOUNT is never capped (100 USDC or more is valid). The caps are on the network
+//    fee, the number of requests and the day's total spend.
+// 6. There is a general brake: if it is paused or the day's spend is reached, nothing else is paid.
 
-/** Una llamada a un contrato, con las llamadas que hace adentro (por ejemplo, el pago en USDC). */
+/** A contract call, with the calls it makes inside (for example, the USDC payment). */
 export type Llamada = { contrato: string; funcion: string; args: unknown[]; adentro: Llamada[] };
 
-/** Una autorización firmada (auth entry), ya leída del XDR. */
+/** A signed authorization (auth entry), already read from the XDR. */
 export type Autorizacion =
   | { tipo: "direccion"; direccion: string; raiz: Llamada }
   | { tipo: "cuenta_que_envia"; raiz: Llamada };
 
-/** Lo que manda la web al relayer: la función a llamar y las autorizaciones (modo func + auth). */
+/** What the web sends the relayer: the function to call and the authorizations (func + auth mode). */
 export type Pedido =
   | { tipo: "llamar"; llamada: Llamada; auth: Autorizacion[] }
   | { tipo: "crear_cuenta"; fabrica: string; funcion: string; auth: Autorizacion[] }
   | { tipo: "otro" };
 
 export type Reglas = {
-  /** Contrato → funciones que UMBRAL paga. Ej.: umbral → ["comentar", "comentar_con_monto"]. */
+  /** Contract → functions UMBRAL pays. E.g. umbral → ["comentar", "comentar_con_monto"]. */
   acciones: Record<string, string[]>;
-  /** Monedas en las que se puede pagar adentro de una acción (contratos de USDC y XLM). */
+  /** Currencies that may be paid inside an action (USDC and XLM contracts). */
   monedas: string[];
-  /** Fábrica de cuentas con passkey aprobada y su función (crear la cuenta también cuesta comisión). */
+  /** Approved passkey-account factory and its function (creating the account also costs a fee). */
   fabrica?: { contrato: string; funcion: string };
 };
 
 const C = /^C[A-Z2-7]{55}$/;
 const CUENTA = /^[GC][A-Z2-7]{55}$/;
 
-/** `null` si UMBRAL puede pagar este pedido; si no, el motivo. */
+/** `null` if UMBRAL can pay this request; otherwise, the reason. */
 export function revisarPedido(p: Pedido, reglas: Reglas): string | null {
   if (p.tipo === "otro") return "Solo se pagan acciones de UMBRAL.";
   if (p.auth.length === 0) return "Falta la firma de la persona.";
   for (const a of p.auth) {
-    // Regla 2: nunca una autorización de la cuenta que envía (la del relayer).
+    // Rule 2: never an authorization from the account that sends (the relayer's).
     if (a.tipo !== "direccion") return "La autorización tiene que ser de la cuenta de la persona.";
     if (!CUENTA.test(a.direccion)) return "La cuenta que firma no es válida.";
   }
@@ -59,18 +59,18 @@ export function revisarPedido(p: Pedido, reglas: Reglas): string | null {
     return null;
   }
   const { llamada } = p;
-  // Regla 1: lista cerrada de contratos y funciones.
+  // Rule 1: closed list of contracts and functions.
   if (!C.test(llamada.contrato) || !(reglas.acciones[llamada.contrato] ?? []).includes(llamada.funcion)) {
     return "Solo se pagan acciones de UMBRAL.";
   }
-  // Regla 4: el autor (primer argumento en comentar y comentar_con_monto) tiene que firmar.
+  // Rule 4: the author (first argument of comentar and comentar_con_monto) has to sign.
   const autor = typeof llamada.args[0] === "string" ? llamada.args[0] : "";
   const firmantes = p.auth.map((a) => (a.tipo === "direccion" ? a.direccion : ""));
   if (!autor || !firmantes.includes(autor)) return "Quien firma tiene que ser quien deja la huella.";
   for (const a of p.auth) {
-    // Regla 3: lo autorizado es exactamente esta acción…
+    // Rule 3: what was authorized is exactly this action…
     if (a.raiz.contrato !== llamada.contrato || a.raiz.funcion !== llamada.funcion) return "La firma no corresponde a esta acción.";
-    // …y adentro solo pagos en monedas aceptadas.
+    // …and inside it, only payments in accepted currencies.
     const motivo = revisarAdentro(a.raiz.adentro, reglas.monedas, 1);
     if (motivo) return motivo;
   }
@@ -87,29 +87,29 @@ function revisarAdentro(llamadas: Llamada[], monedas: string[], nivel: number): 
   return null;
 }
 
-/** Cuánto se usó: lo lleva la base (como `permitir_pedido` y `permitir_por_dia` de la función patrocinar). */
+/** How much has been used: the database keeps it (like `permitir_pedido` and `permitir_por_dia` in the patrocinar function). */
 export type Uso = {
   pedidosIpMinuto: number;
   pedidosCuentaDia: number;
   cuentasCreadasIpDia: number;
-  /** Comisiones que ya pagó UMBRAL hoy, en stroops (1 XLM = 10.000.000). */
+  /** Fees UMBRAL has already paid today, in stroops (1 XLM = 10,000,000). */
   gastadoHoy: number;
 };
 
 export type Limites = {
-  /** Freno general: con `true` no se paga nada (variable de entorno, se cambia sin desplegar). */
+  /** General brake: with `true` nothing is paid (environment variable, changed without deploying). */
   pausado: boolean;
   porIpMinuto: number;
   porCuentaDia: number;
   cuentasPorIpDia: number;
-  /** Lo máximo que UMBRAL gasta en comisiones por día, en stroops. Al llegar, se frena todo. */
+  /** The most UMBRAL spends on fees per day, in stroops. When it is reached, everything stops. */
   presupuestoDia: number;
-  /** Comisión máxima de una transacción, en stroops. Se fija DESPUÉS de medir (ver docs/passkeys-modelo.md);
-   *  es sobre la comisión de la red, nunca sobre el monto de la huella. */
+  /** Maximum fee for one transaction, in stroops. Set AFTER measuring (see docs/passkeys-model.md);
+   *  it is about the network fee, never about the mark amount. */
   comisionMax: number;
 };
 
-/** `null` si hay cupo; si no, el motivo. `comision` es la que dio la simulación para este pedido. */
+/** `null` if there is quota left; otherwise, the reason. `comision` is what the simulation returned for this request. */
 export function revisarCupo(p: Pedido, uso: Uso, l: Limites, comision: number): string | null {
   if (l.pausado) return "Por ahora UMBRAL no está pagando comisiones. Probá más tarde.";
   if (!Number.isFinite(comision) || comision <= 0) return "No se pudo calcular la comisión.";

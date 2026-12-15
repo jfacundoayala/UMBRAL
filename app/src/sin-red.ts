@@ -1,10 +1,10 @@
-// Piezas que usan las pantallas y no necesitan stellar-sdk: así la primera carga no lo baja.
+// Pieces the screens use that do not need stellar-sdk: so the first load does not download it.
 import { RED } from "./config";
 
 export const nuevaSal = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
-/** La acción se mandó, pero la red todavía no dijo si salió bien. Puede haberse cobrado:
- *  no hay que volver a pagar. Lleva el comprobante para seguir intentando publicar. */
+/** The action was sent, but the network has not yet said whether it succeeded. It may have been charged:
+ *  it must not be paid again. It carries the receipt so publishing can keep being tried. */
 export class PagoSinConfirmar extends Error {
   hash: string;
   constructor(hash: string) {
@@ -15,13 +15,13 @@ export class PagoSinConfirmar extends Error {
   }
 }
 
-/** La acción llegó a la red y la red la rechazó: seguro que no se cobró. */
+/** The action reached the network and the network rejected it: it was certainly not charged. */
 export class RechazadaPorLaRed extends Error {}
 
-/** La billetera está en otra red (por ejemplo, la principal en vez de la de pruebas). */
+/** The wallet is on another network (for example, mainnet instead of the test network). */
 export const otraRed = () =>
   new Error(`Tu billetera está en otra red. Cambiala a la ${RED.frase.startsWith("Test") ? "red de pruebas (Testnet)" : "red principal de Stellar"} y volvé a intentar.`);
 
-/** La billetera firmó con una cuenta que no es la que entró a UMBRAL. */
+/** The wallet signed with an account that is not the one that signed in to UMBRAL. */
 export const otraCuenta = (cuenta: string) =>
   new Error(`Tu billetera está en otra cuenta. Cambiá a la cuenta ${cuenta.slice(0, 4)}…${cuenta.slice(-4)} y probá de nuevo.`);

@@ -1,10 +1,10 @@
-// Quién paga cuando una obra se expone con `#/abrir?sala=…`. Lo decide el contrato; esto solo lo refleja en pantalla
-// para que la persona sepa qué va a firmar. Si esta lectura se equivoca, el contrato manda: nunca cobra de más
-// (la persona firma un precio máximo) y nunca deja nombrar una sala sin vínculo.
+// Who pays when a work is exhibited with `#/abrir?sala=…`. The contract decides; this only reflects it on screen
+// so the person knows what they are going to sign. If this read is wrong, the contract wins: it never charges extra
+// (the person signs a maximum price) and it never lets a room be named without a link.
 
-/** nadie: UMBRAL ABIERTO presencial (el museo o un artista que firmó la muestra), exponer es gratis.
- *  fondo: la sala registró la llegada de la persona y su fondo paga la obra.
- *  persona: paga la persona, como en la web (sin sala). */
+/** nadie: in-person UMBRAL ABIERTO (the museum or an artist who signed the exhibition), exhibiting is free.
+ *  fondo: the room registered the person's arrival and its fund pays for the work.
+ *  persona: the person pays, as on the web (no room). */
 export type QuienPaga = "nadie" | "fondo" | "persona";
 
 export function quienPagaExponer(o: { gratis: boolean; invitada: boolean; fondo: bigint; precio: bigint | undefined }): QuienPaga {
@@ -13,5 +13,5 @@ export function quienPagaExponer(o: { gratis: boolean; invitada: boolean; fondo:
   return "persona";
 }
 
-/** La sala solo viaja al contrato cuando no paga la persona: si paga ella, la obra se expone en la web, sin sala. */
+/** The room is sent to the contract only when the person does not pay: if they pay, the work is exhibited on the web, with no room. */
 export const salaParaElContrato = (quien: QuienPaga, sala: string | undefined) => (quien === "persona" ? undefined : sala);

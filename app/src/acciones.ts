@@ -1,4 +1,4 @@
-// Los pasos completos de cada acción con pago: borrador → firma y pago → publicar.
+// The full steps of each action that involves a payment: draft → signature and payment → publish.
 import { Buffer } from "buffer";
 import { guardarBorrador, publicar, subirArchivo, type Huella } from "./base";
 import { firmar, firmarMensaje } from "./billetera";
@@ -13,12 +13,12 @@ const YA_PAGADA = "Ya dejaste esta huella.";
 
 export type Avance = (texto: string) => void;
 
-/** Paga y publica. El comprobante se anota apenas el pago sale hacia la red, antes de saber cómo terminó:
- *  si algo falla después (se corta la conexión, se cierra la pestaña), la huella se publica sola
- *  la próxima vez que se abra UMBRAL, sin volver a pagar. */
+/** Pays and publishes. The receipt is recorded as soon as the payment goes out to the network, before knowing how it ended:
+ *  if something fails afterwards (the connection drops, the tab is closed), the mark publishes itself
+ *  the next time UMBRAL is opened, without paying again. */
 export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (alEnviar: AlEnviar) => Promise<T>, avance: Avance): Promise<T> {
   let recibo: T;
-  // Si un intento anterior quedó anotado, puede estar pagado: esa nota no se borra por un rechazo de este.
+  // If an earlier attempt was recorded, it may be paid: that note is not erased by a rejection of this one.
   const yaAnotada = estaAnotada(id);
   let salio = false;
   try {
@@ -28,13 +28,13 @@ export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (
     });
   } catch (e) {
     if (e instanceof PagoSinConfirmar) anotar(id, e.hash);
-    // La red la rechazó: no se cobró. Se saca la nota que dejó este intento.
+    // The network rejected it: it was not charged. The note this attempt left is removed.
     if (e instanceof RechazadaPorLaRed && salio && !yaAnotada) quitar(id);
-    // "Ya dejaste esta huella": se pagó en un intento anterior que no llegó a publicarse.
-    // El contrato ya la tiene, así que se publica sin volver a pagar.
+// "Ya dejaste esta huella": it was paid in an earlier attempt that never got published.
+// The contract already has it, so it is published without paying again.
     if (e instanceof Error && e.message === YA_PAGADA) {
       avance("Esta huella ya estaba pagada. Publicando…");
-      // Se anota antes: si publicar falla ahora, se reintenta sola la próxima vez que se abra UMBRAL.
+      // It is recorded first: if publishing fails now, it retries itself the next time UMBRAL is opened.
       anotarSiFalta(id);
       const hash = await publicar(id);
       quitar(id);
@@ -61,12 +61,12 @@ async function idYCodigo(cuenta: string, doc: Documento) {
   return { id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continuar una huella: solo texto. Devuelve el comprobante y el id de la huella nueva. */
-/** `monto`: lo que eligió dejar la persona (igual o mayor al precio). Sin `monto`, se paga el precio justo. */
+/** Continue a mark: text only. Returns the receipt and the new mark's id. */
+/** `monto`: what the person chose to leave (equal to or above the price). Without `monto`, the exact price is paid. */
 export async function continuarHuella(cuenta: string, obra: Huella, padre: string, doc: Documento, precio: bigint, moneda: string, avance: Avance, monto?: bigint) {
   const { id, digest } = await idYCodigo(cuenta, doc);
   avance("Guardando tu texto…");
-  // La huella hereda la sala de la obra (si la obra llegó invitada por una sala, la base lo exige).
+  // The mark inherits the work's room (if the work arrived invited by a room, the database requires it).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
   avance("Firmá en tu billetera…");
   const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar, monto), avance);
@@ -74,7 +74,7 @@ export async function continuarHuella(cuenta: string, obra: Huella, padre: strin
 }
 
 
-/** Abrir una obra nueva, con foto y audio si hay. Con `sala`, la obra se abre por invitación de esa sala. */
+/** Open a new work, with a photo and audio if there are any. With `sala`, the work is opened by that room's invitation. */
 export async function abrirObra(
   cuenta: string,
   doc: Documento,
@@ -85,11 +85,11 @@ export async function abrirObra(
   sala?: string,
 ) {
   const { audio } = archivos;
-  // La foto se achica antes de calcular su código: lo que se hashea es exactamente lo que se sube.
+  // The photo is shrunk before its code is computed: what is hashed is exactly what is uploaded.
   if (archivos.foto) avance("Preparando la foto…");
   const foto = archivos.foto ? await achicarFoto(archivos.foto) : null;
   if (foto && foto.size > PESO_MAX) throw new Error("La foto pesa demasiado y no pudimos achicarla. Probá con otra de hasta 5 MB.");
-  // El código de cada archivo entra en el documento: así no se pueden cambiar sin que se note.
+  // Each file's code goes into the document: that way they cannot be changed without it showing.
   const completo: Documento = {
     ...doc,
     ...(foto ? { foto: await codigoDeArchivo(foto) } : {}),
@@ -114,17 +114,17 @@ export async function abrirObra(
 }
 
 
-/** El mensaje que firma la billetera para un favorito. El servidor arma exactamente este texto
- *  (supabase/functions/favoritos/firma.ts): si se cambia acá, hay que cambiarlo allá. */
+/** The message the wallet signs for a favorite. The server builds exactly this text
+ *  (supabase/functions/favoritos/firma.ts): if it changes here, it has to change there. */
 export const mensajeFavorito = (accion: "guardar" | "quitar", huella: string, cuenta: string, fecha: string) =>
   `UMBRAL: ${accion} favorito\n${huella}\n${cuenta}\n${fecha}`;
 
-/** Firma para guardar o quitar UN favorito. Vale solo para esa acción sobre esa huella y por unos minutos:
- *  no se guarda, se pide cada vez. */
+/** Signature to save or remove ONE favorite. It is valid only for that action on that mark and for a few minutes:
+ *  it is not stored, it is requested every time. */
 export async function firmaDeFavoritos(cuenta: string, accion: "guardar" | "quitar", huella: string): Promise<{ fecha: string; firma: string }> {
   const fecha = new Date().toISOString();
   const firmada = await firmarMensaje(mensajeFavorito(accion, huella, cuenta, fecha), cuenta);
-  // Algunas billeteras devuelven hexadecimal, otras base64: el servidor acepta las dos.
+  // Some wallets return hexadecimal, others base64: the server accepts both.
   const firma = /^[0-9a-f]{128}$/i.test(firmada) ? firmada : Buffer.from(firmada, "base64").toString("base64");
   return { fecha, firma };
 }

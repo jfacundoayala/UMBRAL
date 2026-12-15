@@ -1,11 +1,11 @@
-// Ayuda para quien prueba por primera vez: fondos de prueba gratis y aviso si eligió USDC sin tenerlo.
+// Help for someone trying it for the first time: free test funds, and a notice if they chose USDC without having it.
 import { useEffect, useState } from "react";
 import { RED, USDC, XLM_ID } from "./config";
 import { monedaDe, type Moneda } from "./comun";
 
 type Estado = { existe: boolean; xlm: number; usdc: number | null } | null;
 
-/** Lo que la cuenta tiene en la red de pruebas. `usdc` es null si la cuenta no tiene USDC habilitado. */
+/** What the account holds on the test network. `usdc` is null if the account does not have USDC enabled. */
 async function leerCuenta(cuenta: string): Promise<Estado> {
   const r = await fetch(`${RED.horizonUrl}/accounts/${cuenta}`);
   if (r.status === 404) return { existe: false, xlm: 0, usdc: null };
@@ -27,7 +27,7 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
     leerCuenta(cuenta)
       .then((e) => vivo && setEstado(e))
       .catch(() => vivo && setEstado(null));
-    // Se vuelve a mirar al volver a la pestaña (por ejemplo, después de habilitar USDC en la billetera).
+    // It is checked again when the tab is focused (for example, after enabling USDC in the wallet).
     const otraVez = () => setVuelta((v) => v + 1);
     window.addEventListener("focus", otraVez);
     return () => {
@@ -36,7 +36,7 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
     };
   }, [cuenta, vuelta]);
 
-  // El "Listo" se va solo a los pocos segundos.
+  // "Listo" goes away on its own after a few seconds.
   useEffect(() => {
     if (!mensaje.startsWith("Listo")) return;
     const t = setTimeout(() => setMensaje(""), 6000);

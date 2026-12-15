@@ -1,4 +1,4 @@
-// El pago se anota apenas sale hacia la red, y la billetera tiene que firmar con la cuenta que entró.
+// The payment is recorded as soon as it goes out to the network, and the wallet has to sign with the account that signed in.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Account, Keypair, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 
@@ -36,7 +36,7 @@ describe("el pago se anota apenas sale", () => {
   it("queda guardado antes de que la red conteste (pestaña cerrada en la espera)", async () => {
     let alSalir = () => {};
     const salio = new Promise<void>((r) => (alSalir = r));
-    // El pago sale y la respuesta de la red no llega nunca: como si se cerrara la pestaña.
+    // The payment goes out and the network's answer never arrives: as if the tab were closed.
     void pagarYPublicar(
       ID,
       (alEnviar) => {

@@ -1,13 +1,13 @@
-// El sello "Estuve ahí" como una medalla de piedra verde, del color de UMBRAL: canto con estrías, cara con luz arriba a la izquierda,
-// el logo y los textos en relieve y una sombra debajo. Sigue vivo: anillos que giran, el logo que respira,
-// ondas que salen del centro y un latido al tocarlo. Se puede arrastrar y girar; el brillo sigue el giro.
+// The "Estuve ahí" coin as a green stone medal, in UMBRAL's color: an edge with ridges, a face with light at the top left,
+// the logo and the texts in relief and a shadow underneath. It stays alive: rings that turn, the logo that breathes,
+// waves that come out of the center and a pulse when it is tapped. It can be dragged and turned; the shine follows the turn.
 import { useId, useState } from "react";
 import { Movible } from "./Movible";
-// Al centro va el logo de UMBRAL (logo.ts), así el sello sigue siempre al logo.
+// The UMBRAL logo goes in the center (logo.ts), so the coin always follows the logo.
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 
 
-/** Las estrías del canto, como en una moneda. */
+/** The ridges of the edge, as on a coin. */
 const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   const a = (i / 96) * Math.PI * 2;
   const c = Math.cos(a);
@@ -15,11 +15,11 @@ const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   return `M${(c * 141).toFixed(1)} ${(s * 141).toFixed(1)} L${(c * 151).toFixed(1)} ${(s * 151).toFixed(1)}`;
 }).join(" ");
 
-/** Reverso: un cuadro colgado con su cartela debajo, como en la pared de una sala. */
+/** Back: a picture hung with its label below, as on a room's wall. */
 const REVERSO_MARCO = "M-46 -58 H46 V30 H-46 Z M-36 -48 H36 V20 H-36 Z";
 const REVERSO_CARTELA = "M-30 44 H30 M-30 56 H14";
 
-/** `chico`: sin textos, para el costado de la ficha. */
+/** `chico`: no texts, for the side of the work page. */
 export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; className?: string }) {
   const id = useId().replace(/:/g, "");
   const [latidos, setLatidos] = useState(0);
@@ -62,14 +62,14 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
         tabIndex={chico ? -1 : 0}
       >
         <defs>
-          {/* Canto: verde petróleo oscuro con un reflejo arriba a la izquierda. */}
+          {/* Edge: dark petroleum green with a reflection at the top left. */}
           <linearGradient id={`canto-${id}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#BFCDC8" />
             <stop offset=".35" stopColor="#4F6F6B" />
             <stop offset=".7" stopColor="#2A423F" />
             <stop offset="1" stopColor="#16282A" />
           </linearGradient>
-          {/* Cara: verde petróleo y marfil, con la luz arriba a la izquierda. */}
+          {/* Face: petroleum green and ivory, with the light at the top left. */}
           <radialGradient id={`cara-${id}`} cx=".34" cy=".3" r=".85">
             <stop offset="0" stopColor="#D5DFDB" />
             <stop offset=".35" stopColor="#86A19B" />
@@ -88,7 +88,7 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
             <stop offset=".5" stopColor="#F2EDE3" stopOpacity="0" />
             <stop offset="1" stopColor="#F2EDE3" stopOpacity=".8" />
           </linearGradient>
-          {/* Relieve: una luz clara arriba a la izquierda y una sombra abajo a la derecha. */}
+          {/* Relief: a light highlight at the top left and a shadow at the bottom right. */}
           <filter id={`relieve-${id}`} x="-10%" y="-10%" width="120%" height="120%">
             <feOffset in="SourceAlpha" dx="-1.1" dy="-1.1" result="a" />
             <feFlood floodColor="#F2EDE3" floodOpacity=".9" />
@@ -103,7 +103,7 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
-          {/* Textura del metal: un grano muy fino. */}
+          {/* Metal texture: a very fine grain. */}
           <filter id={`grano-${id}`}>
             <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />
             <feColorMatrix values="0 0 0 0 .08  0 0 0 0 .16  0 0 0 0 .15  0 0 0 .22 0" />
@@ -112,20 +112,20 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
           <path id={`giro-${id}`} d="M0 -114 A114 114 0 1 1 -0.1 -114" />
         </defs>
 
-        {/* Canto con estrías. */}
+        {/* Edge with ridges. */}
         <circle r="152" fill={u("canto")} />
         <path d={ESTRIAS} stroke="#0B1613" strokeOpacity=".55" strokeWidth={chico ? 3 : 1.6} />
         <circle r="152" fill="none" stroke="#2E160A" strokeOpacity=".5" strokeWidth="1.5" />
 
-        {/* Cara de la moneda, levemente hundida respecto del canto. */}
+        {/* The coin's face, slightly recessed from the edge. */}
         <circle r="140" fill={u("cara")} />
         <circle r="140" fill="#000" filter={u("grano")} />
         <circle r="139" fill="none" stroke={u("borde-sombra")} strokeWidth="3" />
-        {/* Gráfila: el anillo en relieve que rodea la cara. */}
+        {/* Beading: the raised ring that surrounds the face. */}
         <circle r="129" fill="none" stroke="#5C7C77" strokeWidth="4" filter={u("relieve")} />
         <circle r="129" fill="none" stroke={u("borde-luz")} strokeWidth="1.2" />
 
-        {/* Ondas de resonancia grabadas en la cara: salen del centro y se apagan. */}
+        {/* Resonance waves engraved on the face: they come out of the center and fade. */}
         <g className="sv-ondas" fill="none">
           {[0, 1, 2].map((i) => (
             <circle key={i} r="36" className="sv-onda" style={{ animationDelay: `${i * 1.4}s` }} />

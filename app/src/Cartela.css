@@ -1,5 +1,5 @@
-/* La cartela: cartulina apaisada de 15 × 10 cm. Todo se mide en cqw (ancho de la cartela),
-   así en la web y en el papel guarda la misma proporción. Colores de la paleta: oliva, terracota y papel. */
+/* The label: landscape card stock, 15 × 10 cm. Everything is measured in cqw (the label's width),
+   so the web and the paper keep the same proportion. Palette colors: olive, terracotta and paper. */
 .cartela { container-type: inline-size; width: 100%; box-sizing: border-box; }
 .cartela .cartela-hoja {
   width: 100%;
@@ -31,7 +31,7 @@
 .cartela-hoja .cartela-qr span { font-size: 2.1cqw; letter-spacing: .14em; text-transform: uppercase; color: #6B6657; }
 .cartela-hoja .cartela-pie { display: flex; justify-content: space-between; gap: 3cqw; margin: 0 -6cqw; padding: 2.2cqw 6cqw; border-top: .25cqw solid #CFC6B4; font-size: 2.1cqw; letter-spacing: .12em; text-transform: uppercase; color: #6B6657; }
 
-/* ---------- en la sala: la cartela en la pared, al lado de la obra ---------- */
+/* ---------- in the room: the label on the wall, beside the work ---------- */
 .cartela-sala { margin: 0; }
 .cartela-pared {
   position: relative;
@@ -55,12 +55,12 @@ main .cartela-sala figcaption { margin: 12px 0 0; padding: 0; background: none; 
   .cartela-pared .cartela { flex: none; width: 72%; max-width: none; margin: 0; align-self: flex-end; }
 }
 
-/* Dónde aparece en la web */
+/* Where it appears on the site */
 .ficha-cartela { margin-top: clamp(36px, 5vw, 56px); padding-top: clamp(24px, 3vw, 32px); border-top: 1px solid var(--mineral); }
 .ficha-cartela .h3 { margin: 8px 0 18px; }
 .ficha-cartela-imprimir { margin: 10px 0 0; font-size: 15px; }
 .ficha-cartela-imprimir a { color: var(--acento); font-weight: 600; }
 .ficha-cartela-imprimir span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--tenue); }
 .inst-cartela { margin-top: clamp(32px, 5vw, 56px); max-width: 860px; }
-main .inst-cartela .cartela-sala figcaption { color: #B9B29F; } /* va en la sala oscura de "Cómo funciona" */
+main .inst-cartela .cartela-sala figcaption { color: #B9B29F; } /* it goes in the dark room of "Cómo funciona" */
 .cartela-hoja .cartela-pie span { color: #6B6657; font-size: inherit; letter-spacing: inherit; }

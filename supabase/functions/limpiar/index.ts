@@ -1,10 +1,10 @@
-// Limpieza de cada hora (la pide la base con privado.pedir_limpieza()).
-// 1. Borradores sin pagar de más de 24 horas: antes de borrar se consulta el contrato.
-//    (Así nadie usa los depósitos públicos para guardar archivos sin pagar por días.)
-//    Si la huella está pagada, no se borra: se pide publicarla. Si la red no responde, no se toca.
-//    Si no está pagada, se borran sus archivos y después la fila.
-// 2. Archivos que no usa ninguna huella (subidos hace más de un día): se borran.
-// No recibe datos del navegador: decide todo leyendo la base y la red.
+// Hourly cleanup (the database asks for it with privado.pedir_limpieza()).
+// 1. Unpaid drafts older than 24 hours: the contract is queried before deleting.
+//    (So nobody uses the public buckets to store files for days without paying.)
+//    If the mark is paid, it is not deleted: publication is requested. If the network does not answer, it is left alone.
+//    If it is not paid, its files are deleted and then the row.
+// 2. Files no mark uses (uploaded more than a day ago): they are deleted.
+// It receives nothing from the browser: it decides everything by reading the database and the network.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, BASE_FEE, Contract, rpc, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
@@ -19,7 +19,7 @@ const POR_VUELTA = 50;
 const responder = (estado: number, cuerpo: unknown) =>
   new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
 
-/** true: pagada en algún contrato. false: en ninguno. null: no se pudo consultar. */
+/** true: paid on some contract. false: on none. null: the query failed. */
 async function pagada(red: rpc.Server, id: string): Promise<boolean | null> {
   try {
     for (const c of CONTRATOS) {
@@ -29,7 +29,7 @@ async function pagada(red: rpc.Server, id: string): Promise<boolean | null> {
         .build();
       const sim = await red.simulateTransaction(tx);
       if (rpc.Api.isSimulationSuccess(sim) && sim.result) return true;
-      // Un error que no sea "no existe" deja la duda: no se borra.
+      // An error other than "does not exist" leaves it uncertain: it is not deleted.
       if (!rpc.Api.isSimulationError(sim) || !/Error\(Contract, #\d+\)/.test(sim.error)) return null;
     }
     return false;
@@ -42,13 +42,13 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return responder(405, { error: "Solo POST." });
   const url = Deno.env.get("SUPABASE_URL")!;
   const base = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  // Solo la propia base la pide (tarea de cada hora, con la clave interna). Nadie de afuera.
+  // Only the database itself asks for it (hourly job, with the internal key). Nobody outside.
   const { data: interno } = await base.rpc("es_interno", { p_interno: req.headers.get("x-umbral-interno") ?? "" });
   if (interno !== true) return responder(401, { error: "No autorizado." });
   const red = new rpc.Server(RPC);
   const informe = { revisados: 0, publicados: 0, borrados: 0, dudosos: 0, archivos: 0, errores: [] as string[] };
 
-  // 1. Borradores viejos sin publicar.
+  // 1. Old unpublished drafts.
   const limite = new Date(Date.now() - HORAS_BORRADOR * 3_600_000).toISOString();
   const { data: viejos, error } = await base
     .from("huellas")
@@ -68,10 +68,10 @@ Deno.serve(async (req) => {
       continue;
     }
     if (estado) {
-      // Está pagada: se publica, nunca se borra.
+      // It is paid: it is published, never deleted.
       const r = await fetch(`${url}/functions/v1/publicar`, {
         method: "POST",
-        // Con la clave de servicio: el límite de pedidos de publicar no aplica al propio servidor.
+        // With the service key: publicar's request limit does not apply to the server itself.
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
         body: JSON.stringify({ id: h.id }),
       }).catch(() => null);
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       else informe.dudosos++;
       continue;
     }
-    // No está pagada: primero los archivos, después la fila.
+    // It is not paid: files first, then the row.
     for (const [deposito, ruta] of [["obras", h.foto_ruta], ["audios", h.audio_ruta]] as const) {
       if (!ruta) continue;
       const { error: e } = await base.storage.from(deposito).remove([ruta]);
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
     else informe.borrados++;
   }
 
-  // 2. Archivos que no usa ninguna huella.
+  // 2. Files no mark uses.
   const { data: sueltos, error: e3 } = await base.rpc("archivos_sin_uso", { p_limite: 200 });
   if (e3) informe.errores.push(`archivos_sin_uso: ${e3.message}`);
   for (const deposito of ["obras", "audios"]) {

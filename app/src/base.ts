@@ -1,6 +1,6 @@
-// Lectura y escritura en la base (Supabase) con fetch, sin librería extra.
-// El navegador solo puede: leer lo publicado, dejar borradores "pendiente", subir la foto de su borrador y dejar una opinión.
-// Publicar lo hace el servidor (función `publicar`), después de ver el pago en la red.
+// Reading and writing the database (Supabase) with fetch, with no extra library.
+// The browser can only: read what is published, leave drafts as "pendiente", upload its draft's photo and leave feedback.
+// Publishing is done by the server (the `publicar` function), after it sees the payment on the network.
 import type { Contacto } from "./contactos";
 import { SUPABASE_CLAVE_PUBLICA, SUPABASE_URL } from "./config";
 import type { Documento } from "./umbral";
@@ -40,18 +40,18 @@ async function leer<T>(ruta: string): Promise<T> {
 
 export type Orden = "huellas" | "nuevas";
 
-/** Obras publicadas. "huellas": las más continuadas primero. "nuevas": las últimas primero. */
-/** El cielo muestra lo expuesto en el contrato vigente (desde el 03/12, 08:02 UTC).
- *  Lo anterior (ensayos y contratos viejos) sigue en la red y se abre por su enlace;
- *  sus comprobantes están en docs/txs.md. */
+/** Published works. "huellas": the most continued first. "nuevas": the latest first. */
+/** The sky shows what was exhibited on the current contract (since 3 Dec, 08:02 UTC).
+ *  What came before (rehearsals and old contracts) stays on the network and opens by its link;
+ *  its receipts are in docs/transactions.md. */
 const DESDE_COLECCION = "2026-12-03T16:38:00Z";
 export const enElCielo = (h: Pick<Huella, "id" | "recibido">) => new Date(h.recibido) >= new Date(DESDE_COLECCION);
 
-/** La obra de prueba que muestra el sello "Estuve ahí" (encuentro en persona en la red de pruebas). */
+/** The test work that shows the "Estuve ahí" coin (in-person event on the test network). */
 export const OBRA_CON_SELLO = "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae";
 
-/** Saca las repetidas: si dos obras tienen el mismo título y la misma firma, queda una sola, la más nueva.
- *  Así una obra sembrada dos veces nunca se ve dos veces. No cambia el orden de las que quedan. */
+/** Removes duplicates: if two works have the same title and the same signature, only one remains, the newest.
+ *  So a work seeded twice is never seen twice. It does not change the order of the ones that remain. */
 export function sinRepetidas<T extends Pick<Huella, "id" | "titulo" | "nombre" | "recibido">>(lista: T[]): T[] {
   const clave = (h: T) => [h.titulo, h.nombre].map((x) => (x ?? "").normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ")).join("\n");
   const gana = new Map<string, T>();
@@ -62,8 +62,8 @@ export function sinRepetidas<T extends Pick<Huella, "id" | "titulo" | "nombre" |
   return lista.filter((h) => gana.get(clave(h)) === h);
 }
 
-/** Las obras que crean las pruebas automáticas (npm run e2e) firman así. Siguen en la red y en docs/txs.md,
- *  pero no se muestran en la colección pública. */
+/** The works created by the automated tests (npm run e2e) sign like this. They stay on the network and in docs/transactions.md,
+ *  but they are not shown in the public collection. */
 export const deLasPruebas = (h: Pick<Huella, "nombre">) => /^(artista|visitante) de prueba$/i.test((h.nombre ?? "").trim());
 
 export async function obras(orden: Orden): Promise<Huella[]> {
@@ -72,7 +72,7 @@ export async function obras(orden: Orden): Promise<Huella[]> {
   return sinRepetidas(todas.filter((h) => enElCielo(h) && !deLasPruebas(h)));
 }
 
-/** El nombre con el que firmó cada cuenta alguna vez (si firmó con nombre). Para mostrar quiénes fueron a un encuentro. */
+/** The name each account signed with at some point (if it signed with a name). To show who went to an event. */
 export async function nombresDe(cuentas: string[]): Promise<Record<string, string>> {
   const validas = [...new Set(cuentas)].filter((c) => /^G[A-Z2-7]{55}$/.test(c)).slice(0, 100);
   if (validas.length === 0) return {};
@@ -84,7 +84,7 @@ export async function nombresDe(cuentas: string[]): Promise<Record<string, strin
   return r;
 }
 
-/** Las huellas que dejó una cuenta sobre obras de otros, de la más nueva a la más vieja, con el título de su obra. */
+/** The marks an account left on other people's works, from newest to oldest, with the title of their work. */
 export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; obra: Huella | null }[]> {
   if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
   const mias = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&autor=eq.${cuenta}&padre=not.is.null&order=recibido.desc&limit=100`);
@@ -93,28 +93,28 @@ export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; 
   return mias.map((huella) => ({ huella, obra: obras.find((o) => o.id === huella.raiz) ?? null }));
 }
 
-/** Las obras que expuso una cuenta, de la más nueva a la más vieja. Para saber si quien entra es artista. */
+/** The works an account exhibited, from newest to oldest. To know whether whoever signs in is an artist. */
 export async function obrasDe(cuenta: string): Promise<Huella[]> {
   if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
   const lista = await leer<Huella[]>(`obras_con_conteo?select=${CAMPOS}&autor=eq.${cuenta}&order=recibido.desc&limit=50`);
   return sinRepetidas(lista.filter(enElCielo));
 }
 
-/** Las obras expuestas en una sala (un encuentro). */
+/** The works exhibited in a room (an event). */
 export async function obrasDeSala(sala: string): Promise<Huella[]> {
   if (!/^[0-9a-f]{64}$/.test(sala)) return [];
   const lista = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
   return lista.filter((h) => !deLasPruebas(h));
 }
 
-/** Las huellas con texto que la gente le dejó a estas obras, de la más nueva a la más vieja. */
+/** The marks with text that people left on these works, from newest to oldest. */
 export async function comentariosDe(obras: string[], limite = 4): Promise<Huella[]> {
   const ids = obras.filter((id) => /^[0-9a-f]{64}$/.test(id));
   if (!ids.length) return [];
   return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&padre=in.(${ids.join(",")})&texto=not.is.null&order=recibido.desc&limit=${limite}`);
 }
 
-/** Una obra y todas las huellas que nacieron de ella (la cadena entera, por `raiz`). */
+/** A work and every mark that grew from it (the whole chain, by `raiz`). */
 export async function constelacion(idObra: string): Promise<{ obra: Huella | null; huellas: Huella[] }> {
   if (!/^[0-9a-f]{64}$/.test(idObra)) return { obra: null, huellas: [] };
   const filas = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&or=(id.eq.${idObra},raiz.eq.${idObra})&order=recibido.asc`);
@@ -123,8 +123,8 @@ export async function constelacion(idObra: string): Promise<{ obra: Huella | nul
 }
 
 export const urlFoto = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/public/obras/${ruta}`;
-/** Miniaturas livianas (app/public/muestra, 480 px de ancho) de las obras, solo para las tarjetas.
- *  No entran en el código firmado: la ficha muestra siempre la foto firmada de Storage. */
+/** Light thumbnails (app/public/muestra, 480 px wide) of the works, only for the cards.
+ *  They are not part of the signed code: the work page always shows the signed photo from Storage. */
 const MINIATURAS = new Set([
   "9c4c3754eee515314d55ca84f49b5f6c822ec4715d45971c44e51656b3cdeed7",
   "5aadc2c28e465bdf5cdaf5a70899313121d5e25df1fb05da0bca695b79e6bf4a",
@@ -154,12 +154,12 @@ const MINIATURAS = new Set([
   "b1e264a4e5ef0ceb879c0235974af4b1fc6035517058bb8ef238783194aaf45e",
   "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493",
 ]);
-/** Foto para una tarjeta del cielo: la miniatura si hay, si no la foto firmada. */
+/** Photo for a sky card: the thumbnail if there is one, otherwise the signed photo. */
 export const urlTarjeta = (id: string, ruta: string) => (MINIATURAS.has(id) ? `/muestra/${id}.webp` : urlFoto(ruta));
 export const urlAudio = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/public/audios/${ruta}`;
 
-/** Deja el borrador invisible. Si ya estaba (mismo id), sigue: es el mismo contenido. */
-/** Guarda una opinión. No pide la fila de vuelta: el navegador no puede leer las opiniones. */
+/** Leaves the draft invisible. If it was already there (same id), it stays: it is the same content. */
+/** Saves feedback. It does not ask for the row back: the browser cannot read the feedback. */
 export async function enviarOpinion(o: Opinion): Promise<void> {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/opiniones`, {
     method: "POST",
@@ -172,7 +172,7 @@ export async function enviarOpinion(o: Opinion): Promise<void> {
   throw new Error("No pudimos guardar tu opinión. Probá de nuevo en un rato.");
 }
 
-/** Guarda el pedido de una institución. Como las opiniones, el navegador solo puede escribirlo. */
+/** Saves an institution's request. Like feedback, the browser can only write it. */
 export async function enviarContacto(c: Contacto): Promise<void> {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/contactos`, {
     method: "POST",
@@ -203,7 +203,7 @@ export async function guardarBorrador(
     sal: doc.sal,
     creado: doc.creado,
   };
-  // Sin pedir la fila de vuelta: el navegador no puede ver borradores.
+  // Without asking for the row back: the browser cannot see drafts.
   const r = await fetch(`${SUPABASE_URL}/rest/v1/huellas`, {
     method: "POST",
     headers: { ...CABECERAS, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -211,7 +211,7 @@ export async function guardarBorrador(
   });
   if (r.ok) return;
   const e = (await r.json().catch(() => ({}))) as { code?: string };
-  if (e.code === "23505") return; // ya está
+  if (e.code === "23505") return; // already there
   if (e.code === "42501") {
     throw new Error(
       fila.padre
@@ -222,7 +222,7 @@ export async function guardarBorrador(
   throw new Error("No pudimos guardar el borrador. Revisá los datos y volvé a intentar.");
 }
 
-/** Sube la foto o el audio del borrador. Tiene que estar el borrador antes. */
+/** Uploads the draft's photo or audio. The draft has to be there first. */
 export async function subirArchivo(deposito: "obras" | "audios", ruta: string, archivo: File): Promise<void> {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${deposito}/${ruta}`, {
     method: "POST",
@@ -239,14 +239,14 @@ export async function subirArchivo(deposito: "obras" | "audios", ruta: string, a
   );
 }
 
-/** Le pide al servidor que publique: el servidor mira la red y recién ahí la muestra.
- *  La red puede tardar unos segundos en mostrar el pago, por eso reintenta. */
-/** Publica un borrador pagado. Sin comprobante, el servidor lo busca en la red. Devuelve el comprobante si lo hay. */
+/** Asks the server to publish: the server looks at the network and only then shows it.
+ *  The network can take a few seconds to show the payment, so it retries. */
+/** Publishes a paid draft. Without a receipt, the server looks for it on the network. Returns the receipt if there is one. */
 export async function publicar(id: string, tx_hash = ""): Promise<string | null> {
   let ultimo = "No pudimos publicar.";
   let estado = 0;
   for (let intento = 0; intento < 4; intento++) {
-    // Si el servidor pidió esperar (demasiados pedidos seguidos), se espera más: el límite es por minuto.
+    // If the server asked to wait (too many requests in a row), it waits longer: the limit is per minute.
     if (intento) await new Promise((r) => setTimeout(r, estado === 429 ? 20_000 : 2500 * intento));
     const r = await fetch(`${SUPABASE_URL}/functions/v1/publicar`, {
       method: "POST",
@@ -257,12 +257,12 @@ export async function publicar(id: string, tx_hash = ""): Promise<string | null>
     if (r.ok && c.ok) return c.tx_hash ?? (tx_hash || null);
     ultimo = c.error ?? ultimo;
     estado = r.status;
-    if (r.status === 400 || r.status === 404 || r.status === 409) break; // no se arregla esperando
+    if (r.status === 400 || r.status === 404 || r.status === 409) break; // waiting will not fix it
   }
   throw new Error(`El pago quedó hecho, pero no se pudo publicar: ${ultimo}`);
 }
 
-/** Ids de las huellas que una cuenta guardó como favoritas. */
+/** Ids of the marks an account saved as favorites. */
 export async function favoritosDe(cuenta: string): Promise<Set<string>> {
   const filas = await leer<{ huella_id: string }[]>(`favoritos?select=huella_id&cuenta=eq.${cuenta}`);
   return new Set(filas.map((f) => f.huella_id));
@@ -278,7 +278,7 @@ export async function cambiarFavorito(datos: { cuenta: string; huella_id: string
   if (!r.ok || !c.ok) throw new Error(c.error ?? "No se pudo guardar el favorito.");
 }
 
-/** Después de retirar en el contrato: el servidor lo comprueba en la red y borra el contenido y los archivos. */
+/** After withdrawing on the contract: the server checks it on the network and deletes the content and the files. */
 export async function borrarRetirada(id: string): Promise<void> {
   let ultimo = "No se pudo borrar el contenido.";
   for (let intento = 0; intento < 4; intento++) {
@@ -291,7 +291,7 @@ export async function borrarRetirada(id: string): Promise<void> {
     const c = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (r.ok && c.ok) return;
     ultimo = c.error ?? ultimo;
-    // 409: la red todavía la ve activa; puede ser demora, se reintenta.
+    // 409: the network still sees it as active; it may be a delay, so it retries.
     if (r.status === 400 || r.status === 404) break;
   }
   throw new Error(`La huella quedó retirada en la red, pero no se pudo borrar su contenido: ${ultimo}. Volvé a intentar.`);

@@ -1,6 +1,6 @@
-// #/que-es: lo que UMBRAL le ofrece a los museos y a la Bienal, contado para convencer.
-// Orden: qué somos, el problema, UMBRAL ABIERTO en los museos, cómo funciona, el sueño con la Bienal, por qué confiar,
-// qué hay de nuevo, cómo se sostiene y qué escuchamos. Sin palabras técnicas: la tecnología no se nota.
+// #/que-es: what UMBRAL offers museums and the Biennial, told in order to convince.
+// Order: what we are, the problem, UMBRAL ABIERTO in museums, how it works, the dream with the Biennial, why to trust it,
+// what is new, how it sustains itself and what we listen to. No technical words: the technology stays unnoticed.
 import { identidad } from "./anfitriones";
 import { ir } from "./comun";
 import { urlTarjeta } from "./base";
@@ -53,7 +53,7 @@ const PASOS = [
   ["03", "El artista y el museo cobran en el momento", "Cada huella se reparte en el mismo pago entre el artista, el museo y UMBRAL. Quien no puede ir apoya desde el celular."],
 ] as const;
 
-// Los museos de Resistencia de la colección inicial. Son ideas pensadas para cada uno, no acuerdos firmados.
+// The Resistencia museums of the initial collection. They are ideas thought for each one, not signed agreements.
 const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: string }[] = [
   { tema: "camara", lugar: "el Museo de Medios", idea: "Cámaras antiguas, radios a válvula y las fotos de familia de la gente." },
   { tema: "pintura", lugar: "el Museo de Bellas Artes René Brusau", idea: "Pintura chaqueña, con artistas mostrando su proceso." },
@@ -64,7 +64,7 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 ];
 
 export function QueEs() {
-  // Una cuenta de ejemplo con el público real de la Bienal 2026: si el 1% deja una sola huella.
+  // A sample count with the Biennial 2026's real public: if 1% leaves a single mark.
   const unidad = "dólares";
   const huellas = 16_000;
   const juntado = huellas * PRECIO_HUELLA_USD;

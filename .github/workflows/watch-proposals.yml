@@ -1,9 +1,9 @@
-name: Vigilar propuestas del contrato
+name: Watch contract proposals
 
-# Cada 6 horas lee en la red si hay un cambio sensible propuesto en el contrato
-# (código, reparto, administrador o tesoro). Si aparece uno que no está en la lista
-# de esperados, abre un aviso (issue) en el repo: así nadie aplica un cambio sin que se vea,
-# y hay 24 horas para reaccionar antes de que se pueda aplicar.
+# Every 6 hours it reads the network for a sensitive change proposed in the contract
+# (code, split, administrator or treasury). If one appears that is not on the list
+# of expected proposals, it opens an alert (issue) in the repo: so nobody applies a change unseen,
+# and there are 24 hours to react before it can be applied.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -15,10 +15,10 @@ permissions:
 
 env:
   CONTRATO: CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72
-  # Cuenta pública cualquiera, solo para simular la lectura: no firma nada.
+  # Any public account, only to simulate the read: it signs nothing.
   LECTOR: GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B
-  # Propuestas ya anunciadas en docs/contrato.md, separadas por espacios. Hoy hay una:
-  # contrato-8 (tope del fondo de la sala), propuesta el 06/12/2026 y aplicable desde el 07/12 a las 19:39 UTC.
+  # Proposals already announced in docs/contract.md, separated by spaces. There is one today:
+  # contrato-8 (room fund cap), proposed on 6 Dec 2026 and applicable from 7 Dec at 19:39 UTC.
   ESPERADAS: "9053e1f407b30a88728fe4244ff241605877c51267763e0c06e48bfd3a3eddc2"
 
 jobs:
@@ -26,10 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
-        # Fijada por commit, la acción no sabe qué versión bajar: hay que decírsela.
+        # Pinned by commit; the action does not know which version to download: it has to be told.
         with:
           version: 30.0.1
-      - name: Leer propuestas
+      - name: Read proposals
         id: leer
         shell: bash
         run: |
@@ -43,22 +43,22 @@ jobs:
             [ $CONOCIDA = 0 ] && echo "- **$TIPO**: \`$P\`" >> nuevas.txt
           done
           echo "hay=$([ -s nuevas.txt ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
-      - name: Avisar
+      - name: Alert
         if: steps.leer.outputs.hay == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TITULO="Alerta: hay un cambio propuesto en el contrato que no estaba anunciado"
+          TITULO="Alert: a contract change was proposed that had not been announced"
           if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$TITULO in:title" --json number --jq '.[0].number' | grep -q .; then
-            echo "Ya hay un aviso abierto."; exit 0
+            echo "An alert is already open."; exit 0
           fi
           {
-            echo "La vigilancia encontró en la red una propuesta que no figura en la lista de esperadas:"
+            echo "Monitoring found a proposal on the network that is not on the expected list:"
             echo
             cat nuevas.txt
             echo
-            echo "Se puede aplicar recién 24 horas después de propuesta. Si no la hizo el equipo, la clave de administración está comprometida: avisar y rotarla antes de que venza el plazo."
+            echo "It can be applied only 24 hours after it was proposed. If the team did not make it, the admin key is compromised: warn them and rotate it before the period ends."
             echo
-            echo "Contrato: https://stellar.expert/explorer/testnet/contract/$CONTRATO"
+            echo "Contract: https://stellar.expert/explorer/testnet/contract/$CONTRATO"
           } > cuerpo.md
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITULO" --body-file cuerpo.md

@@ -1,11 +1,11 @@
-// Lo que deja un UMBRAL ABIERTO según cuántas huellas se dejen: el mismo modelo en la portada y en la
-// página para instituciones, para que la cuenta se vea de un vistazo.
+// What a UMBRAL ABIERTO leaves depending on how many marks are left: the same model on the home page and on the
+// institutions page, so the numbers can be read at a glance.
 import { MODELO_HUELLAS, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./ModeloHuellas.css";
 
 const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} dólares`;
 
-/** `corto`: solo lo de la institución, para la portada, que tiene que leerse rápido. */
+/** `corto`: only the institution's share, for the home page, which has to be read quickly. */
 export function ModeloHuellas({ corto = false }: { corto?: boolean }) {
   return (
     <div className="modelo-huellas">

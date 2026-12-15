@@ -11,13 +11,13 @@ const ID = "d387c0738f34fd75510735cd50a625fd657be543f17183ab7910743c2a4deab6";
 const DIGEST = "ab".repeat(32);
 const SITIO = "umbralmuseo.vercel.app";
 
-/** Firma SEP-53, como hace la billetera. */
+/** SEP-53 signature, the way the wallet does it. */
 async function firmar(kp: Keypair, mensaje: string) {
   const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("Stellar Signed Message:\n" + mensaje)));
   return Buffer.from(kp.sign(hash)).toString("hex");
 }
 
-/** Lo que ve quien escanea: se comprueba la firma de la placa y se dibuja el aviso, como en la ficha. */
+/** What the person who scans sees: the plaque's signature is checked and the notice is drawn, as on the work page. */
 async function avisoAlEscanear(obra: ObraFirmable, firma: string) {
   const firmada = await placaFirmada(obra, firma, SITIO);
   return renderToStaticMarkup(createElement(AvisoPlaca, { firmada, obra }));

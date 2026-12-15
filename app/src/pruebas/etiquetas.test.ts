@@ -27,7 +27,7 @@ describe("nombres de la constelación", () => {
   });
 
   it("un nombre debajo de un círculo que está más adelante se oculta", () => {
-    // La obra, grande y en el centro; una huella atrás con su nombre justo encima de la obra.
+    // The work, large and in the center; a mark behind it with its name just above the work.
     const obra: Candidato = { ...punto("obra", 0, 0, 0, 1, 40), caja: cajaDeNombre("OBRA", 0, 60, 10) };
     const tapada = { ...punto("tomi", 0, -10, -80), caja: cajaDeNombre("TOMI", 0, 5, 10) };
     const v = etiquetasVisibles([obra, tapada]);

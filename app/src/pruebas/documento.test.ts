@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { Buffer } from "buffer";
 import { codigoDe, documentoOrdenado, idDe, type Documento } from "../umbral";
 
-// Copia del cuerpo de documentoOrdenado en supabase/functions/publicar/index.ts (corre en Deno, no se puede importar acá).
-// Si cambia allá, hay que actualizar esta copia.
+// Copy of the body of documentoOrdenado in supabase/functions/publicar/index.ts (it runs on Deno and cannot be imported here).
+// If it changes there, this copy has to be updated.
 function documentoOrdenadoServidor(d: Record<string, string | null | undefined>): string {
   const t = (x?: string | null) => (x ?? "").normalize("NFC");
   return JSON.stringify({
@@ -70,7 +70,7 @@ describe("documentoOrdenado: app y servidor dan el mismo texto", () => {
 });
 
 describe("idDe coincide con id_de del contrato", () => {
-  // Valores de contrato/contracts/umbral/src/test.rs: el_identificador_coincide_con_el_que_calcula_la_app
+  // Values from contrato/contracts/umbral/src/test.rs: el_identificador_coincide_con_el_que_calcula_la_app
   const CUENTA = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
   const ESPERADO = "56bfc9f0595c71a8d5f13aef5f554c125e30de0a9be1e10698bfe730d6db6dfd";
 

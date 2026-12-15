@@ -1,4 +1,4 @@
-//! Pruebas contra el contrato de UMBRAL real, no contra una copia.
+//! Tests against the real UMBRAL contract, not against a copy.
 extern crate std;
 use super::*;
 use soroban_sdk::{
@@ -64,7 +64,7 @@ fn mundo() -> Mundo {
     }
 }
 
-/// La sala registra a la persona en UMBRAL y le emite su sello.
+/// The room registers the person in UMBRAL and issues their coin.
 fn registrar_y_emitir(m: &Mundo, cuenta: &Address) -> u32 {
     m.u.registrar_llegada(&m.sala, cuenta);
     m.c.emitir(&m.sala, cuenta)
@@ -109,8 +109,8 @@ fn sin_registro_en_la_sala_no_hay_sello() {
 
 #[test]
 fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
-    // Antes: dejaba su huella con el fondo de la sala, la invitación quedaba usada
-    // y el sello fallaba, así que el museo volvía a registrar su llegada (y le regalaba otra huella).
+    // Before: they left their mark with the room's fund, the invitation was left used
+    // and the coin failed, so the museum registered their arrival again (and gave them another mark).
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     let tk = {
@@ -150,7 +150,7 @@ fn sin_la_firma_del_museo_no_se_emite() {
 #[test]
 fn una_sala_que_umbral_no_habilito_no_da_sellos() {
     let m = mundo();
-    // Cualquier cuenta puede abrir una sala en UMBRAL, pero sin habilitarla no reparte sellos.
+    // Any account can open a room in UMBRAL, but without enabling it, it does not hand out coins.
     let trucho = Address::generate(&m.env);
     let otra =
         m.u.abrir_sala(&trucho, &BytesN::from_array(&m.env, &[9; 32]));
@@ -247,7 +247,7 @@ fn fuera_de_fecha_no_se_emite() {
 fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
     let m = mundo();
     let otro = String::from_str(&m.env, "Otro nombre");
-    // Antes de entregar sellos se puede corregir.
+    // Before handing out coins it can be corrected.
     m.c.habilitar(
         &m.sala,
         &otro,
@@ -276,7 +276,7 @@ fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
         ),
         Err(Ok(Error::YaEntregoSellos))
     );
-    // Las fechas sí se pueden extender.
+    // The dates can be extended.
     m.c.habilitar(
         &m.sala,
         &otro,
@@ -391,7 +391,7 @@ fn nombre_simbolo_y_enlace_de_cada_sello() {
         String::from_str(&m.env, "https://umbralmuseo.vercel.app/api/sello/12")
     );
     assert_eq!(m.c.try_token_uri(&99), Err(Ok(Error::NoExiste)));
-    // Con un dominio propio, los enlaces de todos los sellos cambian juntos.
+    // With its own domain, the links of every coin change together.
     m.c.fijar_uri_base(&uri(&m.env, "https://umbral.art/sello/"));
     assert_eq!(
         m.c.token_uri(&1),

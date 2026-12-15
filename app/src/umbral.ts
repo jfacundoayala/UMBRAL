@@ -1,5 +1,5 @@
-// Puente entre las pantallas y el contrato de UMBRAL.
-// Cada acción: arma el pedido, lo simula, pide la firma a la billetera, lo manda y devuelve el comprobante.
+// Bridge between the screens and the UMBRAL contract.
+// Each action: it builds the request, simulates it, asks the wallet to sign, sends it and returns the receipt.
 import { Buffer } from "buffer";
 import { Address, Keypair, Networks, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { Client } from "./contrato/cliente";
@@ -11,11 +11,11 @@ import { funcionParaMonto } from "./monto-huella";
 import type { CambioPendiente } from "./avisos-red";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
-/** Función que firma un pedido con la billetera de la persona. `cuenta` es la cuenta que tiene que firmar. */
+/** Function that signs a request with the person's wallet. `cuenta` is the account that has to sign. */
 export type Firmar = (xdr: string, cuenta?: string) => Promise<{ signedTxXdr: string }>;
 
-/** `false` si el pedido volvió firmado, pero por otra cuenta (la billetera cambió de cuenta después de entrar).
- *  Si no trae firmas o no se puede leer, no opina: decide la red. */
+/** `false` if the request came back signed, but by another account (the wallet changed accounts after sign-in).
+ *  If it carries no signatures or they cannot be read, it does not decide: the network does. */
 export function firmadaPor(xdrFirmado: string, cuenta: string, frase: string = RED.frase): boolean {
   let tx: ReturnType<typeof TransactionBuilder.fromXDR>;
   try {
@@ -35,13 +35,13 @@ export function firmadaPor(xdrFirmado: string, cuenta: string, frase: string = R
   });
 }
 
-/** Pide la firma para esa cuenta y comprueba que firmó ella, antes de mandar nada a la red. */
+/** Asks for the signature for that account and checks that it signed, before sending anything to the network. */
 export const firmarComo =
   (cuenta: string, firmar: Firmar) =>
   async (xdr: string) => {
     const firmado = await firmar(xdr, cuenta);
     if (!firmadaPor(firmado.signedTxXdr, cuenta)) {
-      // Firmó la cuenta correcta, pero para otra red: la billetera no avisó en qué red estaba.
+      // The right account signed, but for another network: the wallet did not say which network it was on.
       const otras = [Networks.PUBLIC, Networks.TESTNET].filter((f) => f !== RED.frase);
       if (otras.some((f) => firmadaPor(firmado.signedTxXdr, cuenta, f))) throw otraRed();
       throw otraCuenta(cuenta);
@@ -51,9 +51,9 @@ export const firmarComo =
 
 export type Comprobante = { hash: string; enlace: string };
 
-/** Lo que se guarda fuera de la red. Su código (SHA-256) es lo único que va al contrato.
- *  Una obra lleva título, descripción y, si quiere, foto, audio o enlace. Una respuesta lleva solo texto. */
-/** Lo que declara quien expone una obra sobre sus derechos. Solo en obras; en continuaciones va vacío. */
+/** What is stored off the network. Its code (SHA-256) is the only thing that goes to the contract.
+ *  A work carries a title, a description and, if wanted, a photo, audio or a link. A reply carries only text. */
+/** What the person exhibiting a work declares about their rights. Only on works; on continuations it is empty. */
 export type Derechos = "autoria" | "dominio_publico" | "autorizacion";
 
 export type Documento = {
@@ -61,29 +61,29 @@ export type Documento = {
   nombre: string;
   titulo?: string;
   descripcion?: string;
-  /** Código (SHA-256, en hexadecimal) del archivo de la foto. Así la foto tampoco se puede cambiar sin que se note. */
+  /** Code (SHA-256, in hexadecimal) of the photo file. That way the photo cannot be changed either without it showing. */
   foto?: string;
-  /** Código (SHA-256, en hexadecimal) del archivo de audio. */
+  /** Code (SHA-256, in hexadecimal) of the audio file. */
   audio?: string;
   enlace?: string;
   derechos?: Derechos;
-  creado: string; // fecha ISO
-  /** Texto al azar. Sin esto, alguien podría adivinar un texto corto probando hasta dar con el código.
-   *  Al borrar el contenido de la base, el código que queda en la red ya no se puede vincular con nada. */
+  creado: string; // ISO date
+  /** Random text. Without this, someone could guess a short text by trying until they hit the code.
+   *  When the content is deleted from the database, the code left on the network can no longer be linked to anything. */
   sal: string;
 };
 
 
-/** Código de un archivo (foto o audio): SHA-256 de sus bytes, en hexadecimal. */
+/** Code of a file (photo or audio): SHA-256 of its bytes, in hexadecimal. */
 export async function codigoDeArchivo(archivo: Blob): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", await archivo.arrayBuffer());
   return Buffer.from(d).toString("hex");
 }
 
-/** El documento tal como se firma: siempre las mismas claves, en orden alfabético.
- *  El servidor repite esta misma cuenta antes de publicar. Si se cambia acá, hay que cambiarla allá. */
+/** The document as it is signed: always the same keys, in alphabetical order.
+ *  The server repeats this same calculation before publishing. If it changes here, it has to change there. */
 export function documentoOrdenado(doc: Documento): string {
-  // normalize("NFC"): el mismo texto escrito en otro dispositivo da el mismo código.
+  // normalize("NFC"): the same text written on another device gives the same code.
   const t = (x?: string) => (x ?? "").normalize("NFC");
   return JSON.stringify({
     audio: doc.audio ?? "",
@@ -99,7 +99,7 @@ export function documentoOrdenado(doc: Documento): string {
   });
 }
 
-/** Código del contenido: SHA-256 del documento ordenado. */
+/** Content code: SHA-256 of the ordered document. */
 export async function codigoDe(doc: Documento): Promise<Buffer> {
   const bytes = new TextEncoder().encode(documentoOrdenado(doc));
   return Buffer.from(await crypto.subtle.digest("SHA-256", bytes));
@@ -117,9 +117,9 @@ function cliente(cuenta?: string, firmar?: Firmar) {
 
 const comprobante = (hash: string): Comprobante => ({ hash, enlace: `${RED.explorador}/tx/${hash}` });
 
-/** Identificador de una huella, igual al que calcula el contrato (`id_de`):
- *  SHA-256 de la cuenta del autor (en XDR) seguida del código del contenido.
- *  Se calcula acá para conocerlo antes de pagar, sin otra consulta a la red. */
+/** Identifier of a mark, the same one the contract computes (`id_de`):
+ *  SHA-256 of the author's account (in XDR) followed by the content code.
+ *  It is computed here so it is known before paying, with no extra query to the network. */
 export async function idDe(cuenta: string, digest: Buffer): Promise<Buffer> {
   const autor = new Address(cuenta).toScVal().toXDR();
   const datos = new Uint8Array(autor.length + digest.length);
@@ -128,7 +128,7 @@ export async function idDe(cuenta: string, digest: Buffer): Promise<Buffer> {
   return Buffer.from(await crypto.subtle.digest("SHA-256", datos));
 }
 
-/** Los errores del contrato, en palabras. El número es el del contrato. */
+/** The contract's errors, in words. The number is the contract's. */
 const ERRORES: Record<number, string> = {
   1: "Ya dejaste esta huella.",
   2: "Esa huella no existe.",
@@ -147,7 +147,7 @@ const ERRORES: Record<number, string> = {
 };
 
 export function enPalabras(e: unknown): Error {
-  // La billetera a veces rechaza con un objeto {code, message} en vez de un Error.
+  // The wallet sometimes rejects with a {code, message} object instead of an Error.
   const texto = e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e);
   const m = texto.match(/Error\(Contract, #(\d+)\)/);
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
@@ -170,19 +170,19 @@ type Enviado = {
   getTransactionResponse?: { status: string };
 };
 
-/** Firma y manda. Solo devuelve comprobante si la red aceptó la acción. */
+/** Signs and sends. It returns a receipt only if the network accepted the action. */
 type Vigia = { onSubmitted?: (r?: { hash?: string }) => void };
 
-/** `alEnviar` recibe el comprobante apenas la acción sale hacia la red, antes de saber cómo terminó:
- *  quien llama lo guarda ahí, así no se pierde si se cierra la pestaña durante la espera. */
+/** `alEnviar` receives the receipt as soon as the action goes out to the network, before knowing how it ended:
+ *  the caller stores it there, so it is not lost if the tab closes during the wait. */
 export type AlEnviar = (hash: string) => void;
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** La red contestó "intenta más tarde": no tomó la acción, así que se puede reenviar la misma firmada. */
+/** The network answered "try again later": it did not take the action, so the same signed one can be resent. */
 export const redOcupada = (e: unknown) => /"status":\s*"TRY_AGAIN_LATER"/.test(e instanceof Error ? e.message : String(e));
 
-/** Manda y, si la red está ocupada, reenvía la misma acción ya firmada (no se vuelve a firmar)
- *  con espera creciente: 2, 4 y 8 segundos. */
+/** Sends and, if the network is busy, resends the same already-signed action (it is not signed again)
+ *  with a growing wait: 2, 4 and 8 seconds. */
 export async function mandarConEspera<T>(mandar: () => Promise<T>, yaSalio: () => boolean, pausa: (ms: number) => Promise<unknown> = esperar): Promise<T> {
   for (let intento = 0; ; intento++) {
     try {
@@ -194,15 +194,15 @@ export async function mandarConEspera<T>(mandar: () => Promise<T>, yaSalio: () =
   }
 }
 
-/** Lo que devuelve armar: una acción simulada que se puede firmar y mandar (AssembledTransaction). */
+/** What armar returns: a simulated action that can be signed and sent (AssembledTransaction). */
 type Armada = {
   signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado>;
   sign?: () => Promise<void>;
   signed?: { toXDR: () => string };
 };
 
-/** Firma (una sola vez) y le pide a UMBRAL que pague la comisión. Si UMBRAL la mandó, espera a la red.
- *  `null` si UMBRAL no pudo: entonces la manda la persona y paga ella la comisión. */
+/** Signs (once) and asks UMBRAL to pay the fee. If UMBRAL sent it, it waits for the network.
+ *  `null` if UMBRAL could not: then the person sends it and pays the fee. */
 export async function mandarConPatrocinio(
   tx: Armada,
   alSalir: (hash: string) => void,
@@ -221,16 +221,16 @@ export async function mandarConPatrocinio(
 
 async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
   let enviado: Enviado;
-  // El comprobante se conoce apenas sale la acción, antes de saber si salió bien.
+  // The receipt is known as soon as the action goes out, before knowing whether it succeeded.
   let mandada = "";
   const salio = (hash: string) => {
     mandada = hash;
     alEnviar?.(hash);
   };
   try {
-    const tx = await armar(); // acá se simula: si el contrato va a rechazar, falla antes de firmar
-    // UMBRAL paga la comisión de la red; si no puede, la manda la persona.
-    // Si la red está ocupada se reenvía: signAndSend no vuelve a pedir la firma si ya está firmada.
+    const tx = await armar(); // simulated here: if the contract is going to reject it, it fails before signing
+    // UMBRAL pays the network fee; if it cannot, the person sends it.
+    // If the network is busy it is resent: signAndSend does not ask for the signature again if it is already signed.
     enviado = await mandarConEspera(
       async () =>
         (await mandarConPatrocinio(tx, salio)) ??
@@ -245,15 +245,15 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
       () => mandada !== "",
     );
   } catch (e) {
-    // Si ya se mandó, cualquier error en la espera (red cortada, "Load failed" en Safari, 503…)
-    // no es un rechazo: puede haberse cobrado. Se anota para no perder la huella.
+    // If it was already sent, any error while waiting (connection dropped, "Load failed" in Safari, 503…)
+    // is not a rejection: it may have been charged. It is recorded so the mark is not lost.
     if (mandada) throw new PagoSinConfirmar(mandada);
     throw traducir(e);
   }
   const hash = enviado.sendTransactionResponse?.hash;
   if (!hash) throw new Error("La red no devolvió un comprobante.");
   const estado = enviado.getTransactionResponse?.status;
-  // Solo FAILED es un rechazo seguro. Sin respuesta o NOT_FOUND, la red todavía no decidió.
+  // Only FAILED is a sure rejection. With no answer or NOT_FOUND, the network has not decided yet.
   if (estado === "FAILED") {
     throw new RechazadaPorLaRed(`La red rechazó la acción. Podés ver el detalle en ${RED.explorador}/tx/${hash}`);
   }
@@ -261,15 +261,15 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
   return comprobante(hash);
 }
 
-/** Precios vigentes, en la unidad mínima de la moneda. No pide firma. */
+/** Current prices, in the currency's minimum unit. It does not ask for a signature. */
 export async function preciosVigentes(moneda: string = MONEDA_ID): Promise<{ huella: bigint; continuar: bigint }> {
   const p = (await cliente().precios({ moneda })).result.unwrap();
   return { huella: BigInt(p.huella), continuar: BigInt(p.comentario) };
 }
 
-/** Abre una obra nueva. `precioMax` es el precio que la persona vio en pantalla:
- *  si cambió y es mayor, el contrato rechaza la acción en vez de cobrar de más. */
-/** `salaHex`: si la obra se abre por invitación de una sala, su fondo paga la obra (si la cuenta está invitada y hay fondos). */
+/** Opens a new work. `precioMax` is the price the person saw on screen:
+ *  if it changed and is higher, the contract rejects the action instead of charging more. */
+/** `salaHex`: if the work is opened by a room's invitation, its fund pays for the work (if the account is invited and there are funds). */
 export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, salaHex?: string, alEnviar?: AlEnviar) {
   const c = cliente(cuenta, firmar);
   const digest = await codigoDe(doc);
@@ -281,9 +281,9 @@ export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continúa una huella que ya existe. Con `monto` mayor al precio, la persona eligió dejar más:
- *  se usa `comentar_con_monto` (desde contrato-9), que reparte todo el monto igual que el precio y
- *  rechaza cualquier monto menor al precio. Con el monto justo se sigue usando `comentar`. */
+/** Continues a mark that already exists. With `monto` above the price, the person chose to leave more:
+ *  `comentar_con_monto` is used (since contrato-9), which splits the whole amount the same way as the price and
+ *  rejects any amount below the price. With the exact amount, `comentar` is still used. */
 export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar, monto?: bigint) {
   const c = cliente(cuenta, firmar);
   const digest = await codigoDe(doc);
@@ -299,14 +299,14 @@ export async function continuar(cuenta: string, firmar: Firmar, padreHex: string
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Apoyo voluntario, en unidades enteras de la moneda (por ejemplo 2 = 2 USDC). Se reparte como una huella fuera de una exposición (la parte del artista se lee del contrato). */
+/** Voluntary support, in whole units of the currency (for example 2 = 2 USDC). It is split like a mark outside an exhibition (the artist's share is read from the contract). */
 export async function apoyar(cuenta: string, firmar: Firmar, idHex: string, monto: number, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
   const enMinimas = BigInt(Math.round(monto * 100)) * (UNIDAD / 100n);
   return enviar(() => c.apoyar({ quien: cuenta, id: Buffer.from(idHex, "hex"), moneda, monto: enMinimas }));
 }
 
-/** El artista retira lo que juntó. */
+/** The artist withdraws what they collected. */
 export async function cobrar(cuenta: string, firmar: Firmar, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
   return enviar(
@@ -319,42 +319,42 @@ export async function cobrar(cuenta: string, firmar: Firmar, moneda: string = MO
   );
 }
 
-/** Cuánto tiene para cobrar una cuenta, en unidades enteras. No pide firma. */
+/** How much an account has to collect, in whole units. It does not ask for a signature. */
 export async function saldoDe(cuenta: string, moneda: string = MONEDA_ID): Promise<number> {
   const r = (await cliente().saldo({ autor: cuenta, moneda })).result;
   return Number(r) / Number(UNIDAD);
 }
 
-/** El autor retira su huella. El comprobante en la red no se borra; el contenido se borra después en la base. */
+/** The author withdraws their mark. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
 export async function retirar(cuenta: string, firmar: Firmar, idHex: string) {
   const c = cliente(cuenta, firmar);
   return enviar(() => c.retirar({ autor: cuenta, id: Buffer.from(idHex, "hex") }));
 }
 
-// ---------- Salas ----------
+// ---------- Rooms ----------
 
-/** Cuenta del museo que abrió una sala, o null si la sala no existe. */
+/** Account of the museum that opened a room, or null if the room does not exist. */
 export async function museoDe(salaHex: string): Promise<string | null> {
   const r = (await cliente().museo_de({ sala: Buffer.from(salaHex, "hex") })).result;
   return r.isOk() ? r.unwrap() : null;
 }
 
-/** El museo que abrió la sala registra la llegada de otra cuenta (la que mostró su QR en la entrada). Firma la sala. */
+/** The museum that opened the room registers another account's arrival (the one that showed its QR at the door). The room signs. */
 export async function registrarLlegada(museo: string, firmar: Firmar, salaHex: string, llegada: string) {
   const c = cliente(museo, firmar);
   return enviar(() => c.registrar_llegada({ sala: Buffer.from(salaHex, "hex"), cuenta: llegada }));
 }
 
-/** Si la sala registró a esta cuenta (y el registro no se usó) y cuánto le queda al fondo. No pide firma. */
+/** Whether the room registered this account (and the registration was not used) and how much is left in the fund. It does not ask for a signature. */
 export async function invitacion(salaHex: string, cuenta: string, moneda: string = MONEDA_ID) {
   const sala = Buffer.from(salaHex, "hex");
   const [inv, fondo] = await Promise.all([cliente().invitada({ sala, cuenta }), cliente().fondo({ sala, moneda })]);
   return { invitada: Boolean(inv.result), fondo: BigInt(fondo.result) };
 }
 
-/** `true` si esa cuenta puede exponer gratis una obra en esa sala: UMBRAL ABIERTO presencial (la sala tiene una muestra
- *  cargada por UMBRAL que no terminó y la cuenta es el museo o un artista aprobado que firmó esa muestra). No pide firma.
- *  Lo decide el contrato al exponer; esto solo lo muestra en pantalla. Si el contrato todavía no tiene esta lectura, es `false`. */
+/** `true` if that account can exhibit a work for free in that room: in-person UMBRAL ABIERTO (the room has an exhibition
+ *  loaded by UMBRAL that has not ended and the account is the museum or an approved artist who signed that exhibition). It does not ask for a signature.
+ *  The contract decides when exhibiting; this only shows it on screen. If the contract does not have this read yet, it is `false`. */
 export async function exponeGratis(salaHex: string, autor: string): Promise<boolean> {
   try {
     return Boolean((await cliente().expone_gratis({ sala: Buffer.from(salaHex, "hex"), autor })).result);
@@ -363,12 +363,12 @@ export async function exponeGratis(salaHex: string, autor: string): Promise<bool
   }
 }
 
-/** `true` si el fondo de una sala pagó esa transacción (el contrato deja el aviso "fondo_usado"). */
+/** `true` if a room's fund paid that transaction (the contract leaves the "fondo_usado" notice). */
 export async function pagadaPorSala(txHash: string): Promise<boolean> {
   const t = await new rpc.Server(RED.rpcUrl).getTransaction(txHash);
   if (t.status !== "SUCCESS") return false;
-  // Se busca el evento "fondo_usado" emitido por este contrato (no el texto suelto en el registro,
-  // que el dueño de una sala podría meter en el id de su sala).
+  // The "fondo_usado" event emitted by this contract is looked up (not the loose text in the record,
+  // which a room's owner could put in their room's id).
   return t.events.contractEventsXdr.flat().some((e) => {
     if (!e.contractId || StrKey.encodeContract(Buffer.from(String(e.contractId), "hex")) !== CONTRATO_ID) return false;
     const [nombre] = e.body.v0.topics.map((x) => scValToNative(x));
@@ -376,7 +376,7 @@ export async function pagadaPorSala(txHash: string): Promise<boolean> {
   });
 }
 
-/** El reparto que el contrato aplica hoy: parte de quien hizo la obra (en %) y la cuenta de UMBRAL. No pide firma. */
+/** The split the contract applies today: the share of whoever made the work (in %) and the UMBRAL account. It does not ask for a signature. */
 export async function repartoVigente(): Promise<{ autor: number; tesoro: string }> {
   const c = cliente();
   const [parte, tesoro] = await Promise.all([c.parte_autor(), c.tesoro()]);
@@ -385,8 +385,8 @@ export async function repartoVigente(): Promise<{ autor: number; tesoro: string 
 
 import type { RepartoObra } from "./reparto";
 
-/** Parte del artista fija de una obra, en %, desde contrato-9 (`parte_obra`). El contrato publicado
- *  antes no la tiene: si la lectura falla, vale la parte general. No pide firma. */
+/** A work's fixed artist share, in %, since contrato-9 (`parte_obra`). The contract published
+ *  before does not have it: if the read fails, the general share applies. It does not ask for a signature. */
 async function parteDeObra(raizHex: string, general: number): Promise<number> {
   try {
     const r = await cliente().parte_obra({ raiz: Buffer.from(raizHex, "hex") });
@@ -397,9 +397,9 @@ async function parteDeObra(raizHex: string, general: number): Promise<number> {
   }
 }
 
-/** Cómo se reparte hoy una huella a esta obra, en %. Si la obra está en una exposición en curso que su
- *  artista aceptó, entra la institución: UMBRAL el 30%, la institución su parte y el artista el resto
- *  (nunca menos del 30%). Si no, el reparto general (65% el artista desde el 5/12/2026). No pide firma. */
+/** How a mark on this work is split today, in %. If the work is in a current exhibition that its
+ *  artist accepted, the institution is included: UMBRAL 30%, the institution its share and the artist the rest
+ *  (never less than 30%). Otherwise, the general split (65% the artist since 5 Dec 2026). It does not ask for a signature. */
 export async function repartoDeObra(salaHex: string | null, artista: string, raizHex?: string): Promise<RepartoObra> {
   const general = await repartoVigente();
   const autor = raizHex ? await parteDeObra(raizHex, general.autor) : general.autor;
@@ -414,12 +414,12 @@ export async function repartoDeObra(salaHex: string | null, artista: string, rai
   return { artista: Math.max(100 - 30 - institucion, 30), institucion, umbral: 30 };
 }
 
-// ---------- Cambios anunciados y fondos de las salas (Cuentas claras) ----------
+// ---------- Announced changes and the rooms' funds (Cuentas claras) ----------
 
 const TIPOS = ["Codigo", "ParteAutor", "Admin", "Tesoro"] as const;
 
-/** Los cambios propuestos que todavía no se aplicaron, en los dos contratos. No pide firma.
- *  Si una lectura falla, ese cambio no se muestra (la página avisa que no pudo leer todo). */
+/** The proposed changes that have not been applied yet, on both contracts. It does not ask for a signature.
+ *  If a read fails, that change is not shown (the page says it could not read everything). */
 export async function cambiosPendientes(): Promise<CambioPendiente[]> {
   const c = cliente();
   const s = sellos();
@@ -443,16 +443,16 @@ export async function cambiosPendientes(): Promise<CambioPendiente[]> {
   return lista;
 }
 
-/** Cuánto aviso da el contrato antes de aplicar un cambio y cuántas firmas pide la cuenta que lo
- *  administra (se lee de la cuenta en la red: con la multifirma 2 de 3 da 2). No pide firma. */
+/** How much notice the contract gives before applying a change and how many signatures the account that
+ *  administers it requires (read from the account on the network: with the 2-of-3 multisig it gives 2). It does not ask for a signature. */
 export async function leerGobierno(): Promise<{ plazo: number; firmas: number | null }> {
   const c = cliente();
   const [p, admin] = await Promise.all([c.plazo_aviso(), c.administrador()]);
   return { plazo: Number(p.result), firmas: await firmasDeCuenta(String(admin.result)).catch(() => null) };
 }
 
-/** Cuántas firmas, de las de más peso, hacen falta para llegar al umbral medio de una cuenta
- *  (el que pide una llamada a un contrato). Una cuenta común da 1. */
+/** How many signatures, of the highest weight, are needed to reach an account's medium threshold
+ *  (the one a contract call requires). An ordinary account gives 1. */
 export async function firmasDeCuenta(cuenta: string): Promise<number | null> {
   const r = await fetch(`${RED.horizonUrl}/accounts/${cuenta}`);
   if (!r.ok) return null;
@@ -460,7 +460,7 @@ export async function firmasDeCuenta(cuenta: string): Promise<number | null> {
   return firmasNecesarias(a.thresholds?.med_threshold ?? 0, (a.signers ?? []).map((x) => x.weight));
 }
 
-/** Con el umbral y los pesos de las firmas, cuántas hacen falta como mínimo. `null` si no alcanzan nunca. */
+/** Given the threshold and the signature weights, how many are needed at minimum. `null` if they never reach it. */
 export function firmasNecesarias(umbral: number, pesos: number[]): number | null {
   const orden = pesos.filter((w) => w > 0).sort((x, y) => y - x);
   if (orden.length === 0) return null;
@@ -473,7 +473,7 @@ export function firmasNecesarias(umbral: number, pesos: number[]): number | null
   return null;
 }
 
-/** Fondo y tope de cada sala en una moneda: lo máximo que su fondo paga por huella. No pide firma. */
+/** Each room's fund and cap in a currency: the most its fund pays per mark. It does not ask for a signature. */
 export async function topesDeSalas(salasHex: string[], moneda: string = MONEDA_ID): Promise<{ sala: string; tope: bigint; fondo: bigint }[]> {
   const c = cliente();
   return Promise.all(
@@ -485,7 +485,7 @@ export async function topesDeSalas(salasHex: string[], moneda: string = MONEDA_I
   );
 }
 
-// ---------- Sellos NFT "Estuve ahí" ----------
+// ---------- "Estuve ahí" NFT coins ----------
 
 function sellos(cuenta?: string, firmar?: Firmar) {
   return new ClienteSellos({
@@ -501,25 +501,25 @@ export const haySellos = () => SELLOS_ID !== "";
 
 export type SelloNft = { id: number; sala: string; museo: string; momento: number };
 
-/** El número de NFT que tiene una cuenta en un encuentro, o null. No pide firma. */
+/** The NFT number an account has for an event, or null. It does not ask for a signature. */
 export async function selloEn(salaHex: string, cuenta: string): Promise<number | null> {
   const r = (await sellos().sello_en({ sala: Buffer.from(salaHex, "hex"), cuenta })).result;
   return r === undefined || r === null ? null : Number(r);
 }
 
-/** La sala emite el NFT de quien llegó. Firma la cuenta que abrió la sala. Si ya lo tenía, devuelve el que tiene. */
+/** The room issues the NFT of whoever arrived. The account that opened the room signs. If they already had it, it returns the one they have. */
 export async function emitirSello(museo: string, firmar: Firmar, salaHex: string, cuenta: string): Promise<{ id: number; enlace: string | null; yaLoTenia: boolean }> {
   const ya = await selloEn(salaHex, cuenta);
   if (ya !== null) return { id: ya, enlace: null, yaLoTenia: true };
   const c = sellos(museo, firmar);
   const recibo = await enviarSello(() => c.emitir({ sala: Buffer.from(salaHex, "hex"), cuenta }));
-  // El número se lee de la red después de emitir: otra sala pudo emitir en el medio.
+  // The number is read from the network after issuing: another room may have issued in between.
   const id = await selloEn(salaHex, cuenta);
   if (id === null) throw new Error("La moneda todavía no aparece. Revisá el comprobante en un minuto.");
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 
-/** Los errores del contrato de sellos, en palabras. Tienen sus propios números, distintos de los del contrato principal. */
+/** The coin contract's errors, in words. They have their own numbers, different from the main contract's. */
 const ERRORES_SELLOS: Record<number, string> = {
   1: "Esa persona ya tiene la moneda de este encuentro.",
   4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no entrega moneda. El registro sí quedó hecho.",
@@ -528,7 +528,7 @@ const ERRORES_SELLOS: Record<number, string> = {
 };
 
 async function enviarSello(armar: Parameters<typeof enviar>[0]) {
-  // Los números de error de este contrato no son los del principal: se traducen con su propia lista.
+  // This contract's error numbers are not the main one's: they are translated with their own list.
   return enviar(armar, undefined, (e) => {
     const m = (e instanceof Error ? e.message : String(e)).match(/Error\(Contract, #(\d+)\)/);
     return m && ERRORES_SELLOS[Number(m[1])] ? new Error(ERRORES_SELLOS[Number(m[1])]) : enPalabras(e);
@@ -537,17 +537,17 @@ async function enviarSello(armar: Parameters<typeof enviar>[0]) {
 
 export type DatosEncuentro = { sala: string; nombre: string; tema: string; asistentes: number };
 
-// ---------- Lecturas en lote ----------
-// Cada dato del contrato se puede leer directo, sin simular una llamada. Una sola consulta
-// trae hasta 200 datos, así la colección no hace cientos de pedidos (W-4 de la auditoría).
+// ---------- Batch reads ----------
+// Each piece of contract data can be read directly, without simulating a call. A single query
+// brings up to 200 entries, so the collection does not make hundreds of requests (audit W-4).
 
-/** Clave de un dato del contrato de sellos: el nombre de la variante y sus valores. */
+/** Key of a piece of coin-contract data: the variant name and its values. */
 export const claveSellos = (variante: string, ...valores: xdr.ScVal[]) =>
   xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(variante), ...valores]);
 
 const POR_CONSULTA = 200;
 
-/** Lee varios datos persistentes de un contrato. Devuelve, en el mismo orden, el valor o `undefined` si no existe. */
+/** Reads several persistent entries of a contract. Returns, in the same order, the value or `undefined` if it does not exist. */
 export async function leerDatos(contrato: string, claves: xdr.ScVal[], servidor: Pick<rpc.Server, "getLedgerEntries"> = new rpc.Server(RED.rpcUrl)): Promise<unknown[]> {
   const direccion = Address.fromString(contrato).toScAddress();
   const llaves = claves.map((key) =>
@@ -561,7 +561,7 @@ export async function leerDatos(contrato: string, claves: xdr.ScVal[], servidor:
   return llaves.map((l) => porLlave.get(l.toXDR("base64")));
 }
 
-/** Guarda una lectura un minuto: volver a la misma pantalla no repite los pedidos. */
+/** Caches a read for one minute: coming back to the same screen does not repeat the requests. */
 const memoria = new Map<string, { hasta: number; valor: Promise<unknown> }>();
 function recordar<T>(clave: string, leer: () => Promise<T>, ms = 60_000): Promise<T> {
   const ahora = Date.now();
@@ -582,13 +582,13 @@ const aSello = (id: number, s: SelloGuardado) => ({
   momento: Number(s.momento),
 });
 
-/** Varios NFT por número, en una o pocas consultas. Los que no existen no vuelven. */
+/** Several NFTs by number, in one or a few queries. The ones that do not exist do not come back. */
 export async function sellosPorNumero(ids: number[]): Promise<(SelloNft & { cuenta: string })[]> {
   const valores = await leerDatos(SELLOS_ID, ids.map((id) => claveSellos("Sello", xdr.ScVal.scvU32(id))));
   return ids.flatMap((id, i) => (valores[i] ? [aSello(id, valores[i] as SelloGuardado)] : []));
 }
 
-/** Nombre, tema de la moneda y asistentes de varios encuentros, en una consulta. */
+/** Name, coin theme and attendees of several events, in one query. */
 async function datosDeEncuentros(salasHex: string[]): Promise<(DatosEncuentro | null)[]> {
   const claves = salasHex.flatMap((s) => {
     const sala = xdr.ScVal.scvBytes(Buffer.from(s, "hex"));
@@ -601,12 +601,12 @@ async function datosDeEncuentros(salasHex: string[]): Promise<(DatosEncuentro | 
   });
 }
 
-/** Nombre, tema de la moneda y asistentes de un encuentro, si UMBRAL habilitó la sala. No pide firma. */
+/** Name, coin theme and attendees of an event, if UMBRAL enabled the room. It does not ask for a signature. */
 export async function encuentro(salaHex: string): Promise<DatosEncuentro | null> {
   return (await datosDeEncuentros([salaHex]))[0];
 }
 
-/** Todos los encuentros habilitados, del más nuevo al más viejo. No pide firma. */
+/** Every enabled event, from newest to oldest. It does not ask for a signature. */
 export function encuentros(): Promise<DatosEncuentro[]> {
   return recordar("encuentros", async () => {
     const cantidad = Number((await sellos().cantidad_encuentros()).result) || 0;
@@ -619,7 +619,7 @@ export function encuentros(): Promise<DatosEncuentro[]> {
   });
 }
 
-/** Los ids a leer: los últimos `tope` emitidos, del más nuevo al más viejo, en tandas de `tanda`. */
+/** The ids to read: the last `tope` issued, from newest to oldest, in batches of `tanda`. */
 export function tandasDeIds(total: number, tope = 300, tanda = 200): number[][] {
   const desde = Math.max(1, total - tope + 1);
   const ids: number[] = [];
@@ -629,8 +629,8 @@ export function tandasDeIds(total: number, tope = 300, tanda = 200): number[][] 
   return tandas;
 }
 
-/** Los últimos 300 NFT emitidos, ordenados del primero al último. Sirve para el historial de encuentros.
- *  Se leen en lote: dos consultas para 300. No pide firma. */
+/** The last 300 NFTs issued, ordered from first to last. Used for the event history.
+ *  They are read in a batch: two queries for 300. It does not ask for a signature. */
 export function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
   return recordar("todos-los-sellos", async () => {
     const total = Number((await sellos().total()).result) || 0;
@@ -639,13 +639,13 @@ export function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
   });
 }
 
-/** Los NFT de una cuenta, del primero al último. No pide firma. */
+/** An account's NFTs, from first to last. It does not ask for a signature. */
 export async function sellosDe(cuenta: string): Promise<SelloNft[]> {
   const ids = ((await sellos().sellos_de({ cuenta })).result ?? []).map(Number);
   return (await sellosPorNumero(ids)).map(({ cuenta: _c, ...s }) => s);
 }
 
-/** Un NFT por su número, o null si no existe. No pide firma. */
+/** An NFT by its number, or null if it does not exist. It does not ask for a signature. */
 export async function selloNft(id: number): Promise<(SelloNft & { cuenta: string }) | null> {
   const r = (await sellos().sello({ id })).result;
   if (!r.isOk()) return null;

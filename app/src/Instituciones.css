@@ -1,4 +1,4 @@
-/* Para instituciones (#/instituciones): una idea por bloque, mucho aire y la identidad de Lucía. */
+/* For institutions (#/instituciones): one idea per block, lots of air and Lucía's identity. */
 .inst { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margen); }
 .inst h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 6px 0 24px; max-width: 22em; }
 .inst-portada { text-align: center; padding-bottom: clamp(28px, 5vw, 56px); border-bottom: 1px solid var(--mineral); }
@@ -63,7 +63,7 @@
 .contacto-listo h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; margin: 0 0 6px; }
 .contacto-listo p { margin: 0; }
 
-/* Mi UMBRAL (#/entrar): la entrada sin cuenta y las obras de quien es artista. */
+/* Mi UMBRAL (#/entrar): the sign-in with no account, and the works of whoever is an artist. */
 .entrar-pag { max-width: 880px; margin: 0 auto; padding: clamp(48px, 10vw, 120px) var(--margen); text-align: center; }
 .entrar-pag .titulo { max-width: 14em; margin: 8px auto 0; }
 .entrar-nota { margin: 20px 0 0; color: var(--tenue); font-size: 18px; }
@@ -74,7 +74,7 @@
 .mis-obras-lista b { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.15; }
 .mis-obras-lista span { font-size: 14.5px; color: var(--petroleo); }
 
-/* Exposiciones (#/exposiciones): la cabecera de la página antes de cada UMBRAL ABIERTO. */
+/* Exposiciones (#/exposiciones): the page header before each UMBRAL ABIERTO. */
 .expos-cabeza { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) var(--margen) 0; }
 .expos-cabeza .titulo { max-width: 18em; }
 
@@ -88,7 +88,7 @@
   .inst-barra span { flex-grow: 0 !important; }
 }
 
-/* Quiénes somos: dos personas con su inicial, su nombre y qué hace cada una. */
+/* Quiénes somos: two people with their initial, their name and what each one does. */
 .inst-somos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .inst-somos li { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; padding: 16px; border: 1px solid var(--mineral); border-radius: 12px; }
 .inst-somos b { font-size: 18px; }
