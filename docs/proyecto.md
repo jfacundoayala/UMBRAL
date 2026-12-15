@@ -139,7 +139,7 @@ Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.
 **Reglas que cumple el propio contrato:**
 
 - **Piso para el artista.** Nunca recibe menos del 30% de una huella, aunque cambie el reparto.
-- **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal.
+- **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 7 días en la red principal. En la red de pruebas, los contratos nuevos (contrato-9) se despliegan sin espera, para probar los cambios en el momento; el contrato que hoy corre en testnet sigue con 24 horas hasta que se reemplace.
 - **Sin cobros de más.** Cada acción que cobra lleva `precio_max`: si el precio subió, la acción no se cobra.
 - **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
 

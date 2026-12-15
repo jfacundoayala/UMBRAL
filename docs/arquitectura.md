@@ -84,7 +84,7 @@ La función `patrocinar` recibe la acción ya firmada por la persona y decide si
 
 ## Cambios con aviso
 
-Los cambios sensibles (código, parte del artista, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal. El flujo `vigilar-propuestas` avisa si aparece una propuesta sin anunciar.
+Los cambios sensibles (código, parte del artista, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 7 días en la red principal. En la red de pruebas, los contratos nuevos (contrato-9) se despliegan sin espera, para probar los cambios en el momento; el contrato que hoy corre en testnet sigue con 24 horas hasta que se reemplace. El flujo `vigilar-propuestas` avisa si aparece una propuesta sin anunciar (en la red de pruebas sin espera, el aviso llega cuando el cambio ya se pudo aplicar: ahí lo que protege es la multifirma).
 
 ## Reglas de diseño
 
