@@ -1,111 +1,111 @@
-# Revisión de seguridad de los contratos — semana 1 (arranque)
+# Security review of the contracts — week 1 (kickoff)
 
-**Estado:** borrador de trabajo, empezado el 15/12/2026. No es una auditoría externa: es la revisión línea por línea que hace el equipo, como pide el entregable 1 del Instaward. La semana 2 suma el análisis automático completo, el modelo de amenazas terminado y un arreglo (con su prueba) por cada hallazgo.
+**Status:** a working draft, started on 15 Dec 2026. It is not an external audit: it is the line-by-line review the team does, as Deliverable 1 of the Instaward asks. Week 2 adds the full automated analysis, the finished threat model and a fix (with its test) for each finding.
 
-**Qué se revisó:** la rama `semana-1/contratos` en el commit `4b3df23` (PR #4, sin fusionar):
+**What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, not merged):
 
-- `contrato/contracts/umbral/src/lib.rs` (1.973 líneas): el registro de huellas, los pagos y repartos, las salas, los fondos y los cambios en dos pasos.
-- `contrato/contracts/sellos/src/lib.rs` (695 líneas): las monedas "Estuve ahí" (NFT intransferible, SEP-50).
+- `contrato/contracts/umbral/src/lib.rs` (1,973 lines): the mark record, the payments and splits, the rooms, the funds and the two-step changes.
+- `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" coins (non-transferable NFT, SEP-50).
 
-**Qué NO se tocó:** el código de los contratos. Esta revisión solo anota hallazgos; los arreglos van en la semana 2, cada uno en su commit y con su prueba.
+**What was NOT touched:** the contract code. This review only notes findings; the fixes come in week 2, each in its own commit and with its test.
 
-## Cómo se hizo
+## How it was done
 
-1. Lectura de cada función pública, preguntando: quién puede llamarla (qué firma pide), qué pasa si la llama otro, qué pasa con montos raros (0, negativo, enorme), qué pasa si se llama dos veces y qué datos guarda o renueva.
-2. Lectura de las funciones internas que mueven plata (`cobrar_y_repartir`, `continuar`, `usar_patrocinio`, `sumar_saldo`) y de las que controlan los cambios (`proponer`, `tomar_propuesta`).
-3. Pruebas: `cargo test` (117 del contrato principal y 21 del de monedas, todas pasan) y `cargo clippy --all-targets -- -W clippy::all` (8 avisos de estilo, ninguno de seguridad; ver abajo).
-4. Para confirmar los hallazgos 1 y 3 se corrieron pruebas temporales en una copia local (no quedaron en el repo). Las pruebas sugeridas abajo son esas mismas, listas para sumarse en la semana 2.
+1. A reading of each public function, asking: who can call it (what signature it requires), what happens if someone else calls it, what happens with odd amounts (0, negative, huge), what happens if it is called twice and what data it stores or renews.
+2. A reading of the internal functions that move money (`cobrar_y_repartir`, `continuar`, `usar_patrocinio`, `sumar_saldo`) and of the ones that control changes (`proponer`, `tomar_propuesta`).
+3. Tests: `cargo test` (117 for the main contract and 21 for the coin contract, all passing) and `cargo clippy --all-targets -- -W clippy::all` (8 style warnings, none about security; see below).
+4. To confirm findings 1 and 3, temporary tests were run on a local copy (they did not stay in the repo). The tests suggested below are those same ones, ready to be added in week 2.
 
-## Lo que está bien (resumen)
+## What is sound (summary)
 
-- **Firmas:** cada acción que mueve plata pide la firma de quien paga (`require_auth`). Lo que junta un artista solo lo retira el artista (`cobrar`). El fondo de una sala solo lo retira su museo.
-- **Montos:** los montos se controlan antes de cobrar (`monto <= 0` se rechaza; `comentar_con_monto` rechaza un monto menor al precio). Las cuentas usan `checked_mul`/`checked_add` y la compilación tiene `overflow-checks = true`.
-- **Reparto:** `cobrar_y_repartir` redondea cada parte para abajo y manda el resto a UMBRAL; controla que lo que va al contrato nunca supere el monto. La prueba de propiedad `propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto` lo cubre.
-- **Precio que cambia:** `dejar_huella` y `comentar` reciben `precio_max`; `comentar_con_monto` cobra exactamente el monto que eligió la persona y falla si el precio sube por encima. Nadie paga más de lo que vio.
-- **Identificadores:** el id de una huella y de una sala los calcula el contrato con la cuenta del autor o del museo, así nadie ocupa el de otro.
-- **Cambios sensibles en dos pasos:** código, parte del artista, administrador y tesoro se proponen, esperan el plazo y vencen a los 14 días. Cambiar el administrador pide la firma del administrador nuevo.
-- **Plazo 0 solo en la red de pruebas:** el constructor compara el identificador de la red con el de testnet; en cualquier otra red exige al menos 1 hora.
-- **Monedas:** `transfer`, `transfer_from`, `approve` y `approve_for_all` siempre fallan: la moneda no se puede pasar a otro. El evento `mint` tiene la forma del SEP-50 (tema `"mint"` + cuenta, dato `token_id`), comparado con el texto oficial del SEP-50 (borrador v0.1.0).
+- **Signatures:** every action that moves money requires the signature of whoever pays (`require_auth`). What an artist collects is withdrawn only by the artist (`cobrar`). A room's fund is withdrawn only by its museum.
+- **Amounts:** amounts are checked before charging (`monto <= 0` is rejected; `comentar_con_monto` rejects an amount below the price). The accounts use `checked_mul`/`checked_add` and the build has `overflow-checks = true`.
+- **Split:** `cobrar_y_repartir` rounds each share down and sends the rest to UMBRAL; it checks that what goes to the contract never exceeds the amount. The property test `propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto` covers it.
+- **A price that changes:** `dejar_huella` and `comentar` receive `precio_max`; `comentar_con_monto` charges exactly the amount the person chose and fails if the price rises above it. Nobody pays more than what they saw.
+- **Identifiers:** the contract calculates a mark's id and a room's id from the author's or the museum's account, so nobody takes someone else's.
+- **Sensitive changes in two steps:** code, the artist's share, admin and treasury are proposed, wait for the period and expire after 14 days. Changing the admin requires the new admin's signature.
+- **A period of 0 only on testnet:** the constructor compares the network identifier with the testnet one; on any other network it requires at least 1 hour.
+- **Coins:** `transfer`, `transfer_from`, `approve` and `approve_for_all` always fail: the coin cannot be passed to someone else. The `mint` event has the SEP-50 shape (topic `"mint"` + account, data `token_id`), compared with the official SEP-50 text (draft v0.1.0).
 
-## Hallazgos
+## Findings
 
-Escala: **Alta** (se puede perder o trabar plata), **Media** (se puede usar mal algo importante o romper una promesa del sistema), **Baja** (un caso borde o algo confuso), **Informativo** (no es un error, pero conviene saberlo o documentarlo).
+Scale: **High** (money can be lost or stuck), **Medium** (something important can be misused or a promise of the system can be broken), **Low** (an edge case or something confusing), **Informational** (it is not a bug, but it is worth knowing or documenting).
 
-### H-1 · Media · Cuando el museo recarga su fondo, se pierde la pausa (o el tope que eligió)
+### H-1 · Medium · When the museum reloads its fund, the pause (or the cap it chose) is lost
 
-- **Dónde:** `umbral/src/lib.rs`, `patrocinar`, líneas 939-941 (`if quien == museo { guardar_tope(..., max(huella, comentario)) }`).
-- **Qué pasa:** el museo puede pausar su fondo con `fijar_tope_fondo(..., 0)` o elegir un tope distinto. Pero si después el mismo museo carga más plata con `patrocinar`, el tope se pisa con el precio vigente. Una sala en pausa vuelve a pagar huellas sin que el museo lo haya pedido, y un tope más alto que el museo había aceptado se baja solo.
-- **Confirmado con:** pruebas temporales `recargar_el_fondo_quita_la_pausa` y `recargar_el_fondo_baja_un_tope_mas_alto` (pasan, o sea que el comportamiento existe).
-- **Arreglo sugerido:** fijar el tope automático solo si la sala todavía no tiene tope (`!has(TopeFondo)`); si ya tiene, respetarlo. O sumar un parámetro `tope` a `patrocinar`.
-- **Prueba de regresión sugerida:** museo pone tope 0, recarga el fondo, invita a una cuenta y la huella falla con `FondoInsuficiente`; `tope_fondo` sigue en 0.
+- **Where:** `umbral/src/lib.rs`, `patrocinar`, lines 939-941 (`if quien == museo { guardar_tope(..., max(huella, comentario)) }`).
+- **What happens:** the museum can pause its fund with `fijar_tope_fondo(..., 0)` or choose a different cap. But if afterwards the same museum loads more money with `patrocinar`, the cap is overwritten with the current price. A paused room starts paying marks again without the museum having asked for it, and a cap higher than the one the museum had accepted is lowered on its own.
+- **Confirmed with:** temporary tests `recargar_el_fondo_quita_la_pausa` and `recargar_el_fondo_baja_un_tope_mas_alto` (they pass, which means the behavior exists).
+- **Suggested fix:** set the automatic cap only if the room does not have a cap yet (`!has(TopeFondo)`); if it already has one, respect it. Or add a `tope` parameter to `patrocinar`.
+- **Suggested regression test:** the museum sets the cap to 0, reloads the fund, invites an account and the mark fails with `FondoInsuficiente`; `tope_fondo` stays at 0.
 
-### H-2 · Media (operativa) · Con plazo 0 en testnet, la vigilancia de propuestas ya no da tiempo para reaccionar, y no mira el contrato de monedas
+### H-2 · Medium (operational) · With a period of 0 on testnet, proposal monitoring no longer gives time to react, and it does not watch the coin contract
 
-- **Dónde:** `.github/workflows/vigilar-propuestas.yml` (cada 6 horas, solo el contrato principal) y el plazo 0 que admite el constructor en testnet.
-- **Qué pasa:** con plazo 0, una propuesta se puede aplicar en la misma transacción en que se propone. El aviso del flujo llega cuando el cambio ya pudo aplicarse. Además, el contrato de monedas (`sellos`) tiene su propio administrador y sus propias propuestas (`propuesta_admin`, `propuesta_codigo`) que el flujo no lee.
-- **Arreglo sugerido:** en testnet, tratar el flujo como registro y no como defensa (la defensa es la multifirma 2 de 3); sumar la lectura de `propuesta_admin` y `propuesta_codigo` del contrato de monedas; también vigilar los eventos `CambioAplicado`/`AdminCambiado`. En mainnet, con 7 días, el flujo vuelve a servir de alarma.
-- **Prueba sugerida:** correr el flujo a mano después de proponer un cambio de prueba en cada contrato y ver que aparezcan los dos.
+- **Where:** `.github/workflows/vigilar-propuestas.yml` (every 6 hours, only the main contract) and the period of 0 that the constructor allows on testnet.
+- **What happens:** with a period of 0, a proposal can be applied in the same transaction in which it is proposed. The workflow's warning arrives when the change could already have been applied. In addition, the coin contract (`sellos`) has its own admin and its own proposals (`propuesta_admin`, `propuesta_codigo`) that the workflow does not read.
+- **Suggested fix:** on testnet, treat the workflow as a record and not as a defense (the defense is the 2-of-3 multisig); add the reading of `propuesta_admin` and `propuesta_codigo` of the coin contract; also watch the `CambioAplicado`/`AdminCambiado` events. On mainnet, with 7 days, the workflow works as an alarm again.
+- **Suggested test:** run the workflow by hand after proposing a test change on each contract and see that both appear.
 
-### H-3 · Baja · Una invitación del museo puede gastarse en abrir una obra y esos 10 USDC del fondo van enteros a UMBRAL
+### H-3 · Low · A museum invitation can be spent on opening a work and those 10 USDC from the fund go entirely to UMBRAL
 
-- **Dónde:** `dejar_huella`, líneas 1061-1083, con `cobrar_y_repartir(..., artista: None, museo: None)`.
-- **Qué pasa:** la misma invitación sirve para una huella sobre una obra (5 USDC, se reparte con el artista y la sala) o para abrir una obra nueva en la sala (10 USDC, todo a UMBRAL). Como el tope automático es el precio más alto (10), un invitado puede usar el fondo del museo para abrir una obra. No es un robo (lo decide el museo al invitar y al fijar el tope) pero es probable que el museo no lo espere.
-- **Confirmado con:** prueba temporal `invitado_usa_el_fondo_para_abrir_obra_y_todo_va_al_tesoro`.
-- **Arreglo sugerido:** decidir la regla de negocio. Opciones: (a) tope automático = precio de la huella sobre obra (`comentario`); (b) una invitación distinta para artistas; (c) documentarlo en "Cuentas claras" y en la guía del museo.
-- **Prueba sugerida:** con la regla elegida, un invitado que abre obra paga de su bolsillo (o falla) y el fondo no baja.
+- **Where:** `dejar_huella`, lines 1061-1083, with `cobrar_y_repartir(..., artista: None, museo: None)`.
+- **What happens:** the same invitation works for a mark on a work (5 USDC, split with the artist and the room) or for opening a new work in the room (10 USDC, all to UMBRAL). Because the automatic cap is the highest price (10), an invited person can use the museum's fund to open a work. It is not a theft (the museum decides it by inviting and by setting the cap) but the museum probably does not expect it.
+- **Confirmed with:** temporary test `invitado_usa_el_fondo_para_abrir_obra_y_todo_va_al_tesoro`.
+- **Suggested fix:** decide the business rule. Options: (a) automatic cap = the price of the mark on a work (`comentario`); (b) a different invitation for artists; (c) document it in "Cuentas claras" and in the museum guide.
+- **Suggested test:** with the chosen rule, an invited person who opens a work pays out of their own pocket (or fails) and the fund does not go down.
 
-### H-4 · Baja · La revisión de "cadena retirada" mira como máximo 64 huellas hacia arriba
+### H-4 · Low · The "withdrawn chain" check looks at most 64 marks upward
 
-- **Dónde:** `exigir_activa`, líneas 1570-1593 (`PROFUNDIDAD_MAX = 64`).
-- **Qué pasa:** si se modera o retira una huella intermedia que está a más de 64 pasos de la que se continúa, la cadena sigue aceptando pagos por debajo. La obra raíz sí se revisa siempre. Es un caso muy raro (conversaciones de más de 64 respuestas encadenadas).
-- **Arreglo sugerido:** documentarlo como límite conocido, o rechazar continuaciones con más de 64 niveles (así nunca hay huellas sin revisar).
-- **Prueba sugerida:** cadena de 66 huellas, moderar la segunda, intentar continuar la última.
+- **Where:** `exigir_activa`, lines 1570-1593 (`PROFUNDIDAD_MAX = 64`).
+- **What happens:** if an intermediate mark that is more than 64 steps from the one being continued is moderated or withdrawn, the chain keeps accepting payments below it. The root work is always checked. It is a very rare case (conversations of more than 64 chained replies).
+- **Suggested fix:** document it as a known limit, or reject continuations with more than 64 levels (so there are never unchecked marks).
+- **Suggested test:** a chain of 66 marks, moderate the second, try to continue the last.
 
-### H-5 · Informativo · En una muestra, la parte del artista no es la "fija por obra"
+### H-5 · Informational · In an exhibition, the artist's share is not the one "fixed per work"
 
-- **Dónde:** `cobrar_y_repartir`, líneas 1934-1945.
-- **Qué pasa:** la parte fija por obra (`parte_obra`) se usa fuera de una muestra y en los apoyos. Dentro de una muestra que el artista aceptó, el reparto es 30% UMBRAL, la parte de la sala y el resto al artista (nunca menos de 30%). Coincide con el plan (35/35/30), pero conviene decirlo así en la documentación para que nadie entienda que la parte fija por obra rige también en muestra.
+- **Where:** `cobrar_y_repartir`, lines 1934-1945.
+- **What happens:** the share fixed per work (`parte_obra`) is used outside an exhibition and on supports. Inside an exhibition the artist accepted, the split is 30% UMBRAL, the room's share and the rest to the artist (never less than 30%). It matches the plan (35/35/30), but it is worth saying it that way in the documentation so nobody understands that the share fixed per work also applies in an exhibition.
 
-### H-6 · Informativo · Lo que puede hacer el administrador (centralización)
+### H-6 · Informational · What the admin can do (centralization)
 
-- Cambiar precios en el momento (quien paga está cubierto por `precio_max` o por su monto elegido), quitar una moneda (corta pagos nuevos, no los cobros), moderar cualquier huella (corta pagos nuevos sobre ella, el saldo del artista queda), abrir muestras y **actualizar el código**. Una actualización de código puede cambiar cualquier regla, incluida la de los saldos guardados en el contrato. Por eso el plazo de aviso es la protección de los artistas: en mainnet 7 días para que retiren si no están de acuerdo. En testnet, con plazo 0, esa protección no existe (no hay plata real) y queda solo la multifirma.
-- **Sugerencia:** decirlo así en el informe final y en "Cuentas claras".
+- Change prices on the spot (whoever pays is covered by `precio_max` or by the amount they chose), remove a currency (cuts new payments, not withdrawals), moderate any mark (cuts new payments on it, the artist's balance remains), open exhibitions and **update the code**. A code update can change any rule, including the one for balances stored in the contract. That is why the notice period is the artists' protection: on mainnet 7 days so they can withdraw if they do not agree. On testnet, with a period of 0, that protection does not exist (there is no real money) and only the multisig remains.
+- **Suggestion:** say it that way in the final report and in "Cuentas claras".
 
-### H-7 · Informativo · El museo controla todo el fondo de su sala, aunque lo haya cargado otro
+### H-7 · Informational · The museum controls the whole fund of its room, even if someone else loaded it
 
-- `retirar_fondo` deja al museo sacar cualquier monto, incluso lo que puso otra persona con `patrocinar`. Ya está dicho en "Cuentas claras" ("el fondo de una sala solo lo retira su museo"); conviene sumarlo a la guía para quien quiera patrocinar una sala.
+- `retirar_fondo` lets the museum take out any amount, including what another person put in with `patrocinar`. It is already said in "Cuentas claras" ("a room's fund is withdrawn only by its museum"); it is worth adding it to the guide for whoever wants to fund a room.
 
-### H-8 · Informativo · Un artista que aceptó una muestra futura ya puede exponer en la sala antes de que empiece
+### H-8 · Informational · An artist who accepted a future exhibition can already exhibit in the room before it starts
 
-- `acuerdo_vigente` controla que la muestra no haya terminado (`ahora <= hasta`) pero no que haya empezado. Las huellas sobre esas obras se reparten fuera de muestra hasta la fecha de inicio (`museo_en_muestra` sí controla `desde`). Parece aceptable; anotarlo como decisión.
+- `acuerdo_vigente` checks that the exhibition has not ended (`ahora <= hasta`) but not that it has started. Marks on those works are split outside the exhibition until the start date (`museo_en_muestra` does check `desde`). It seems acceptable; note it as a decision.
 
-### H-9 · Baja · La lista de monedas de una cuenta crece sin límite en un solo dato
+### H-9 · Low · An account's coin list grows without a limit in a single datum
 
-- **Dónde:** `sellos/src/lib.rs`, `emitir`, líneas 372-380 (`Clave::DeCuenta` es un `Vec<u32>`).
-- **Qué pasa:** cada moneda nueva de una persona reescribe la lista entera. Con muchísimas monedas (cientos o miles) la emisión se encarece y podría llegar al tamaño máximo de un dato. La lectura ya está por páginas (`sellos_de_pagina`), pero el guardado no.
-- **Arreglo sugerido:** guardar un contador por cuenta y una entrada por posición (`DeCuentaN(cuenta, i)`), igual que `EncuentroN`.
-- **Prueba sugerida:** emitir N monedas a la misma cuenta y medir el costo en la simulación.
+- **Where:** `sellos/src/lib.rs`, `emitir`, lines 372-380 (`Clave::DeCuenta` is a `Vec<u32>`).
+- **What happens:** each new coin of a person rewrites the whole list. With a great many coins (hundreds or thousands) issuing gets more expensive and could reach the maximum size of a datum. Reading is already by pages (`sellos_de_pagina`), but storage is not.
+- **Suggested fix:** store a counter per account and an entry per position (`DeCuentaN(cuenta, i)`), the same as `EncuentroN`.
+- **Suggested test:** issue N coins to the same account and measure the cost in the simulation.
 
-### H-10 · Informativo · El contrato de monedas toma el plazo de aviso del contrato principal
+### H-10 · Informational · The coin contract takes the notice period from the main contract
 
-- `proponer_admin` y `proponer_actualizacion` de `sellos` leen `plazo_aviso()` del contrato principal. Con plazo 0 en testnet, el de monedas también queda sin espera. Además, el contrato de monedas tiene **su propio administrador**: pasar el administrador a la multifirma implica hacerlo en los dos contratos.
+- `proponer_admin` and `proponer_actualizacion` of `sellos` read `plazo_aviso()` from the main contract. With a period of 0 on testnet, the coin contract is also left with no wait. In addition, the coin contract has **its own admin**: moving the admin to the multisig means doing it on both contracts.
 
-### H-11 · Informativo · Avisos de clippy (estilo, sin efecto en seguridad)
+### H-11 · Informational · Clippy warnings (style, no effect on security)
 
-- `umbral/src/lib.rs:489` y `:586`: rango escrito a mano (`manual_range_contains`).
-- `umbral/src/lib.rs:944` y `:1199`: préstamo innecesario (`needless_borrows_for_generic_args`).
-- `sellos/src/lib.rs:224` y `:269`: `len() == 0` en vez de `is_empty()`.
-- `sellos/src/lib.rs:489`: `update_current_contract_wasm` está marcado como viejo en soroban-sdk 30; usar `update_current_contract` como el contrato principal.
-- `umbral/src/test.rs:3430`: import sin usar.
+- `umbral/src/lib.rs:489` and `:586`: a range written by hand (`manual_range_contains`).
+- `umbral/src/lib.rs:944` and `:1199`: an unnecessary borrow (`needless_borrows_for_generic_args`).
+- `sellos/src/lib.rs:224` and `:269`: `len() == 0` instead of `is_empty()`.
+- `sellos/src/lib.rs:489`: `update_current_contract_wasm` is marked as old in soroban-sdk 30; use `update_current_contract` like the main contract.
+- `umbral/src/test.rs:3430`: an unused import.
 
-## Pendiente para la semana 2
+## Pending for week 2
 
-- Análisis automático completo (clippy en modo estricto y, si se puede, una herramienta específica de Soroban) y revisar cada aviso.
-- Terminar el modelo de amenazas (ver [modelo-de-amenazas.md](modelo-de-amenazas.md)) con el diagrama de flujo de datos.
-- Un commit y una prueba por cada hallazgo que se decida arreglar (H-1, H-2, H-3, H-4, H-9 como mínimo).
-- Revisar las funciones del servidor que tocan plata o firmas (`supabase/functions/patrocinar`, `publicar`) y el relayer de passkeys cuando exista.
+- Full automated analysis (clippy in strict mode and, if possible, a Soroban-specific tool) and a review of each warning.
+- Finish the threat model (see [modelo-de-amenazas.md](modelo-de-amenazas.md)) with the data-flow diagram.
+- One commit and one test for each finding that is decided to be fixed (H-1, H-2, H-3, H-4, H-9 at least).
+- Review the server functions that touch money or signatures (`supabase/functions/patrocinar`, `publicar`) and the passkey relayer when it exists.
 
-## Datos de la red leídos durante la revisión (solo lectura, 15/12/2026)
+## Network data read during the review (read only, 15 Dec 2026)
 
-- El contrato publicado `CDYPDVAV…HK72` tiene precios en USDC de 10 (exponer) y 5 (huella sobre obra), plazo de aviso 86.400 segundos (24 horas) y administrador `GBLY…PH6B` (una sola firma).
-- **Tiene pendiente la propuesta de código de contrato-8** (`9053e1f4…ddc2`): aplicable desde el 07/12/2026 y vence el **21/12/2026 a las 04:39 (hora de Argentina)**. La función `tope_fondo` no existe en el contrato publicado, lo que confirma que **contrato-8 nunca se aplicó** y que en testnet corre contrato-7. El aviso del 7/12 en "Cuentas claras" y `docs/contrato.md` lo presentan como vigente: hay que corregirlo o aplicarlo antes de que venza (o dejarlo vencer, si se reemplaza todo por contrato-9).
+- The published contract `CDYPDVAV…HK72` has USDC prices of 10 (exhibit) and 5 (mark on a work), a notice period of 86,400 seconds (24 hours) and admin `GBLY…PH6B` (a single signature).
+- **It has the contrato-8 code proposal pending** (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contrato.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).

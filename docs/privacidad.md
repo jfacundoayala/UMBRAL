@@ -1,48 +1,50 @@
-# Política de privacidad de UMBRAL
+# UMBRAL privacy policy
 
-Versión de prueba, 05/12/2026.
+Test version, 5 Dec 2026.
 
-## Quién es responsable
+The app shows visitors the Spanish text of this policy, in `app/src/legal/privacidad.md`. This file is the English text of that same version.
 
-Facundo Ayala y Lucía Paz, equipo UMBRAL.
+## Who is responsible
 
-## Qué datos guardamos y para qué
+Facundo Ayala and Lucía Paz, the UMBRAL team.
 
-| Dato | Para qué |
+## What data we keep and why
+
+| Data | What it is for |
 |---|---|
-| La cuenta pública de tu billetera de Stellar | Saber quién expuso cada obra, quién le dejó su huella o un aporte y a quién le corresponde cobrar |
-| El nombre que elegís mostrar | Mostrarlo junto a tu huella. También aparece junto a tus monedas "Estuve ahí" y en tu colección |
-| Los textos, fotos y audios que publicás | Mostrarlos en UMBRAL |
-| Tus favoritos | Mostrártelos cuando entrás con tu billetera |
-| Un código cifrado de la dirección desde la que guardás un borrador, nunca la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
-| Tu opinión, si completás "Contanos qué te pareció" (qué sos, cómo te fue, qué cambiarías y, si querés, un apodo) | Mejorar UMBRAL. Solo si marcás la casilla, citarte en la entrega del hackatón. No se guarda tu cuenta |
+| The public account of your Stellar wallet | To know who exhibited each work, who left a mark or a contribution on it, and who is owed a withdrawal |
+| The name you choose to show | To show it next to your mark. It also appears next to your "I was there" coins and in your collection |
+| The texts, photos and audio you publish | To show them on UMBRAL |
+| Your favorites | To show them to you when you sign in with your wallet |
+| An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
+| Your opinion, if you fill in "Contanos qué te pareció" (what you are, how it went, what you would change and, if you want, a nickname) | To improve UMBRAL. Only if you tick the box, to quote you in the hackathon submission. Your account is not stored |
 
-No pedimos correo, teléfono, documento ni contraseña. No usamos tus datos para publicidad ni los vendemos.
+We do not ask for email, phone, an identity document or a password. We do not use your data for advertising and we do not sell it.
 
-## Lo que queda en la red de Stellar
+## What stays on the Stellar network
 
-Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuenta, el monto y un código del contenido. El contenido (textos, fotos, audios) no va a la red. Ese registro es público y no se puede borrar, ni por nosotros.
+Every payment and every mark leaves a public record on the Stellar network: your account, the amount and a code of the content. The content (texts, photos, audio) does not go on the network. That record is public and cannot be deleted, not even by us.
 
-## La moneda "Estuve ahí" y tu colección
+## The "I was there" coin and your collection
 
-- Si vas a un encuentro presencial y el museo te da la moneda, en la red queda tu cuenta, la sala, el museo que la emitió y el momento. No guarda tu nombre ni ningún otro dato tuyo.
-- La moneda es pública y no se puede borrar, ni por nosotros ni por el museo. Tampoco se vende ni se transfiere.
-- Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
-- El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retirás esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
-- Para que el museo te registre, mostrás un QR con tu cuenta pública. No pide ni guarda otros datos.
+- If you go to an in-person event and the museum gives you the coin, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
+- The coin is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
+- Anyone can see the coins of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a mark on are shown there too.
+- The name shown next to an account comes from how you signed your published marks, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those marks, the name stops appearing, but the coin stays on the network.
+- For the museum to register you, you show a QR with your public account. It does not ask for or store other data.
 
-## Dónde se guardan
+## Where it is stored
 
-En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptás que tus datos se guarden ahí.
+On Supabase servers, in São Paulo, Brazil. By using UMBRAL you accept that your data is stored there.
 
-## Cuánto tiempo
+## How long
 
-Mientras tu huella esté publicada. Si la retirás, borramos el contenido y los archivos. Los borradores que no se pagaron se borran solos a las 24 horas.
+While your mark stays published. If you withdraw it, we delete the content and the files. Unpaid drafts are deleted on their own after 24 hours.
 
-## Tus derechos
+## Your rights
 
-Podés pedir ver, corregir o borrar tus datos escribiéndonos. Para borrar una huella también podés retirarla vos desde la app.
+You can ask to see, correct or delete your data by writing to us. To delete a mark you can also withdraw it yourself from the app.
 
-El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326.
+The data subject may exercise the right of access to their personal data free of charge at intervals of no less than six months, unless a legitimate interest to that effect is shown, as set out in article 14, paragraph 3 of Law No. 25,326.
 
-La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
+The Agency of Access to Public Information (Agencia de Acceso a la Información Pública), as the oversight body of Law No. 25,326, may receive the complaints and claims filed by people whose rights are affected by a breach of the rules in force on personal data protection.

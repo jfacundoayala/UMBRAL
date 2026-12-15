@@ -1,50 +1,50 @@
-# La Bienal del Chaco en números
+# The Chaco Biennial in numbers
 
-La Bienal Internacional de Escultura del Chaco, que organiza la Fundación Urunday en Resistencia, es uno de los encuentros de arte en vivo más grandes de Latinoamérica. Estos son sus números, cada uno con su fuente. Es el público y la economía a los que UMBRAL quiere sumarle huellas que le paguen a cada escultor.
+The Bienal Internacional de Escultura del Chaco, organized by Fundación Urunday in Resistencia, is one of the largest live-art gatherings in Latin America. These are its numbers, each one with its source. This is the audience and the economy UMBRAL wants to add marks to, so that each sculptor gets paid.
 
-Cada cifra tiene su fuente.
+Every figure has its source.
 
-## La Bienal 2026 de un vistazo
-
-| | |
-|---|---|
-| **Público** | **Más de 1,6 millones de personas** según la prensa oficial de la Bienal ([fuente](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/)). El Instituto de Cultura del Chaco habla de más de 1,7 millones ([fuente](https://chacodiapordia.com/en/bienal-de-esculturas-cultura-destaco-el-impacto-del-trabajo-articulado-y-el-record-de-convocatoria/)) |
-| **Un solo día** | Más de 95.000 personas el 24 de julio, y unas 300.000 en el cierre según la Policía |
-| **Alcance digital** | 53,7 millones de impactos en 147 países ([fuente](https://prensa.bienaldelchaco.org/el-otro-predio/)) |
-| **Postulantes** | 393 postulaciones de escultores de 70 países, un récord ([fuente](https://www.tiempoar.com.ar/ta_article/bienal-de-escultura-chaco-2026-record-inscriptos/)) |
-| **Escultores en el concurso** | 10, de Argentina, Bielorrusia, Bulgaria, Chile, España, Italia, Polonia, Turquía, Ucrania y Uzbekistán ([fuente](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-los-escultores-seleccionados-y-la-agenda-completa)) |
-| **Ganadores** | Primer premio: Mauricio Guajardo (Chile). Segundo: Minchev (Bulgaria). Tercero: Mysko (Ucrania) ([fuente](https://prensa.bienaldelchaco.org/certamen-internacional-estas-son-las-esculturas-ganadoras/)) |
-| **Hoteles** | 90% de ocupación en Resistencia, con estadías de 5 a 7 noches, según el Instituto de Turismo. Gastronomía, cerca del 85% ([fuente](https://diarioplaza109.com.ar/2026/07/28/en-la-bienal-mas-de-100-mil-personas-visitaron-los-espacios-del-instituto-de-turismo-y-fortalecieron-el-posicionamiento-del-destino-chaco/)) |
-| **Marcas** | Seis empresas chaqueñas sostuvieron el cierre: Amarilla Gas, Grupo Meucci, FarMar, ICRR, Cetrogar y Nuevo Banco del Chaco ([fuente](https://prensa.bienaldelchaco.org/los-mecenas-silenciosos-quienes-hicieron-posible-que-el-chaco-cantara-junto-a-abel-pintos/)). Los premios los patrocinaron el Nuevo Banco del Chaco, el Poder Legislativo y OSDE |
-
-## Lo que cobra un escultor
-
-Cada escultor del concurso cobra **6.000 dólares** de honorarios en 2026 (5.000 en 2024), según el [reglamento oficial](https://bienaldelchaco.org/2026/wp-content/uploads/2025/05/B26-Reglamento-Bienal-Internacional-Escultura-ES-ok.pdf). Los premios son medallas, plaquetas y certificados, no dinero. Después, la obra queda en la ciudad para siempre y su autor no vuelve a cobrar por ella.
-
-**Ahí entra UMBRAL.** Si el 1% del público dejara una huella de 5 dólares, serían 80.000 dólares: 28.000 para los escultores y 28.000 para la Bienal, repartidos solos y en el momento. Repartido entre los 10 escultores del concurso, serían 2.800 dólares más para cada uno: casi la mitad de sus honorarios.
-
-## La economía que mueve (balance oficial de 2024)
+## The 2026 Biennial at a glance
 
 | | |
 |---|---|
-| Público | Más de 1,2 millones de personas |
-| Gasto directo en productos y servicios locales | 7.000 millones de pesos |
-| Ventas dentro del predio | 3.500 millones de pesos |
-| Visitantes que compraron algo local | 7 de cada 10 |
-| Ocupación hotelera | 100%, un 20% más que en un año sin Bienal |
-| Postulantes | 157 escultores de 55 países |
+| **Audience** | **More than 1.6 million people** according to the Biennial's official press ([source](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/)). The Instituto de Cultura del Chaco speaks of more than 1.7 million ([source](https://chacodiapordia.com/en/bienal-de-esculturas-cultura-destaco-el-impacto-del-trabajo-articulado-y-el-record-de-convocatoria/)) |
+| **A single day** | More than 95,000 people on 24 July, and about 300,000 at the close according to the police |
+| **Digital reach** | 53.7 million impressions in 147 countries ([source](https://prensa.bienaldelchaco.org/el-otro-predio/)) |
+| **Applicants** | 393 applications from sculptors in 70 countries, a record ([source](https://www.tiempoar.com.ar/ta_article/bienal-de-escultura-chaco-2026-record-inscriptos/)) |
+| **Sculptors in the contest** | 10, from Argentina, Belarus, Bulgaria, Chile, Spain, Italy, Poland, Turkey, Ukraine and Uzbekistan ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-los-escultores-seleccionados-y-la-agenda-completa)) |
+| **Winners** | First prize: Mauricio Guajardo (Chile). Second: Minchev (Bulgaria). Third: Mysko (Ukraine) ([source](https://prensa.bienaldelchaco.org/certamen-internacional-estas-son-las-esculturas-ganadoras/)) |
+| **Hotels** | 90% occupancy in Resistencia, with stays of 5 to 7 nights, according to the Instituto de Turismo. Food and drink, close to 85% ([source](https://diarioplaza109.com.ar/2026/07/28/en-la-bienal-mas-de-100-mil-personas-visitaron-los-espacios-del-instituto-de-turismo-y-fortalecieron-el-posicionamiento-del-destino-chaco/)) |
+| **Sponsors** | Six companies from Chaco backed the close: Amarilla Gas, Grupo Meucci, FarMar, ICRR, Cetrogar and Nuevo Banco del Chaco ([source](https://prensa.bienaldelchaco.org/los-mecenas-silenciosos-quienes-hicieron-posible-que-el-chaco-cantara-junto-a-abel-pintos/)). The prizes were sponsored by Nuevo Banco del Chaco, the legislature and OSDE |
 
-Fuente: [balance presentado por el Gobierno del Chaco y la Fundación Urunday](https://chacodiapordia.com/zdero-junto-a-la-fundacion-urunday-hicieron-la-presentacion-publica-del-balance-de-la-bienal-2024).
+## What a sculptor is paid
 
-Un estudio de la Universidad Nacional del Nordeste midió que la facturación de los rubros ligados a la Bienal creció **27,5% en el mes de la edición 2024** (20% en 2022) ([estudio](https://www.eco.unne.edu.ar/wp-content/uploads/2026/07/DT_Impactobienal004-26.pdf)).
+Each contest sculptor is paid a **USD 6,000** fee in 2026 (USD 5,000 in 2024), according to the [official rules](https://bienaldelchaco.org/2026/wp-content/uploads/2025/05/B26-Reglamento-Bienal-Internacional-Escultura-ES-ok.pdf). The prizes are medals, plaques and certificates, not money. After that, the work stays in the city forever and its author is not paid for it again.
 
-## Una ciudad hecha de esculturas
+**That is where UMBRAL comes in.** If 1% of the audience left a 5 dollar mark, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Split among the 10 contest sculptors, that would be 2,800 dollars more for each one: almost half of their fee.
 
-- **731 esculturas** en las calles de Resistencia antes de la edición 2026, que suma 10 más ([fuente](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/)).
-- El primer concurso fue en **1988**, con 35 escultores en la Plaza 25 de Mayo.
-- La próxima Bienal, en **2028**, celebra los 40 años.
-- Resistencia es la Capital Nacional de las Esculturas por la [Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm).
+## The economy it moves (official 2024 balance)
 
-## Por qué UMBRAL encaja en la Bienal
+| | |
+|---|---|
+| Audience | More than 1.2 million people |
+| Direct spending on local products and services | 7 billion pesos |
+| Sales inside the grounds | 3.5 billion pesos |
+| Visitors who bought something local | 7 in 10 |
+| Hotel occupancy | 100%, 20% more than in a year without the Biennial |
+| Applicants | 157 sculptors from 55 countries |
 
-Más de un millón y medio de personas frente a escultores de todo el mundo que tallan en vivo, hoteles llenos, una ciudad entera que vive del arte durante diez días y un alcance que llega a 147 países. Lo único que falta es que cada persona que se emociona pueda devolverle algo al escultor en el momento. Eso es UMBRAL: una huella de 5 dólares, repartida sola entre el escultor, la Bienal y UMBRAL, con comprobante público en Stellar. En 2028 la Bienal cumple 40 años, y queremos llegar con UMBRAL funcionando.
+Source: [balance presented by the Government of Chaco and Fundación Urunday](https://chacodiapordia.com/zdero-junto-a-la-fundacion-urunday-hicieron-la-presentacion-publica-del-balance-de-la-bienal-2024).
+
+A study by the Universidad Nacional del Nordeste measured that turnover in the sectors tied to the Biennial grew **27.5% in the month of the 2024 edition** (20% in 2022) ([study](https://www.eco.unne.edu.ar/wp-content/uploads/2026/07/DT_Impactobienal004-26.pdf)).
+
+## A city made of sculptures
+
+- **731 sculptures** in the streets of Resistencia before the 2026 edition, which adds 10 more ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/)).
+- The first contest was in **1988**, with 35 sculptors in Plaza 25 de Mayo.
+- The next Biennial, in **2028**, marks 40 years.
+- Resistencia is the National Capital of Sculpture under [Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm).
+
+## Why UMBRAL fits the Biennial
+
+More than a million and a half people in front of sculptors from all over the world carving live, full hotels, a whole city that lives off art for ten days and a reach that gets to 147 countries. The only thing missing is a way for each person who is moved to give something back to the sculptor in the moment. That is UMBRAL: a 5 dollar mark, split on its own between the sculptor, the Biennial and UMBRAL, with a public receipt on Stellar. In 2028 the Biennial turns 40, and we want to arrive with UMBRAL running.

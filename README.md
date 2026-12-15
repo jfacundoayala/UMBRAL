@@ -25,7 +25,7 @@
 
 **The city that proves it.** Resistencia, Chaco, is Argentina's National Capital of Sculpture by law ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)). More than 600 sculptures stand in its streets, and each Biennial sculptor is paid a fee once ([Chaco Biennial](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)). The 2026 Biennial drew [more than 1.6 million people](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). **If just 1% left a mark, that is USD 80,000 in USDC on Stellar. USD 28,000 for the sculptors, USD 28,000 for the Foundation and USD 24,000 to run UMBRAL, split on the spot.** At 5% it is USD 400,000 and 80,000 USDC payments in one week.
 
-**The Biennial in numbers** ([details and sources, in Spanish](docs/bienal-en-numeros.md))
+**The Biennial in numbers** ([details and sources](docs/bienal-en-numeros.md))
 
 | | |
 |---|---|
@@ -70,7 +70,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 | **2-minute walkthrough** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**. The four steps of the visit, each with its page and its public receipt |
 | **Instawards sprint** | The 30-day plan on testnet, three deliverables and USD 5,000: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
 | Stellar Apex | [UMBRAL on Stellar Apex](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), approved |
-| Full project, in Spanish | Problem, solution, architecture diagrams, contracts and roadmap in [`docs/proyecto.md`](docs/proyecto.md). Business model in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
+| Full project | Problem, solution, architecture diagrams, contracts and roadmap in [`docs/proyecto.md`](docs/proyecto.md). Business model in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
 
 ### Every page of the demo
 
@@ -153,7 +153,7 @@ Stellar is where a 5 dollar payment makes sense for an artist in Resistencia. It
 | 200 | USD 350 | USD 350 | USD 300 | USD 1,000 |
 | 500 | USD 875 | USD 875 | USD 750 | USD 2,500 |
 
-**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves USD 1.50 to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail, in Spanish, in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md).
+**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves USD 1.50 to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md).
 
 ## How we compare
 
@@ -191,7 +191,7 @@ flowchart LR
   F --> B
 ```
 
-Every payment is split inside the contract in the same transaction. The database keeps the content and the network keeps its hash, so nobody can change a mark without it showing. Diagrams of every flow, in Spanish, in [`docs/proyecto.md`](docs/proyecto.md#4-arquitectura).
+Every payment is split inside the contract in the same transaction. The database keeps the content and the network keeps its hash, so nobody can change a mark without it showing. Diagrams of every flow in [`docs/proyecto.md`](docs/proyecto.md#4-architecture).
 
 ## Run it
 
@@ -213,7 +213,7 @@ cargo test                     # 128 tests across both contracts
 stellar contract build --locked
 ```
 
-Deployment, database and server functions, in Spanish, in [`docs/contrato.md`](docs/contrato.md), [`docs/arquitectura.md`](docs/arquitectura.md) and [`docs/mainnet.md`](docs/mainnet.md).
+Deployment, database and server functions in [`docs/contrato.md`](docs/contrato.md), [`docs/arquitectura.md`](docs/arquitectura.md) and [`docs/mainnet.md`](docs/mainnet.md).
 
 ## Live today and sample content
 
@@ -231,7 +231,7 @@ Deployment, database and server functions, in Spanish, in [`docs/contrato.md`](d
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Works, marks, exhibitions, splits and balances of artists and venues |
 | "I was there" coins | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | One coin per person and per exhibition, which cannot be transferred |
 
-Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet the new contracts (contrato-9) have no wait, so changes can be tested right away; the contract running on testnet today keeps its 24-hour notice until it is replaced. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details, in Spanish, in [`docs/contrato.md`](docs/contrato.md#compilar-igual-que-lo-desplegado).
+Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet the new contracts (contrato-9) have no wait, so changes can be tested right away; the contract running on testnet today keeps its 24-hour notice until it is replaced. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contrato.md`](docs/contrato.md#build-it-the-same-way-it-was-deployed).
 
 ## Quality and security
 
@@ -289,6 +289,6 @@ Two people who build UMBRAL and sell it. Both of us talk to museums and artists 
 
 **Lucía Paz**, design and sales. She drew the identity, every screen and every coin, and brings her own contacts in the art world.
 
-Both from Resistencia, Chaco. How we look after people is in the [terms of use](docs/terminos.md) and the [privacy policy](docs/privacidad.md), in Spanish.
+Both from Resistencia, Chaco. How we look after people is in the [terms of use](docs/terminos.md) and the [privacy policy](docs/privacidad.md). The app shows visitors those texts in Spanish.
 
 **Open source under the [MIT license](LICENSE).** Use it, copy it and improve it. Only the UMBRAL logo is reserved ([LOGO.md](LOGO.md)).

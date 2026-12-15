@@ -1,241 +1,229 @@
-# UMBRAL, el proyecto completo
+# UMBRAL, the full project
 
-**El museo que le paga a sus artistas.** Cada persona que se emociona frente a una obra deja unas palabras y 5 dólares. En el mismo pago, el artista, el museo y UMBRAL cobran su parte en Stellar, sin intermediarios y con comprobante público.
+**The museum that pays its artists.** Each person who is moved in front of a work leaves a few words and 5 dollars. In the same payment, the artist, the museum and UMBRAL collect their share on Stellar, with no intermediaries and with a public receipt.
 
 | | |
 |---|---|
-| Demo en vivo | [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) |
-| Recorrido en 2 minutos | [umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido) |
-| Contrato UMBRAL | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) (Soroban, testnet) |
-| Contrato de las monedas "Estuve ahí" | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) (Soroban, testnet) |
-| Código | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral), licencia MIT |
-| Hackathon | Sin Coordenada · FLAT 2026 (BAF × Stellar) · Eje I, Arte, cruzado con memoria y territorio |
+| Live demo | [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) |
+| 2-minute walkthrough | [umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido) |
+| UMBRAL contract | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) (Soroban, testnet) |
+| "I was there" coin contract | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) (Soroban, testnet) |
+| Code | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral), MIT license |
+| Hackathon | Sin Coordenada · FLAT 2026 (BAF × Stellar) · Axis I, Art, crossed with memory and territory |
 
 ---
 
-## 1. El problema
+## 1. The problem
 
-- **Los artistas no viven de su obra.** Al 58% de los artistas visuales de Argentina no le alcanza lo que gana con su arte ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)).
-- **Los museos abren gratis y no se quedan con nada.** En la encuesta de ICOM de 2020, el 82,6% de los museos esperaba recortar programas y el 12,8% temía cerrar para siempre ([ICOM](https://icom.museum/en/?p=38553)).
-- **El público se emociona y se va.** No tiene una forma simple de devolverle algo a quien hizo la obra.
+- **Artists do not live from their work.** 58% of visual artists in Argentina cannot live on what they earn from their art ([AVAA](https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021)).
+- **Museums open for free and keep nothing.** In the 2020 ICOM survey, 82.6% of museums expected to cut programs and 12.8% feared closing for good ([ICOM](https://icom.museum/en/?p=38553)).
+- **The public is moved and leaves.** They have no simple way to give something back to the person who made the work.
 
-**El caso que tomamos de ejemplo.** Resistencia, Chaco, es la Capital Nacional de las Esculturas ([Ley 26.157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): más de 600 esculturas en la calle cuyos autores cobraron una sola vez. Su Bienal reunió a [más de 1,6 millones de personas en 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). Si el 1% dejara una huella, serían 80.000 dólares: 28.000 para los escultores y 28.000 para la Bienal, repartidos solos y en el momento. Detalle y fuentes en [bienal-en-numeros.md](bienal-en-numeros.md).
+**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 600 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a mark, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [bienal-en-numeros.md](bienal-en-numeros.md).
 
-## 2. La solución
+## 2. The solution
 
-UMBRAL se ofrece a instituciones: museos, galerías y la Bienal. La institución arma una exposición presencial y abierta, el **UMBRAL ABIERTO**. Lo presencial es el centro y la web es la vidriera, donde quien no puede ir también participa.
+UMBRAL is offered to institutions: museums, galleries and the Biennial. The institution builds an in-person, open exhibition, the **UMBRAL ABIERTO**. The in-person visit is the center and the web is the window, where people who cannot attend also take part.
 
-| Quién | Qué hace en UMBRAL | Qué gana |
+| Who | What they do on UMBRAL | What they gain |
 |---|---|---|
-| **El museo o la galería** | Abre su sala, arma la exposición y recibe al público en el encuentro | El 35% de cada huella dejada en su exposición, y la cuenta de cuántas personas recibieron su moneda en la puerta |
-| **El artista** | Expone su obra y cobra cuando quiere | El 35% de cada huella en una exposición, o el 65% fuera de una. El contrato nunca lo deja por debajo del 30% |
-| **El público** | Entra gratis, recibe su moneda "Estuve ahí" y deja una huella frente a la obra que lo movió | Su nombre queda junto a la obra, y la moneda es la constancia de que estuvo ahí |
-| **UMBRAL** | Habilita cada encuentro y mantiene la plataforma | El 30% de cada huella en una exposición. Sin suscripciones ni publicidad |
+| **The museum or the gallery** | Opens its room, builds the exhibition and receives the public at the event | 35% of each mark left in its exhibition, and the count of how many people received their coin at the door |
+| **The artist** | Exhibits their work and withdraws whenever they want | 35% of each mark in an exhibition, or 65% outside one. The contract never leaves them below 30% |
+| **The public** | Enters free, receives their "I was there" coin and leaves a mark in front of the work that moved them | Their name stays next to the work, and the coin is the record that they were there |
+| **UMBRAL** | Enables each event and maintains the platform | 30% of each mark in an exhibition. No subscriptions and no advertising |
 
-**La huella.** Unas palabras (texto, foto o audio) y un pago de 5 USDC. El contrato reparte el pago en la misma transacción y lo deja anotado a nombre de cada parte. El contenido queda en la base de datos; a la red va solo su código, que prueba que nadie lo cambió.
+**The mark.** A few words (text, photo or audio) and a payment of 5 USDC. The contract splits the payment in the same transaction and records it in each party's name. The content stays in the database; only its code goes to the network, and that code proves that nobody changed it.
 
-**La moneda "Estuve ahí".** Un NFT gratis, uno por persona y por exposición, que no se vende ni se transfiere. Solo la entrega la sala, cara a cara, en el encuentro. Cada exposición tiene su moneda propia, dibujada para ese lugar.
+**The "I was there" coin.** A free NFT, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own coin, drawn for that place.
 
-## 3. Cómo funciona, paso a paso
+## 3. How it works, step by step
 
-El circuito completo ya corrió en la red de pruebas, y cada paso tiene su comprobante público:
+The full circuit already ran on testnet, and each step has its public receipt:
 
-| Paso | Qué pasa | Comprobante |
+| Step | What happens | Receipt |
 |---|---|---|
-| 1. Se abre una exposición | El museo abre su sala y UMBRAL habilita el encuentro en el contrato de las monedas | [`2771629a…`](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
-| 2. La sala entrega la moneda | Quien llega muestra un QR; la sala lo registra y le entrega su moneda Nº 1 | [`d33618b0…`](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
-| 3. Una huella pagada y repartida | La persona deja su huella; el contrato cobra y reparte en el mismo pago | [`c86ca354…`](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
-| 4. El artista cobra | El artista retira todo su saldo con una firma | [`eb193725…`](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
+| 1. An exhibition opens | The museum opens its room and UMBRAL enables the event in the coin contract | [`2771629a…`](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
+| 2. The room hands out the coin | Whoever arrives shows a QR; the room registers them and hands them coin No. 1 | [`d33618b0…`](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
+| 3. A mark paid and split | The person leaves their mark; the contract charges and splits in the same payment | [`c86ca354…`](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
+| 4. The artist withdraws | The artist withdraws their whole balance with one signature | [`eb193725…`](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
-**Una exposición completa, con el reparto 35/35/30.** El 05/12/2026 corrió entera en el contrato actual:
+**A full exhibition, with the 35/35/30 split.** On 5 Dec 2026 it ran from start to finish on the current contract:
 
-| Paso | Qué pasa | Comprobante |
+| Step | What happens | Receipt |
 |---|---|---|
-| El museo abre su sala | La sala queda a nombre de la cuenta del museo | [`6845273a…`](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) |
-| UMBRAL abre la exposición | 30 días, con 35% para la sala | [`614f8a19…`](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) |
-| El artista acepta | Firma viendo las fechas y el porcentaje | [`0b4cc284…`](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) |
-| El artista expone su obra en la sala | | [`bc100a34…`](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) |
-| Una huella de 50 XLM | 17,5 al museo, 17,5 al artista y 15 a UMBRAL, en el mismo pago | [`a890895a…`](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
-| El museo cobra | Retira sus 17,5 XLM | [`7d27a29e…`](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
-| El artista cobra | Retira sus 17,5 XLM | [`faad68eb…`](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
+| The museum opens its room | The room is in the museum account's name | [`6845273a…`](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) |
+| UMBRAL opens the exhibition | 30 days, with 35% for the room | [`614f8a19…`](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) |
+| The artist accepts | Signs while seeing the dates and the percentage | [`0b4cc284…`](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) |
+| The artist exhibits their work in the room | | [`bc100a34…`](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) |
+| A mark of 50 XLM | 17.5 to the museum, 17.5 to the artist and 15 to UMBRAL, in the same payment | [`a890895a…`](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
+| The museum withdraws | Withdraws its 17.5 XLM | [`7d27a29e…`](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
+| The artist withdraws | Withdraws their 17.5 XLM | [`faad68eb…`](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
 
-Guía enlace por enlace en [stellar-expert.md](stellar-expert.md) y todas las transacciones en [txs.md](txs.md).
+A link-by-link guide is in [stellar-expert.md](stellar-expert.md) and every transaction is in [txs.md](txs.md).
 
-## 4. Arquitectura
+## 4. Architecture
 
-### Las piezas
+### The pieces
 
 ```mermaid
 flowchart LR
-  P["Persona<br/>(celular o compu)"] --> W["Web UMBRAL<br/>React + Vite + TypeScript"]
-  W -- "ingreso y firma" --> K["Stellar Wallets Kit<br/>(Albedo, xBull, Lobstr…)"]
-  W -- "simular y enviar" --> R["Stellar RPC"]
-  R --> U["Contrato UMBRAL<br/>(Soroban)"]
-  R --> S["Contrato de monedas<br/>'Estuve ahí' (Soroban)"]
-  U -- "cobra y reparte" --> T["USDC y XLM<br/>(contrato de activo de Stellar)"]
-  S -- "consulta quién llegó" --> U
-  W -- "textos, fotos y audios" --> B[("Base de datos<br/>Supabase")]
-  F["Funciones del servidor<br/>publicar · retirar · patrocinar · favoritos · limpiar"] -- "comprueban en la red" --> R
+  P["Person<br/>(phone or computer)"] --> W["UMBRAL web<br/>React + Vite + TypeScript"]
+  W -- "sign-in and signature" --> K["Stellar Wallets Kit<br/>(Albedo, xBull, Lobstr…)"]
+  W -- "simulate and send" --> R["Stellar RPC"]
+  R --> U["UMBRAL contract<br/>(Soroban)"]
+  R --> S["Coin contract<br/>'I was there' (Soroban)"]
+  U -- "charges and splits" --> T["USDC and XLM<br/>(Stellar asset contract)"]
+  S -- "checks who arrived" --> U
+  W -- "texts, photos and audio" --> B[("Database<br/>Supabase")]
+  F["Server functions<br/>publicar · retirar · patrocinar · favoritos · limpiar"] -- "check on the network" --> R
   F --> B
   W --> F
 ```
 
-| Pieza | Dónde está | Qué hace |
+| Piece | Where it is | What it does |
 |---|---|---|
-| Contrato UMBRAL | [`contrato/contracts/umbral/`](../contrato/contracts/umbral/) | Cobra, reparte y registra cada huella. Guarda las salas de cada museo, sus exposiciones y quién llegó a cada encuentro |
-| Contrato de las monedas | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Emite la moneda "Estuve ahí" de cada encuentro, una por persona, intransferible |
-| Web | [`app/`](../app/) | Portada, exposiciones, obras, la ficha de cada obra con su hilo de huellas, exponer, dejar huella, apoyar, cobrar, Mi colección y la pantalla del encuentro |
-| Base de datos | [`supabase/esquema.sql`](../supabase/esquema.sql) | Textos, fotos, audios y favoritos. El navegador no puede publicar, cambiar ni borrar nada por su cuenta |
-| Funciones del servidor | [`supabase/functions/`](../supabase/functions/) | `publicar` muestra una huella solo si su pago está en la red; `retirar` refleja un retiro hecho en la red; `patrocinar` paga la comisión de la red de las acciones del público con una cuenta de UMBRAL; `favoritos` comprueba la firma; `limpiar` ordena los borradores y solo atiende a la propia base |
+| UMBRAL contract | [`contrato/contracts/umbral/`](../contrato/contracts/umbral/) | Charges, splits and records each mark. Stores each museum's rooms, its exhibitions and who arrived at each event |
+| Coin contract | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Issues the "I was there" coin of each event, one per person, non-transferable |
+| Web | [`app/`](../app/) | Home, exhibitions, works, each work's page with its thread of marks, exhibit, leave a mark, support, withdraw, Mi colección and the event screen |
+| Database | [`supabase/esquema.sql`](../supabase/esquema.sql) | Texts, photos, audio and favorites. The browser cannot publish, change or delete anything on its own |
+| Server functions | [`supabase/functions/`](../supabase/functions/) | `publicar` shows a mark only if its payment is on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of the public's actions with a UMBRAL account; `favoritos` checks the signature; `limpiar` tidies drafts and only answers the database itself |
 
-### Qué pasa cuando alguien deja una huella
+### What happens when someone leaves a mark
 
 ```mermaid
 sequenceDiagram
-  actor Persona
+  actor Person
   participant Web
-  participant Base as Base de datos
-  participant Contrato as Contrato UMBRAL
-  participant Publicar as Función publicar
-  Persona->>Web: escribe su huella y elige su billetera
-  Web->>Base: guarda un borrador invisible
-  Web->>Contrato: simula la acción y muestra el precio
-  Persona->>Web: firma con su billetera
-  Web->>Contrato: comentar(autor, código, obra, precio_max)
-  Contrato->>Contrato: cobra 5 USDC y reparte (artista, museo, UMBRAL)
-  Web->>Publicar: manda el comprobante
-  Publicar->>Contrato: lee la huella en la red
-  Publicar->>Base: si el pago y el código coinciden, la publica
-  Web->>Persona: la huella aparece en el hilo de la obra
+  participant Base as Database
+  participant Contrato as UMBRAL contract
+  participant Publicar as publicar function
+  Person->>Web: writes their mark and picks their wallet
+  Web->>Base: saves an invisible draft
+  Web->>Contrato: simulates the action and shows the price
+  Person->>Web: signs with their wallet
+  Web->>Contrato: comentar(author, code, work, precio_max)
+  Contrato->>Contrato: charges 5 USDC and splits (artist, museum, UMBRAL)
+  Web->>Publicar: sends the receipt
+  Publicar->>Contrato: reads the mark on the network
+  Publicar->>Base: if the payment and the code match, publishes it
+  Web->>Person: the mark appears in the work's thread
 ```
 
-Nadie le cree al navegador: la función `publicar` lee el contrato y compara el código del contenido con el que quedó en la red. Sin pago, no hay huella publicada.
+Nobody trusts the browser: the `publicar` function reads the contract and compares the content code with the one that stayed on the network. Without a payment, no mark is published.
 
-### Qué pasa en un encuentro presencial
+### What happens at an in-person event
 
-1. El museo abre su sala en el contrato principal (`abrir_sala`).
-2. UMBRAL habilita el encuentro en el contrato de las monedas (`habilitar`), con su nombre y su diseño.
-3. Quien llega muestra en su celular un QR con su cuenta.
-4. La sala lo escanea desde la pantalla del encuentro y firma su registro (`registrar_llegada`) y su moneda (`emitir`).
-5. El contrato de las monedas comprueba en el contrato principal que la sala registró a esa persona y que no tiene ya una moneda de ese encuentro.
-6. La moneda aparece en Mi colección y el nombre de la persona queda junto a las obras de la exposición.
+1. The museum opens its room in the main contract (`abrir_sala`).
+2. UMBRAL enables the event in the coin contract (`habilitar`), with its name and its design.
+3. Whoever arrives shows a QR with their account on their phone.
+4. The room scans it from the event screen and signs their registration (`registrar_llegada`) and their coin (`emitir`).
+5. The coin contract checks in the main contract that the room registered that person and that they do not already have a coin for that event.
+6. The coin appears in Mi colección and the person's name stays next to the works in the exhibition.
 
-Más detalle en [arquitectura.md](arquitectura.md).
+More detail in [arquitectura.md](arquitectura.md).
 
-## 5. Los contratos
+## 5. The contracts
 
-| Función | Quién firma | Qué hace |
+| Function | Who signs | What it does |
 |---|---|---|
-| `dejar_huella` | El artista (o el fondo de la sala donde llegó) | Expone una obra. Cuesta 10 USDC en la web; en un UMBRAL ABIERTO presencial es gratis para el museo y para los artistas que firmaron su muestra |
-| `comentar` | Quien deja la huella | Deja una huella sobre una obra y reparte el pago en la misma transacción |
-| `apoyar` | Quien apoya | Aporte de monto libre, repartido como una huella |
-| `cobrar` | El artista | Retira todo su saldo en una moneda |
-| `abrir_sala`, `registrar_llegada` | El museo | Registra su sala y a quien llegó al encuentro |
-| `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, el museo y el artista | Fija el reparto de una exposición. El museo elige a sus artistas (desde el 06/12/2026, con contrato-7) y cada uno firma: sin las dos cosas, la obra no entra |
-| `habilitar`, `emitir` | UMBRAL y la sala | Habilita un encuentro y entrega la moneda "Estuve ahí" |
+| `dejar_huella` | The artist (or the room's fund where they arrived) | Exhibits a work. It costs 10 USDC on the web; in an in-person UMBRAL ABIERTO it is free for the museum and for the artists who signed their show (see `expone_gratis`) |
+| `comentar` | Whoever leaves the mark | Leaves a mark on a work and splits the payment in the same transaction |
+| `apoyar` | Whoever supports | A contribution of any amount, split like a mark |
+| `cobrar` | The artist | Withdraws their whole balance in one currency |
+| `abrir_sala`, `registrar_llegada` | The museum | Registers its room and whoever arrived at the event |
+| `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, the museum and the artist | Sets the split of an exhibition. The museum chooses its artists (since 6 Dec 2026, with contrato-7) and each one signs: without both, the work does not enter |
+| `habilitar`, `emitir` | UMBRAL and the room | Enables an event and hands out the "I was there" coin |
 
-Lista completa de funciones, eventos y almacenamiento en [contrato.md](contrato.md).
+The full list of functions, events and storage is in [contrato.md](contrato.md).
 
-**Reglas que cumple el propio contrato:**
+**Rules the contract itself enforces:**
 
-- **Piso para el artista.** Nunca recibe menos del 30% de una huella, aunque cambie el reparto.
-- **Cambios a la vista.** Los cambios sensibles (parte del artista, código, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 7 días en la red principal. En la red de pruebas, los contratos nuevos (contrato-9) se despliegan sin espera, para probar los cambios en el momento; el contrato que hoy corre en testnet sigue con 24 horas hasta que se reemplace.
-- **Sin cobros de más.** Cada acción que cobra lleva `precio_max`: si el precio subió, la acción no se cobra.
-- **Código verificable.** El código que corre en la red se compila desde este repositorio y se verifica byte a byte en corridas públicas: [contrato UMBRAL](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) y [monedas](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), las dos "Verified". Stellar Expert todavía no lo muestra porque no compila por su cuenta ([por qué](stellar-expert.md#por-qué-dice-unverified)).
+- **A floor for the artist.** They never receive less than 30% of a mark, even if the split changes.
+- **Changes in the open.** Sensitive changes (the artist's share, the code, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced.
+- **No overcharging.** Every action that charges carries `precio_max`: if the price went up, the action is not charged.
+- **Verifiable code.** The code running on the network is compiled from this repository and verified byte for byte in public runs: [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and [coins](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified". Stellar Expert still does not show it because it does not compile on its own ([why](stellar-expert.md#why-it-says-unverified)).
 
-## 6. Por qué Stellar
+## 6. Why Stellar
 
-- **Pagos chicos que valen la pena.** Una huella de 5 dólares paga centavos de comisión y se confirma en segundos.
-- **El reparto vive en el contrato.** Soroban reparte cada pago en la misma transacción, sin un intermediario que retenga el dinero.
-- **Dólares digitales listos.** USDC en Stellar, y anchors locales para pasar a pesos.
-- **Un comprobante público por cada acción.** Cada museo y cada artista ve en Stellar Expert lo que entró y a quién.
-- **Ingreso simple.** Stellar Wallets Kit conecta varias billeteras, y Albedo funciona en el navegador sin instalar nada.
+- **Small payments that are worth it.** A 5 dollar mark pays cents in fees and confirms in seconds.
+- **The split lives in the contract.** Soroban splits each payment in the same transaction, with no intermediary holding the money.
+- **Digital dollars ready.** USDC on Stellar, and local anchors to move to pesos.
+- **A public receipt for every action.** Each museum and each artist sees on Stellar Expert what came in and to whom.
+- **Simple sign-in.** Stellar Wallets Kit connects several wallets, and Albedo works in the browser with nothing to install.
 
-| Componente de Stellar | Para qué lo usamos |
+| Stellar component | What we use it for |
 |---|---|
-| Soroban (soroban-sdk 30) | Los dos contratos |
-| Contrato de activo de Stellar (USDC, XLM) | Los pagos |
-| Stellar Wallets Kit | El ingreso y la firma |
-| SDK de JavaScript de Stellar | Armar, simular y enviar cada acción |
-| Stellar CLI | Compilar, generar los clientes y desplegar |
-| SEP-53 | Firmar mensajes sin costo: favoritos y la placa de cada obra |
-| SEP-58 | Compilación verificable de los contratos |
-| Stellar Expert | El comprobante público de cada acción |
+| Soroban (soroban-sdk 30) | The two contracts |
+| Stellar asset contract (USDC, XLM) | The payments |
+| Stellar Wallets Kit | Sign-in and signing |
+| Stellar JavaScript SDK | Build, simulate and send each action |
+| Stellar CLI | Compile, generate the clients and deploy |
+| SEP-53 | Sign messages at no cost: favorites and each work's plaque |
+| SEP-58 | Verifiable compilation of the contracts |
+| Stellar Expert | The public receipt of each action |
 
-## 7. Lo que ya funciona
+## 7. What already works
 
-| En la red de pruebas, de verdad | De ejemplo, y avisado en pantalla |
+| On testnet, for real | Sample, and labeled on screen |
 |---|---|
-| Los dos contratos, con cada pago, reparto y moneda | El dinero: es de la red de pruebas |
-| El reparto en la misma transacción y el piso del 30% | Las 7 exposiciones de ejemplo de la web y sus obras |
-| La moneda "Estuve ahí" entregada por la cuenta de la sala | La concurrencia que muestran las exposiciones |
-| Una exposición completa al 35/35/30, con el cobro del museo y del artista | |
+| Both contracts, with each payment, split and coin | The money: it is testnet money |
+| The split in the same transaction and the 30% floor | The 7 sample exhibitions on the web and their works |
+| The "I was there" coin handed out by the room's account | The attendance the exhibitions show |
+| A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Calidad.** 128 pruebas de los contratos y 174 de la web, que corren solas en cada cambio, y 27 recorridos completos en el navegador. Los contratos se revisaron con Stellar Raven, las guías de seguridad de Soroban y la documentación oficial.
+**Quality.** 128 contract tests and 174 web tests, which run on their own on every change, and 27 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
-## 8. Modelo de negocio
+## 8. Business model
 
-UMBRAL vive de una parte de cada huella. No cobra suscripción ni vende publicidad, y sumarse no le cuesta nada a la institución.
+UMBRAL lives off a share of each mark. It does not charge a subscription and it does not sell advertising, and joining costs the institution nothing.
 
-| Acción | Precio | Reparto |
+| Action | Price | Split |
 |---|---|---|
-| Mirar y guardar favoritos | Gratis | |
-| Entrar al UMBRAL ABIERTO y llevarse la moneda | Gratis | |
-| Dejar una huella en una exposición | 5 USDC | 35% institución, 35% artista, 30% UMBRAL |
-| Dejar una huella fuera de una exposición | 5 USDC | 65% artista, 35% UMBRAL |
-| Exponer una obra en la web | 10 USDC | UMBRAL |
-| Exponer una obra en un UMBRAL ABIERTO presencial | Gratis | |
+| Look and save favorites | Free | |
+| Enter the UMBRAL ABIERTO and take the coin | Free | |
+| Leave a mark in an exhibition | 5 USDC | 35% institution, 35% artist, 30% UMBRAL |
+| Leave a mark outside an exhibition | 5 USDC | 65% artist, 35% UMBRAL |
+| Exhibit a work on the web | 10 USDC | UMBRAL |
+| Exhibit a work in an in-person UMBRAL ABIERTO | Free | |
 
-**Lo que deja un UMBRAL ABIERTO:**
+**What an UMBRAL ABIERTO leaves:**
 
-| Huellas | Institución | Artistas | UMBRAL |
+| Marks | Institution | Artists | UMBRAL |
 |---|---|---|---|
-| 100 | 175 USD | 175 USD | 150 USD |
-| 500 | 875 USD | 875 USD | 750 USD |
+| 100 | USD 175 | USD 175 | USD 150 |
+| 500 | USD 875 | USD 875 | USD 750 |
 
-Detalle, clientes y escala en [modelo-de-negocio.md](modelo-de-negocio.md).
+Detail, customers and scale in [modelo-de-negocio.md](modelo-de-negocio.md).
 
-## 9. A dónde vamos
+## 9. Where we are going
 
-| Etapa | Qué | Meta |
+The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet is already prepared: [mainnet.md](mainnet.md).
+
+| Stage | What | Goal |
 |---|---|---|
-| 1 | Piloto en dos museos de Resistencia, en la red principal | Las primeras huellas de personas reales con USDC real, con su comprobante en la red |
-| 2 | Entrar con la huella digital del celular (passkeys) y cuentas patrocinadas; la comisión de la red ya la paga UMBRAL | Nadie tiene que instalar una billetera |
-| 3 | De dólares digitales a pesos con un anchor local | Museos y artistas cobran en su moneda |
-| 4 | Noches de los museos y galerías del Chaco y el NEA | Corrientes, Misiones y Formosa |
-| 5 | La Bienal de las Esculturas, con la Fundación Urunday | Huellas a cada escultor mientras talla en vivo |
-| 6 | Buenos Aires, Córdoba, Santa Fe y Mendoza | UMBRAL en los grandes polos del arte |
-| 7 | Latinoamérica | Cada museo y galería con su propia moneda |
+| 1 | The Instawards sprint on testnet | The three deliverables described in the [README](../README.md#the-30-day-instawards-sprint) |
+| 2 | The Soroban Audit Bank | The security report and the threat model from Deliverable 1 |
+| 3 | A pilot with a museum in Resistencia | On mainnet with real USDC, after the audit |
+| 4 | Cash out to pesos | Through a local anchor, for museums and artists |
+| 5 | The 2028 Biennial | Its 40th anniversary edition, with marks to every sculptor while they carve in the open |
+| 6 | Night of Museums and gallery events | Across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city |
+| 7 | Ideas for a second Instaward | Outside the approved sprint. The full list, with the change, the improvement and the effect of each idea, is in [ROADMAP.md](ROADMAP.md) |
 
-El paso a la red principal ya está preparado: [mainnet.md](mainnet.md).
+**What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 
-### Ideas para un segundo Instaward
+## 10. Team
 
-Quedan fuera del sprint aprobado. Las vamos anotando a medida que aparecen. La versión que se evalúa es la del README, en inglés.
+**Facundo Ayala** (engineering) and **Lucía Paz** (design and art), from Resistencia, Chaco, Argentina. Lucía drew the identity and each coin.
 
-| # | Idea | Qué cambio sería | Qué mejora | Qué efecto tiene |
-|---|---|---|---|---|
-| 1 | Informe por obra | Una pantalla o un informe que muestre cuánto generó cada obra, en vez de solo el saldo total del artista. Se calcula con las huellas registradas en la red para cada obra, sin cambiar el contrato. | El artista y el museo ven qué obras generan más, y el artista puede comprobar que le llegaron todas sus huellas. | Más confianza y números más claros. |
-| 2 | UMBRAL cobra y envía cripto | En vez de que cada artista y cada museo retiren del contrato con su billetera, UMBRAL cobra y le envía a cada uno su parte en cripto, en XLM o en USDC. | Cobran también quienes no quieren usar billetera. | Pueden sumarse más museos. Antes hay que revisarlo legalmente, porque UMBRAL guardaría plata de otros antes de enviarla. |
-| 3 | Una billetera por artista | Que cada artista tenga una sola billetera que reciba las huellas de todas sus obras, no una por obra. Hoy el contrato ya guarda un saldo por artista y por moneda de pago, y el artista lo cobra todo junto con `cobrar`. Falta comprobar que la web y el pago sigan la misma regla. | El artista maneja una sola cuenta. | Menos errores al cobrar. |
-| 4 | Sacar el fondo del museo que paga huellas de visitantes | Sacar el código donde el museo carga un fondo (`patrocinar`) que paga la huella de quien registró, o el costo de exponer de un artista. | Los museos no usan billetera ni cargan fondos: es código sin uso que igual hay que revisar. | Menos funciones, menos riesgos y reglas más simples. |
-| 5 | Aclarar "retirar mi huella" | Hoy el botón "Retirar mi huella" aparece igual en la obra del artista y en la huella del visitante. Que diga "Retirar mi obra" o "Retirar mi comentario", y que explique qué se borra. | Cada persona entiende qué retira y qué queda. | Menos confusión, y textos de privacidad que coinciden con lo que pasa. |
-| 6 | El visitante escanea el QR de la entrada y UMBRAL entrega la moneda | Hoy el visitante muestra su QR y el museo lo escanea y firma el registro y la moneda. Cambiarlo para que el visitante escanee un QR en la entrada: si no tiene cuenta, la crea; si tiene, recibe la moneda. La moneda "Estuve ahí" es de UMBRAL, una edición especial en colaboración con cada museo, así que la entrega UMBRAL. | El museo no necesita una persona ni una billetera en la puerta. | Una entrada que funciona sin nadie atendiéndola. |
-| 7 | En mainnet, solo UMBRAL abre salas | Hoy `abrir_sala` deja que cualquier cuenta abra una sala a su nombre. En mainnet, pedir la firma del administrador (la multifirma). | Nadie de afuera crea salas que parezcan oficiales. | UMBRAL controla las salas de mainnet. |
-| 8 | Pasar el administrador del contrato de monedas a la multifirma | El contrato de monedas tiene su propio administrador. Pasarlo a la misma multifirma 2 de 3. | Si quedara con una sola clave, esa clave podría cambiar su código o su administrador. | Ningún contrato se puede cambiar con una sola persona. |
-
-## 10. Equipo
-
-**Facundo Ayala** (desarrollo) y **Lucía Paz** (diseño y arte), de Resistencia, Chaco, Argentina. Lucía dibujó la identidad y cada moneda.
-
-## 11. Más material
+## 11. More material
 
 | | |
 |---|---|
-| [README](../README.md) | La presentación del proyecto y cómo correrlo |
-| [arquitectura.md](arquitectura.md) | Las piezas y las carpetas, en detalle |
-| [contrato.md](contrato.md) | Todas las funciones del contrato, eventos y almacenamiento |
-| [txs.md](txs.md) | Cada transacción en la red de pruebas, con su comprobante |
-| [modelo-de-negocio.md](modelo-de-negocio.md) | Cliente, precios, reparto y escala |
-| [mainnet.md](mainnet.md) | El paso a la red principal |
-| [cuidado.md](cuidado.md), [terminos.md](terminos.md), [privacidad.md](privacidad.md) | Cómo cuidamos a las personas |
+| [README](../README.md) | The project presentation and how to run it |
+| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward |
+| [arquitectura.md](arquitectura.md) | The pieces and the folders, in detail |
+| [contrato.md](contrato.md) | Every function of the contract, events and storage |
+| [txs.md](txs.md) | Every transaction on testnet, with its receipt |
+| [modelo-de-negocio.md](modelo-de-negocio.md) | Customer, prices, split and scale |
+| [mainnet.md](mainnet.md) | The move to mainnet |
+| [cuidado.md](cuidado.md), [terminos.md](terminos.md), [privacidad.md](privacidad.md) | How we look after people |

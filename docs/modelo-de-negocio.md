@@ -1,128 +1,128 @@
-# Modelo de negocio y hoja de ruta
+# Business model and roadmap
 
-El detalle que el [README](../README.md) resume.
+The detail that the [README](../README.md) summarizes. The numbered project stages, and the ideas for a second Instaward, are in [ROADMAP.md](ROADMAP.md). What follows here is the business path.
 
-## Modelo de negocio
+## Business model
 
-UMBRAL se ofrece a instituciones, no a cada persona: museos, la Bienal y galerías de arte. Está pensado para ellas. Los ejemplos son de la red de pruebas, pensados para esos lugares. Lo presencial es el centro y lo virtual es la vidriera, donde quien no puede ir apoya desde el celular. UMBRAL no cobra suscripción ni vende publicidad. Vive de una parte de cada participación.
+UMBRAL is offered to institutions, not to each person: museums, the Biennial and art galleries. It is designed for them. The examples are from testnet, designed for those places. The in-person visit is the center and the virtual side is the window, where people who cannot attend support from their phone. UMBRAL does not charge a subscription and does not sell advertising. It lives off a share of each participation.
 
-**El reparto desde el 30/11/2026.** En una exposición, UMBRAL tiene fijo el 30% de cada huella. La institución acuerda su parte en cada exposición y el artista recibe el resto. El acuerdo de base es 35% para la institución, 35% para el artista y 30% para UMBRAL. Sumarse no le cuesta nada a la institución, es una colaboración y UMBRAL gana solo con su parte. Los artistas entran sobre todo a través de una institución, y también pueden exponer por su cuenta (10 USDC). El contrato de la red de pruebas ya permite este reparto con una muestra (`abrir_muestra` y `aceptar_muestra`). Los porcentajes se revisan con el estudio de comisiones de galerías, museos y plataformas.
+**The split since 30 Nov 2026.** In an exhibition, UMBRAL has a fixed 30% of each mark. The institution agrees its share in each exhibition and the artist receives the rest. The base agreement is 35% for the institution, 35% for the artist and 30% for UMBRAL. Joining costs the institution nothing, it is a collaboration and UMBRAL earns only from its share. Artists join mostly through an institution, and they can also exhibit on their own (10 USDC). The testnet contract already allows this split with an exhibition (`abrir_muestra` and `aceptar_muestra`). The percentages are reviewed against the study of gallery, museum and platform commissions.
 
-La tabla de abajo es lo que cobra hoy el contrato. El 05/12/2026 corrió una exposición completa al 35/35/30, con el cobro del museo y del artista ([comprobantes](proyecto.md#3-cómo-funciona-paso-a-paso)).
+The table below is what the contract charges today. On 5 Dec 2026 a full exhibition ran at 35/35/30, with the museum and the artist withdrawing ([receipts](proyecto.md#3-how-it-works-step-by-step)).
 
-| Acción | Precio | Artista | UMBRAL | Sala |
+| Action | Price | Artist | UMBRAL | Room |
 |---|---|---|---|---|
-| Mirar y guardar favoritos | Gratis | — | — | — |
-| Entrar al UMBRAL ABIERTO y llevarse la moneda "Estuve ahí" | Gratis | — | — | — |
-| Exponer una obra en la web, fuera de un UMBRAL ABIERTO presencial (lo paga el artista) | 10 USDC | — | 100% | — |
-| Exponer una obra en un UMBRAL ABIERTO presencial (el museo y sus artistas firmantes) | Gratis | — | — | — |
-| Dejar una huella frente a una obra, fuera de una exposición (la paga cada persona) | 5 USDC | 65% (80% hasta el 5/12/2026) | 35% | — |
-| Apoyar (aporte libre, sin texto) | Libre | 65% (igual que la huella fuera de una exposición) | 35% | — |
-| Huella durante una exposición de una institución | 5 USDC | 35% (el contrato nunca baja del 30%) | 30% | 35% (el contrato permite hasta 40%) |
+| Look and save favorites | Free | — | — | — |
+| Enter the UMBRAL ABIERTO and take the "I was there" coin | Free | — | — | — |
+| Exhibit a work on the web, outside an in-person UMBRAL ABIERTO (the artist pays) | 10 USDC | — | 100% | — |
+| Exhibit a work in an in-person UMBRAL ABIERTO (the museum and its signing artists) | Free | — | — | — |
+| Leave a mark in front of a work, outside an exhibition (each person pays) | 5 USDC | 65% (80% until 5 Dec 2026) | 35% | — |
+| Support (a free-amount contribution, with no text) | Any amount | 65% (the same as a mark outside an exhibition) | 35% | — |
+| A mark during an institution's exhibition | 5 USDC | 35% (the contract never goes below 30%) | 30% | 35% (the contract allows up to 40%) |
 
-- **Los precios son en USDC.** Quien tiene XLM también puede pagar: hoy el contrato cobra un monto fijo en XLM (100 por exponer y 50 por cada huella), que se ajusta a mano.
-- **Quien va entra gratis y paga su propia huella.** La colaboración del museo con UMBRAL se llama UMBRAL ABIERTO, una exposición presencial y corta, abierta a quien quiera ir. Al llegar, la sala registra la visita y la persona recibe gratis su NFT "Estuve ahí", uno por persona y por UMBRAL ABIERTO, que no se transfiere. Si deja una huella sobre una obra, la paga ella (5 USDC) y se reparte en el momento: 35% al museo, 35% al artista y 30% a UMBRAL. Cada UMBRAL ABIERTO tiene su moneda, con el diseño que Lucía dibujó para ese lugar (una cámara, una vasija, un rostro tallado, una rama, unas cartas, una hoja, arcos de piedra) y el nombre del anfitrión. Cada NFT lleva su número, y al darlo vuelta dice "Estuve ahí". La comisión de la red la paga UMBRAL, porque son centavos: ya funciona con una transacción patrocinada.
-- **El público paga su huella y no cobra.** Cobra el artista que expuso la obra. El museo no paga la huella de cada persona.
-- **Muestras de salas y museos:** UMBRAL abre la muestra a pedido de la sala, por hasta 180 días. Durante la muestra UMBRAL se queda con el 30%, la sala con su parte, que se fija por muestra según lo que aporta (difusión, lugar, público), y el artista con el resto. El artista firma viendo el porcentaje. Sin su firma, su obra no entra en la muestra. El contrato nunca lo deja por debajo del 30%. Si la sala no cobra nada (0%), rige el reparto de fuera de una exposición: 65% y 35%.
+- **Prices are in USDC.** Whoever holds XLM can also pay: today the contract charges a fixed amount in XLM (100 to exhibit and 50 for each mark), which is adjusted by hand.
+- **Whoever goes in enters free and pays for their own mark.** The museum's collaboration with UMBRAL is called UMBRAL ABIERTO, a short in-person exhibition, open to anyone who wants to go. On arrival, the room registers the visit and the person receives their "I was there" NFT for free, one per person and per UMBRAL ABIERTO, which is not transferred. If they leave a mark on a work, they pay for it (5 USDC) and it is split on the spot: 35% to the museum, 35% to the artist and 30% to UMBRAL. Each UMBRAL ABIERTO has its coin, with the design Lucía drew for that place (a camera, a vessel, a carved face, a branch, some letters, a leaf, stone arches) and the host's name. Each NFT carries its number, and turned over it says "Estuve ahí". UMBRAL pays the network fee, because it is cents: it already works with a sponsored transaction.
+- **The public pays for their mark and does not get paid.** The artist who exhibited the work gets paid. The museum does not pay each person's mark.
+- **Room and museum exhibitions:** UMBRAL opens the exhibition at the room's request, for up to 180 days. During the exhibition UMBRAL keeps 30%, the room keeps its share, which is set per exhibition according to what it contributes (promotion, place, audience), and the artist keeps the rest. The artist signs while seeing the percentage. Without their signature, their work does not enter the exhibition. The contract never leaves them below 30%. If the room takes nothing (0%), the outside-an-exhibition split applies: 65% and 35%.
 
-**El acuerdo de base con cada institución:** 35% para la institución, 35% para el artista y 30% para UMBRAL. La institución es el cliente principal, así que se lleva lo mismo que el artista.
+**The base agreement with each institution:** 35% for the institution, 35% for the artist and 30% for UMBRAL. The institution is the main customer, so it takes the same as the artist.
 
-**Lo que deja un UMBRAL ABIERTO** (huellas de 5 USD, 35% institución, 35% artistas, 30% UMBRAL):
+**What an UMBRAL ABIERTO leaves** (marks of USD 5, 35% institution, 35% artists, 30% UMBRAL):
 
-| Huellas | Institución | Artistas | UMBRAL | Total |
+| Marks | Institution | Artists | UMBRAL | Total |
 |---|---|---|---|---|
-| 50 | 87,5 USD | 87,5 USD | 75 USD | 250 USD |
-| 100 | 175 USD | 175 USD | 150 USD | 500 USD |
-| 200 | 350 USD | 350 USD | 300 USD | 1.000 USD |
-| 500 | 875 USD | 875 USD | 750 USD | 2.500 USD |
+| 50 | USD 87.50 | USD 87.50 | USD 75 | USD 250 |
+| 100 | USD 175 | USD 175 | USD 150 | USD 500 |
+| 200 | USD 350 | USD 350 | USD 300 | USD 1,000 |
+| 500 | USD 875 | USD 875 | USD 750 | USD 2,500 |
 
-Una persona puede dejar varias huellas, una por cada obra que le mueve algo.
+One person can leave several marks, one for each work that moves them.
 
-**Una cuenta de ejemplo.** Una sala con 30 obras que juntan 300 huellas en un mes: dentro de una exposición, 525 USDC para la institución, 525 USDC para los artistas y 450 USDC para UMBRAL. Fuera de una exposición, 975 USDC para los artistas y 525 USDC para UMBRAL, más 300 USDC por exponer las 30 obras. Hoy los costos fijos son casi cero (base de datos y web en planes gratuitos, y cada acción paga a la red unos centavos, hasta 4 en la red de pruebas, que paga UMBRAL). Los primeros clientes a buscar son los museos de Resistencia. El grande es la Fundación Urunday, con el Museo de las Esculturas Urbanas del Mundo (MUSEUM) y la Bienal. Después vienen las galerías de arte, con su propio UMBRAL ABIERTO. El público pone el volumen con sus huellas y la institución pone la sala, las obras y la convocatoria.
+**A sample account.** A room with 30 works that collect 300 marks in a month: inside an exhibition, 525 USDC for the institution, 525 USDC for the artists and 450 USDC for UMBRAL. Outside an exhibition, 975 USDC for the artists and 525 USDC for UMBRAL, plus 300 USDC for exhibiting the 30 works. Today the fixed costs are almost zero (database and web on free plans, and each action pays the network a few cents, up to 4 on testnet, which UMBRAL pays). The first customers to look for are the museums of Resistencia. The big one is Fundación Urunday, with the Museo de las Esculturas Urbanas del Mundo (MUSEUM) and the Biennial. Then come the art galleries, with their own UMBRAL ABIERTO. The public provides the volume with their marks and the institution provides the room, the works and the call.
 
-## Qué ve el museo
+## What the museum sees
 
-Lo que busca el museo es concurrencia, y la tiene que poder medir. La página [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) muestra esto para cada una, calculado en vivo y no escrito a mano.
+What the museum looks for is attendance, and it has to be able to measure it. The [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones) page shows this for each one, calculated live and not written by hand.
 
-| Qué ve | De dónde sale |
+| What it sees | Where it comes from |
 |---|---|
-| Cuántas personas fueron y cuántas monedas se emitieron, desde qué fecha | El contrato de los NFT "Estuve ahí" |
-| Quiénes fueron, por número de moneda. Cada número abre su NFT y desde ahí la colección pública de esa cuenta | El contrato de los NFT |
-| Cuánto recaudaron sus obras y cuánto de eso fue para sus artistas | Las huellas publicadas en esas obras, por el precio de una huella y el reparto que lee del contrato principal |
-| Qué dijo la gente frente a cada obra | Las huellas de cada ficha y su hilo |
+| How many people went and how many coins were issued, since which date | The "I was there" NFT contract |
+| Who went, by coin number. Each number opens its NFT and from there the public collection of that account | The NFT contract |
+| How much their works collected and how much of that was for their artists | The marks published on those works, by the price of a mark and the split it reads from the main contract |
+| What people said in front of each work | The marks on each page and their thread |
 
-En los 7 ejemplos de la red de pruebas se ve, por ejemplo, "4 personas fueron · 4 monedas entregadas", junto con lo que juntaron sus obras y cuánto de eso fue para sus artistas. Son datos de ejemplo, de la red de pruebas, pensados para esos lugares.
+In the 7 testnet examples you can see, for example, "4 personas fueron · 4 monedas entregadas", together with what their works collected and how much of that was for their artists. They are sample data, from testnet, designed for those places.
 
-## El incentivo de quien participa
+## The incentive for whoever takes part
 
-El público no cobra. Participa por ser parte, y eso tiene que valer algo concreto. Lo pensamos en dos capas.
+The public does not get paid. They take part to be part of it, and that has to be worth something concrete. We think of it in two layers.
 
-**"Estuve ahí", para quien va.** Es la moneda de cada UMBRAL ABIERTO. Es gratis, única por persona y por UMBRAL ABIERTO, y no se vende ni se transfiere. Su valor no está en un precio, está en lo que da. Hoy es la constancia de que fuiste. Lo que puede dar todavía no está hecho y va en la [hoja de ruta](#lo-que-sigue), por ejemplo:
+**"Estuve ahí", for whoever goes.** It is the coin of each UMBRAL ABIERTO. It is free, unique per person and per UMBRAL ABIERTO, and it is not sold and not transferred. Its value is not in a price, it is in what it gives. Today it is the record that you were there. What it can still give is not built yet and is in the [roadmap below](#what-follows), for example:
 
-- el nombre de la persona en la placa de la obra,
-- prioridad para el próximo UMBRAL ABIERTO,
-- beneficios en comercios de la zona,
-- votar qué obra nueva se financia.
+- the person's name on the work's plaque,
+- priority for the next UMBRAL ABIERTO,
+- benefits in nearby shops,
+- a vote on which new work gets funded.
 
-**"Acompañé", para quien está lejos** (propuesta, todavía no está hecha). La mayor parte del público posible no puede ir a Resistencia. Quien está lejos aporta para financiar entre todos una obra nueva, y su nombre queda en la placa. Es mecenazgo, no inversión. No promete ganancias.
+**"Acompañé", for whoever is far away** (a proposal, not built yet). Most of the possible public cannot go to Resistencia. Whoever is far away contributes so that together they fund a new work, and their name stays on the plaque. It is patronage, not an investment. It does not promise gains.
 
-**Por qué no un NFT para revender.** Lo miramos y no conviene.
+**Why not an NFT to resell.** We looked at it and it does not pay off.
 
-- Si se puede vender, deja de probar que la persona estuvo, porque se compra.
-- El caso de museo más conocido salió mal. El Belvedere de Viena puso a la venta 10.000 fragmentos de "El beso" de Klimt a 1.850 € cada uno. Vendió unos 2.415 y juntó cerca de 4,8 millones de €. Hoy se revenden a unos 89 € ([musermeku](https://musermeku.org/museums-nft/)).
-- Los programas de NFT apoyados solo en coleccionar cerraron. Starbucks Odyssey cerró en 2024 por complejo y con poco valor percibido ([Econsultancy](https://econsultancy.com/starbucks-nft-loyalty-lessons)). Nike cerró RTFKT en 2025 y los dueños se quedaron sin lo prometido ([Crypton](https://www.cryptonnft.com/case-studies/nike-rtfkt-shutdown-case-study/)).
-- Las insignias de asistencia que funcionan, como POAP, son un recuerdo y no una inversión.
-- Por eso la moneda de quien fue nunca se vende. Una edición para coleccionistas, aparte y con regalía para el artista, queda para más adelante, con revisión legal antes.
+- If it can be sold, it stops proving that the person was there, because it can be bought.
+- The best-known museum case went badly. The Belvedere in Vienna put 10,000 fragments of Klimt's "The Kiss" on sale at €1,850 each. It sold about 2,415 and raised close to €4.8 million. Today they resell for about €89 ([musermeku](https://musermeku.org/museums-nft/)).
+- NFT programs based only on collecting closed. Starbucks Odyssey closed in 2024 for being complex and with little perceived value ([Econsultancy](https://econsultancy.com/starbucks-nft-loyalty-lessons)). Nike closed RTFKT in 2025 and the holders were left without what had been promised ([Crypton](https://www.cryptonnft.com/case-studies/nike-rtfkt-shutdown-case-study/)).
+- Attendance badges that work, such as POAP, are a keepsake and not an investment.
+- That is why the coin of whoever went is never sold. A collector's edition, separate and with a royalty for the artist, is left for later, with a legal review first.
 
-**Por qué no tokenizar obras, por ahora.** Vender fracciones de una obra con expectativa de ganancia probablemente sea un valor negociable. En Argentina la CNV regula a quienes prestan servicios con activos virtuales, y a los activos solo si son valores negociables ([CNV](https://www.argentina.gob.ar/cnv/advertencia-al-publico-sobre-inversiones-en-activos-virtuales)). El régimen de tokenización es un entorno de prueba de un año ([CNV, nuevo régimen](https://www.argentina.gob.ar/noticias/nuevo-regimen-de-tokenizacion)). Haría falta un intermediario registrado y asesoría legal. Queda como etapa futura.
+**Why not tokenize works, for now.** Selling fractions of a work with an expectation of gain is probably a negotiable security. In Argentina the CNV regulates those who provide services with virtual assets, and the assets only if they are negotiable securities ([CNV](https://www.argentina.gob.ar/cnv/advertencia-al-publico-sobre-inversiones-en-activos-virtuales)). The tokenization regime is a one-year testing environment ([CNV, new regime](https://www.argentina.gob.ar/noticias/nuevo-regimen-de-tokenizacion)). It would need a registered intermediary and legal advice. It stays as a future stage.
 
-## Qué nos diferencia
+## What sets us apart
 
-UMBRAL no es un marketplace ni un museo virtual para mirar. **No vende obras: vende participación.** Una huella no se compra para revenderla: no hay especulación, solo gente que dice algo sobre una obra y un pago que vuelve a quien la hizo.
+UMBRAL is not a marketplace or a virtual museum to look at. **It does not sell works: it sells participation.** A mark is not bought to resell it: there is no speculation, only people who say something about a work and a payment that goes back to the person who made it.
 
-| | Marketplaces de arte y NFT | Museos virtuales | Propinas y membresías | UMBRAL |
+| | Art and NFT marketplaces | Virtual museums | Tips and memberships | UMBRAL |
 |---|---|---|---|---|
-| Qué se paga | La obra, una vez | Nada, o una entrada | Apoyo a la persona | Continuar una obra concreta |
-| Sirve para arte que no se vende (escultura en la calle, mural) | No | Solo para mirarlo | No queda ligado a la obra | **Sí: es el caso central** |
-| Qué recibe el artista | Una venta | Nada | Propinas | **65% de cada huella y de cada apoyo, al momento** (35% si está en la exposición de un museo; nunca bajo 30%) |
-| Qué queda de quien participa | Un dueño | Una visita | Un pago | **Su palabra, firmada y unida a la obra** |
+| What is paid for | The work, once | Nothing, or a ticket | Support for the person | Continuing a specific work |
+| Works for art that is not sold (a sculpture in the street, a mural) | No | Only to look at it | It is not tied to the work | **Yes: that is the central case** |
+| What the artist receives | A sale | Nothing | Tips | **65% of each mark and of each support, on the spot** (35% if it is in a museum exhibition; never under 30%) |
+| What remains of whoever takes part | An owner | A visit | A payment | **Their words, signed and joined to the work** |
 
-1. **El arte de la calle empieza a cobrar.** Una escultura en una plaza no tiene comprador. Con la **placa con QR** pegada al lado, quien la tiene enfrente escanea, deja su huella desde el celular y el 65% va a quien la hizo.
-2. **La placa no se puede falsificar.** La crea y la firma con su billetera quien expuso la obra. Al escanearla, UMBRAL comprueba la firma y muestra un código que tiene que coincidir con el de la placa. Si alguien pega una placa trucha, la ficha avisa que no está firmada. Y aunque copien el código, el contrato le paga siempre a la cuenta registrada de la obra.
-3. **La obra muestra lo que hace sentir.** Cada huella sale de la que continúa y alrededor de la obra se arma un hilo de huellas. El artista ve qué generó su obra, no un número de "me gusta".
-4. **Presencia real.** Cada UMBRAL ABIERTO es abierto, va quien quiera. Para el sello, la sala escanea al llegar el código de quien está ahí: quien llega abre "Mi código para el UMBRAL ABIERTO" (un QR con su cuenta) y la sala, desde "Registrar a quien llega", lo escanea y firma. Con ese registro, la persona recibe su NFT "Estuve ahí", comprobable en la red. Si deja una huella, la paga ella. Cada UMBRAL ABIERTO es una sala que UMBRAL habilita con su nombre, y el NFT solo se emite si la sala registró a esa persona, uno por persona y por UMBRAL ABIERTO. Como el registro se hace cara a cara, ni el sello ni el NFT se consiguen desde la casa. La página "Exposiciones" muestra el historial de cada uno: cuántas personas fueron, qué monedas se emitieron y qué obras quedaron.
-5. **Cuentas claras.** La página "Cuentas claras" y cada ficha muestran el reparto leído en vivo del contrato, no escrito a mano: qué % va a quien hizo la obra, cuánto queda para UMBRAL, los precios, los enlaces al contrato y a la cuenta de UMBRAL, y lo que todavía puede cambiar. Lo contamos antes de que alguien lo encuentre en el código.
-6. **Se entiende sin explicar.** La portada abre con una frase, "Abre una exposición con UMBRAL. La gente vuelve, tus artistas cobran y tu institución también.", los dos caminos (vengo a mirar o tengo un museo o una galería) y los UMBRAL ABIERTO, cada uno con su moneda y sus obras adentro. No hace falta saber qué es una blockchain.
+1. **Street art starts to get paid.** A sculpture in a square has no buyer. With the **QR plaque** stuck beside it, whoever stands in front of it scans, leaves their mark from their phone and 65% goes to the person who made it.
+2. **The plaque cannot be faked.** The person who exhibited the work creates it and signs it with their wallet. When it is scanned, UMBRAL checks the signature and shows a code that has to match the one on the plaque. If someone sticks up a fake plaque, the page warns that it is not signed. And even if they copy the code, the contract always pays the work's registered account.
+3. **The work shows what it makes people feel.** Each mark comes out of the one it continues and a thread of marks forms around the work. The artist sees what their work generated, not a count of likes.
+4. **Real presence.** Each UMBRAL ABIERTO is open, whoever wants to goes. For the seal, the room scans the code of whoever is there on arrival: whoever arrives opens "Mi código para el UMBRAL ABIERTO" (a QR with their account) and the room, from "Registrar a quien llega", scans it and signs. With that registration, the person receives their "I was there" NFT, checkable on the network. If they leave a mark, they pay for it. Each UMBRAL ABIERTO is a room that UMBRAL enables with its name, and the NFT is issued only if the room registered that person, one per person and per UMBRAL ABIERTO. Because the registration is done face to face, neither the seal nor the NFT can be got from home. The "Exposiciones" page shows the history of each one: how many people went, which coins were issued and which works remained.
+5. **Open books.** The "Cuentas claras" page and each work's page show the split read live from the contract, not written by hand: what % goes to the person who made the work, how much stays for UMBRAL, the prices, the links to the contract and to the UMBRAL account, and what can still change. We say it before someone finds it in the code.
+6. **It is understood without explaining.** The home page opens with a sentence, "Abre una exposición con UMBRAL. La gente vuelve, tus artistas cobran y tu institución también.", the two paths (I came to look, or I have a museum or a gallery) and the UMBRAL ABIERTO events, each with its coin and its works inside. Nobody needs to know what a blockchain is.
 
-## UMBRAL ABIERTO y la Bienal
+## UMBRAL ABIERTO and the Biennial
 
-> La exposición es temporal. La experiencia puede continuar.
+> The exhibition is temporary. The experience can continue.
 
-UMBRAL ABIERTO es una colaboración de UMBRAL con un museo. Una exposición presencial y corta, de una noche o pocos días, abierta a quien quiera ir y que también se vive desde el celular. Tiene sus obras, su moneda propia con el nombre del museo, la lista de quienes fueron, lo que la gente dejó frente a cada obra y lo que juntaron sus artistas. También puede hacerlo una galería.
+UMBRAL ABIERTO is a collaboration of UMBRAL with a museum. A short in-person exhibition, of one night or a few days, open to anyone who wants to go and that can also be lived from a phone. It has its works, its own coin with the museum's name, the list of who went, what people left in front of each work and what its artists collected. A gallery can do it too.
 
-La Bienal es el sueño: una colaboración de UMBRAL con la Bienal, donde en los días de la Bienal la gente deja donaciones para los escultores.
+The Biennial is the dream: a collaboration of UMBRAL with the Biennial, where on the days of the Biennial people leave donations for the sculptors.
 
-Cada obra física lleva su placa con QR, y quien la escanea ve su hilo de huellas sin cuenta y puede dejar su huella. Cuando la muestra se desmonta, la colección y sus huellas siguen en el museo digital.
+Each physical work carries its QR plaque, and whoever scans it sees its thread of marks with no account and can leave their mark. When the show is taken down, the collection and its marks stay in the digital museum.
 
-## Hoja de ruta
+## Roadmap
 
-Qué funciona hoy en la red de pruebas y qué es de ejemplo está en el [README](../README.md#real-vs-de-ejemplo). En la portada, además, la gente que fue a cada UMBRAL ABIERTO está simulada (120, 86, 143…) para mostrar cómo se vería con concurrencia real, y la web lo aclara. En la red quedan solo las monedas que emitimos de verdad.
+What works today on testnet and what is sample content is in the [README](../README.md#live-today-and-sample-content). On the home page, in addition, the people who went to each UMBRAL ABIERTO are simulated (120, 86, 143…) to show how it would look with real attendance, and the web says so. On the network only the coins we really issued remain.
 
-### Lo que sigue
+### What follows
 
-Cada etapa abre la siguiente.
+Each stage opens the next. These business stages sit next to the project stages in [ROADMAP.md](ROADMAP.md).
 
-| Etapa | Qué es |
+| Stage | What it is |
 |---|---|
-| 1. Piloto en dos museos | Un UMBRAL ABIERTO chico en cada uno, con personas reales y obras autorizadas, en dos museos de Resistencia, en la red principal y con topes. Nos ayuda el Instituto de Cultura del Chaco, que acompaña a varios museos de la provincia. El acuerdo se hace con cada museo, que tiene su nombre, su identidad y la autoridad sobre sus piezas. Nos gustaría empezar con el MUBA, el Museo de Medios de Comunicación o el Museo del Hombre Chaqueño. |
-| 2. La comisión la paga UMBRAL (hecho) | Desde el 05/12/2026 UMBRAL paga la comisión de la red de las acciones del público y del cobro (huella, apoyo, moneda, cobrar) con una transacción patrocinada (fee bump), así nadie tiene que comprar XLM para comisiones. Una huella paga unos 4 centavos de dólar de comisión. La huella la sigue pagando cada persona. Falta la otra mitad: entrar con passkeys, sin billetera. |
-| 3. Beneficios de la moneda | Que la moneda "Estuve ahí" dé algo concreto, como prioridad en el próximo UMBRAL ABIERTO, beneficios en comercios de la zona o votar qué obra se financia. Sigue siendo gratis y sin precio. |
-| 4. Edición para coleccionistas | Una pieza aparte de la moneda de quien fue, que sí se puede vender y que le deja una regalía al artista en cada reventa. Antes, revisión legal, porque en Argentina la CNV regula a quienes prestan servicios con activos virtuales. |
-| 5. Financiar entre todos una obra | "Acompañé". Quien está lejos aporta para una obra nueva y su nombre queda en la placa. Es mecenazgo, no inversión. |
-| 6. El sueño, la Bienal | Ofrecerle UMBRAL a la Fundación Urunday para el MUSEUM y la próxima Bienal Internacional de Escultura del Chaco. En los días de la Bienal, la gente deja donaciones para los escultores. |
-| 7. Dinero real | Red principal de Stellar con un piloto acotado en dos museos (plan de 30 días), con la llave del administrador en varias firmas y revisión de seguridad propia. La auditoría externa del Audit Bank viene antes de abrir sin topes. Ver [mainnet.md](mainnet.md). |
-| Más ciudades, el país y el mundo | Más museos y galerías de Resistencia. Después Corrientes, al otro lado del puente, y Mendoza, donde se hace el hackathon en el que nació UMBRAL. Más adelante otras provincias y toda la Argentina, cada UMBRAL ABIERTO con la identidad de su lugar. Y por qué no, más adelante, museos, galerías y bienales de todo el mundo. |
+| 1. Pilot in two museums | A small UMBRAL ABIERTO in each one, with real people and authorized works, in two museums in Resistencia, on mainnet and with caps. The Instituto de Cultura del Chaco helps us, and it works with several museums in the province. The agreement is made with each museum, which has its name, its identity and authority over its pieces. We would like to start with the MUBA, the Museo de Medios de Comunicación or the Museo del Hombre Chaqueño. |
+| 2. UMBRAL pays the fee (done) | Since 5 Dec 2026 UMBRAL pays the network fee of the public's actions and of the withdrawal (mark, support, coin, withdraw) with a sponsored transaction (fee bump), so nobody has to buy XLM for fees. A mark pays about 4 cents of a dollar in fees. Each person still pays for the mark. The other half is still missing: signing in with passkeys, with no wallet. |
+| 3. Benefits of the coin | That the "I was there" coin gives something concrete, such as priority at the next UMBRAL ABIERTO, benefits in nearby shops or a vote on which work gets funded. It stays free and without a price. |
+| 4. Collector's edition | A piece separate from the coin of whoever went, which can be sold and which leaves the artist a royalty on each resale. First, a legal review, because in Argentina the CNV regulates those who provide services with virtual assets. |
+| 5. Fund a work together | "Acompañé". Whoever is far away contributes to a new work and their name stays on the plaque. It is patronage, not an investment. |
+| 6. The dream, the Biennial | Offer UMBRAL to Fundación Urunday for the MUSEUM and the next Bienal Internacional de Escultura del Chaco. On the days of the Biennial, people leave donations for the sculptors. |
+| 7. Real money | Stellar mainnet with a bounded pilot in two museums (a 30-day plan), with the admin key in several signatures and our own security review. The external Audit Bank audit comes before opening without caps. See [mainnet.md](mainnet.md). |
+| More cities, the country and the world | More museums and galleries in Resistencia. Then Corrientes, across the bridge, and Mendoza, where the hackathon in which UMBRAL was born takes place. Later other provinces and all of Argentina, each UMBRAL ABIERTO with the identity of its place. And why not, later, museums, galleries and biennials all over the world. |
 
-No lanzamos una moneda que cotice ni vendemos fracciones de obras.
+We do not launch a coin that trades and we do not sell fractions of works.
 
-Con comunidades y saberes tradicionales, las decisiones se toman con quienes los portan: autoría, consentimiento y qué se publica se acuerdan antes.
+With communities and traditional knowledge, decisions are made with the people who carry them: authorship, consent and what is published are agreed beforehand.

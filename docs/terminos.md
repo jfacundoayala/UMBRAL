@@ -1,73 +1,75 @@
-# Términos de uso de UMBRAL
+# Terms of use of UMBRAL
 
-Versión de prueba, 05/12/2026. UMBRAL es un prototipo que funciona en la red de pruebas de Stellar: el dinero que se mueve es de prueba y no tiene valor real.
+Test version, 5 Dec 2026. UMBRAL is a prototype that runs on the Stellar testnet: the money that moves is test money and has no real value.
 
-## 1. Quiénes somos
+The app shows visitors the Spanish text of these terms, in `app/src/legal/terminos.md`. This file is the English text of that same version.
 
-UMBRAL es un proyecto de Facundo Ayala y Lucía Paz.
+## 1. Who we are
 
-## 2. Qué es UMBRAL
+UMBRAL is a project by Facundo Ayala and Lucía Paz.
 
-UMBRAL ayuda a museos y galerías a sumar gente nueva y a apoyar a los artistas locales. Cada institución arma su UMBRAL ABIERTO, una exposición presencial y corta, de un día o de pocos días, con obras de uno o de varios artistas. El público entra gratis. En la puerta muestra su código y se lleva la moneda "Estuve ahí" de ese lugar. Frente a cada obra puede dejar su huella, unas palabras sobre lo que sintió. Cada persona paga su huella y el pago se reparte entre el artista, la institución y UMBRAL. Quien no puede ir también apoya a los artistas desde el celular. Mirar es gratis y sin cuenta. Para llevarse la moneda o dejar una huella hace falta una cuenta, que es gratis.
+## 2. What UMBRAL is
 
-## 3. Quién puede usarlo
+UMBRAL helps museums and galleries bring in new people and support local artists. Each institution builds its UMBRAL ABIERTO, a short in-person exhibition, of one day or a few days, with works by one artist or by several. Entry is free. At the door the visitor shows their code and takes the "I was there" coin of that place. In front of each work they can leave their mark, a few words about what they felt. Each person pays for their own mark and the payment is split between the artist, the institution and UMBRAL. People who cannot attend also support the artists from their phone. Looking is free and needs no account. Taking the coin or leaving a mark needs an account, and the account is free.
 
-Solo mayores de 18 años.
+## 3. Who can use it
 
-## 4. Pagos y repartos
+Only people 18 or older.
 
-- Exponer una obra, dejarle una huella y darle un aporte tiene su precio en dólares. Se paga con dólares digitales (USDC) o, mientras UMBRAL funciona en la red de pruebas, con saldo de prueba (XLM). Antes de firmar se muestra el precio y cómo se reparte.
-- Cada persona paga su propia huella. Entrar y llevarse la moneda "Estuve ahí" es gratis.
-- El pago se reparte en el mismo momento. Si la obra está en la exposición de una institución y el artista lo aceptó con su firma, UMBRAL recibe el 30%, la institución la parte acordada y el artista el resto. Fuera de una exposición, el 65% queda a nombre del artista que expuso la obra y el 35% es para UMBRAL. El artista nunca recibe menos del 30%.
-- Quien deja una huella paga por participar y no cobra.
-- Los pagos en la red no se pueden deshacer. UMBRAL no guarda el dinero de nadie: el artista y la institución retiran su parte cuando quieren.
+## 4. Payments and splits
 
-## 5. La moneda "Estuve ahí"
+- Exhibiting a work, leaving a mark on it and giving it a contribution each has a price in dollars. It is paid in digital dollars (USDC) or, while UMBRAL runs on testnet, with test balance (XLM). Before signing, the price and the split are shown.
+- Each person pays for their own mark. Entering and taking the "I was there" coin is free.
+- The payment is split at that moment. If the work is in an institution's exhibition and the artist accepted it with their signature, UMBRAL receives 30%, the institution receives the agreed share and the artist receives the rest. Outside an exhibition, 65% is credited to the artist who exhibited the work and 35% goes to UMBRAL. The artist never receives less than 30%.
+- Whoever leaves a mark pays to take part and does not get paid.
+- Payments on the network cannot be undone. UMBRAL does not hold anyone's money: the artist and the institution withdraw their share whenever they want.
 
-- Es una constancia digital única y numerada, en la red de pruebas. Prueba que alguien fue en persona a un UMBRAL ABIERTO.
-- La emite el museo de la sala, que registró a esa persona al llegar. Hay una por persona y por cada UMBRAL ABIERTO.
-- Solo se entrega en las fechas del UMBRAL ABIERTO. El museo da fe de que esa persona estuvo: firma la entrega.
-- Guarda la cuenta de quien la recibió, la sala, el museo que la emitió y el momento.
-- No se vende ni se transfiere. No es una inversión y no tiene valor de cambio.
-- Es pública. Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta.
-- Nadie la puede borrar, ni UMBRAL ni el museo.
+## 5. The "I was there" coin
 
-## 6. Derechos sobre las obras
+- It is a unique, numbered digital record, on testnet. It proves that someone went in person to an UMBRAL ABIERTO.
+- The museum of the room issues it, after registering that person on arrival. There is one per person and per UMBRAL ABIERTO.
+- It is handed out only on the dates of the UMBRAL ABIERTO. The museum attests that the person was there: it signs the handout.
+- It stores the account of the person who received it, the room, the museum that issued it and the time.
+- It is not sold and it is not transferred. It is not an investment and it has no exchange value.
+- It is public. Anyone can see the coins of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account.
+- Nobody can delete it, neither UMBRAL nor the museum.
 
-Al exponer una obra, la persona declara una de estas tres cosas:
+## 6. Rights over the works
 
-1. Es autora de la obra.
-2. La obra es de dominio público: su autor murió hace más de 70 años.
-3. Tiene autorización del autor o de quien tiene sus derechos (por ejemplo, un museo o los herederos) para mostrarla en UMBRAL.
+When exhibiting a work, the person declares one of these three things:
 
-Una foto tomada en la calle o en un espacio público no alcanza: en Argentina, una escultura o un mural en la vía pública sigue protegido y su autor tiene que autorizar que se publique.
+1. They are the author of the work.
+2. The work is in the public domain: its author died more than 70 years ago.
+3. They have permission from the author, or from whoever holds the rights (for example a museum or the heirs), to show it on UMBRAL.
 
-Si en la foto, el audio o el texto aparecen personas que se pueden reconocer, quien publica declara que dieron su consentimiento o que se trata de un acto público.
+A photo taken in the street or in a public space is not enough: in Argentina, a sculpture or a mural in the public street is still protected, and its author has to authorize publication.
 
-Quien publica conserva todos sus derechos. Solo nos autoriza a mostrar el contenido en UMBRAL mientras siga publicado.
+If people who can be recognized appear in the photo, the audio or the text, the person who publishes declares that they gave consent, or that it was a public event.
 
-## 7. Lo que no se puede publicar
+Whoever publishes keeps all their rights. They only authorize us to show the content on UMBRAL while it stays published.
 
-- Contenido que no sea propio o que no esté autorizado.
-- Insultos racistas, discriminación, amenazas o violencia contra personas.
-- Datos personales de otras personas.
-- Contenido ilegal.
+## 7. What cannot be published
 
-## 8. Retirar y denunciar
+- Content that is not your own or that is not authorized.
+- Racist insults, discrimination, threats or violence against people.
+- Other people's personal data.
+- Illegal content.
 
-- Cada persona puede retirar su huella cuando quiera. El contenido se borra de nuestra base. En la red queda solo un código (no el contenido), que no se puede borrar: lo avisamos antes de pagar.
-- Cualquiera puede denunciar un contenido que viola sus derechos escribiéndonos. Si es claramente ilícito, lo retiramos rápido. En los demás casos lo revisamos y actuamos ante una orden judicial o administrativa.
-- UMBRAL puede retirar contenido por moderación. Queda registrado que fue por moderación.
+## 8. Withdrawing and reporting
 
-## 9. Responsabilidad
+- Each person can withdraw their mark whenever they want. The content is deleted from our database. Only a code stays on the network (not the content), and it cannot be deleted: we say so before the payment.
+- Anyone can report content that violates their rights by writing to us. If it is clearly unlawful, we take it down quickly. In other cases we review it and act on a court or administrative order.
+- UMBRAL can take down content by moderation. It is recorded that the takedown was by moderation.
 
-- Cada persona es responsable de lo que publica.
-- UMBRAL es un prototipo y puede tener fallas. No respondemos por pérdidas de fondos de prueba ni por problemas de la red de Stellar o de los servicios externos que se usan para entrar.
+## 9. Responsibility
 
-## 10. Cambios
+- Each person is responsible for what they publish.
+- UMBRAL is a prototype and it can fail. We are not liable for losses of test funds or for problems of the Stellar network or of the external services used to sign in.
 
-Podemos cambiar estos términos. Los cambios valen desde su publicación y nunca afectan pagos ya hechos.
+## 10. Changes
 
-## 11. Ley aplicable
+We can change these terms. Changes apply from the moment they are published and they never affect payments already made.
 
-Leyes de la República Argentina.
+## 11. Applicable law
+
+Laws of the Argentine Republic.

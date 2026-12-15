@@ -1,106 +1,106 @@
-# Cuentas con passkey: qué modelo usar (semana 1 del Instaward)
+# Passkey accounts: which model to use (Instaward week 1)
 
-**Estado:** propuesta para decidir, 15/12/2026. Todavía no se creó nada en la red: elegir el modelo es el entregable de la semana 1 ("account model chosen"). La versión que funciona va en la semana 2.
+**Status:** a proposal to decide, 15 Dec 2026. Nothing has been created on the network yet: choosing the model is the week 1 deliverable ("account model chosen"). The version that works comes in week 2.
 
-## El problema, en simple
+## The problem, in plain words
 
-Hoy, para dejar una huella, el visitante necesita una billetera de Stellar (Freighter, etc.). En la puerta de un museo casi nadie la tiene. Con una **passkey** la persona crea su cuenta y firma con lo mismo que usa para desbloquear el celular: el dedo, la cara o el PIN. La clave queda adentro del celular y nunca la ve ni la anota.
+Today, to leave a mark, the visitor needs a Stellar wallet (Freighter, and so on). At a museum door almost nobody has one. With a **passkey** the person creates their account and signs with the same thing they use to unlock the phone: the finger, the face or the PIN. The key stays inside the phone and they never see it or write it down.
 
-## Cómo funciona una cuenta con passkey en Stellar
+## How a passkey account works on Stellar
 
-1. **La cuenta es un contrato.** En vez de una cuenta común (dirección G…), la cuenta de la persona es un pequeño contrato (dirección C…) que sabe revisar la firma de su passkey. Stellar puede revisar ese tipo de firma (la curva secp256r1, la que usan las passkeys) desde el Protocolo 21. [Fuente: Stellar, Smart wallets]
-2. **Un contrato no puede pagar su propia comisión.** Una cuenta-contrato no puede firmar la transacción entera. Por eso, una "transacción patrocinada" (fee bump), que es lo que usa UMBRAL hoy, **no alcanza**: hace falta un **relayer**. [Fuente: Stellar, Choose a fee sponsorship approach]
-3. **Qué hace el relayer:** la persona firma solo la *autorización* de su acción (por ejemplo, "dejo esta huella y pago 5 USDC"). El relayer arma la transacción con su propia cuenta, paga la comisión y la manda. La persona sigue siendo la única que puede autorizar mover su plata. [Misma fuente]
+1. **The account is a contract.** Instead of an ordinary account (a G… address), the person's account is a small contract (a C… address) that knows how to check its passkey signature. Stellar can check that kind of signature (the secp256r1 curve, the one passkeys use) since Protocol 21. [Source: Stellar, Smart wallets]
+2. **A contract cannot pay its own fee.** A contract account cannot sign the whole transaction. That is why a "sponsored transaction" (fee bump), which is what UMBRAL uses today, **is not enough**: a **relayer** is needed. [Source: Stellar, Choose a fee sponsorship approach]
+3. **What the relayer does:** the person signs only the *authorization* of their action (for example, "I leave this mark and pay 5 USDC"). The relayer builds the transaction with its own account, pays the fee and sends it. The person is still the only one who can authorize moving their money. [Same source]
 
-## Opciones comparadas
+## Options compared
 
-| Opción | Qué es | A favor | En contra | ¿Sirve? |
+| Option | What it is | In favor | Against | Does it work? |
 |---|---|---|---|---|
-| **A. OpenZeppelin Smart Account + Smart Account Kit** | Contrato de cuenta de OpenZeppelin (`stellar-accounts`) y el kit de TypeScript que mantiene Stellar (`stellar/smart-account-kit`). | Es lo que recomienda la documentación de Stellar para reglas y límites. Los contratos de OpenZeppelin tienen una auditoría (versión candidata v0.7.0). Permite "reglas de contexto" y "políticas": por ejemplo, que la passkey solo pueda autorizar acciones en los contratos de UMBRAL o con un límite de gasto. Es lo que prometimos en el plan aprobado. | El kit dice que **no tiene auditoría independiente**, y los contratos publicados por el kit usan revisiones posteriores a la auditada. La v0.8.0 cambió lo que firma la passkey: el kit y el contrato tienen que ser de la misma versión. | **Sí. Recomendada.** |
-| **B. Passkey Kit** (`stellar/passkey-kit`) | Kit con su propio contrato de billetera, más simple (un mapa de firmas). | Más simple de entender. | Su repositorio dice que el contrato y los kits **no tienen auditoría independiente**. Sin las reglas y políticas de la opción A. | Posible, pero peor que A. |
-| **C. Circle (Wallets / Modular Wallets)** | Billeteras de Circle, la empresa de USDC. | Buena experiencia con passkeys en otras redes. | En la tabla oficial de redes soportadas (consultada el 15/12/2026) **Stellar no aparece**. | **No sirve hoy.** |
-| **D. Cuenta común (G…) creada por UMBRAL, con la clave guardada en el navegador** | Seguir con el fee bump de hoy. | No hay que cambiar el servidor. | No es passkey: la clave secreta quedaría en el navegador y se pierde o se roba fácil. No cumple lo prometido. | Solo como plan de emergencia. |
-| **E. Embedded Wallets de la Stellar Disbursement Platform** | Billeteras con passkey que crea la plataforma de pagos masivos de Stellar. | Oficial. | Está pensada para recibir pagos masivos, no para una app propia. | No para UMBRAL. |
+| **A. OpenZeppelin Smart Account + Smart Account Kit** | OpenZeppelin's account contract (`stellar-accounts`) and the TypeScript kit that Stellar maintains (`stellar/smart-account-kit`). | It is what the Stellar documentation recommends for rules and limits. The OpenZeppelin contracts have an audit (release candidate v0.7.0). It allows "context rules" and "policies": for example, that the passkey can only authorize actions on the UMBRAL contracts or with a spending limit. It is what we promised in the approved plan. | The kit says it **has no independent audit**, and the contracts published by the kit use revisions later than the audited one. v0.8.0 changed what the passkey signs: the kit and the contract have to be the same version. | **Yes. Recommended.** |
+| **B. Passkey Kit** (`stellar/passkey-kit`) | A kit with its own wallet contract, simpler (a map of signatures). | Simpler to understand. | Its repository says the contract and the kits **have no independent audit**. Without the rules and policies of option A. | Possible, but worse than A. |
+| **C. Circle (Wallets / Modular Wallets)** | Wallets from Circle, the USDC company. | A good passkey experience on other networks. | On the official table of supported networks (checked on 15 Dec 2026) **Stellar does not appear**. | **It does not work today.** |
+| **D. An ordinary account (G…) created by UMBRAL, with the key stored in the browser** | Keep today's fee bump. | The server does not have to change. | It is not a passkey: the secret key would stay in the browser and is easy to lose or steal. It does not meet what was promised. | Only as an emergency plan. |
+| **E. Embedded Wallets of the Stellar Disbursement Platform** | Passkey wallets created by Stellar's mass-payment platform. | Official. | It is designed to receive mass payments, not for an app of our own. | Not for UMBRAL. |
 
-**Launchtube**, el relayer que usaban los ejemplos viejos de passkeys, está **retirado**; la documentación de Stellar indica usar **OpenZeppelin Relayer**.
+**Launchtube**, the relayer the old passkey examples used, is **retired**; the Stellar documentation says to use **OpenZeppelin Relayer**.
 
-## Recomendación
+## Recommendation
 
-**Opción A: OpenZeppelin Smart Account, con el Smart Account Kit en la web, y OpenZeppelin Relayer (Channels) detrás de una función propia de UMBRAL.**
+**Option A: OpenZeppelin Smart Account, with the Smart Account Kit on the web, and OpenZeppelin Relayer (Channels) behind a UMBRAL function of our own.**
 
-- Usar la **misma versión** del contrato de cuenta y del kit (la v0.8.0 que el kit indica para cuentas nuevas), y anotar el hash exacto en el informe.
-- Ponerle a cada cuenta una **regla** que solo deje usar la passkey en los contratos de UMBRAL (y en el pago de USDC que hace la huella). Así, aunque alguien engañe a la persona para firmar otra cosa, la cuenta no lo autoriza. Esto se prueba en la semana 2.
-- No guardar en estas cuentas más plata de la necesaria para la visita mientras el kit no tenga auditoría (lo pide el propio kit).
+- Use the **same version** of the account contract and of the kit (the v0.8.0 the kit indicates for new accounts), and write the exact hash in the report.
+- Give each account a **rule** that only lets the passkey be used on the UMBRAL contracts (and on the USDC payment the mark makes). That way, even if someone tricks the person into signing something else, the account does not authorize it. This is tested in week 2.
+- Do not keep more money than the visit needs in these accounts while the kit has no audit (the kit itself asks for this).
 
-### ¿Quién paga las comisiones? Dos caminos
+### Who pays the fees? Two paths
 
-El equipo decidió que **las paga UMBRAL**. Con OpenZeppelin Relayer hay dos formas:
+The team decided that **UMBRAL pays them**. With OpenZeppelin Relayer there are two ways:
 
-1. **Servicio administrado de OpenZeppelin** (`channels.openzeppelin.com`, con dirección para testnet y para la red principal). Según su documentación es gratis, con un límite de "uso justo" por clave que se renueva cada 24 horas. En este caso la comisión la cubre OpenZeppelin, no UMBRAL, y si se pasa el límite deja de mandar hasta el día siguiente.
-2. **Relayer propio** (el plugin Channels instalado por UMBRAL). Ahí paga una cuenta de fondos de UMBRAL, y se pueden fijar una comisión máxima por transacción (`MAX_FEE`) y un límite por clave y por período (`FEE_LIMIT`, `FEE_RESET_PERIOD_SECONDS`).
+1. **OpenZeppelin's managed service** (`channels.openzeppelin.com`, with an address for testnet and for mainnet). According to its documentation it is free, with a "fair use" limit per key that renews every 24 hours. In this case OpenZeppelin covers the fee, not UMBRAL, and if the limit is passed it stops sending until the next day.
+2. **Our own relayer** (the Channels plugin installed by UMBRAL). There a UMBRAL funds account pays, and a maximum fee per transaction (`MAX_FEE`) and a limit per key and per period (`FEE_LIMIT`, `FEE_RESET_PERIOD_SECONDS`) can be set.
 
-**Propuesta:** en testnet, usar el servicio administrado (no gasta nada y alcanza para la prueba cerrada). Para la red principal, decidirlo con números reales. En los dos casos, **la clave del relayer vive solo en el servidor** (función de Supabase), nunca en la web.
+**Proposal:** on testnet, use the managed service (it spends nothing and it is enough for the closed test). For mainnet, decide it with real numbers. In both cases, **the relayer key lives only on the server** (a Supabase function), never on the web.
 
-## El relayer que paga UMBRAL: cómo no perder plata
+## The relayer UMBRAL pays: how not to lose money
 
-El relayer no tiene que confiar en la web. Antes de mandar cualquier cosa, una función de UMBRAL (`supabase/functions/relayer-passkeys`) revisa el pedido. El prototipo de esas reglas ya está escrito y probado en esta rama: `supabase/functions/relayer-passkeys/reglas.ts`, con 12 pruebas en `app/src/pruebas/relayer-passkeys.test.ts`.
+The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The prototype of those rules is already written and tested on this branch: `supabase/functions/relayer-passkeys/reglas.ts`, with 12 tests in `app/src/pruebas/relayer-passkeys.test.ts`.
 
-| Riesgo (lo que intentaría alguien) | Freno |
+| Risk (what someone would try) | Brake |
 |---|---|
-| Usar el relayer para pagar acciones que no son de la visita (mover tokens, otros contratos) | **Lista cerrada**: solo `comentar` y `comentar_con_monto` del contrato UMBRAL y la creación de cuentas con la fábrica aprobada. Lo demás se rechaza. |
-| Hacer que la cuenta del relayer "autorice" algo (autorización de la cuenta que envía) | Se rechaza cualquier autorización que no sea de una dirección (la cuenta de la persona). |
-| Que la firma esconda otra cosa adentro (un pago a otro lado) | Lo autorizado tiene que ser exactamente la acción mandada, y adentro solo se acepta `transfer` de las monedas aceptadas (USDC). |
-| Que pague alguien que no es el autor | Quien firma tiene que ser el autor de la huella. |
-| Crear miles de cuentas (cada una cuesta comisión y espacio en la red) | Es el abuso más barato, porque crear una cuenta no le cuesta nada al atacante. Límite de cuentas por conexión (IP) y por día, y la propuesta de **crear la cuenta solo con un código de la puerta** (un QR nuevo que muestra el museo y cambia seguido; hoy no existe: el QR de `codigo-encuentro.ts` es el del visitante) o con una invitación. |
-| Dejar muchas huellas para gastarnos comisiones | Cada huella le cuesta al atacante **5 USDC o más**, mucho más que la comisión que paga UMBRAL. Igual hay límites por cuenta y por conexión. |
-| Mandar acciones que la red va a rechazar (igual se cobra la comisión) | Simular antes de mandar (Channels simula en el modo `func + auth`); repetir los controles de recursos que ya tiene `patrocinar` (`revisarRecursos`) si se usa el modo `xdr`. |
-| Repetir una firma vieja | La red no deja usar dos veces la misma autorización (cada una tiene su número único, `nonce`). |
-| Que se filtre la clave del relayer | Solo en los secretos del servidor; se puede cambiar sin tocar la web. Con el servicio administrado, una clave filtrada gasta el cupo de uso justo, no plata. |
-| Un error o un ataque que siga gastando | **Freno general** (`pausado`) que corta todo sin desplegar, **gasto máximo por día** en XLM y aviso cuando la cuenta de fondos baja de un mínimo. Saldo chico en la cuenta de fondos, recargado desde una cuenta que no está en línea (como ya dice `docs/mainnet.md`). |
-| Que un tope frene una huella grande (100 USDC o más) | **Ningún tope mira el monto.** Los topes son sobre la comisión de la red, la cantidad de pedidos y el gasto del día. Las pruebas lo cubren (huellas de 5, 100 y 1.000.000 USDC pasan). |
+| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract and account creation with the approved factory. Everything else is rejected. |
+| Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
+| That the signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
+| That someone who is not the author pays | The signer has to be the author of the mark. |
+| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of accounts per connection (IP) and per day, and the proposal to **create the account only with a door code** (a new QR the museum shows and that changes often; it does not exist today: the QR in `codigo-encuentro.ts` is the visitor's) or with an invitation. |
+| Leave many marks to spend our fees | Each mark costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
+| Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
+| Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
+| That the relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
+| An error or an attack that keeps spending | A **general brake** (`pausado`) that cuts everything without deploying, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an account that is not online (as `docs/mainnet.md` already says). |
+| That a cap blocks a large mark (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (marks of 5, 100 and 1,000,000 USDC pass). |
 
-### Medición de la comisión con montos grandes
+### Measuring the fee with large amounts
 
-Para ver si una huella grande cuesta más comisión, se simuló (solo lectura, sin mandar nada) `apoyar` en el contrato publicado de testnet con 5, 100 y 10.000 USDC. **La comisión de recursos dio exactamente igual en los tres casos: 81.085.373 stroops.** Confirma lo esperado: la comisión depende del trabajo de la red, no de cuánta plata se mueve.
+To see whether a large mark costs more in fees, `apoyar` was simulated (read only, nothing sent) on the published testnet contract with 5, 100 and 10,000 USDC. **The resource fee came out exactly the same in all three cases: 81,085,373 stroops.** It confirms what was expected: the fee depends on the network's work, not on how much money moves.
 
-Ojo: ese número (unos 8,1 XLM) es el máximo que pide la simulación con la cuenta emisora de USDC como pagadora, y es mucho más alto que lo que pagaron las huellas reales (0,30 a 0,38 XLM según `docs/contrato.md`). **No pudimos confirmar por qué**; puede ser la parte reembolsable del alquiler de datos o algo propio de la cuenta emisora. Hay que medirlo en la semana 2 con una cuenta con passkey, con `comentar_con_monto` en los contratos nuevos, antes de fijar la comisión máxima. El script usado está en `/workspace/umbral-semana1/medir-comision.mjs` (fuera del repo).
+Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real marks paid (0.30 to 0.38 XLM according to `docs/contrato.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. It has to be measured in week 2 with a passkey account, with `comentar_con_monto` on the new contracts, before setting the maximum fee. The script used is in `/workspace/umbral-semana1/medir-comision.mjs` (outside the repo).
 
-## Qué hay que cambiar en UMBRAL para aceptar cuentas C…
+## What has to change in UMBRAL to accept C… accounts
 
-Hoy varias partes solo aceptan cuentas G…:
+Today several parts only accept G… accounts:
 
-- **Base de datos:** `supabase/esquema.sql` líneas 39, 40 y 82 (`autor`, `artista` y `cuenta` exigen `^G…`).
-- **Favoritos:** `supabase/functions/favoritos/index.ts` línea 41 y la firma de mensajes de `acciones.ts` (una cuenta-contrato no firma mensajes como una G…; hay que pensar otra forma).
-- **Web:** `app/src/base.ts` (líneas 77, 89, 98), `app/src/comun.ts` (línea 91) y `app/src/codigo-encuentro.ts` (línea 3) filtran por `^G…`.
-- **Relayer actual:** `supabase/functions/patrocinar/revisar.ts` exige que quien envía sea una G…; las cuentas con passkey van por la ruta nueva.
-- **Billetera en la web:** sumar la passkey como otra forma de firmar al lado de Stellar Wallets Kit (`billetera.ts`), sin tocar el flujo de quienes ya usan billetera.
-- **Contratos:** `comentar`, `comentar_con_monto` y `emitir` reciben `Address`, que acepta cuentas C… sin cambios.
+- **Database:** `supabase/esquema.sql` lines 39, 40 and 82 (`autor`, `artista` and `cuenta` require `^G…`).
+- **Favorites:** `supabase/functions/favoritos/index.ts` line 41 and the message signature in `acciones.ts` (a contract account does not sign messages like a G…; another way has to be thought of).
+- **Web:** `app/src/base.ts` (lines 77, 89, 98), `app/src/comun.ts` (line 91) and `app/src/codigo-encuentro.ts` (line 3) filter by `^G…`.
+- **Current relayer:** `supabase/functions/patrocinar/revisar.ts` requires the sender to be a G…; passkey accounts go through the new path.
+- **Wallet on the web:** add the passkey as another way to sign next to Stellar Wallets Kit (`billetera.ts`), without touching the flow of people who already use a wallet.
+- **Contracts:** `comentar`, `comentar_con_monto` and `emitir` receive `Address`, which accepts C… accounts with no changes.
 
-## Preguntas abiertas para el equipo
+## Open questions for the team
 
-1. **¿La moneda de la puerta la firma el visitante?** El plan dice que el visitante firma con la passkey "recibir la moneda en la puerta", pero hoy `emitir` del contrato de monedas lo firma el **museo**, no el visitante. ¿Se cambia el contrato, o en la puerta el visitante solo crea su cuenta y el museo emite?
-2. **¿De dónde saca USDC el visitante?** Una cuenta con passkey arranca vacía. En testnet se puede cargar USDC de prueba; para la red principal hace falta una forma de comprar (o que pague el fondo del museo los primeros 5).
-3. **¿Servicio administrado o relayer propio?** (ver arriba).
-4. **¿Cómo se recupera una cuenta si se pierde el celular?** Con la opción A se puede sumar una segunda firma (otro dispositivo o una clave de respaldo). Hay que decidir cuál.
-5. **Creación de cuentas:** ¿solo con el código de la puerta del museo, o abierta con límites?
+1. **Does the visitor sign the door coin?** The plan says the visitor signs with the passkey to "receive the coin at the door", but today `emitir` of the coin contract is signed by the **museum**, not the visitor. Does the contract change, or at the door does the visitor only create their account and the museum issues?
+2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet test USDC can be loaded; for mainnet a way to buy is needed (or the museum's fund pays the first 5).
+3. **Managed service or our own relayer?** (see above).
+4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.
+5. **Account creation:** only with the museum's door code, or open with limits?
 
-## Qué NO se pudo verificar
+## What could NOT be verified
 
-- La auditoría de OpenZeppelin (v0.7.0) no se leyó entera; solo se sabe su alcance por lo que dice el kit.
-- Las direcciones de los contratos de cuenta, verificador WebAuthn y fábrica que publica el kit para testnet no se revisaron una por una.
-- Que una cuenta-contrato pueda tener USDC sin "trustline" se basa en cómo funciona el contrato de activos de Stellar (SAC); confirmarlo en la documentación oficial antes de construir.
-- El valor real de la comisión (ver medición arriba).
-- No se probó WebAuthn en un celular: un prototipo de registro real necesita crear una cuenta en testnet (una transacción), y eso queda para cuando lo autoricen.
+- The OpenZeppelin audit (v0.7.0) was not read in full; only its scope is known from what the kit says.
+- The addresses of the account, WebAuthn verifier and factory contracts that the kit publishes for testnet were not checked one by one.
+- That a contract account can hold USDC without a "trustline" is based on how the Stellar asset contract (SAC) works; confirm it in the official documentation before building.
+- The real value of the fee (see the measurement above).
+- WebAuthn was not tested on a phone: a prototype of real registration needs to create an account on testnet (a transaction), and that waits until it is authorized.
 
-## Fuentes (consultadas el 15/12/2026)
+## Sources (checked on 15 Dec 2026)
 
 - Stellar Developer Docs — Smart wallets: https://developers.stellar.org/docs/build/guides/contract-accounts/smart-wallets
 - Stellar Developer Docs — Choose a fee sponsorship approach: https://developers.stellar.org/docs/build/guides/transactions/fee-sponsorship
 - OpenZeppelin — Smart Accounts (Stellar): https://docs.openzeppelin.com/stellar-contracts/accounts/smart-account
 - OpenZeppelin — Authorization Flow: https://docs.openzeppelin.com/stellar-contracts/accounts/authorization-flow
 - OpenZeppelin Relayer — Channels plugin: https://docs.openzeppelin.com/relayer/plugins/channels
-- OpenZeppelin Relayer — Stellar Channels Guide (servicio administrado): https://docs.openzeppelin.com/relayer/guides/stellar-channels-guide
+- OpenZeppelin Relayer — Stellar Channels Guide (managed service): https://docs.openzeppelin.com/relayer/guides/stellar-channels-guide
 - Smart Account Kit (Stellar): https://github.com/stellar/smart-account-kit
 - Passkey Kit (Stellar): https://github.com/stellar/passkey-kit
 - Circle — Supported blockchains: https://developers.circle.com/wallets/supported-blockchains
-- Launchtube (archivado): https://github.com/stellar/launchtube
+- Launchtube (archived): https://github.com/stellar/launchtube

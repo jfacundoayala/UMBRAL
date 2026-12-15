@@ -1,71 +1,71 @@
-# Guía de pruebas con personas de afuera
+# Test guide for people outside the team
 
-Cinco personas que no son del equipo prueban la web. Queremos saber qué entienden solas, sin que les expliquemos.
+Five people who are not on the team test the web. We want to know what they understand on their own, without us explaining it.
 
-## Antes de empezar (equipo)
+## Before starting (team)
 
-- La web abierta en [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), en la red de pruebas.
-- La primera parte del recorrido no necesita billetera ni cuenta. La billetera recién hace falta para dejar una huella y para exponer (abajo, cómo se instala). Los fondos los carga la misma web con un botón. Son de prueba y no tienen valor real.
+- The web open at [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), on testnet.
+- The first part of the walkthrough needs no wallet and no account. The wallet is needed only to leave a mark and to exhibit (below, how to install it). The same web loads the funds with a button. They are test funds and have no real value.
 
-## El recorrido (para la persona que prueba)
+## The walkthrough (for the person testing)
 
-### Primero, sin billetera
+### First, without a wallet
 
-Todo esto se ve gratis y sin cuenta.
+All of this is free to see and needs no account.
 
-1. **Exposiciones.** Entrá a la web y buscá la página **Exposiciones**. Elegí una y contanos qué es la moneda que tiene arriba. Probá tocarla.
-2. **Una moneda.** En **Quiénes fueron y su moneda**, tocá uno de los números, por ejemplo **#26**. Se abre la página de ese NFT. Contanos de qué UMBRAL ABIERTO es y qué dice de quien lo recibió.
-3. **Su colección.** Ahí mismo, tocá **Ver su colección**. Se abre su colección, con dónde estuvo y qué obras acompañó (la dirección es `#/coleccion/G…`). Contanos qué ves.
-4. **Una obra.** Volvé a **Exposiciones**, tocá una obra y contanos de qué se trata y qué son los puntos que la rodean.
+1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the coin at the top is. Try tapping it.
+2. **A coin.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
+3. **Their collection.** Right there, tap **"Ver su colección"**. Their collection opens, with where they were and which works they stood by (the address is `#/coleccion/G…`). Tell us what you see.
+4. **A work.** Go back to **"Exposiciones"**, tap a work and tell us what it is about and what the dots around it are.
 
-### Después, con billetera
+### Then, with a wallet
 
-5. **Dejá tu huella.** En esa obra, contá qué sentiste al verla y publicalo. Antes de firmar, decinos cuánto vas a pagar y a quién le llega.
-6. **Exponé una obra.** Tocá **Subí lo tuyo** y publicá una foto tuya. Antes de firmar, decinos cuánto cuesta y qué parte de cada huella te va a llegar.
+5. **Leave your mark.** On that work, say what you felt when you saw it and publish it. Before signing, tell us how much you are going to pay and who receives it.
+6. **Exhibit a work.** Tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each mark will reach you.
 
-Al final, una sola pregunta: "¿Para qué usarías esto?"
+At the end, one question only: "What would you use this for?"
 
-## Cómo entrar con una billetera (paso a paso)
+## How to sign in with a wallet (step by step)
 
-**En la compu (Chrome, Edge, Brave o Firefox):**
+**On a computer (Chrome, Edge, Brave or Firefox):**
 
-1. Instalar la extensión **Freighter** (ahora se llama **Varial**) desde su página oficial. También andan xBull, Rabet, Hana o LOBSTR (extensión).
-2. Crear una cuenta nueva en la extensión y guardar las palabras de recuperación. Para la prueba alcanza con anotarlas en un papel.
-3. En la configuración de la extensión, cambiar la red a **Testnet** (red de pruebas). Si queda en la red principal, la web avisa al firmar con "Tu billetera está en otra red".
-4. Entrar a la web y tocar **Entrar con billetera** → elegir la billetera → aceptar.
-5. Si la cuenta es nueva, arriba aparece **Cargar fondos de prueba**. Tocarlo una vez y carga XLM de prueba gratis.
-6. Dejar **Pagar en: XLM**. Si alguien elige USDC sin tenerlo, la web avisa y ofrece un botón **Pagar en XLM**.
+1. Install the **Freighter** extension (now called **Varial**) from its official page. xBull, Rabet, Hana or LOBSTR (the extension) also work.
+2. Create a new account in the extension and save the recovery words. For the test it is enough to write them on paper.
+3. In the extension settings, switch the network to **Testnet**. If it stays on mainnet, the web warns at signing time with "Tu billetera está en otra red".
+4. Open the web and tap **"Entrar con billetera"** → pick the wallet → accept.
+5. If the account is new, **"Cargar fondos de prueba"** appears at the top. Tap it once and it loads free test XLM.
+6. Leave **"Pagar en: XLM"**. If someone picks USDC without holding it, the web warns and offers a **"Pagar en XLM"** button.
 
-**En el celular:**
+**On a phone:**
 
-1. La forma más simple es **Albedo**, que no se instala. Al tocar **Entrar con billetera** → **Albedo**, se abre una ventana donde se crea la cuenta con una contraseña.
-2. Otra opción es **xBull**, que se usa desde el navegador del celular. Las apps de celular de LOBSTR y Freighter todavía no las probamos con UMBRAL.
-3. Después, los mismos pasos 5 y 6 de la compu, **Cargar fondos de prueba** y pagar en **XLM**.
-4. Antes de cada ronda, quien acompaña hace el recorrido entero en un celular con Albedo, porque las pruebas automáticas no usan billeteras reales.
+1. The simplest way is **Albedo**, which is not installed. Tapping **"Entrar con billetera"** → **Albedo** opens a window where the account is created with a password.
+2. Another option is **xBull**, used from the phone's browser. We have not yet tested the LOBSTR and Freighter phone apps with UMBRAL.
+3. Then the same steps 5 and 6 as on a computer: **"Cargar fondos de prueba"** and pay in **XLM**.
+4. Before each round, the person accompanying them walks the whole path on a phone with Albedo, because the automated tests do not use real wallets.
 
-**Si algo falla:**
+**If something fails:**
 
-- "Cancelaste la firma en tu billetera". Se cerró la ventana de la billetera sin firmar. No se cobró nada, se puede volver a intentar.
-- "Tu billetera está en otra red". Cambiar la billetera a Testnet.
-- "No te alcanza el saldo". Tocar **Cargar fondos de prueba** si aparece. Si no aparece, crear otra cuenta en la billetera.
-- "No pudimos hablar con la red de pruebas". Es un problema de conexión o de la red. Esperar un minuto y repetir.
+- "Cancelaste la firma en tu billetera". The wallet window was closed without signing. Nothing was charged, and it can be tried again.
+- "Tu billetera está en otra red". Switch the wallet to Testnet.
+- "No te alcanza el saldo". Tap **"Cargar fondos de prueba"** if it appears. If it does not appear, create another account in the wallet.
+- "No pudimos hablar con la red de pruebas". It is a connection or network problem. Wait a minute and try again.
 
-**Quien acompaña:**
+**The person accompanying them:**
 
-- **No explica ni ayuda**, solo mira y anota. Si la persona se traba más de un minuto, recién ahí le da una pista, y la anota.
-- Le pide que piense en voz alta, "contame lo que vas pensando".
+- **Does not explain and does not help**, only watches and takes notes. If the person gets stuck for more than a minute, only then they give a hint, and they write it down.
+- They ask the person to think out loud: "tell me what you are thinking as you go".
 
-## Recibir una moneda en persona (lo prepara el equipo)
+## Receiving a coin in person (the team sets this up)
 
-Una moneda solo se recibe yendo en persona a un UMBRAL ABIERTO. Para probarlo hace falta alguien con la cuenta del museo de una sala habilitada.
+A coin is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
 
-1. Quien prueba entra con su billetera y abre **Mi código para el UMBRAL ABIERTO** (`#/codigo`). Muestra el QR con su cuenta.
-2. Quien hace de museo lo escanea desde la pantalla de la puerta de su sala y firma dos veces, una para registrar la llegada y otra para dar la moneda.
-3. Quien prueba abre **Mi colección** y ve su moneda nueva.
+1. The person testing signs in with their wallet and opens **"Mi código para el UMBRAL ABIERTO"** (`#/codigo`). It shows the QR with their account.
+2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the coin.
+3. The person testing opens **"Mi colección"** and sees their new coin.
 
-## Resultados
+## Results
 
-| # | Quién (edad, qué hace, si usó billeteras) | Qué hizo (pasos 1 a 6: lo logró, con pista o no) | Qué no entendió | Cita textual |
+| # | Who (age, what they do, whether they have used wallets) | What they did (steps 1 to 6: they managed it, with a hint or not) | What they did not understand | Verbatim quote |
 |---|---|---|---|---|
 | 1 | | | | |
 | 2 | | | | |
@@ -73,8 +73,8 @@ Una moneda solo se recibe yendo en persona a un UMBRAL ABIERTO. Para probarlo ha
 | 4 | | | | |
 | 5 | | | | |
 
-## Después de las cinco
+## After the five
 
-- Lo que trabó a 2 o más personas se arregla antes de la próxima versión.
-- Lo que trabó a una sola se anota y se decide en equipo.
-- Las citas textuales se usan siempre con permiso de quien las dijo.
+- Whatever blocked 2 or more people is fixed before the next version.
+- Whatever blocked only one person is written down and decided as a team.
+- Verbatim quotes are used only with permission from the person who said them.

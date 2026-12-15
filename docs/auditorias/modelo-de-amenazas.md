@@ -1,96 +1,96 @@
-# Modelo de amenazas (STRIDE) — borrador semana 1
+# Threat model (STRIDE) — week 1 draft
 
-**Qué es esto, en simple:** una lista ordenada de "qué podría salir mal" en UMBRAL, quién lo intentaría y qué lo frena. STRIDE son seis preguntas (sus iniciales en inglés):
+**What this is, in plain words:** an ordered list of "what could go wrong" in UMBRAL, who would try it and what stops it. STRIDE is six questions (its initials in English):
 
-| Letra | Pregunta | En palabras simples |
+| Letter | Question | In plain words |
 |---|---|---|
-| **S** (Spoofing) | ¿Alguien puede hacerse pasar por otro? | Firmar como si fuera el artista, el museo o UMBRAL. |
-| **T** (Tampering) | ¿Alguien puede cambiar datos que no debería? | Tocar un reparto, un precio, una huella ajena. |
-| **R** (Repudiation) | ¿Alguien puede negar que hizo algo? | "Yo no propuse ese cambio", "yo no pagué". |
-| **I** (Information disclosure) | ¿Se filtra algo privado? | Datos de visitantes, claves. |
-| **D** (Denial of service) | ¿Alguien puede trabar el sistema? | Que nadie pueda dejar huellas o cobrar. |
-| **E** (Elevation of privilege) | ¿Alguien puede conseguir permisos que no tiene? | Volverse administrador, gastar el fondo de otro. |
+| **S** (Spoofing) | Can someone pretend to be someone else? | Sign as if they were the artist, the museum or UMBRAL. |
+| **T** (Tampering) | Can someone change data they should not? | Touch a split, a price, someone else's mark. |
+| **R** (Repudiation) | Can someone deny that they did something? | "I did not propose that change", "I did not pay". |
+| **I** (Information disclosure) | Does something private leak? | Visitor data, keys. |
+| **D** (Denial of service) | Can someone jam the system? | So that nobody can leave marks or withdraw. |
+| **E** (Elevation of privilege) | Can someone get permissions they do not have? | Become admin, spend someone else's fund. |
 
-**Estado:** borrador para empezar la semana 2. Falta el diagrama de flujo de datos dibujado y revisar las funciones del servidor en detalle.
+**Status:** a draft to start week 2. The data-flow diagram still has to be drawn and the server functions still have to be reviewed in detail.
 
-## Quiénes participan (actores)
+## Who takes part (actors)
 
-- **Visitante:** entra gratis, recibe la moneda "Estuve ahí", deja huellas pagando (desde 5 USDC, monto libre hacia arriba).
-- **Artista:** expone obras (10 USDC), acepta muestras con su firma, cobra lo suyo.
-- **Museo (sala):** abre su sala, aprueba artistas, invita visitantes, carga y retira su fondo, emite monedas en la puerta.
-- **UMBRAL — administrador:** multifirma 2 de 3 (`GAEE…K5F7`, ya probada). Precios, muestras, moderación y cambios en dos pasos.
-- **UMBRAL — tesoro:** cuenta que recibe la parte de UMBRAL.
-- **UMBRAL — cuenta que paga comisiones:** la usa la función del servidor `patrocinar` (fee bump) y, con passkeys, el relayer.
-- **Atacante externo:** cualquiera con una cuenta de Stellar y conocimientos técnicos.
+- **Visitor:** enters free, receives the "I was there" coin, leaves marks by paying (from 5 USDC up, any amount upward).
+- **Artist:** exhibits works (10 USDC), accepts exhibitions with their signature, withdraws what is theirs.
+- **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues coins at the door.
+- **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`, already tested). Prices, exhibitions, moderation and two-step changes.
+- **UMBRAL — treasury:** the account that receives UMBRAL's share.
+- **UMBRAL — the account that pays fees:** used by the `patrocinar` server function (fee bump) and, with passkeys, by the relayer.
+- **External attacker:** anyone with a Stellar account and technical knowledge.
 
-## Por dónde circulan los datos (resumen del flujo)
+## Where the data moves (flow summary)
 
-1. Celular del visitante → web (React, Vercel) → simulación en la red (RPC de testnet).
-2. La persona firma con su billetera (hoy) o con su passkey (semana 2-3).
-3. La transacción firmada va a la función `patrocinar` de Supabase (UMBRAL paga la comisión) o directo a la red.
-4. Contrato `umbral` cobra y reparte; contrato `sellos` emite la moneda.
-5. Supabase guarda el texto, la foto y el audio de la huella (la red guarda solo su código SHA-256); `publicar` muestra la huella solo cuando ve el pago en la red.
+1. The visitor's phone → web (React, Vercel) → simulation on the network (testnet RPC).
+2. The person signs with their wallet (today) or with their passkey (weeks 2-3).
+3. The signed transaction goes to the Supabase `patrocinar` function (UMBRAL pays the fee) or straight to the network.
+4. The `umbral` contract charges and splits; the `sellos` contract issues the coin.
+5. Supabase stores the text, the photo and the audio of the mark (the network stores only its SHA-256 code); `publicar` shows the mark only when it sees the payment on the network.
 
-**Límites de confianza:** entre el celular y el servidor; entre el servidor y la red; entre UMBRAL (admin) y artistas/museos (el contrato los protege de UMBRAL con el plazo de aviso y las reglas fijas).
+**Trust boundaries:** between the phone and the server; between the server and the network; between UMBRAL (admin) and artists/museums (the contract protects them from UMBRAL with the notice period and the fixed rules).
 
-## Amenazas, por letra
+## Threats, by letter
 
-### S — Hacerse pasar por otro
+### S — Pretending to be someone else
 
-| Amenaza | Qué la frena hoy | Qué falta |
+| Threat | What stops it today | What is missing |
 |---|---|---|
-| Firmar un cobro como si fuera el artista | `cobrar` pide la firma del artista (`require_auth`). | — |
-| Un museo falso abre una sala con el nombre de uno real | Cualquiera puede abrir una sala, pero su id depende de la cuenta del museo y las muestras las abre solo el administrador. | La web debe mostrar solo salas conocidas (lista curada); documentarlo. |
-| Robo de una de las 3 claves de la multifirma | Hace falta 2 de 3. | Guardar cada clave en un dispositivo distinto; procedimiento para rotar una firma. |
-| Robo de la passkey (celular robado) | La passkey está protegida por el desbloqueo del celular. | Definir en la semana 2 cómo se recupera o se revoca una cuenta (ver `docs/passkeys-modelo.md`). |
+| Sign a withdrawal as if they were the artist | `cobrar` requires the artist's signature (`require_auth`). | — |
+| A fake museum opens a room with a real one's name | Anyone can open a room, but its id depends on the museum's account and only the admin opens exhibitions. | The web should show only known rooms (a curated list); document it. |
+| Theft of one of the 3 multisig keys | 2 of 3 are required. | Keep each key on a different device; a procedure to rotate a signature. |
+| Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Define in week 2 how an account is recovered or revoked (see `docs/passkeys-modelo.md`). |
 
-### T — Cambiar datos
+### T — Changing data
 
-| Amenaza | Qué la frena hoy | Qué falta |
+| Threat | What stops it today | What is missing |
 |---|---|---|
-| Cambiar la parte del artista de obras ya expuestas | Parte fija por obra (`ParteObra`), no cambia. | Aclarar que en muestra rige el 35/35/30 (H-5). |
-| Subir el precio entre que la persona ve y firma | `precio_max` y, en la huella de monto libre, el monto elegido. | — |
-| Cambiar el código del contrato | Dos pasos con plazo; multifirma. En testnet plazo 0. | En mainnet 7 días; vigilancia que mire los dos contratos (H-2). |
-| Cambiar el texto de una huella después de pagada | La red guarda el SHA-256 del texto; `publicar` lo compara. | Revisar `publicar` en la semana 2. |
-| Recargar el fondo pisa la pausa del museo | — | **H-1**: arreglar en la semana 2. |
+| Change the artist's share of works already exhibited | A share fixed per work (`ParteObra`), it does not change. | Make clear that in an exhibition the 35/35/30 split applies (H-5). |
+| Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount mark, the amount chosen. | — |
+| Change the contract code | Two steps with a period; multisig. On testnet the period is 0. | On mainnet 7 days; monitoring that watches both contracts (H-2). |
+| Change the text of a mark after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
+| Reloading the fund overwrites the museum's pause | — | **H-1**: fix in week 2. |
 
-### R — Negar lo que se hizo
+### R — Denying what was done
 
-| Amenaza | Qué la frena hoy |
+| Threat | What stops it today |
 |---|---|
-| "Yo no propuse ese cambio" | Cada propuesta y cada aplicación deja un evento público (`CambioPropuesto`, `CambioAplicado`) firmado por la multifirma. |
-| "Yo no pagué esa huella" | Cada pago deja eventos (`HuellaDejada`, `MarcaDejada`, `SaldoAcreditado`, `FondoUsado`) y la transacción firmada. |
+| "I did not propose that change" | Each proposal and each application leaves a public event (`CambioPropuesto`, `CambioAplicado`) signed by the multisig. |
+| "I did not pay that mark" | Each payment leaves events (`HuellaDejada`, `MarcaDejada`, `SaldoAcreditado`, `FondoUsado`) and the signed transaction. |
 
-### I — Filtrar información
+### I — Leaking information
 
-| Amenaza | Qué la frena hoy | Qué falta |
+| Threat | What stops it today | What is missing |
 |---|---|---|
-| Claves secretas en el repo | Revisión del 15/12: no hay claves en el repo; la web usa solo la clave pública de Supabase. | Mantener la regla; revisar los secretos de las funciones. |
-| La cuenta del visitante queda pública en la red | Es inherente a la red: la cuenta (G… o C…) y sus huellas son públicas. | Decirlo en la política de privacidad (ya dice que la huella es pública). |
-| La passkey revela datos biométricos | No: el dedo o la cara nunca salen del celular; la red solo ve una firma. | Explicarlo en la pantalla de registro. |
+| Secret keys in the repo | Review of 15 Dec: there are no keys in the repo; the web uses only the Supabase public key. | Keep the rule; review the function secrets. |
+| The visitor's account stays public on the network | It is inherent to the network: the account (G… or C…) and its marks are public. | Say so in the privacy policy (it already says the mark is public). |
+| The passkey reveals biometric data | No: the finger or the face never leaves the phone; the network only sees a signature. | Explain it on the registration screen. |
 
-### D — Trabar el sistema
+### D — Jamming the system
 
-| Amenaza | Qué la frena hoy | Qué falta |
+| Threat | What stops it today | What is missing |
 |---|---|---|
-| Vaciar la cuenta que paga comisiones | `patrocinar` solo paga acciones de la lista, con tope de comisión, límites por IP, por cuenta y por día, y simula antes. | Repetirlo en el relayer de passkeys y sumar un freno general (ver `docs/passkeys-modelo.md`). |
-| Datos que vencen en la red (TTL) | Cada acción renueva lo que toca; `renovar_*` lo puede llamar cualquiera. | Tarea programada que renueve lo importante. |
-| Lista de monedas de una cuenta que crece sin límite | Lectura por páginas. | **H-9**: guardar también por posición. |
-| Cadena de respuestas muy larga | Revisión hasta 64 niveles. | **H-4**. |
-| Quitar USDC por error deja sin huellas | `quitar_moneda` no traba los cobros. | — |
+| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-modelo.md`). |
+| Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
+| A coin list of an account that grows without a limit | Reading by pages. | **H-9**: also store by position. |
+| A very long chain of replies | A check up to 64 levels. | **H-4**. |
+| Removing USDC by mistake leaves no marks | `quitar_moneda` does not block withdrawals. | — |
 
-### E — Conseguir permisos que no se tienen
+### E — Getting permissions one does not have
 
-| Amenaza | Qué la frena hoy | Qué falta |
+| Threat | What stops it today | What is missing |
 |---|---|---|
-| Volverse administrador | `proponer_admin` lo firma el admin actual y `aplicar_admin` el nuevo. | — |
-| Usar el fondo de una sala sin invitación | Invitación de un solo uso que da el museo, tope del museo. | **H-3** (la invitación sirve para abrir obra). |
-| Que el relayer de UMBRAL pague acciones de otros contratos | Lista cerrada de contratos y funciones en `revisar.ts`. | Igual en el relayer de passkeys. |
-| Meter una obra en una muestra sin que el artista acepte | `aceptar_muestra` pide la firma del artista y la aprobación del museo. | — |
+| Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
+| Use a room's fund without an invitation | A single-use invitation the museum gives, and the museum's cap. | **H-3** (the invitation can be used to open a work). |
+| That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions in `revisar.ts`. | The same in the passkey relayer. |
+| Put a work in an exhibition without the artist accepting | `aceptar_muestra` requires the artist's signature and the museum's approval. | — |
 
-## Próximos pasos (semana 2)
+## Next steps (week 2)
 
-1. Dibujar el diagrama de flujo de datos (celular → web → servidor → red → base).
-2. Revisar `supabase/functions/patrocinar` y `publicar` con esta misma tabla.
-3. Sumar el relayer de passkeys cuando exista.
-4. Cerrar cada hallazgo con su commit y su prueba, y publicar el informe final en esta carpeta.
+1. Draw the data-flow diagram (phone → web → server → network → database).
+2. Review `supabase/functions/patrocinar` and `publicar` with this same table.
+3. Add the passkey relayer when it exists.
+4. Close each finding with its commit and its test, and publish the final report in this folder.

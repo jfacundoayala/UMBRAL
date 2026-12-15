@@ -1,98 +1,98 @@
-# Cómo cuidamos los recuerdos
+# How we look after memories
 
-Versión de prueba, 28/11/2026. Antes de operar con dinero real la revisa un abogado. Completa los [términos de uso](terminos.md) y la [política de privacidad](privacidad.md).
+Test version, 28 Nov 2026. A lawyer reviews it before we operate with real money. It completes the [terms of use](terminos.md) and the [privacy policy](privacidad.md).
 
-## Quién responde
+## Who is responsible
 
-- Responsables: Facundo Ayala y Lucía Paz, equipo UMBRAL.
-- Finalidad: mostrar públicamente las huellas que las personas deciden dejar, y registrar quién las dejó para repartir los pagos.
+- Responsible: Facundo Ayala and Lucía Paz, the UMBRAL team.
+- Purpose: to show in public the marks people decide to leave, and to record who left them so the payments can be split.
 
-## Antes de dejar una huella
+## Before leaving a mark
 
-Antes de firmar, la app te pide que lo confirmes vos:
+Before you sign, the app asks you to confirm it yourself:
 
-1. Al exponer una obra, elegís de quién son los derechos (es tuya, es de dominio público o tenés autorización de su autor) y aceptás que cualquiera la vea y le deje su huella.
-2. Al dejar una huella, das permiso para publicarla, sabiendo que cualquiera la puede leer y que no incluye datos sensibles tuyos ni de otras personas.
+1. When exhibiting a work, you choose who holds the rights (it is yours, it is in the public domain, or you have the author's permission) and you accept that anyone can see it and leave their mark on it.
+2. When leaving a mark, you give permission to publish it, knowing that anyone can read it and that it does not include sensitive data about you or about other people.
 
-En esta versión solo participan mayores de 18 años. Dejar una huella es voluntario. Si no aceptás, podés seguir leyendo todo gratis.
+In this version only people 18 or older take part. Leaving a mark is voluntary. If you do not accept, you can keep reading everything for free.
 
-No cuentes datos sensibles tuyos ni de otras personas: salud, documentos, direcciones, teléfonos, opiniones políticas o religiosas.
+Do not include sensitive data about yourself or about other people: health, documents, addresses, phone numbers, political or religious opinions.
 
-## Qué guardamos y dónde
+## What we store and where
 
-| Dato | Dónde queda | ¿Se puede borrar? |
+| Data | Where it stays | Can it be deleted? |
 |---|---|---|
-| Tu texto, foto, audio y el nombre que elijas | Nuestra base de datos | Sí |
-| Un código del contenido, la cuenta con la que firmaste y la fecha | La red pública de Stellar | No |
+| Your text, photo, audio and the name you choose | Our database | Yes |
+| A code of the content, the account you signed with and the date | The public Stellar network | No |
 
-- El código se calcula mezclando tu contenido con un texto al azar. Si borramos tu contenido, el código que queda en la red ya no se puede relacionar con lo que escribiste.
-- Tu cuenta de Stellar queda visible en la red. Una cuenta no dice tu nombre, pero puede asociarse a vos si la usás en otros lugares. Por eso la tratamos como un dato personal.
-- La base de datos está en los servidores de Supabase, en San Pablo, Brasil, y la web se sirve desde Vercel. Al usar UMBRAL aceptás que tus datos se guarden ahí.
+- The code is calculated by mixing your content with a random text. If we delete your content, the code that stays on the network can no longer be tied to what you wrote.
+- Your Stellar account stays visible on the network. An account does not say your name, but it can be linked to you if you use it in other places. That is why we treat it as personal data.
+- The database is on Supabase servers, in São Paulo, Brazil, and the web is served from Vercel. By using UMBRAL you accept that your data is stored there.
 
-## Si te arrepentís
+## If you change your mind
 
-- Podés retirar tu huella cuando quieras. Borramos el contenido de nuestra base.
-- Lo que quedó en la red (código, cuenta y fecha) no se puede borrar. Te lo avisamos antes de que publiques.
-- El dinero que hayas juntado sigue siendo tuyo: retirar o moderar una huella no bloquea el cobro.
-- Lo que pagaste por exponer una obra o dejar una huella se reparte en el momento, dentro de la red, y no lo podemos devolver desde ahí. Antes de operar con dinero real vamos a definir cómo se aplica el derecho de arrepentimiento (ver abajo).
+- You can withdraw your mark whenever you want. We delete the content from our database.
+- What stayed on the network (code, account and date) cannot be deleted. We tell you so before you publish.
+- The money you have collected is still yours: withdrawing or moderating a mark does not block the withdrawal.
+- What you paid to exhibit a work or leave a mark is split at that moment, inside the network, and we cannot return it from there. Before operating with real money we will define how the right of withdrawal applies (see below).
 
-## Tus derechos sobre tus datos
+## Your rights over your data
 
-Según la Ley 25.326 de Protección de Datos Personales:
+Under Personal Data Protection Law 25,326:
 
-- **Acceso:** podés pedir ver qué datos tuyos tenemos. Respondemos dentro de los 10 días corridos (art. 14).
-- **Corrección o borrado:** lo hacemos dentro de los 5 días hábiles de tu pedido (art. 16).
-- Para pedirlo, escribinos. Para borrar una huella también podés retirarla vos desde la app.
+- **Access:** you can ask to see what data of yours we hold. We answer within 10 calendar days (art. 14).
+- **Correction or deletion:** we do it within 5 business days of your request (art. 16).
+- To ask, write to us. To delete a mark you can also withdraw it yourself from the app.
 
-El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto, conforme lo establecido en el artículo 14, inciso 3 de la Ley Nº 25.326. La Agencia de Acceso a la Información Pública, órgano de control de la Ley Nº 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan con relación al incumplimiento de las normas sobre protección de datos personales.
+The data subject may exercise the right of access to their personal data free of charge at intervals of no less than six months, unless a legitimate interest to that effect is shown, as set out in article 14, paragraph 3 of Law No. 25,326. The Agency of Access to Public Information (Agencia de Acceso a la Información Pública), the oversight body of Law No. 25,326, may receive the complaints and claims filed in relation to breaches of the personal data protection rules.
 
-## Lo que no se publica
+## What is not published
 
-- Fotos o datos de menores de 18 años. En esta versión solo participan mayores.
-- Obras que no son tuyas o que no tenés derecho a mostrar. Un museo solo publica lo que puede publicar.
-- La imagen o la voz de otra persona sin su permiso.
-- Material de comunidades originarias sin el permiso de esa comunidad.
-- Contenido que agreda, discrimine o exponga a otra persona.
+- Photos or data of people under 18. In this version only adults take part.
+- Works that are not yours or that you have no right to show. A museum publishes only what it is allowed to publish.
+- Another person's image or voice without their permission.
+- Material from Indigenous communities without that community's permission.
+- Content that attacks, discriminates against or exposes another person.
 
-Un administrador puede ocultar una huella. Queda registro público de que lo hizo.
+An admin can hide a mark. A public record remains that they did so.
 
-## El filtro de palabras
+## The word filter
 
-- Antes de pagar, las huellas del público pasan por un filtro automático de palabras. Ya está activo en la base, con una lista de 45 palabras.
-- La lista es corta y apunta a dos cosas: racismo y violencia contra personas.
-- No censura temas, ideas ni formas de expresión.
-- Las obras de los artistas no pasan por el filtro. Si una obra trae un problema, la revisa una persona y puede retirarla después.
-- La lista cambia con el uso: miramos cómo se comporta la gente, y cada palabra que entra o sale queda anotada con su motivo.
+- Before payment, the public's marks go through an automatic word filter. It is already active in the database, with a list of 45 words.
+- The list is short and aims at two things: racism and violence against people.
+- It does not censor topics, ideas or forms of expression.
+- Artists' works do not go through the filter. If a work brings a problem, a person reviews it and can withdraw it afterwards.
+- The list changes with use: we watch how people behave, and every word that comes in or goes out is written down with its reason.
 
-## De quién es lo que subís
+## Who owns what you upload
 
-- Lo que subís sigue siendo tuyo.
-- Nos das permiso, sin exclusividad y gratis, para mostrarlo dentro de UMBRAL junto a las huellas que recibe. Ese permiso termina cuando retirás tu huella.
-- Dejar una huella sobre una obra es responder con algo propio. No autoriza a modificar ni a copiar la obra.
+- What you upload is still yours.
+- You give us permission, non-exclusive and free, to show it inside UMBRAL next to the marks it receives. That permission ends when you withdraw your mark.
+- Leaving a mark on a work is answering with something of your own. It does not authorize modifying or copying the work.
 
-## Sobre el dinero
+## About the money
 
-- En esta versión todo funciona en la red de pruebas: las monedas no tienen valor real.
-- UMBRAL no guarda tu dinero. Lo que te corresponde queda anotado a tu nombre en un contrato público y lo retirás vos con tu cuenta. Nosotros no podemos moverlo.
-- UMBRAL no es una inversión ni promete ganancias. Quien deja una huella o apoya una obra paga por participar y no recibe dinero. Cada persona paga su propia huella. Lo que recibe el artista es el apoyo de quienes le dejan su huella o lo apoyan, y puede ser cero.
+- In this version everything runs on testnet: the coins have no real value.
+- UMBRAL does not hold your money. What is yours is credited to your name in a public contract and you withdraw it yourself with your account. We cannot move it.
+- UMBRAL is not an investment and it does not promise gains. Whoever leaves a mark or supports a work pays to take part and does not receive money. Each person pays for their own mark. What the artist receives is the support of the people who leave them a mark or support them, and it can be zero.
 
-## Si UMBRAL deja de existir
+## If UMBRAL stops existing
 
-- El registro en la red sigue ahí: qué cuenta dejó cada huella, a qué obra corresponde y cuándo.
-- El contenido se perdería con nuestra base. El plan es ofrecer una descarga de tus huellas.
-- Los saldos a cobrar se pueden retirar directo del contrato, sin pasar por nuestra página.
+- The record on the network stays there: which account left each mark, which work it belongs to and when.
+- The content would be lost with our database. The plan is to offer a download of your marks.
+- Balances still to be withdrawn can be taken directly from the contract, without going through our page.
 
 ---
 
-## Antes de pasar a dinero real
+## Before moving to real money
 
-Esto se resuelve con asesoramiento legal antes de salir de la red de pruebas:
+This is settled with legal advice before leaving testnet:
 
-1. **Registro de la base** ante la Agencia de Acceso a la Información Pública (Ley 25.326, art. 21).
-2. **Datos en servidores del exterior** (art. 12): confirmar que el consentimiento alcanza o sumar cláusulas contractuales con el proveedor.
-3. **Fotos de obras en la vía pública:** la Ley 11.723 no tiene una excepción general para reproducirlas. Se publican con permiso del autor o de quien administra la obra.
-4. **Arrepentimiento del consumidor** (Ley 24.240, art. 34, y Resolución 424/2020): definir cómo se cumple cuando el pago ya se repartió en la red, con el botón de arrepentimiento que pide la norma.
-5. **Proveedor de servicios de activos virtuales** (Ley 27.739 y normas de la CNV): confirmar que UMBRAL queda afuera porque no custodia ni transfiere fondos de terceros. El administrador no puede tocar los saldos de nadie. Puede actualizar el código del contrato, fijar precios y moderar, por eso en la red principal esa llave pasa a varias firmas.
-6. **Que no parezca una inversión:** quien paga para participar no cobra nunca, ni aunque otros lo continúen. Ningún texto lo presenta como forma de ganar dinero.
-7. **Impuestos:** lo que cobra UMBRAL se factura y se declara como ingreso.
-8. **Obras expuestas por una institución en nombre de un artista:** hace falta la autorización del artista (derechos de paternidad e integridad de la obra).
+1. **Register the database** with the Agency of Access to Public Information (Law 25,326, art. 21).
+2. **Data on servers abroad** (art. 12): confirm that consent is enough, or add contractual clauses with the provider.
+3. **Photos of works in the public street:** Law 11,723 has no general exception for reproducing them. They are published with permission from the author or from whoever administers the work.
+4. **Consumer right of withdrawal** (Law 24,240, art. 34, and Resolution 424/2020): define how it is met when the payment has already been split on the network, with the withdrawal button the rule requires.
+5. **Virtual-asset service provider** (Law 27,739 and CNV rules): confirm that UMBRAL stays outside because it does not custody or transfer third-party funds. The admin cannot touch anyone's balances. They can update the contract code, set prices and moderate, which is why on mainnet that key moves to several signatures.
+6. **That it does not look like an investment:** whoever pays to take part never gets paid, not even if others continue them. No text presents it as a way to make money.
+7. **Taxes:** what UMBRAL collects is invoiced and declared as income.
+8. **Works exhibited by an institution in an artist's name:** the artist's authorization is required (rights of authorship and of the integrity of the work).
