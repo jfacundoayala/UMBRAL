@@ -1,5 +1,5 @@
-// Placa para pegar al lado de la obra física (escultura, mural, obra en una sala).
-// El QR lleva a la ficha de la obra: quien la tiene enfrente deja su huella desde el celular.
+// Plaque to stick beside the physical work (sculpture, mural, work in a room).
+// The QR leads to the work's page: whoever is standing in front of it leaves their mark from their phone.
 import { useEffect, useState } from "react";
 import { constelacion, type Huella } from "./base";
 import { firmarMensaje } from "./billetera";

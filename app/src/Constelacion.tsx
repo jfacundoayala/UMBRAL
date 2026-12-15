@@ -1,7 +1,7 @@
-// Dibujo de una obra y sus huellas en 3D: la obra en el centro y cada generación en una cáscara esférica
-// más grande. Cada rama ocupa un ángulo según cuántas hojas tiene (como la maqueta de diseño) y además
-// sube o baja un poco, siempre igual para el mismo id. Se gira arrastrando, con las flechas o solo, despacio.
-// Sin librerías: las posiciones se rotan y se proyectan en perspectiva dentro del mismo SVG.
+// Drawing of a work and its marks in 3D: the work in the center and each generation on a larger
+// spherical shell. Each branch takes an angle according to how many leaves it has (like the design mockup) and also
+// rises or falls a little, always the same for the same id. It turns by dragging, with the arrows, or on its own, slowly.
+// No libraries: positions are rotated and projected in perspective inside the same SVG.
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { urlFoto, type Huella } from "./base";
 import { cajaDeNombre, etiquetasVisibles } from "./etiquetas";
@@ -11,32 +11,32 @@ type Punto = { id: string; x: number; y: number; z: number; padre: string | null
 type Giro = { yaw: number; pitch: number };
 type Vec = { x: number; y: number; z: number };
 
-/** Radio de cada generación: la obra en el centro y cada continuación en la cáscara siguiente. */
+/** Radius of each generation: the work in the center and each continuation on the next shell. */
 const ORBITAS = [112, 204, 296, 388, 480, 572];
 const radioDe = (nivel: number) => (nivel ? ORBITAS[nivel - 1] ?? ORBITAS[ORBITAS.length - 1] + (nivel - ORBITAS.length) * 92 : 0);
 
-/** Inclinación con la que se mira al principio: los anillos se ven como elipses. */
+/** The tilt it is viewed at first: the rings look like ellipses. */
 const INCLINACION = 0.42;
-/** Vuelta automática, en radianes por segundo. */
+/** Automatic turn, in radians per second. */
 const VELOCIDAD_SOLA = 0.12;
-/** Mientras gira sola, la mirada sube y baja apenas, para que se note la profundidad. */
+/** While it turns on its own, the view rises and falls slightly, so the depth shows. */
 const VAIVEN = 0.07;
-/** Desenfoque máximo de lo que queda más lejos, en unidades del dibujo. */
+/** Maximum blur of what is farthest, in drawing units. */
 const DESENFOQUE_MAX = 1.6;
-/** Cuánto espera quieta después de que alguien la tocó antes de volver a girar sola. */
+/** How long it stays still after someone touched it before turning on its own again. */
 const ESPERA_MS = 7000;
-/** Tamaño de los nombres en pantalla en el celular, en píxeles. */
+/** Size of the names on screen on a phone, in pixels. */
 const NOMBRE_CELULAR_PX = 12.5;
-/** Lo último que usó la persona fue el teclado (y no el mouse o el dedo): así se sabe de dónde vino un foco. */
+/** The last thing the person used was the keyboard (and not the mouse or a finger): so it is known where a focus came from. */
 let ultimoFueTecla = false;
 if (typeof window !== "undefined") {
   window.addEventListener("keydown", () => (ultimoFueTecla = true), true);
   window.addEventListener("pointerdown", () => (ultimoFueTecla = false), true);
 }
-/** Cuánto gira por cada píxel arrastrado. */
+/** How much it turns per pixel dragged. */
 const POR_PIXEL = 0.0085;
 
-/** Número fijo entre 0 y 1 para cada id: el dibujo es siempre el mismo, pero no queda en línea recta. */
+/** A fixed number between 0 and 1 for each id: the drawing is always the same, but it does not fall in a straight line. */
 function azarDe(id: string) {
   let s = 0;
   for (let i = 0; i < id.length; i++) s = (s * 31 + id.charCodeAt(i)) % 1_000_003;
@@ -52,9 +52,9 @@ function ubicar(obra: Huella, huellas: Huella[]): Punto[] {
   };
   const descendientes = (id: string): number => (hijos.get(id) ?? []).reduce((n, h) => n + 1 + descendientes(h.id), 0);
   const salida: Punto[] = [];
-  // Cada rama ocupa un sector según cuántas hojas tiene. Dentro de su sector, cada huella se corre un poco
-  // (siempre igual para el mismo id): así una cadena de continuaciones dibuja una figura y no una línea.
-  // La altura (elevación) sigue a la del padre con un desvío propio: las ramas suben o bajan juntas.
+// Each branch takes a sector according to how many leaves it has. Inside its sector, each mark shifts a little
+// (always the same for the same id): so a chain of continuations draws a figure and not a line.
+// The height (elevation) follows the parent's with its own offset: the branches rise or fall together.
   const paso = (id: string, desde: number, hasta: number, nivel: number, padre: string | null, elevPadre: number) => {
     const ancho = hasta - desde;
     const corrimiento = nivel ? (azarDe(id) - 0.5) * Math.min(ancho * 0.7, 1.1) : 0;
@@ -70,7 +70,7 @@ function ubicar(obra: Huella, huellas: Huella[]): Punto[] {
       nivel,
       desc: descendientes(id),
     });
-    // Los hijos se reparten alrededor de donde quedó el padre, no del centro del sector.
+    // The children are spread around where the parent ended up, not around the center of the sector.
     const mitad = nivel ? Math.min(ancho, Math.PI * 0.9) / 2 : Math.PI;
     let a = ang - mitad;
     const total = hojas(id);
@@ -80,14 +80,14 @@ function ubicar(obra: Huella, huellas: Huella[]): Punto[] {
       a += parte;
     }
   };
-  // La primera rama arranca en un ángulo distinto para cada obra.
+  // The first branch starts at a different angle for each work.
   const inicio = -Math.PI / 2 + (azarDe(obra.id) - 0.5) * Math.PI;
   paso(obra.id, inicio, inicio + Math.PI * 2, 0, null, 0);
   return salida;
 }
 
-/** Gira un punto (primero alrededor del eje vertical, después se inclina) y lo proyecta en perspectiva.
- *  `z` positivo: más cerca de quien mira. `f`: cuánto se agranda por estar cerca. */
+/** Turns a point (first around the vertical axis, then it tilts) and projects it in perspective.
+ *  Positive `z`: closer to the viewer. `f`: how much it grows for being close. */
 function proyectar(p: Vec, g: Giro, distancia: number) {
   const cy = Math.cos(g.yaw), sy = Math.sin(g.yaw), cp = Math.cos(g.pitch), sp = Math.sin(g.pitch);
   const x1 = p.x * cy + p.z * sy;
@@ -98,14 +98,14 @@ function proyectar(p: Vec, g: Giro, distancia: number) {
   return { sx: x1 * f, sy: -y2 * f, z: z2, f };
 }
 
-/** Número pseudoazaroso fijo para cada obra: el fondo no cambia entre visitas. */
+/** A fixed pseudorandom number for each work: the background does not change between visits. */
 function semilla(texto: string) {
   let s = 7;
   for (const c of texto) s = (s * 31 + c.charCodeAt(0)) % 2147483647;
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** Ondas de líneas finas de la identidad, quietas abajo del dibujo. Solo decoran. */
+/** Waves of fine identity lines, still under the drawing. They only decorate. */
 function useOndas(alcance: number) {
   return useMemo(() => {
     const k = alcance / 300;
@@ -120,7 +120,7 @@ function useOndas(alcance: number) {
   }, [alcance]);
 }
 
-/** Puntitos sueltos en una esfera grande: giran con todo y dan la sensación de profundidad. */
+/** Loose dots on a large sphere: they turn with everything and give a sense of depth. */
 function useAstros(radio: number, id: string) {
   return useMemo(() => {
     const az = semilla(id);
@@ -134,7 +134,7 @@ function useAstros(radio: number, id: string) {
   }, [radio, id]);
 }
 
-/** Anillo de radio `r` (en el plano horizontal, o vertical si `meridiano`) ya girado y proyectado. */
+/** A ring of radius `r` (on the horizontal plane, or vertical if `meridiano`) already turned and projected. */
 function anillo(r: number, g: Giro, distancia: number, meridiano = false) {
   let d = "";
   for (let i = 0; i <= 96; i++) {
@@ -146,7 +146,7 @@ function anillo(r: number, g: Giro, distancia: number, meridiano = false) {
   return d;
 }
 
-/** Ícono de la obra según lo que tiene: audio, foto o solo texto. */
+/** The work's icon according to what it has: audio, photo or text only. */
 function Icono({ h }: { h: Huella }): ReactNode {
   if (h.audio_ruta)
     return (
@@ -169,7 +169,7 @@ function Icono({ h }: { h: Huella }): ReactNode {
   );
 }
 
-/** Escucha una consulta de medios (pantalla angosta, menos movimiento). */
+/** Listens to a media query (narrow screen, less motion). */
 function useConsulta(consulta: string) {
   const [si, setSi] = useState(() => window.matchMedia(consulta).matches);
   useEffect(() => {
@@ -181,7 +181,7 @@ function useConsulta(consulta: string) {
   return si;
 }
 
-/** Corta un texto en unas `max` letras sin partir palabras. */
+/** Cuts a text to about `max` letters without splitting words. */
 function recortar(texto: string, max: number) {
   const t = texto.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
@@ -190,7 +190,7 @@ function recortar(texto: string, max: number) {
   return `${(espacio > max * 0.6 ? corte.slice(0, espacio) : corte).replace(/[\s,.;:]+$/, "")}…`;
 }
 
-/** Parte un texto en renglones de hasta `ancho` letras. */
+/** Splits a text into lines of up to `ancho` letters. */
 function renglones(texto: string, ancho: number) {
   const salida: string[] = [];
   let linea = "";
@@ -204,7 +204,7 @@ function renglones(texto: string, ancho: number) {
   return salida;
 }
 
-/** `invitada`: la obra la pagó el fondo de una sala (sello de presencia): el círculo lleva un aro de puntos alrededor. */
+/** `invitada`: a room's fund paid for the work (presence coin): the circle has a dotted ring around it. */
 export default function Constelacion({ obra, huellas, elegida, elegir, invitada = false }: { obra: Huella; huellas: Huella[]; elegida: string; elegir: (id: string) => void; invitada?: boolean }) {
   const puntos = useMemo(() => ubicar(obra, huellas), [obra, huellas]);
   const porId = useMemo(() => new Map([obra, ...huellas].map((h) => [h.id, h])), [obra, huellas]);
@@ -214,7 +214,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const rMax = Math.max(0, ...puntos.map((p) => radioDe(p.nivel)));
   const distancia = Math.max(rMax, base) * 2.5;
   const alcance = Math.max(base * 0.9, rMax * 0.98 + 46);
-  // Si el hilo crece, el dibujo se achica: los puntos y los nombres crecen (hasta el doble) para que se lean y se puedan tocar.
+  // If the thread grows, the drawing shrinks: the points and the names grow (up to double) so they can be read and tapped.
   const k = Math.min(2, alcance / base);
   const ondas = useOndas(alcance);
   const astros = useAstros(alcance * 0.95, obra.id);
@@ -228,7 +228,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const giroRef = useRef(giro);
   const vel = useRef({ yaw: 0, pitch: 0 });
   const arrastre = useRef<{ id: number; x0: number; y0: number; x: number; y: number; t: number; movido: boolean } | null>(null);
-  /** Hubo arrastre desde el último pointerdown: el click que viene no elige. */
+  /** There was a drag since the last pointerdown: the click that follows does not select. */
   const arrastro = useRef(false);
   const ultimoToque = useRef(-Infinity);
   const visible = useRef(true);
@@ -236,11 +236,11 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const cuadro = useRef<number | null>(null);
   const espera = useRef<number | null>(null);
   const arrancar = useRef<() => void>(() => {});
-  /** Se está recorriendo con el teclado: la vuelta sola se pausa para que nada se mueva debajo del foco. */
+  /** It is being walked with the keyboard: the automatic turn pauses so nothing moves under the focus. */
   const conTeclado = useRef(false);
-  /** El único punto al que se llega con Tab (foco itinerante); las flechas pasan de uno a otro. */
+  /** The only point Tab reaches (roving focus); the arrows move from one to another. */
   const [foco, setFoco] = useState<string | null>(null);
-  /** Píxeles de pantalla por unidad del dibujo: en el celular los nombres se dibujan a un tamaño fijo en pantalla. */
+  /** Screen pixels per drawing unit: on a phone the names are drawn at a fixed size on screen. */
   const [pxPorUnidad, setPxPorUnidad] = useState(1);
 
   const mover = (g: Giro) => {
@@ -249,7 +249,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     setGiro(nuevo);
   };
 
-  // El bucle de animación: solo corre mientras hay algo girando (inercia o vuelta sola) y el dibujo se ve.
+  // The animation loop: it only runs while something is turning (inertia or the automatic turn) and the drawing is visible.
   useEffect(() => {
     quieta.current = reducida;
     let antes = 0;
@@ -321,7 +321,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     return () => obs.disconnect();
   }, [alcance]);
 
-  /** Alguien tocó: se frena la vuelta sola y vuelve cuando pasa un rato sin que nadie toque. */
+  /** Someone touched it: the automatic turn stops and comes back when a while passes with nobody touching it. */
   const tocaron = () => {
     ultimoToque.current = performance.now();
     if (espera.current !== null) clearTimeout(espera.current);
@@ -346,7 +346,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
       try {
         svg.current?.setPointerCapture(e.pointerId);
       } catch {
-        // Algunos navegadores no dejan capturar ciertos punteros: el giro sigue igual mientras esté adentro.
+        // Some browsers do not allow capturing certain pointers: the turn continues the same while it is inside.
       }
     }
     const dx = e.clientX - a.x, dy = e.clientY - a.y;
@@ -356,7 +356,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     a.t = e.timeStamp;
     const g = giroRef.current;
     mover({ yaw: g.yaw + dx * POR_PIXEL, pitch: g.pitch + dy * POR_PIXEL });
-    // Velocidad suavizada, para la inercia al soltar.
+    // Smoothed speed, for the inertia when released.
     const v = vel.current;
     v.yaw = v.yaw * 0.6 + ((dx * POR_PIXEL) / dt) * 0.4;
     v.pitch = v.pitch * 0.6 + ((dy * POR_PIXEL) / dt) * 0.4;
@@ -367,7 +367,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     arrastre.current = null;
     setAgarrada(false);
     if (svg.current?.hasPointerCapture(e.pointerId)) svg.current.releasePointerCapture(e.pointerId);
-    // Si se quedó quieto antes de soltar, no hay inercia.
+    // If it was already still before release, there is no inertia.
     if (!a.movido || quieta.current || e.timeStamp - a.t > 90) vel.current = { yaw: 0, pitch: 0 };
     else {
       const v = vel.current;
@@ -393,8 +393,8 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     mover(cambio[e.key]);
   };
 
-  // Recorrido con teclado: siempre en el mismo orden (la obra y después cada rama), no en el de profundidad,
-  // que cambia al girar.
+// Keyboard walk: always in the same order (the work and then each branch), not in depth order,
+// which changes as it turns.
   const orden = puntos.map((p) => p.id);
   const activo = foco && porId.has(foco) ? foco : porId.has(elegida) ? elegida : obra.id;
   const enfocar = (id: string) => {
@@ -420,14 +420,14 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
       e.stopPropagation();
       svg.current?.focus();
     } else if (destino[e.key]) {
-      // Las flechas en un punto pasan a otro; para girar se vuelve al dibujo (Escape o Shift+Tab).
+      // The arrows on a point move to another; to turn, focus returns to the drawing (Escape or Shift+Tab).
       e.preventDefault();
       e.stopPropagation();
       enfocar(destino[e.key]!);
     }
   };
   const alEnfocar = () => {
-    // Solo con teclado: un clic o un toque no frena la vuelta sola.
+    // Keyboard only: a click or a tap does not stop the automatic turn.
     if (ultimoFueTecla) conTeclado.current = true;
   };
   const alDesenfocar = (e: FocusEvent<SVGSVGElement>) => {
@@ -437,8 +437,8 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     tocaron();
   };
 
-  // Todo proyectado con el giro actual. Se dibuja de atrás hacia adelante: lo de atrás primero y más tenue,
-  // la obra (en el centro, z = 0) en su lugar, y las huellas que están más cerca que ella, encima.
+// Everything projected with the current turn. It is drawn from back to front: what is behind first and fainter,
+// the work (in the center, z = 0) in its place, and the marks that are closer than it, on top.
   const vista = puntos.map((p) => ({ p, ...proyectar(p, giro, distancia) }));
   const enVista = new Map(vista.map((v) => [v.p.id, v]));
   const hondo = Math.max(rMax, 1);
@@ -451,7 +451,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   const marcada = mirando ?? (elegida !== obra.id ? elegida : null);
 
   const nombreDe = (h: Huella) => (h.estado === "retirada" ? "Retirada" : (h.nombre ?? "").split(" ")[0]);
-  // Nombres que se muestran: sin pisarse entre sí ni quedar debajo de un círculo que está más adelante.
+  // Names that are shown: without overlapping each other or sitting under a circle that is farther forward.
   const nombres = etiquetasVisibles(
     vista.map(({ p, sx, sy, z, f }) => {
       const s = (p.nivel ? f : 1) * k;
@@ -473,11 +473,11 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     const nombre = nombreDe(h);
     const sel = p.id === elegida;
     const clase = ["punto", p.nivel ? "" : "raiz", retirada ? "retirada" : "", sel ? "sel" : ""].join(" ");
-    // Más cerca: más grande y más nítida. La obra queda siempre igual.
+    // Closer: larger and sharper. The work always stays the same.
     const esc = p.nivel ? f : 1;
     const enfocada = sel || p.id === mirando;
     const opacidad = p.nivel ? (enfocada ? 1 : 0.32 + 0.68 * cercania(z)) : 1;
-    // Lo que queda detrás de la obra se desenfoca, como en una foto con poca profundidad de campo.
+    // What stays behind the work is blurred, like a photo with shallow depth of field.
     const desenfoque = p.nivel && !angosta && !enfocada && z < 0 ? DESENFOQUE_MAX * Math.min(1, -z / hondo) : 0;
     const rNucleo = p.nivel ? 11 + Math.min(8, p.desc * 2.5) : 31;
     return (
@@ -485,7 +485,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
         key={p.id}
         className={clase}
         transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${(esc * k).toFixed(3)})`}
-        // En el celular el nombre no se aclara con la distancia (se tiene que leer): se aclara solo el círculo.
+        // On a phone the name does not fade with distance (it has to be readable): only the circle fades.
         opacity={angosta ? undefined : opacidad}
         style={{
           ...(angosta ? ({ "--velo": opacidad } as CSSProperties) : {}),
@@ -515,7 +515,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
         <circle className="aro-foco" r={(p.nivel ? rNucleo : 31) + 6} />
         {p.nivel ? (
           <>
-            {/* Más grande y con centro azul cuanto más la continuaron. */}
+            {/* Larger and with a blue center the more it was continued. */}
             <circle className="nucleo" r={rNucleo} />
             {p.desc > 0 && <circle className="semilla" r={3 + Math.min(4, p.desc)} />}
           </>
@@ -548,7 +548,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     );
   };
 
-  /** Rótulo con el nombre y el comienzo del texto de la huella que se mira (o de la elegida). */
+  /** Label with the name and the start of the text of the mark being looked at (or of the chosen one). */
   const rotulo = (() => {
     if (!marcada) return null;
     const v = enVista.get(marcada);

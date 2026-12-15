@@ -101,7 +101,7 @@ Each sensitive change is proposed with one day of public notice and is applied o
 | UMBRAL contract: verifiable code of the [contrato-6 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6), with contributions split the same as a mark | [a8532728…](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92) | [439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c) |
 | UMBRAL contract: outside an exhibition, 65% for the artist and 35% for UMBRAL | [d8f79a75…](https://stellar.expert/explorer/testnet/tx/d8f79a75baeced0b599df6abc0cf54d052bf8cb03b6453c1c11f4758c8e79d6d) | [30c18e86…](https://stellar.expert/explorer/testnet/tx/30c18e8640e18b21ffed15835d39499504fa26ac0cf55439daf63e4c22efdd9b) |
 
-**Public verification:** both versions came back "Verified" byte for byte in the [verificar-contrato](../.github/workflows/verificar-contrato.yml) workflow: coins `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
+**Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: coins `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
 
 ### Contrato-7 and a separate treasury (6 Dec 2026)
 
@@ -130,7 +130,7 @@ The app used it until 3 Dec 2026. It included everything that came out of the au
 - Installed code (sha256): `b20adb9a7ed35042f4637aa59a96048319c920bddc4053b506953ab63301afbd`
 - Source: commit `08b2773`, file [umbral-contrato-src.tar.gz](https://github.com/jfacundoayala/umbral/releases/download/contrato-4/umbral-contrato-src.tar.gz), sha256 `8059190854b0d1c7700ed5b9f838282b2205be900ed526ab845fc13d51a4a295`
 - Build image: `ghcr.io/jfacundoayala/umbral/stellar-cli@sha256:0aa57a02467a60d940d09e5e008144f158b924e83c34051aa3ad139391ba3eda`
-- Result: [Verified, 42593 bytes](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). It is repeated with the [verificar-contrato](../.github/workflows/verificar-contrato.yml) workflow.
+- Result: [Verified, 42593 bytes](https://github.com/jfacundoayala/umbral/actions/runs/46139902038). It is repeated with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
 
 | Action | Who signs | Detail | Receipt |
 |---|---|---|---|
@@ -154,7 +154,7 @@ Some examples from that contract.
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [See the contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
 
-It is the second contract. It issues one unique coin per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contrato.md](contrato.md#the-i-was-there-nft-contract).
+It is the second contract. It issues one unique coin per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
 
 - Installed code (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
 
@@ -267,7 +267,7 @@ The money stored in the contract matches exactly what is owed: balances to withd
 
 #### Made from the web
 
-The table above was made with the Stellar command line. These four were made from the app, with the end-to-end test (`npm run e2e`, see [pruebas-e2e.md](pruebas-e2e.md)), on 27 Nov 2026 at 22:52 UTC. In each one the app simulates, asks for the signature, sends the transaction and waits for the network's answer: only with "salió bien" does it publish and show the receipt.
+The table above was made with the Stellar command line. These four were made from the app, with the end-to-end test (`npm run e2e`, see [e2e-tests.md](e2e-tests.md)), on 27 Nov 2026 at 22:52 UTC. In each one the app simulates, asks for the signature, sends the transaction and waits for the network's answer: only with "salió bien" does it publish and show the receipt.
 
 They pay in XLM, with two new test accounts: an artist and a member of the public. The test work and the test mark were deleted from the database afterwards; the receipts stay on the network.
 

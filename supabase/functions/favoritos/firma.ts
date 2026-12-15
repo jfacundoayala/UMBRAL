@@ -1,34 +1,34 @@
-// La firma que pide un favorito. Sin nada propio del servidor: lo prueba la app (app/src/pruebas/favoritos.test.ts).
-// Cada firma vale para UNA acción sobre UNA huella y por pocos minutos: quien la copie no puede usarla
-// para otra huella, para la acción contraria ni más tarde.
+// The signature a favorite asks for. Nothing specific to the server: the app tests it (app/src/pruebas/favoritos.test.ts).
+// Each signature is good for ONE action on ONE mark and for a few minutes: whoever copies it cannot use it
+// for another mark, for the opposite action, or later.
 
 export type Accion = "guardar" | "quitar";
 
-/** Cuánto vale una firma, en minutos. */
+/** How long a signature is good for, in minutes. */
 export const VALE_MINUTOS = 5;
 
-/** El mensaje que firma la billetera. La app arma exactamente este texto (app/src/acciones.ts). */
+/** The message the wallet signs. The app builds exactly this text (app/src/acciones.ts). */
 export const mensajeDe = (accion: Accion, huella: string, cuenta: string, fecha: string) =>
   `UMBRAL: ${accion} favorito\n${huella}\n${cuenta}\n${fecha}`;
 
-/** `true` si la fecha firmada es de hace menos de VALE_MINUTOS (se tolera un reloj adelantado un minuto). */
+/** `true` if the signed timestamp is less than VALE_MINUTOS old (a clock up to one minute fast is tolerated). */
 export function vigente(fecha: string, ahora: number = Date.now()): boolean {
   const edad = ahora - Date.parse(fecha);
   return edad > -60_000 && edad < VALE_MINUTOS * 60_000;
 }
 
-/** Firma de mensajes de Stellar (SEP-53): se firma el SHA-256 de un prefijo fijo más el mensaje.
- *  `clave` son los 32 bytes de la clave pública de la cuenta. */
+/** Stellar message signature (SEP-53): the SHA-256 of a fixed prefix plus the message is signed.
+ *  `clave` is the 32 bytes of the account's public key. */
 export async function firmaValida(clave: Uint8Array, mensaje: string, firma: string): Promise<boolean> {
   try {
     const datos = new TextEncoder().encode("Stellar Signed Message:\n" + mensaje);
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", datos));
-    // atob del propio entorno: Buffer.from(..., "base64") decodifica mal en el servidor.
+    // The runtime's own atob: Buffer.from(..., "base64") decodes badly on the server.
     const f = /^[0-9a-f]{128}$/i.test(firma)
       ? Uint8Array.from(firma.match(/../g)!, (x) => parseInt(x, 16))
       : Uint8Array.from(atob(firma), (ch) => ch.charCodeAt(0));
     if (f.length !== 64) return false;
-    // Ed25519 del propio entorno: la de la librería de Stellar no anda en el servidor.
+    // The runtime's own Ed25519: the one in the Stellar library does not work on the server.
     const k = await crypto.subtle.importKey("raw", new Uint8Array(clave), { name: "Ed25519" }, false, ["verify"]);
     return await crypto.subtle.verify({ name: "Ed25519" }, k, f, hash);
   } catch {

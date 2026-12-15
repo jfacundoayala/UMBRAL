@@ -25,7 +25,7 @@
 
 **The city that proves it.** Resistencia, Chaco, is Argentina's National Capital of Sculpture by law ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)). More than 600 sculptures stand in its streets, and each Biennial sculptor is paid a fee once ([Chaco Biennial](https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/)). The 2026 Biennial drew [more than 1.6 million people](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). **If just 1% left a mark, that is USD 80,000 in USDC on Stellar. USD 28,000 for the sculptors, USD 28,000 for the Foundation and USD 24,000 to run UMBRAL, split on the spot.** At 5% it is USD 400,000 and 80,000 USDC payments in one week.
 
-**The Biennial in numbers** ([details and sources](docs/bienal-en-numeros.md))
+**The Biennial in numbers** ([details and sources](docs/biennial-in-numbers.md))
 
 | | |
 |---|---|
@@ -35,7 +35,7 @@
 | Hotels 2026 | 90% occupancy in Resistencia, with stays of 5 to 7 nights |
 | What a sculptor earns | A USD 6,000 fee, paid once. With UMBRAL at 1% of the audience, USD 2,800 more for each one |
 
-![The UMBRAL home page. A venue opens its exhibition, visitors walk in free with the "I was there" coin and every mark pays the artist](docs/capturas/portada-2026-12.jpg)
+![The UMBRAL home page. A venue opens its exhibition, visitors walk in free with the "I was there" coin and every mark pays the artist](docs/screenshots/home-2026-12.jpg)
 
 **Built in Resistencia, Chaco, Argentina.** Built for FLAT 2026, the art and technology hackathon by BAF and Stellar. Applying to the Instawards (BAF × Stellar Argentina, December 2026).
 
@@ -44,7 +44,7 @@
 ## The visit in 30 seconds
 
 <p align="center">
-  <img src="docs/capturas/recorrido.gif" alt="The visit on a phone in six steps: a museum opens its exhibition, visitors walk in free, a work and the marks it received, a public receipt for every step, the split read live from the contract and the I was there coin" width="320" />
+  <img src="docs/screenshots/walkthrough.gif" alt="The visit on a phone in six steps: a museum opens its exhibition, visitors walk in free, a work and the marks it received, a public receipt for every step, the split read live from the contract and the I was there coin" width="320" />
 </p>
 
 ## Try the demo in one minute
@@ -56,7 +56,7 @@
 
 The app speaks Spanish because its first users are museums and visitors in Argentina. The home page has the same guide under "Probá la demo".
 
-![UMBRAL on a phone. A work with its marks, the exhibitions, what a museum earns and the split read live from the contract](docs/capturas/celular-2026-12.jpg)
+![UMBRAL on a phone. A work with its marks, the exhibitions, what a museum earns and the split read live from the contract](docs/screenshots/phone-2026-12.jpg)
 
 ## Links
 
@@ -64,13 +64,13 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 |---|---|
 | **Live demo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Home for venues → [UMBRAL ABIERTO exhibitions](https://umbralmuseo.vercel.app/umbral-abierto) → each work with its marks → [Open books](https://umbralmuseo.vercel.app/cuentas), with the split read live from the contract. Free to browse, no account needed |
 | Contracts | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) and **"I was there" coins** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), Soroban on testnet. Reproducible builds verified with SEP-58 in public runs for the [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and the [coins](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified" on GitHub, from releases [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) and [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) |
-| On-chain demo | **A full exhibition with the 35/35/30 split.** [The museum opens its room](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL opens the exhibition with 35% for the venue](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [the artist signs the split](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [exhibits the work](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [one mark split in the same payment, 35% venue, 35% artist, 30% UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [the museum withdraws](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) and [the artist withdraws](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **Every sample exhibition is open with the 35/35/30 split**, approved by its museum and signed by each of its artists, including the demo work, *Trama de algodón*, at the Museo del Hombre Chaqueño ([UMBRAL opens it](https://stellar.expert/explorer/testnet/tx/df85b8b98a7a4fae5c0392b7f12566ef7a9179516c319219c1c1b999790b7ed5)). **The "I was there" coin.** [The event is enabled](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [the venue hands out coin No. 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae). **Outside an exhibition**, [a mark split 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Every transaction is listed in [`docs/txs.md`](docs/txs.md) |
+| On-chain demo | **A full exhibition with the 35/35/30 split.** [The museum opens its room](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL opens the exhibition with 35% for the venue](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [the artist signs the split](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [exhibits the work](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [one mark split in the same payment, 35% venue, 35% artist, 30% UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [the museum withdraws](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) and [the artist withdraws](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **Every sample exhibition is open with the 35/35/30 split**, approved by its museum and signed by each of its artists, including the demo work, *Trama de algodón*, at the Museo del Hombre Chaqueño ([UMBRAL opens it](https://stellar.expert/explorer/testnet/tx/df85b8b98a7a4fae5c0392b7f12566ef7a9179516c319219c1c1b999790b7ed5)). **The "I was there" coin.** [The event is enabled](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [the venue hands out coin No. 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae). **Outside an exhibition**, [a mark split 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Every transaction is listed in [`docs/transactions.md`](docs/transactions.md) |
 | **Repository** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, open source under the MIT license |
 | A coin, no wallet needed | [Coin No. 1](https://umbralmuseo.vercel.app/sello/1) |
 | **2-minute walkthrough** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**. The four steps of the visit, each with its page and its public receipt |
 | **Instawards sprint** | The 30-day plan on testnet, three deliverables and USD 5,000: [`docs/instaward-sow.md`](docs/instaward-sow.md) |
 | Stellar Apex | [UMBRAL on Stellar Apex](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150), approved |
-| Full project | Problem, solution, architecture diagrams, contracts and roadmap in [`docs/proyecto.md`](docs/proyecto.md). Business model in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) |
+| Full project | Problem, solution, architecture diagrams, contracts and roadmap in [`docs/project.md`](docs/project.md). Business model in [`docs/business-model.md`](docs/business-model.md) |
 
 ### Every page of the demo
 
@@ -153,7 +153,7 @@ Stellar is where a 5 dollar payment makes sense for an artist in Resistencia. It
 | 200 | USD 350 | USD 350 | USD 300 | USD 1,000 |
 | 500 | USD 875 | USD 875 | USD 750 | USD 2,500 |
 
-**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves USD 1.50 to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail in [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md).
+**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves USD 1.50 to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail in [`docs/business-model.md`](docs/business-model.md).
 
 ## How we compare
 
@@ -191,7 +191,7 @@ flowchart LR
   F --> B
 ```
 
-Every payment is split inside the contract in the same transaction. The database keeps the content and the network keeps its hash, so nobody can change a mark without it showing. Diagrams of every flow in [`docs/proyecto.md`](docs/proyecto.md#4-architecture).
+Every payment is split inside the contract in the same transaction. The database keeps the content and the network keeps its hash, so nobody can change a mark without it showing. Diagrams of every flow in [`docs/project.md`](docs/project.md#4-architecture).
 
 ## Run it
 
@@ -213,7 +213,7 @@ cargo test                     # 128 tests across both contracts
 stellar contract build --locked
 ```
 
-Deployment, database and server functions in [`docs/contrato.md`](docs/contrato.md), [`docs/arquitectura.md`](docs/arquitectura.md) and [`docs/mainnet.md`](docs/mainnet.md).
+Deployment, database and server functions in [`docs/contract.md`](docs/contract.md), [`docs/architecture.md`](docs/architecture.md) and [`docs/mainnet.md`](docs/mainnet.md).
 
 ## Live today and sample content
 
@@ -231,7 +231,7 @@ Deployment, database and server functions in [`docs/contrato.md`](docs/contrato.
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Works, marks, exhibitions, splits and balances of artists and venues |
 | "I was there" coins | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | One coin per person and per exhibition, which cannot be transferred |
 
-Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet the new contracts (contrato-9) have no wait, so changes can be tested right away; the contract running on testnet today keeps its 24-hour notice until it is replaced. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contrato.md`](docs/contrato.md#build-it-the-same-way-it-was-deployed).
+Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet the new contracts (contrato-9) have no wait, so changes can be tested right away; the contract running on testnet today keeps its 24-hour notice until it is replaced. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contract.md`](docs/contract.md#build-it-the-same-way-it-was-deployed).
 
 ## Quality and security
 
@@ -289,6 +289,6 @@ Two people who build UMBRAL and sell it. Both of us talk to museums and artists 
 
 **Lucía Paz**, design and sales. She drew the identity, every screen and every coin, and brings her own contacts in the art world.
 
-Both from Resistencia, Chaco. How we look after people is in the [terms of use](docs/terminos.md) and the [privacy policy](docs/privacidad.md). The app shows visitors those texts in Spanish.
+Both from Resistencia, Chaco. How we look after people is in the [terms of use](docs/terms.md) and the [privacy policy](docs/privacy.md). The app shows visitors those texts in Spanish.
 
 **Open source under the [MIT license](LICENSE).** Use it, copy it and improve it. Only the UMBRAL logo is reserved ([LOGO.md](LOGO.md)).

@@ -1,5 +1,5 @@
-// Arma las imágenes del logo (para compartir, íconos y favicon) a partir de src/logo.ts,
-// en alta resolución. Uso: node scripts/imagenes-logo.mjs (con Playwright instalado).
+// Builds the logo images (for sharing, icons and the favicon) from src/logo.ts,
+// at high resolution. Usage: node scripts/imagenes-logo.mjs (with Playwright installed).
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
@@ -29,7 +29,7 @@ async function foto(archivo, ancho, alto, cuerpo, escala = 1) {
   await p.close();
 }
 const compartir = `<div class="col">${svg(270)}<div class="marca" style="font-size:64px;margin-top:34px">UMBRAL</div><div class="lema" style="font-size:40px;margin-top:6px">Más allá de lo tangible</div></div>`;
-// 1200×630 es lo que piden las redes; se dibuja al doble para que se vea nítida en pantallas buenas.
+// 1200×630 is what social sites ask for; it is drawn at double size so it stays sharp on good screens.
 await foto("og-umbral-2026.png", 1200, 630, compartir, 2);
 await foto("og.png", 1200, 630, compartir, 2);
 await foto("icono-512.png", 512, 512, svg(330));

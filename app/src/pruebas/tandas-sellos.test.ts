@@ -8,7 +8,7 @@ describe("tandasDeIds", () => {
 
   it("se queda con los últimos del tope", () => {
     const t = tandasDeIds(1000);
-    // Dos consultas en lote de hasta 200.
+    // Two batch queries of up to 200.
     expect(t).toHaveLength(2);
     expect(t.every((x) => x.length <= 200)).toBe(true);
     expect(t[0][0]).toBe(1000);
@@ -21,7 +21,7 @@ describe("tandasDeIds", () => {
     const servidor = {
       getLedgerEntries: async (...llaves: unknown[]) => {
         pedidos.push(llaves.length);
-        // Solo existe el dato de la segunda llave de cada consulta.
+        // Only the second key of each query has data.
         return { latestLedger: 1, entries: [{ key: llaves[1], val: { contractData: { val: xdr.ScVal.scvU32(7) } } }] };
       },
     };

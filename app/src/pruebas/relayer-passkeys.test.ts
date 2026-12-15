@@ -1,6 +1,6 @@
-// PROTOTIPO: reglas del relayer que paga las comisiones de las cuentas con passkey
-// (supabase/functions/relayer-passkeys/reglas.ts). Los pedidos se arman con el SDK, igual que la web,
-// y se leen del XDR como los recibiría el servidor.
+// PROTOTYPE: rules of the relayer that pays the fees of passkey accounts
+// (supabase/functions/relayer-passkeys/reglas.ts). Requests are built with the SDK, the same way as the web,
+// and read from the XDR the way the server would receive them.
 import { describe, expect, it } from "vitest";
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { revisarCupo, revisarPedido, type Autorizacion, type Limites, type Llamada, type Pedido, type Uso } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
@@ -9,17 +9,17 @@ const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 const USDC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 const OTRO = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
-// Una cuenta con passkey es un contrato (C...). Para la prueba alcanza cualquier dirección C válida.
+// A passkey account is a contract (C...). Any valid C address is enough for the test.
 const VISITANTE = Address.contract(Buffer.alloc(32, 7)).toString();
 const OTRA = Address.contract(Buffer.alloc(32, 9)).toString();
-// Fábrica de cuentas de ejemplo (la real sale del modelo elegido en docs/passkeys-modelo.md).
+// Sample account factory (the real one comes from the model chosen in docs/passkeys-model.md).
 const FABRICA = Address.contract(Buffer.alloc(32, 5)).toString();
 const REGLAS = { acciones: { [UMBRAL]: ["comentar", "comentar_con_monto"] }, monedas: [USDC], fabrica: { contrato: FABRICA, funcion: "crear" } };
 
-// ---- Cómo leería el servidor el XDR (referencia para la función real) ----
+// ---- How the server would read the XDR (reference for the real function) ----
 function leerLlamada(inv: xdr.SorobanAuthorizedInvocation): Llamada {
   const f = inv.function;
-  // Crear un contrato desde una autorización no es una acción de la visita: queda como "crear_contrato".
+  // Creating a contract from an authorization is not a visit action: it is recorded as "crear_contrato".
   if (f.type !== "sorobanAuthorizedFunctionTypeContractFn") return { contrato: "", funcion: "crear_contrato", args: [], adentro: [] };
   const c = f.contractFn;
   return {
@@ -32,7 +32,7 @@ function leerLlamada(inv: xdr.SorobanAuthorizedInvocation): Llamada {
 function leerAuth(a: xdr.SorobanAuthorizationEntry): Autorizacion {
   const cred = a.credentials;
   const raiz = leerLlamada(a.rootInvocation);
-  // Todas las variantes con dirección (también la V2 y la que trae firmas delegadas) cuentan como "de la persona".
+  // Every variant with an address (including V2 and the one that carries delegated signatures) counts as "from the person".
   if (cred.type === "sorobanCredentialsAddress") return { tipo: "direccion", direccion: Address.fromScAddress(cred.address.address).toString(), raiz };
   if (cred.type === "sorobanCredentialsAddressV2") return { tipo: "direccion", direccion: Address.fromScAddress(cred.addressV2.address).toString(), raiz };
   if (cred.type === "sorobanCredentialsAddressWithDelegates") return { tipo: "direccion", direccion: Address.fromScAddress(cred.addressWithDelegates.addressCredentials.address).toString(), raiz };
@@ -49,7 +49,7 @@ function leerPedido(funcB64: string, authB64: string[]): Pedido {
   return { tipo: "llamar", llamada: { contrato, funcion, args: ic.args.map((a) => scValToNative(a)), adentro: [] }, auth };
 }
 
-// ---- Armado de pedidos como los haría la web ----
+// ---- Building requests the way the web would ----
 const huella = (autor: string, monto: bigint) => [
   new Address(autor).toScVal(),
   xdr.ScVal.scvBytes(Buffer.alloc(32, 1)),

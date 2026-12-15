@@ -1,6 +1,6 @@
-// Mi colección, Exposiciones y la página de cada NFT.
-// Cada encuentro presencial tiene su moneda, con un diseño del lugar (escultura, cámara, fósil, pintura...).
-// Todo sale de la red y de la base. Acá no se escribe nada.
+// My collection, Exposiciones and each NFT's page.
+// Each in-person event has its coin, with a design of the place (sculpture, camera, fossil, painting...).
+// Everything comes from the network and the database. Nothing is written here.
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
 import { usePreciosVivos } from "./preciosVivos";
@@ -17,13 +17,13 @@ import { Cargando } from "./Cargando";
 const red = () => import("./umbral");
 
 
-/** Un comentario por obra, para que cada exposición muestre voces de obras distintas. */
+/** One comment per work, so each exhibition shows voices from different works. */
 const unoPorObra = (l: Huella[], cuantos: number) => l.filter((h, i) => l.findIndex((x) => x.padre === h.padre) === i).slice(0, cuantos);
 
 const fecha = (segundos: number) =>
   new Date(segundos * 1000).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
 
-/** Los encuentros habilitados, por sala. */
+/** The enabled events, by room. */
 function useEncuentros() {
   const [lista, setLista] = useState<DatosEncuentro[] | null>(null);
   useEffect(() => {
@@ -147,11 +147,11 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
   );
 }
 
-/** El nombre que quedó escrito en la red ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
- *  sin el "Ejemplo pensado para…" ni los dos puntos: en la web solo va el título. */
+/** The name written on the network ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
+ *  without the "Ejemplo pensado para…" or the colon: on the site only the title goes. */
 export const nombreDe = (n: string) => n.replace(/^Ejemplo pensado para [^:]+:\s*/i, "").replace(/:\s*/g, ". ");
 
-/** De qué se trató cada exposición de ejemplo, por tema. Son propuestas, no exposiciones que hayan pasado en esos lugares. */
+/** What each sample exhibition was about, by theme. They are proposals, not exhibitions that took place in those places. */
 const DE_QUE_TRATO: Record<string, string> = {
   archivo: "Puertas abiertas en el Archivo Histórico. Cartas y documentos que vuelven a leerse en voz alta, y cartas nuevas a quienes todavía no llegaron.",
   bienal: "Así soñamos la Bienal con UMBRAL. Escultores tallando en vivo frente al público. La gente mira cómo el tronco y la piedra cambian de forma y le deja a cada escultor su huella.",
@@ -162,7 +162,7 @@ const DE_QUE_TRATO: Record<string, string> = {
   historia: "La historia del Chaco en grabados, del quebracho a las postales. Se imprime a mano frente al público y cada estampa lleva la firma de su autor.",
 };
 
-/** #/encuentros (y #/exposiciones): cada exposición con su moneda, cuánta gente fue al encuentro, sus obras y los NFT emitidos. */
+/** #/encuentros (and #/exposiciones): each exhibition with its coin, how many people went to the event, its works and the NFTs issued. */
 export function Encuentros() {
   const lista = useEncuentros();
   const [sellos, setSellos] = useState<(SelloNft & { cuenta: string })[] | null>(null);
@@ -311,7 +311,7 @@ export function Encuentros() {
   );
 }
 
-/** #/sello/<n>: la página pública de un NFT. Es la dirección que el contrato da como token_uri. */
+/** #/sello/<n>: an NFT's public page. It is the address the contract gives as token_uri. */
 export function SelloPagina({ id }: { id: number }) {
   const [s, setS] = useState<(SelloNft & { cuenta: string }) | null | undefined>(undefined);
   const [e, setE] = useState<DatosEncuentro | null>(null);

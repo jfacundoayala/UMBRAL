@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aMinimas, aTexto, funcionParaMonto, leerMonto, repartirMonto } from "../monto-huella";
 
-const CINCO = 50_000_000n; // 5 USDC con 7 decimales, el precio leído del contrato en la red de pruebas
+const CINCO = 50_000_000n; // 5 USDC with 7 decimals, the price read from the contract on the test network
 
 describe("monto de una huella", () => {
   it("lee montos con coma o punto, hasta 7 decimales", () => {
@@ -41,10 +41,10 @@ describe("monto de una huella", () => {
   });
 
   it("reparte como el contrato: cada parte para abajo y el resto a UMBRAL", () => {
-    // En una muestra: 35% artista, 35% sala, 30% UMBRAL.
+    // In an exhibition: 35% artist, 35% room, 30% UMBRAL.
     const r = repartirMonto(600_000_000n, { artista: 35, institucion: 35, umbral: 30 });
     expect(r).toEqual({ artista: 210_000_000n, institucion: 210_000_000n, umbral: 180_000_000n });
-    // Fuera de muestra, 65% / 35%, con un monto que no divide justo.
+    // Outside an exhibition, 65% / 35%, with an amount that does not divide evenly.
     const f = repartirMonto(50_100_001n, { artista: 65, institucion: 0, umbral: 35 });
     expect(f.artista).toBe(32_565_000n);
     expect(f.institucion).toBe(0n);

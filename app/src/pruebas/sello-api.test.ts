@@ -1,4 +1,4 @@
-// Los datos de cada moneda para billeteras y exploradores (api/sello.ts).
+// Each coin's data for wallets and explorers (api/sello.ts).
 import { describe, expect, it } from "vitest";
 import { responder } from "../../api/sello.ts";
 

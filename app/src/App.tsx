@@ -16,7 +16,7 @@ import { Cargando } from "./Cargando";
 
 const CLAVE_MONEDA = "umbral-moneda";
 
-// La portada se dibuja sin esperar a la billetera ni a Stellar: esas partes se bajan recién cuando hacen falta.
+// The home page is drawn without waiting for the wallet or Stellar: those parts download only when they are needed.
 const billetera = () => import("./billetera");
 const pantalla = <K extends "Cielo" | "Ficha" | "Abrir" | "Cobrar">(k: K) => lazy(() => import("./Pantallas").then((m) => ({ default: m[k] })));
 const Cielo = pantalla("Cielo");
@@ -34,14 +34,14 @@ const Puerta = lazy(() => import("./Encuentro").then((m) => ({ default: m.Puerta
 const Coleccion = lazy(() => import("./Coleccion").then((m) => ({ default: m.Coleccion })));
 const SelloPagina = lazy(() => import("./Coleccion").then((m) => ({ default: m.SelloPagina })));
 const Encuentros = lazy(() => import("./Coleccion").then((m) => ({ default: m.Encuentros })));
-// Instituciones va con la portada: es la página para los museos y no tiene que esperar otra descarga.
+// Instituciones ships with the home page: it is the page for museums and must not wait for another download.
 const Exposiciones = lazy(() => import("./Exposiciones").then((m) => ({ default: m.Exposiciones })));
 const Entrar = lazy(() => import("./Entrar").then((m) => ({ default: m.Entrar })));
 
-// Con ?prueba (solo en desarrollo) entra el firmante de prueba: no hay billetera que elegir.
+// With ?prueba (development only) the test signer is used: there is no wallet to choose.
 const EN_PRUEBA = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
 
-/** Antes de la lista de billeteras: qué es una billetera y cuál le conviene a quien nunca usó una. */
+/** Before the wallet list: what a wallet is and which one suits someone who has never used one. */
 function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => void; alCerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -70,18 +70,18 @@ export default function App() {
   const [cuenta, setCuenta] = useState<string | null>(null);
   const [moneda, setMoneda] = useState<Moneda>(() => monedaDe(localStorage.getItem(CLAVE_MONEDA) ?? MONEDA_ID));
   const [aviso, setAviso] = useState("");
-  // El paso propio de billetera, abierto: quien pidió entrar espera la cuenta (o null si se cierra).
+  // The wallet's own step, open: whoever asked to sign in waits for the account (or null if it is closed).
   const [paso, setPaso] = useState<{ resolver: (c: string | null) => void } | null>(null);
 
   useEffect(() => {
-    // La billetera (y stellar-sdk) se baja solo si alguien ya había entrado; si no, al tocar "Entrar".
-    // En desarrollo, con ?prueba, se carga igual: ahí vive el firmante de prueba.
+// The wallet (and stellar-sdk) downloads only if someone had already signed in; otherwise, when "Entrar" is tapped.
+// In development, with ?prueba, it loads anyway: the test signer lives there.
     if (localStorage.getItem("@StellarWalletsKit/activeAddress") || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba")))
       billetera()
         .then((b) => b.cuentaGuardada())
         .then(setCuenta)
         .catch(() => setCuenta(null));
-    // Huellas que se pagaron y no llegaron a publicarse: se publican ahora, sin volver a pagar.
+    // Marks that were paid and never got published: they are published now, without paying again.
     import("./pendientes")
       .then((p) => p.reintentarPendientes())
       .then((n) => {
@@ -96,7 +96,7 @@ export default function App() {
       setCuenta(c);
       return c;
     } catch (e) {
-      // Cerrar la ventana de billeteras no es un error.
+      // Closing the wallet window is not an error.
       const texto = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
       if (!/clos|cancel|reject|denied|dismiss/i.test(texto)) {
         setAviso("No se pudo entrar. Probá de nuevo. Si usás Freighter, revisá que esté en Testnet.");
@@ -108,7 +108,7 @@ export default function App() {
   function alEntrar(): Promise<string | null> {
     setAviso("");
     if (EN_PRUEBA) return conectar();
-    // Se baja ya, así al elegir no hay espera (Albedo abre una ventana y el navegador la bloquea si se demora).
+    // It downloads now, so choosing does not wait (Albedo opens a window and the browser blocks it if there is a delay).
     billetera().catch(() => undefined);
     return new Promise((resolver) => {
       paso?.resolver(null);

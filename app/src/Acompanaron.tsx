@@ -1,5 +1,5 @@
-// "Acompañaron esta obra": los nombres de quienes le dejaron huella, como los nombres grabados al pie de una escultura.
-// Sale de las huellas publicadas, que ya están registradas en Stellar. Sin cuenta repetida y en el orden en que llegaron.
+// "Acompañaron esta obra": the names of people who left a mark, like names carved at the foot of a sculpture.
+// It comes from the published marks, which are already recorded on Stellar. No repeated account, in the order they arrived.
 import type { Huella } from "./base";
 import { corta } from "./comun";
 

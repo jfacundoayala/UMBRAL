@@ -1,8 +1,8 @@
-// Suma artistas a la muestra abierta de una sala de ejemplo en la red de pruebas: el museo aprueba a cada
-// artista y cada artista firma que acepta el reparto de esa muestra. Usa las llaves de la siembra
-// (privado/siembra/llaves.json, ignorada por git) y nunca las imprime.
+// Adds artists to the open exhibition of a sample room on the test network: the museum approves each
+// artist and each artist signs that they accept that exhibition's split. It uses the seeding keys
+// (privado/siembra/llaves.json, ignored by git) and never prints them.
 //
-//   node scripts/sumar-artistas.mjs <sala-nueva-hex> <clave-del-museo-en-llaves> <cuenta-vieja-artista>...
+//   node scripts/sumar-artistas.mjs <new-room-hex> <museum-key-in-keys> <old-artist-account>...
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

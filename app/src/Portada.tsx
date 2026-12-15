@@ -1,13 +1,13 @@
-// Portada (07/12, estilo catálogo de museo): UMBRAL enorme en bronce, obras como estampillas alrededor de la frase,
-// un manifiesto, la visita en filas numeradas, la demo, la moneda en una sala oscura, tres monedas,
-// el reparto en tierra, la Bienal y el cierre. Nada de esta pantalla espera a la red. Estilos en Portada.css.
+// Home page (7 Dec, museum-catalogue style): UMBRAL huge in bronze, works like stamps around the phrase,
+// a manifesto, the visit in numbered rows, the demo, the coin in a dark room, three coins,
+// the split on earth tones, the Biennial and the close. Nothing on this screen waits for the network. Styles in Portada.css.
 import { HUELLAS_MUSEO, PERSONAS_MUSEO, parte, usd } from "./Ejemplos";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
 
-/** La obra de la demo: Trama de algodón, de la exposición de ejemplo del Museo del Hombre Chaqueño, abierta en la
- *  red de pruebas con 35% para la institución (muestra Nº 1, hasta el 6/6/2027). Una huella ahí se reparte 35/35/30. */
+/** The demo work: Trama de algodón, from the sample exhibition of the Museo del Hombre Chaqueño, opened on the
+ *  test network with 35% for the institution (exhibition No. 1, until 6 Jun 2027). A mark there splits 35/35/30. */
 const OBRA_DEMO = "/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e";
 
 const DEMO = [
@@ -16,7 +16,7 @@ const DEMO = [
   "Tocá “Ver el comprobante público”: el pago quedó repartido en Stellar, 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL.",
 ] as const;
 
-/** Obras de las exposiciones de ejemplo, como estampillas alrededor de la frase. */
+/** Works from the sample exhibitions, like stamps around the phrase. */
 const ESTAMPAS = [
   { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" },
   { id: "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523", titulo: "Cestería de palma", de: "Ana Galarza" },
@@ -39,7 +39,7 @@ const MONEDAS = [
   { tema: "historia", titulo: "Postales del Chaco", lugar: "Museo Histórico Ichoalay" },
 ] as const;
 
-/** La Bienal 2026: 1,6 millones de personas. Si 1 de cada 100 deja una sola huella. */
+/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single mark. */
 const HUELLAS_BIENAL = 16_000;
 
 export default function Portada() {

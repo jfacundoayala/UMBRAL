@@ -1,124 +1,124 @@
-//! Umbral: registro de huellas con valor (versión 3).
+//! Umbral: a registry of marks with value (version 3).
 //!
-//! Cada huella (un texto, una foto o un audio) queda anotada con su autor, el
-//! código que identifica su contenido y, si es un comentario, la huella de la
-//! que nació y la obra raíz de la cadena. Dejar una huella y continuarla se
-//! pagan en una moneda aceptada (USDC o XLM). Al continuar, una parte queda a
-//! nombre del artista que abrió la obra, en toda la cadena. Apoyar es un pago
-//! voluntario de monto libre que también va al artista. Quien responde no
-//! cobra. El contenido nunca se guarda acá: solo su código (SHA-256).
+//! Each mark (a text, a photo or an audio) is recorded with its author, the
+//! code that identifies its content and, if it is a continuation, the mark it
+//! was born from and the root work of the chain. Leaving a mark and continuing it
+//! are paid in an accepted currency (USDC or XLM). On a continuation, a share is credited
+//! to the artist who opened the work, along the whole chain. A support is a
+//! voluntary payment of any amount that also goes to the artist. Whoever replies is not
+//! paid. The content is never stored here: only its code (SHA-256).
 //!
-//! Los cambios sensibles (código, parte del artista, administrador y tesoro)
-//! se hacen en dos pasos: primero se proponen, con un aviso público, y solo se
-//! pueden aplicar después del plazo fijado en el constructor. Así cualquiera
-//! ve el cambio venir y puede cobrar antes.
+//! Sensitive changes (code, the artist's share, admin and treasury)
+//! are done in two steps: first they are proposed, with a public notice, and they can
+//! be applied only after the period set in the constructor. That way anyone
+//! sees the change coming and can withdraw before it.
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, xdr::ToXdr, Address,
     Bytes, BytesN, Env,
 };
 
-/// Un día en ledgers (uno cada 5 segundos, aprox.).
+/// One day in ledgers (one every 5 seconds, approximately).
 const DIA: u32 = 17_280;
-/// Cuánto se extiende la vida de cada dato al tocarlo.
+/// How much the lifetime of each datum is extended when it is touched.
 const VIDA: u32 = 120 * DIA;
-/// Por debajo de este resto de vida, se renueva.
+/// Below this remaining lifetime, it is renewed.
 const UMBRAL_VIDA: u32 = VIDA - DIA;
-/// Un día en segundos.
+/// One day in seconds.
 const SEGUNDOS_DIA: u64 = 86_400;
-/// 100% en puntos básicos.
+/// 100% in basis points.
 const TOTAL_BPS: u32 = 10_000;
-/// Parte fija de Umbral durante una muestra en la que la sala cobra algo
-/// (30%): ahí Umbral participa armando la muestra. La sala cobra la suya y el
-/// artista, el resto. Si la sala no cobra nada, rige el reparto de siempre.
+/// Umbral's fixed share during a show in which the room charges something
+/// (30%): there Umbral takes part in putting the show together. The room takes its share and the
+/// artist, the rest. If the room charges nothing, the usual split applies.
 const MUESTRA_UMBRAL_BPS: u32 = 3_000;
-/// Piso de la parte del artista en una continuación (30%). Ningún
-/// administrador puede bajarla de acá.
+/// Floor of the artist's share on a continuation (30%). No
+/// admin can lower it below this.
 const PISO_AUTOR_BPS: u32 = 3_000;
-/// Tope de la parte que puede recibir una sala durante su muestra (40%).
-/// La parte de la sala se elige al abrir cada muestra; con el 30% de Umbral,
-/// el artista se queda con el resto, que nunca baja del piso.
+/// Cap on the share a room can receive during its show (40%).
+/// The room's share is chosen when each show is opened; with Umbral's 30%,
+/// the artist keeps the rest, which never goes below the floor.
 const MUESTRA_SALA_MAX_BPS: u32 = 4_000;
-/// Duración máxima de una muestra (180 días).
+/// Maximum length of a show (180 days).
 const MUESTRA_MAX: u64 = 180 * SEGUNDOS_DIA;
-/// Cuánto antes de hoy puede empezar una muestra que se abre (1 día).
+/// How long before today a show that is opened can start (1 day).
 const MUESTRA_ATRASO_MAX: u64 = SEGUNDOS_DIA;
-/// Cuánto después de hoy puede empezar una muestra que se abre (365 días).
+/// How long after today a show that is opened can start (365 days).
 const MUESTRA_ANTICIPO_MAX: u64 = 365 * SEGUNDOS_DIA;
-/// Plazo mínimo entre proponer un cambio sensible y aplicarlo (1 hora).
+/// Minimum period between proposing a sensitive change and applying it (1 hour).
 const PLAZO_MIN: u64 = 3_600;
-/// Identificador de la red de pruebas (testnet). Solo ahí se admite un plazo
-/// menor al mínimo, hasta cero, para poder probar cambios sin esperar.
+/// Test network identifier (testnet). Only there is a period
+/// below the minimum allowed, down to zero, so changes can be tested without waiting.
 const RED_DE_PRUEBA: [u8; 32] = [
     0xce, 0xe0, 0x30, 0x2d, 0x59, 0x84, 0x4d, 0x32, 0xbd, 0xca, 0x91, 0x5c, 0x82, 0x03, 0xdd, 0x44,
     0xb3, 0x3f, 0xbb, 0x7e, 0xdc, 0x19, 0x05, 0x1e, 0xa3, 0x7a, 0xbe, 0xdf, 0x28, 0xec, 0xd4, 0x72,
 ];
-/// Plazo máximo, para que un error al crear el contrato no lo deje sin
-/// poder cambiar nada (90 días).
+/// Maximum period, so a mistake when creating the contract does not leave it
+/// unable to change anything (90 days).
 const PLAZO_MAX: u64 = 90 * SEGUNDOS_DIA;
-/// Cuánto tiempo, después de cumplido el plazo, se puede aplicar una
-/// propuesta (14 días). Pasado eso vence y hay que volver a proponerla.
+/// How long, after the period has elapsed, a
+/// proposal can be applied (14 days). After that it expires and has to be proposed again.
 const VIGENCIA_PROPUESTA: u64 = 14 * SEGUNDOS_DIA;
-/// Segundos por ledger, aproximado, para pasar fechas a vigencia.
+/// Seconds per ledger, approximate, to turn dates into lifetime.
 const SEGUNDOS_LEDGER: u64 = 5;
-/// Versión de la forma de los datos guardados. Si una actualización la
-/// cambia, sube este número y migra lo que haga falta al aplicarla.
+/// Version of the shape of the stored data. If an update
+/// changes it, this number goes up and whatever is needed is migrated when it is applied.
 const VERSION_DATOS: u32 = 2;
-/// Cuántas huellas hacia arriba se revisan para saber si una cadena sigue
-/// abierta. Alcanza para cualquier conversación real y acota el costo.
+/// How many marks upward are checked to know whether a chain is still
+/// open. Enough for any real conversation, and it bounds the cost.
 const PROFUNDIDAD_MAX: u32 = 64;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum Error {
-    /// Ya hay una huella (o una sala) con ese identificador.
+    /// There is already a mark (or a room) with that identifier.
     YaExiste = 1,
-    /// No hay ninguna huella (o dato) con ese identificador.
+    /// There is no mark (or datum) with that identifier.
     NoExiste = 2,
-    /// La huella, o la obra raíz de su cadena, fue retirada.
+    /// The mark, or the root work of its chain, was withdrawn.
     Retirada = 3,
-    /// El autor no permite comentarios sobre esa huella.
+    /// The author does not allow comments on that mark.
     NoAdmiteRespuestas = 4,
-    /// Esa moneda no tiene precios cargados.
+    /// That currency has no prices loaded.
     MonedaNoAceptada = 5,
-    /// El monto de un apoyo tiene que ser mayor que cero.
+    /// The amount of a support has to be greater than zero.
     MontoInvalido = 6,
-    /// No hay saldo para cobrar.
+    /// There is no balance to withdraw.
     NadaParaCobrar = 7,
-    /// Solo el autor puede hacer esto.
+    /// Only the author can do this.
     NoEsElAutor = 8,
-    /// El porcentaje del artista tiene que estar entre el piso y el 100%.
+    /// The artist's percentage has to be between the floor and 100%.
     PorcentajeInvalido = 9,
-    /// Un precio tiene que ser mayor que cero.
+    /// A price has to be greater than zero.
     PrecioInvalido = 10,
-    /// Una suma se pasó del máximo.
+    /// A sum went past the maximum.
     Desborde = 11,
-    /// No hay ninguna sala con ese identificador.
+    /// There is no room with that identifier.
     SalaNoExiste = 12,
-    /// Esa cuenta ya tiene una invitación sin usar en esa sala.
+    /// That account already has an unused invitation in that room.
     YaInvitada = 13,
-    /// El precio vigente es mayor que el máximo que aceptó quien paga.
+    /// The current price is higher than the maximum whoever pays accepted.
     PrecioSuperado = 14,
-    /// Las fechas de la muestra no sirven: ya pasó, empieza muy lejos, dura
-    /// más de 180 días, la sala tiene otra que todavía no terminó, o no hay
-    /// muestra en curso para cerrar.
+    /// The show's dates do not work: it is already over, it starts too far away, it lasts
+    /// more than 180 days, the room has another that has not ended yet, or there is no
+    /// show in progress to close.
     MuestraInvalida = 15,
-    /// El fondo de la sala no alcanza para ese retiro.
+    /// The room's fund is not enough for that withdrawal.
     FondoInsuficiente = 16,
-    /// El plazo de aviso tiene que estar entre 1 hora y 90 días.
+    /// The notice period has to be between 1 hour and 90 days.
     PlazoInvalido = 17,
-    /// Todavía no pasó el plazo de aviso de esa propuesta.
+    /// The notice period of that proposal has not passed yet.
     PlazoNoCumplido = 18,
-    /// No hay ninguna propuesta de ese tipo pendiente.
+    /// There is no pending proposal of that type.
     NoHayPropuesta = 19,
-    /// Esa cuenta no puede hacer esto.
+    /// That account cannot do this.
     NoAutorizado = 20,
-    /// La propuesta venció sin aplicarse: hay que volver a proponerla.
+    /// The proposal expired without being applied: it has to be proposed again.
     PropuestaVencida = 21,
 }
 
-/// Precios en la unidad mínima de la moneda (7 decimales en XLM y USDC).
+/// Prices in the currency's minimum unit (7 decimals in XLM and USDC).
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Precios {
@@ -130,45 +130,45 @@ pub struct Precios {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Huella {
     pub autor: Address,
-    /// Quien abrió la obra de la que desciende esta huella. En la obra
-    /// original es el mismo autor. Es el único que cobra, en toda la cadena.
+    /// Whoever opened the work this mark descends from. On the original
+    /// work it is the same author. They are the only one who is paid, along the whole chain.
     pub artista: Address,
-    /// SHA-256 del documento exacto. El contenido vive fuera de la red.
+    /// SHA-256 of the exact document. The content lives off the network.
     pub digest: BytesN<32>,
-    /// Huella de la que nació, si es un comentario.
+    /// Mark it was born from, if it is a continuation.
     pub padre: Option<BytesN<32>>,
-    /// Obra con la que empezó la cadena. En la obra original es su propio
-    /// identificador. Si la raíz se retira, la cadena entera deja de admitir
-    /// continuaciones y apoyos.
+    /// Work the chain started with. On the original work it is its own
+    /// identifier. If the root is withdrawn, the whole chain stops accepting
+    /// continuations and supports.
     pub raiz: BytesN<32>,
-    /// Sala de museo a la que pertenece, si pertenece a alguna.
+    /// Museum room it belongs to, if it belongs to one.
     pub sala: Option<BytesN<32>>,
-    /// `true` solo si la pagó el fondo de la sala por una invitación del
-    /// museo (una huella o una continuación): prueba que la persona estuvo ahí.
+    /// `true` only if the room's fund paid it because of an invitation from the
+    /// museum (a mark or a continuation): proof that the person was there.
     pub presencial: bool,
     pub admite_respuestas: bool,
     pub activa: bool,
-    /// Cantidad de apoyos voluntarios recibidos.
+    /// Number of voluntary supports received.
     pub apoyos: u32,
     pub respuestas: u32,
-    /// Fecha del ledger en que se registró.
+    /// Ledger date when it was registered.
     pub creada: u64,
 }
 
-/// Muestra con fecha de una sala. Las fechas son segundos desde 1970.
+/// A room's show with dates. The dates are seconds since 1970.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Muestra {
-    /// Número de apertura en esa sala (1, 2, 3...). Sube cada vez que se
-    /// abre una muestra, así reabrir una igual no revive acuerdos viejos.
+    /// Opening number in that room (1, 2, 3...). It goes up every time a
+    /// show is opened, so reopening an identical one does not revive old agreements.
     pub numero: u32,
     pub desde: u64,
     pub hasta: u64,
-    /// Parte de cada continuación que recibe la sala, en puntos básicos.
+    /// Share of each continuation that the room receives, in basis points.
     pub parte_sala_bps: u32,
 }
 
-/// Tipo de cambio sensible. Hay como mucho una propuesta pendiente por tipo.
+/// Type of sensitive change. There is at most one pending proposal per type.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TipoCambio {
@@ -178,22 +178,22 @@ pub enum TipoCambio {
     Tesoro,
 }
 
-/// Un cambio sensible con su valor nuevo.
+/// A sensitive change with its new value.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Cambio {
-    /// Hash del código nuevo, ya subido a la red.
+    /// Hash of the new code, already uploaded to the network.
     Codigo(BytesN<32>),
-    /// Parte nueva del artista, en puntos básicos.
+    /// New share for the artist, in basis points.
     ParteAutor(u32),
-    /// Cuenta del administrador nuevo.
+    /// Account of the new admin.
     Admin(Address),
-    /// Cuenta del tesoro nuevo.
+    /// Account of the new treasury.
     Tesoro(Address),
 }
 
-/// Un cambio propuesto y entre qué fechas se puede aplicar (segundos desde
-/// 1970, ambas incluidas).
+/// A proposed change and between which dates it can be applied (seconds since
+/// 1970, both included).
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Propuesta {
@@ -208,43 +208,43 @@ pub enum Clave {
     Admin,
     Tesoro,
     ParteAutor,
-    /// Segundos entre proponer un cambio sensible y poder aplicarlo.
+    /// Seconds between proposing a sensitive change and being able to apply it.
     PlazoAviso,
-    /// Propuesta pendiente de un tipo de cambio.
+    /// Pending proposal of a type of change.
     Propuesta(TipoCambio),
     Precios(Address),
     Huella(BytesN<32>),
-    /// Sala de un museo o institución: guarda quién la abrió.
+    /// Room of a museum or institution: stores who opened it.
     Sala(BytesN<32>),
-    /// Muestra con fecha de una sala.
+    /// A room's show with dates.
     Muestra(BytesN<32>),
-    /// Acuerdo de un artista con la muestra de una sala: (sala, artista).
-    /// Guarda la muestra exacta que aceptó (fechas y parte de la sala).
+    /// An artist's agreement with a room's show: (room, artist).
+    /// Stores the exact show they accepted (dates and the room's share).
     Acuerdo(BytesN<32>, Address),
-    /// Fondo de patrocinio de una sala: (sala, moneda).
+    /// Sponsorship fund of a room: (room, currency).
     Fondo(BytesN<32>, Address),
-    /// Invitación de una sala a una cuenta: (sala, cuenta). `true` mientras
-    /// está disponible, `false` cuando ya se usó (y se puede volver a invitar).
+    /// A room's invitation to an account: (room, account). `true` while
+    /// it is available, `false` once it has been used (and they can be invited again).
     Invitacion(BytesN<32>, Address),
-    /// Saldo a cobrar: (autor, moneda).
+    /// Balance to withdraw: (author, currency).
     Saldo(Address, Address),
-    /// Versión de la forma de los datos (ver `VERSION_DATOS`).
+    /// Version of the shape of the data (see `VERSION_DATOS`).
     Version,
-    /// El museo de la sala aprobó que ese artista se sume a sus muestras: (sala, artista).
+    /// The room's museum approved that artist to join its shows: (room, artist).
     Aprobado(BytesN<32>, Address),
-    /// Lo máximo que el fondo de una sala paga por una huella o una
-    /// continuación: (sala, moneda). Lo decide el museo.
+    /// The most a room's fund pays for a mark or a
+    /// continuation: (room, currency). The museum decides it.
     TopeFondo(BytesN<32>, Address),
-    /// Parte del artista con la que se expuso una obra, por obra raíz.
-    /// Se guarda al dejarla y no cambia más.
+    /// Artist's share a work was exhibited with, per root work.
+    /// It is stored when the work is left and it does not change again.
     ParteObra(BytesN<32>),
-    /// Parte del artista de las obras anteriores a `ParteObra`: la que regía
-    /// antes del primer cambio. Se anota una sola vez.
+    /// Artist's share of the works from before `ParteObra`: the one in force
+    /// before the first change. It is recorded only once.
     ParteBase,
 }
 
-/// Se creó el contrato: quién lo administra, adónde va lo de Umbral, qué
-/// parte recibe el artista y cuánto aviso se da antes de un cambio sensible.
+/// The contract was created: who administers it, where Umbral's share goes, what
+/// share the artist receives and how much notice is given before a sensitive change.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Creado {
@@ -254,8 +254,8 @@ pub struct Creado {
     pub plazo_aviso: u64,
 }
 
-/// Se propuso un cambio sensible. Se puede aplicar entre `aplicable_desde`
-/// y `aplicable_hasta`.
+/// A sensitive change was proposed. It can be applied between `aplicable_desde`
+/// and `aplicable_hasta`.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CambioPropuesto {
@@ -264,21 +264,21 @@ pub struct CambioPropuesto {
     pub aplicable_hasta: u64,
 }
 
-/// Se aplicó un cambio sensible que había sido propuesto.
+/// A sensitive change that had been proposed was applied.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CambioAplicado {
     pub cambio: Cambio,
 }
 
-/// Se canceló un cambio sensible propuesto.
+/// A proposed sensitive change was cancelled.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PropuestaCancelada {
     pub cambio: Cambio,
 }
 
-/// Una huella de monto libre: cuánto se pagó por ella.
+/// A mark of any amount: how much was paid for it.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MarcaDejada {
@@ -315,7 +315,7 @@ pub struct HuellaApoyada {
 pub struct HuellaRetirada {
     #[topic]
     pub id: BytesN<32>,
-    /// `true` si la retiró la moderación de Umbral, `false` si fue su autor.
+    /// `true` if Umbral's moderation withdrew it, `false` if its author did.
     pub por_moderacion: bool,
 }
 
@@ -346,8 +346,8 @@ pub struct SalaPatrocinada {
     pub monto: i128,
 }
 
-/// El museo fijó lo máximo que el fondo de su sala paga por cada huella o
-/// continuación en esa moneda.
+/// The museum set the most its room's fund pays for each mark or
+/// continuation in that currency.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct TopeFondoFijado {
@@ -357,8 +357,8 @@ pub struct TopeFondoFijado {
     pub tope: i128,
 }
 
-/// Una sala tiene una muestra con fecha: mientras dura, recibe una parte de
-/// cada continuación hecha sobre sus obras.
+/// A room has a show with dates: while it lasts, it receives a share of
+/// each continuation made on its works.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MuestraAbierta {
@@ -370,8 +370,8 @@ pub struct MuestraAbierta {
     pub parte_sala_bps: u32,
 }
 
-/// La muestra de una sala se cerró antes de tiempo. `quien` es el museo o el
-/// administrador; `hasta` es la nueva fecha de fin.
+/// A room's show was closed early. `quien` is the museum or the
+/// admin; `hasta` is the new end date.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MuestraCerrada {
@@ -381,7 +381,7 @@ pub struct MuestraCerrada {
     pub hasta: u64,
 }
 
-/// El museo de una sala aprobó que un artista se sume a sus muestras.
+/// A room's museum approved an artist to join its shows.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ArtistaAprobado {
@@ -391,7 +391,7 @@ pub struct ArtistaAprobado {
     pub artista: Address,
 }
 
-/// Un artista aceptó el reparto de la muestra de una sala para sus obras.
+/// An artist accepted the split of a room's show for their works.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MuestraAceptada {
@@ -403,7 +403,7 @@ pub struct MuestraAceptada {
     pub parte_sala_bps: u32,
 }
 
-/// Un artista se salió de la muestra de una sala: su acuerdo ya no vale.
+/// An artist left a room's show: their agreement no longer counts.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MuestraAbandonada {
@@ -412,7 +412,7 @@ pub struct MuestraAbandonada {
     pub artista: Address,
 }
 
-/// El museo de una sala invitó a un visitante a dejar una huella.
+/// A room's museum invited a visitor to leave a mark.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VisitanteInvitado {
@@ -421,7 +421,7 @@ pub struct VisitanteInvitado {
     pub cuenta: Address,
 }
 
-/// El fondo de una sala pagó la huella o la continuación de una cuenta invitada.
+/// A room's fund paid the mark or the continuation of an invited account.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FondoUsado {
@@ -442,7 +442,7 @@ pub struct FondoRetirado {
     pub monto: i128,
 }
 
-/// Una parte de un pago quedó anotada a nombre de alguien.
+/// A share of a payment was recorded in someone's name.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SaldoAcreditado {
@@ -461,8 +461,8 @@ pub struct PreciosFijados {
     pub comentario: i128,
 }
 
-/// Una moneda dejó de aceptarse para pagos nuevos. Los saldos y fondos ya
-/// guardados en esa moneda se pueden seguir cobrando y retirando.
+/// A currency stopped being accepted for new payments. Balances and funds already
+/// stored in that currency can still be withdrawn.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MonedaQuitada {
@@ -475,10 +475,10 @@ pub struct Umbral;
 
 #[contractimpl]
 impl Umbral {
-    /// `parte_autor_bps`: qué parte de una continuación va al artista que
-    /// abrió la obra, en puntos básicos (5000 = 50%). El resto va a Umbral.
-    /// `plazo_aviso`: segundos entre proponer un cambio sensible y poder
-    /// aplicarlo (entre 3600 y 90 días). Queda fijo.
+    /// `parte_autor_bps`: what share of a continuation goes to the artist who
+    /// opened the work, in basis points (5000 = 50%). The rest goes to Umbral.
+    /// `plazo_aviso`: seconds between proposing a sensitive change and being able to
+    /// apply it (between 3600 and 90 days). It stays fixed.
     pub fn __constructor(
         env: Env,
         admin: Address,
@@ -513,9 +513,9 @@ impl Umbral {
         .publish(&env);
     }
 
-    // ---------- Administración ----------
+    // ---------- Administration ----------
 
-    /// Carga o cambia los precios de una moneda. Con esto la moneda pasa a ser aceptada.
+    /// Loads or changes a currency's prices. With this the currency becomes accepted.
     pub fn fijar_precios(env: Env, moneda: Address, precios: Precios) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if precios.huella <= 0 || precios.comentario <= 0 {
@@ -534,9 +534,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Deja de aceptar una moneda para pagos nuevos (huellas, continuaciones,
-    /// apoyos y patrocinios). No toca lo ya guardado: los saldos se siguen
-    /// cobrando y los fondos se siguen retirando.
+    /// Stops accepting a currency for new payments (marks, continuations,
+    /// supports and sponsorships). It does not touch what is already stored: balances can still
+    /// be withdrawn and funds can still be withdrawn.
     pub fn quitar_moneda(env: Env, moneda: Address) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         let clave = Clave::Precios(moneda.clone());
@@ -549,25 +549,25 @@ impl Umbral {
         Ok(())
     }
 
-    /// Moderación: el administrador de Umbral retira una huella. No borra el
-    /// registro y el aviso dice que fue por moderación. Todo lo que cuelga
-    /// de esa huella (o toda la cadena, si es la obra raíz) deja de admitir
-    /// continuaciones y apoyos.
+    /// Moderation: Umbral's admin withdraws a mark. It does not delete the
+    /// record and the notice says it was by moderation. Everything that hangs
+    /// from that mark (or the whole chain, if it is the root work) stops accepting
+    /// continuations and supports.
     pub fn moderar(env: Env, id: BytesN<32>) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         Self::desactivar(&env, id, true)
     }
 
-    // ---------- Cambios sensibles en dos pasos ----------
+    // ---------- Sensitive changes in two steps ----------
 
-    /// Propone reemplazar el código del contrato por uno ya subido a la red.
-    /// Devuelve desde cuándo se puede aplicar.
+    /// Proposes replacing the contract code with one already uploaded to the network.
+    /// Returns from when it can be applied.
     pub fn proponer_actualizacion(env: Env, wasm_hash: BytesN<32>) -> Result<u64, Error> {
         Self::proponer(&env, TipoCambio::Codigo, Cambio::Codigo(wasm_hash))
     }
 
-    /// Aplica la actualización propuesta, si ya pasó el plazo. Sin perder
-    /// huellas, saldos ni fondos. Solo el administrador.
+    /// Applies the proposed update, if the period has already passed. Without losing
+    /// marks, balances or funds. Only the admin.
     pub fn aplicar_actualizacion(env: Env) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if let Cambio::Codigo(wasm_hash) = Self::tomar_propuesta(&env, TipoCambio::Codigo)? {
@@ -581,7 +581,7 @@ impl Umbral {
         Ok(())
     }
 
-    /// Propone cambiar la parte que recibe el artista. Nunca por debajo del piso.
+    /// Proposes changing the share the artist receives. Never below the floor.
     pub fn proponer_parte_autor(env: Env, parte_autor_bps: u32) -> Result<u64, Error> {
         if parte_autor_bps < PISO_AUTOR_BPS || parte_autor_bps > TOTAL_BPS {
             return Err(Error::PorcentajeInvalido);
@@ -593,13 +593,13 @@ impl Umbral {
         )
     }
 
-    /// Aplica la parte del artista propuesta, si ya pasó el plazo. Los saldos
-    /// ya anotados no cambian.
+    /// Applies the proposed artist's share, if the period has already passed. Balances
+    /// already recorded do not change.
     pub fn aplicar_parte_autor(env: Env) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if let Cambio::ParteAutor(bps) = Self::tomar_propuesta(&env, TipoCambio::ParteAutor)? {
             let inst = env.storage().instance();
-            // Las obras sin parte propia se quedan con la que tenían.
+            // Works without their own share keep the one they had.
             if !inst.has(&Clave::ParteBase) {
                 let anterior: u32 = inst.get(&Clave::ParteAutor).unwrap();
                 inst.set(&Clave::ParteBase, &anterior);
@@ -613,15 +613,15 @@ impl Umbral {
         Ok(())
     }
 
-    /// Propone un administrador nuevo (por ejemplo, una cuenta multifirma).
+    /// Proposes a new admin (for example, a multisig account).
     pub fn proponer_admin(env: Env, nuevo: Address) -> Result<u64, Error> {
         Self::proponer(&env, TipoCambio::Admin, Cambio::Admin(nuevo))
     }
 
-    /// Aplica el administrador propuesto, si ya pasó el plazo. Lo firma el
-    /// administrador nuevo, para no entregarle el contrato a una cuenta que
-    /// nadie controla. Borra las demás propuestas pendientes (código, tesoro
-    /// y parte del artista): el administrador nuevo empieza sin herencias.
+    /// Applies the proposed admin, if the period has already passed. The new
+    /// admin signs it, so the contract is not handed to an account that
+    /// nobody controls. It deletes the other pending proposals (code, treasury
+    /// and the artist's share): the new admin starts with no leftovers.
     pub fn aplicar_admin(env: Env) -> Result<(), Error> {
         let p = Self::leer_propuesta(&env, TipoCambio::Admin)?;
         if let Cambio::Admin(nuevo) = p.cambio {
@@ -651,12 +651,12 @@ impl Umbral {
         Ok(())
     }
 
-    /// Propone una cuenta nueva para el tesoro de Umbral.
+    /// Proposes a new account for Umbral's treasury.
     pub fn proponer_tesoro(env: Env, nuevo: Address) -> Result<u64, Error> {
         Self::proponer(&env, TipoCambio::Tesoro, Cambio::Tesoro(nuevo))
     }
 
-    /// Aplica el tesoro propuesto, si ya pasó el plazo. Solo el administrador.
+    /// Applies the proposed treasury, if the period has already passed. Only the admin.
     pub fn aplicar_tesoro(env: Env) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if let Cambio::Tesoro(nuevo) = Self::tomar_propuesta(&env, TipoCambio::Tesoro)? {
@@ -669,7 +669,7 @@ impl Umbral {
         Ok(())
     }
 
-    /// El administrador cancela una propuesta pendiente.
+    /// The admin cancels a pending proposal.
     pub fn cancelar_propuesta(env: Env, tipo: TipoCambio) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         let p = Self::leer_propuesta(&env, tipo.clone())?;
@@ -679,11 +679,11 @@ impl Umbral {
         Ok(())
     }
 
-    // ---------- Salas de museos y patrocinio ----------
+    // ---------- Museum rooms and sponsorship ----------
 
-    /// Un museo o institución abre su sala dentro de Umbral. El identificador
-    /// lo calcula el contrato a partir de la cuenta del museo y una `semilla`
-    /// (ver `id_sala`), así nadie puede ocupar el de otro. Lo devuelve.
+    /// A museum or institution opens its room inside Umbral. The identifier
+    /// is calculated by the contract from the museum's account and a `semilla`
+    /// (see `id_sala`), so nobody can take someone else's. It returns it.
     pub fn abrir_sala(env: Env, museo: Address, semilla: BytesN<32>) -> Result<BytesN<32>, Error> {
         museo.require_auth();
         let sala = Self::id_sala(env.clone(), museo.clone(), semilla);
@@ -704,12 +704,12 @@ impl Umbral {
         Ok(sala)
     }
 
-    /// Umbral abre la muestra con fecha de una sala, a pedido de su museo.
-    /// Mientras dura, cada continuación sobre una obra de esa sala le deja
-    /// a la sala `parte_sala_bps` (de 0 a 40%), que se acuerda para cada
-    /// muestra y queda publicado. El artista nunca baja del piso. Empieza
-    /// como mucho 1 día antes de hoy y 365 días después, dura como mucho 180
-    /// días y una sala no puede tener dos muestras a la vez.
+    /// Umbral opens a room's show with dates, at its museum's request.
+    /// While it lasts, each continuation on a work from that room leaves
+    /// the room `parte_sala_bps` (from 0 to 40%), which is agreed for each
+    /// show and stays published. The artist never goes below the floor. It starts
+    /// at most 1 day before today and 365 days after, lasts at most 180
+    /// days and a room cannot have two shows at once.
     pub fn abrir_muestra(
         env: Env,
         sala: BytesN<32>,
@@ -762,9 +762,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cierra ya la muestra de una sala (en curso o por empezar). La firma el
-    /// museo de la sala o el administrador. Los acuerdos firmados con esa
-    /// muestra dejan de valer solos y la sala puede abrir otra enseguida.
+    /// Closes a room's show now (in progress or about to start). The room's
+    /// museum or the admin signs it. Agreements signed with that
+    /// show stop counting on their own and the room can open another right away.
     pub fn cerrar_muestra(env: Env, quien: Address, sala: BytesN<32>) -> Result<(), Error> {
         quien.require_auth();
         let museo = Self::museo_de(env.clone(), sala.clone())?;
@@ -781,7 +781,7 @@ impl Umbral {
         if m.hasta < ahora {
             return Err(Error::MuestraInvalida);
         }
-        // Termina un segundo antes de ahora: deja de valer en este mismo ledger.
+        // It ends one second before now: it stops counting in this same ledger.
         m.hasta = ahora.saturating_sub(1);
         if m.desde > m.hasta {
             m.desde = m.hasta;
@@ -800,8 +800,8 @@ impl Umbral {
         Ok(())
     }
 
-    /// El museo de la sala aprueba que un artista se sume a sus muestras. Sin esta
-    /// aprobación, `aceptar_muestra` falla con `NoAutorizado`.
+    /// The room's museum approves an artist to join its shows. Without this
+    /// approval, `aceptar_muestra` fails with `NoAutorizado`.
     pub fn aprobar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
@@ -815,19 +815,19 @@ impl Umbral {
         Ok(())
     }
 
-    /// Si el museo de la sala aprobó a ese artista.
+    /// Whether the room's museum approved that artist.
     pub fn aprobado(env: Env, sala: BytesN<32>, artista: Address) -> bool {
         env.storage()
             .persistent()
             .has(&Clave::Aprobado(sala, artista))
     }
 
-    /// El artista acepta, con su firma, el reparto de la muestra de una sala
-    /// para sus obras de esa sala. Sin esta firma, sus obras siguen con el
-    /// reparto de siempre aunque la sala esté en muestra. `numero`, `desde`,
-    /// `hasta` y `parte_sala_bps` son la muestra que el artista vio: si no
-    /// coinciden, falla.
-    /// El museo de la sala tiene que haberlo aprobado antes (`aprobar_artista`).
+    /// The artist accepts, with their signature, the split of a room's show
+    /// for their works in that room. Without this signature, their works keep the
+    /// usual split even if the room is in a show. `numero`, `desde`,
+    /// `hasta` and `parte_sala_bps` are the show the artist saw: if they do not
+    /// match, it fails.
+    /// The room's museum has to have approved them first (`aprobar_artista`).
     pub fn aceptar_muestra(
         env: Env,
         artista: Address,
@@ -853,7 +853,7 @@ impl Umbral {
         if m.numero != numero || m.desde != desde || m.hasta != hasta {
             return Err(Error::MuestraInvalida);
         }
-        // Solo entra quien el museo aprobó (o el propio museo): nadie se suma solo a la sala de otro.
+        // Only someone the museum approved gets in (or the museum itself): nobody joins someone else's room on their own.
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         let clave_aprobado = Clave::Aprobado(sala.clone(), artista.clone());
         if artista != museo && !env.storage().persistent().has(&clave_aprobado) {
@@ -880,9 +880,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// El artista se sale de la muestra de una sala que había aceptado. Desde
-    /// ese momento sus obras de esa sala vuelven al reparto de siempre. Puede
-    /// volver a aceptarla con `aceptar_muestra`. Falla si no tiene acuerdo.
+    /// The artist leaves a room's show they had accepted. From
+    /// that moment their works in that room go back to the usual split. They can
+    /// accept it again with `aceptar_muestra`. It fails if they have no agreement.
     pub fn salir_de_muestra(env: Env, artista: Address, sala: BytesN<32>) -> Result<(), Error> {
         artista.require_auth();
         Self::museo_de(env.clone(), sala.clone())?;
@@ -896,14 +896,14 @@ impl Umbral {
         Ok(())
     }
 
-    /// El museo que abrió la sala registra la llegada de una persona al
-    /// encuentro presencial: la que mostró su QR en la entrada. Ese registro
-    /// es lo que después le permite recibir la moneda "Estuve ahí" (ver
-    /// `registrada`). Mientras no se use, además, el fondo de la sala le paga
-    /// una huella en la sala o una continuación sobre una obra de la sala (que
-    /// no sea suya), una sola vez por registro (ver `invitada`). Solo el museo
-    /// decide a quién registra, así nadie puede vaciar el fondo creando
-    /// cuentas. Un registro ya usado se puede renovar para otro encuentro.
+    /// The museum that opened the room registers a person's arrival at the
+    /// in-person event: the one who showed their QR at the entrance. That registration
+    /// is what later lets them receive the "Estuve ahí" coin (see
+    /// `registrada`). While it is unused, the room's fund also pays them
+    /// a mark in the room or a continuation on a work from the room (that
+    /// is not their own), once per registration (see `invitada`). Only the museum
+    /// decides who it registers, so nobody can empty the fund by creating
+    /// accounts. A registration already used can be renewed for another event.
     pub fn registrar_llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
@@ -921,9 +921,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cualquiera (el museo o quien lo apoye) pone plata en el fondo de una
-    /// sala. Ese fondo le paga a cada visitante que el museo invitó una
-    /// huella en la sala o una continuación sobre una obra de la sala.
+    /// Anyone (the museum or whoever supports it) puts money in a room's
+    /// fund. That fund pays each visitor the museum invited for a
+    /// mark in the room or a continuation on a work from the room.
     pub fn patrocinar(
         env: Env,
         quien: Address,
@@ -937,8 +937,8 @@ impl Umbral {
             return Err(Error::MontoInvalido);
         }
         let museo = Self::museo_de(env.clone(), sala.clone())?;
-        // Cuando carga el museo, el tope del fondo queda en los precios que
-        // el museo vio al firmar. Si carga otro, el tope no cambia.
+        // When the museum loads it, the fund's cap is set to the prices
+        // the museum saw when it signed. If someone else loads it, the cap does not change.
         if quien == museo {
             Self::guardar_tope(&env, &sala, &moneda, precios.huella.max(precios.comentario));
         }
@@ -965,11 +965,11 @@ impl Umbral {
         Ok(())
     }
 
-    /// El museo de la sala fija lo máximo que su fondo paga por una huella o
-    /// una continuación en esa moneda. Si el precio sube por encima de ese
-    /// tope, el fondo deja de pagar hasta que el museo lo acepte: nadie más
-    /// puede hacer que el fondo pague un precio que el museo no vio. Con
-    /// tope 0 el fondo queda en pausa.
+    /// The room's museum sets the most its fund pays for a mark or
+    /// a continuation in that currency. If the price rises above that
+    /// cap, the fund stops paying until the museum accepts it: nobody else
+    /// can make the fund pay a price the museum did not see. With
+    /// a cap of 0 the fund is paused.
     pub fn fijar_tope_fondo(
         env: Env,
         sala: BytesN<32>,
@@ -986,8 +986,8 @@ impl Umbral {
         Ok(())
     }
 
-    /// El museo de la sala retira plata del fondo que no se usó. No vuelve a
-    /// quien patrocinó: va al museo, que es quien decide a quién invita.
+    /// The room's museum withdraws unused money from the fund. It does not go back
+    /// to whoever sponsored it: it goes to the museum, which decides who to invite.
     pub fn retirar_fondo(
         env: Env,
         sala: BytesN<32>,
@@ -1028,22 +1028,22 @@ impl Umbral {
         Ok(())
     }
 
-    // ---------- Acciones de los usuarios ----------
+    // ---------- User actions ----------
 
-    /// Deja una huella nueva (expone una obra). El precio va al museo Umbral.
-    /// **En un UMBRAL ABIERTO presencial es gratis** para el museo y para los
-    /// artistas que firmaron su muestra (ver `expone_gratis`): no se cobra y
-    /// la obra queda anotada en la sala. Sin sala, o con una sala sin muestra
-    /// vigente (exposición en la web), cuesta `precios.huella`.
-    /// Para nombrar una sala hace falta un vínculo real: una invitación sin
-    /// usar, ser el museo o haber aceptado su muestra (en curso o por empezar);
-    /// si no, `NoAutorizado`. Con invitación y fondo suficiente paga el fondo
-    /// de la sala y la huella queda presencial; si el fondo no alcanza y la
-    /// invitación es su único vínculo, falla con `FondoInsuficiente`.
-    /// Devuelve `true` si la pagó el fondo (gratis o pagando uno mismo, `false`).
-    /// El identificador lo calcula el contrato (ver `id_de`).
-    /// `precio_max`: lo máximo que acepta pagar quien firma; si el precio
-    /// subió, falla en vez de cobrar de más. No se compara si es gratis.
+    /// Leaves a new mark (exhibits a work). The price goes to the Umbral museum.
+    /// **At an in-person UMBRAL ABIERTO it is free** for the museum and for the
+    /// artists who signed their show (see `expone_gratis`): nothing is charged and
+    /// the work is recorded in the room. With no room, or with a room with no show
+    /// in force (exhibition on the web), it costs `precios.huella`.
+    /// To name a room a real link is required: an unused invitation,
+    /// being the museum or having accepted its show (in progress or about to start);
+    /// otherwise, `NoAutorizado`. With an invitation and a sufficient fund the room's fund pays
+    /// and the mark is in-person; if the fund is not enough and the
+    /// invitation is their only link, it fails with `FondoInsuficiente`.
+    /// Returns `true` if the fund paid it (free, or paying oneself, `false`).
+    /// The contract calculates the identifier (see `id_de`).
+    /// `precio_max`: the most whoever signs accepts to pay; if the price
+    /// rose, it fails instead of charging more. It is not compared if it is free.
     pub fn dejar_huella(
         env: Env,
         autor: Address,
@@ -1055,8 +1055,8 @@ impl Umbral {
     ) -> Result<bool, Error> {
         autor.require_auth();
         let precios = Self::precios(env.clone(), moneda.clone())?;
-        // Exponer en un UMBRAL ABIERTO presencial no cuesta nada. Solo vale con
-        // una sala real y una muestra que cargó UMBRAL y sigue vigente.
+        // Exhibiting at an in-person UMBRAL ABIERTO costs nothing. It only counts with
+        // a real room and a show that UMBRAL loaded and that is still in force.
         let gratis = match sala.clone() {
             Some(s) => Self::exposicion_gratis(&env, &s, &autor),
             None => false,
@@ -1076,20 +1076,20 @@ impl Umbral {
                 Self::usar_patrocinio(&env, &s, &autor, &moneda, precios.huella)?;
                 patrocinada = true;
             } else if autor != museo && !Self::acuerdo_vigente(&env, &s, &autor) {
-                // Si su único vínculo es la invitación y el fondo no alcanza,
-                // no se le cobra de su bolsillo. Sin invitación, sin ser el
-                // museo y sin muestra aceptada, la obra no puede decir que es
-                // de esa sala.
+                // If their only link is the invitation and the fund is not enough,
+                // they are not charged out of their own pocket. With no invitation, without being the
+                // museum and without an accepted show, the work cannot say it belongs
+                // to that room.
                 return Err(if invitada {
                     Error::FondoInsuficiente
                 } else {
                     Error::NoAutorizado
                 });
             }
-            // El museo o el artista con muestra aceptada pagan como siempre.
+            // The museum or the artist with an accepted show pay as usual.
         }
-        // Lo que pagó el fondo ya está en el contrato: sale de ahí.
-        // Si la exposición es gratis no se cobra ni se reparte nada.
+        // What the fund paid is already in the contract: it comes out of there.
+        // If the exhibition is free nothing is charged and nothing is split.
         if !gratis {
             let pagador = if patrocinada { None } else { Some(&autor) };
             Self::cobrar_y_repartir(&env, pagador, &moneda, precios.huella, None, None)?;
@@ -1114,15 +1114,15 @@ impl Umbral {
         Ok(patrocinada)
     }
 
-    /// Continúa una huella existente. Una parte del pago queda a nombre del
-    /// artista que abrió la obra (sea cual sea el nivel de la cadena) y el
-    /// resto va a Umbral. Quien escribió la huella continuada no cobra.
-    /// Falla si la huella continuada o la obra raíz fueron retiradas.
-    /// Si la obra es de una sala, el museo invitó a quien comenta, el fondo
-    /// alcanza y no es su propia obra, paga el fondo de la sala (con el
-    /// mismo reparto) y la continuación queda marcada como presencial. Si
-    /// falta algo de eso, paga quien comenta y la invitación no se gasta.
-    /// `precio_max`: lo máximo que acepta pagar quien firma.
+    /// Continues an existing mark. A share of the payment is credited to the
+    /// artist who opened the work (whatever the level of the chain) and the
+    /// rest goes to Umbral. Whoever wrote the continued mark is not paid.
+    /// It fails if the continued mark or the root work were withdrawn.
+    /// If the work belongs to a room, the museum invited whoever comments, the fund
+    /// is enough and it is not their own work, the room's fund pays (with the
+    /// same split) and the continuation is marked as in-person. If
+    /// any of that is missing, whoever comments pays and the invitation is not spent.
+    /// `precio_max`: the most whoever signs accepts to pay.
     pub fn comentar(
         env: Env,
         autor: Address,
@@ -1151,9 +1151,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Como `comentar`, pero quien firma elige cuánto paga: el precio es el
-    /// mínimo y todo el monto se reparte igual. Si paga el fondo de la sala,
-    /// cubre el precio y la diferencia sale de quien firma.
+    /// Like `comentar`, but whoever signs chooses how much they pay: the price is the
+    /// minimum and the whole amount is split the same way. If the room's fund pays,
+    /// it covers the price and the difference comes from whoever signs.
     pub fn comentar_con_monto(
         env: Env,
         autor: Address,
@@ -1181,11 +1181,11 @@ impl Umbral {
         MarcaDejada { id, moneda, monto }.publish(&env);
         Ok(())
     }
-    /// Apoyo voluntario de monto libre sobre cualquier huella activa de una
-    /// obra activa. La parte del artista (`parte_autor`, la misma que en una
-    /// huella fuera de una muestra) queda a su nombre (lo retira con `cobrar`)
-    /// y el resto va a Umbral, que también se queda con lo que sobra del
-    /// redondeo. Quien escribió una respuesta no cobra.
+    /// Voluntary support of any amount on any active mark of an
+    /// active work. The artist's share (`parte_autor`, the same as on a
+    /// mark outside a show) is credited to them (they withdraw it with `cobrar`)
+    /// and the rest goes to Umbral, which also keeps what is left from
+    /// rounding. Whoever wrote a reply is not paid.
     pub fn apoyar(
         env: Env,
         quien: Address,
@@ -1194,7 +1194,7 @@ impl Umbral {
         monto: i128,
     ) -> Result<(), Error> {
         quien.require_auth();
-        // Solo se aceptan las monedas que el museo habilitó.
+        // Only currencies the museum enabled are accepted.
         Self::precios(env.clone(), moneda.clone())?;
         if monto <= 0 {
             return Err(Error::MontoInvalido);
@@ -1202,8 +1202,8 @@ impl Umbral {
         let mut huella = Self::obtener(env.clone(), id.clone())?;
         Self::exigir_activa(&env, &id, &huella)?;
 
-        // Primero la parte del artista; el redondeo queda del lado de Umbral,
-        // como en el resto del contrato.
+        // First the artist's share; the rounding stays on Umbral's side,
+        // as in the rest of the contract.
         let bps_artista = Self::parte_de_obra(&env, &huella.raiz);
         let para_artista = Self::parte_de(monto, bps_artista)?;
         let para_umbral = monto - para_artista;
@@ -1230,8 +1230,8 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cualquiera puede renovar la vigencia de una huella para que no se
-    /// archive por falta de movimiento. No cambia ningún dato.
+    /// Anyone can renew a mark's lifetime so it is not
+    /// archived for lack of activity. It does not change any datum.
     pub fn renovar(env: Env, id: BytesN<32>) -> Result<(), Error> {
         Self::extender(&env, &Clave::Huella(id.clone()), Error::NoExiste)?;
         let parte = Clave::ParteObra(id);
@@ -1243,18 +1243,18 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cualquiera puede renovar la vigencia del saldo de una cuenta en una
-    /// moneda. No cambia el monto.
+    /// Anyone can renew the lifetime of an account's balance in a
+    /// currency. It does not change the amount.
     pub fn renovar_saldo(env: Env, autor: Address, moneda: Address) -> Result<(), Error> {
         Self::extender(&env, &Clave::Saldo(autor, moneda), Error::NadaParaCobrar)
     }
 
-    /// Cualquiera puede renovar la vigencia del fondo de una sala en una moneda.
+    /// Anyone can renew the lifetime of a room's fund in a currency.
     pub fn renovar_fondo(env: Env, sala: BytesN<32>, moneda: Address) -> Result<(), Error> {
         Self::extender(&env, &Clave::Fondo(sala, moneda), Error::NoExiste)
     }
 
-    /// Cualquiera puede renovar la vigencia de una sala y de su muestra.
+    /// Anyone can renew the lifetime of a room and of its show.
     pub fn renovar_sala(env: Env, sala: BytesN<32>) -> Result<(), Error> {
         Self::extender(&env, &Clave::Sala(sala.clone()), Error::SalaNoExiste)?;
         let muestra = Clave::Muestra(sala);
@@ -1266,9 +1266,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cualquiera puede renovar la vigencia del acuerdo de un artista con la
-    /// muestra de una sala: hasta el fin de esa muestra, y como mínimo la
-    /// vida de siempre.
+    /// Anyone can renew the lifetime of an artist's agreement with a
+    /// room's show: until the end of that show, and at least the
+    /// usual lifetime.
     pub fn renovar_acuerdo(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let clave = Clave::Acuerdo(sala, artista);
         let a: Muestra = env
@@ -1281,8 +1281,8 @@ impl Umbral {
         Ok(())
     }
 
-    /// El artista retira lo que juntó en una moneda. Devuelve el monto cobrado.
-    /// Funciona aunque la moneda ya no se acepte para pagos nuevos.
+    /// The artist withdraws what they collected in a currency. Returns the amount withdrawn.
+    /// It works even if the currency is no longer accepted for new payments.
     pub fn cobrar(env: Env, autor: Address, moneda: Address) -> Result<i128, Error> {
         autor.require_auth();
         let clave = Clave::Saldo(autor.clone(), moneda.clone());
@@ -1290,7 +1290,7 @@ impl Umbral {
         if monto <= 0 {
             return Err(Error::NadaParaCobrar);
         }
-        // Primero se pone el saldo en cero y después se paga.
+        // The balance is set to zero first and then it is paid.
         env.storage().persistent().remove(&clave);
         token::TokenClient::new(&env, &moneda).transfer(
             &env.current_contract_address(),
@@ -1307,8 +1307,8 @@ impl Umbral {
         Ok(monto)
     }
 
-    /// El autor retira su huella: deja de admitir comentarios y apoyos.
-    /// El registro histórico no se borra.
+    /// The author withdraws their mark: it stops accepting comments and supports.
+    /// The historical record is not deleted.
     pub fn retirar(env: Env, autor: Address, id: BytesN<32>) -> Result<(), Error> {
         autor.require_auth();
         let huella = Self::obtener(env.clone(), id.clone())?;
@@ -1318,18 +1318,18 @@ impl Umbral {
         Self::desactivar(&env, id, false)
     }
 
-    // ---------- Consultas ----------
+    // ---------- Queries ----------
 
-    /// Identificador de una huella: SHA-256 de la cuenta del autor seguida del
-    /// código del contenido. Lo calcula el contrato, así nadie puede ocupar el
-    /// identificador de otro ni quedar como autor de un envío ajeno.
+    /// Identifier of a mark: SHA-256 of the author's account followed by the
+    /// content code. The contract calculates it, so nobody can take
+    /// someone else's identifier or end up as the author of someone else's submission.
     pub fn id_de(env: Env, autor: Address, digest: BytesN<32>) -> BytesN<32> {
         Self::hash_de(&env, &autor, digest)
     }
 
-    /// Identificador de una sala: SHA-256 de los bytes "sala", seguidos de la
-    /// cuenta del museo (en XDR, como en `id_de`) y de la semilla. El prefijo
-    /// lo separa de los identificadores de huellas.
+    /// Identifier of a room: SHA-256 of the bytes "sala", followed by the
+    /// museum's account (in XDR, as in `id_de`) and by the seed. The prefix
+    /// separates it from mark identifiers.
     pub fn id_sala(env: Env, museo: Address, semilla: BytesN<32>) -> BytesN<32> {
         let mut todo = Bytes::from_slice(&env, b"sala");
         todo.append(&museo.to_xdr(&env));
@@ -1337,7 +1337,7 @@ impl Umbral {
         env.crypto().sha256(&todo).to_bytes()
     }
 
-    /// Si una cuenta tiene una invitación sin usar en una sala.
+    /// Whether an account has an unused invitation in a room.
     pub fn invitada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
         env.storage()
             .persistent()
@@ -1366,7 +1366,7 @@ impl Umbral {
             .ok_or(Error::MonedaNoAceptada)
     }
 
-    /// Quién abrió una sala.
+    /// Who opened a room.
     pub fn museo_de(env: Env, sala: BytesN<32>) -> Result<Address, Error> {
         env.storage()
             .persistent()
@@ -1374,7 +1374,7 @@ impl Umbral {
             .ok_or(Error::SalaNoExiste)
     }
 
-    /// Si un artista aceptó la muestra que esa sala tiene cargada.
+    /// Whether an artist accepted the show that room has loaded.
     pub fn acepto_muestra(env: Env, sala: BytesN<32>, artista: Address) -> bool {
         let m: Option<Muestra> = env
             .storage()
@@ -1390,21 +1390,21 @@ impl Umbral {
         }
     }
 
-    /// Si `autor` puede exponer gratis una obra en esa sala ahora mismo: la sala
-    /// existe, UMBRAL le cargó una muestra que todavía no terminó (en curso o
-    /// por empezar) y `autor` es el museo de la sala o es un artista que el
-    /// museo aprobó y firmó esa misma muestra. Cualquier otro caso paga el
-    /// precio de exponer en la web (`precios.huella`).
+    /// Whether `autor` can exhibit a work in that room for free right now: the room
+    /// exists, UMBRAL loaded a show for it that has not ended yet (in progress or
+    /// about to start) and `autor` is the room's museum or an artist the
+    /// museum approved who signed that same show. Any other case pays the
+    /// price of exhibiting on the web (`precios.huella`).
     pub fn expone_gratis(env: Env, sala: BytesN<32>, autor: Address) -> bool {
         Self::exposicion_gratis(&env, &sala, &autor)
     }
 
-    /// La muestra de una sala, si alguna vez tuvo una.
+    /// A room's show, if it ever had one.
     pub fn muestra(env: Env, sala: BytesN<32>) -> Option<Muestra> {
         env.storage().persistent().get(&Clave::Muestra(sala))
     }
 
-    /// Cuánto queda en el fondo de patrocinio de una sala.
+    /// How much is left in a room's sponsorship fund.
     pub fn fondo(env: Env, sala: BytesN<32>, moneda: Address) -> i128 {
         env.storage()
             .persistent()
@@ -1412,8 +1412,8 @@ impl Umbral {
             .unwrap_or(0)
     }
 
-    /// Lo máximo que el fondo de una sala paga por una huella o una
-    /// continuación en esa moneda. 0 si el museo todavía no lo fijó.
+    /// The most a room's fund pays for a mark or a
+    /// continuation in that currency. 0 if the museum has not set it yet.
     pub fn tope_fondo(env: Env, sala: BytesN<32>, moneda: Address) -> i128 {
         env.storage()
             .persistent()
@@ -1425,8 +1425,8 @@ impl Umbral {
         env.storage().instance().get(&Clave::ParteAutor).unwrap()
     }
 
-    /// Parte del artista que le toca a una obra (por su obra raíz) fuera de
-    /// una muestra: la que regía cuando se expuso.
+    /// Artist's share that applies to a work (by its root work) outside
+    /// a show: the one in force when it was exhibited.
     pub fn parte_obra(env: Env, raiz: BytesN<32>) -> u32 {
         Self::parte_de_obra(&env, &raiz)
     }
@@ -1439,34 +1439,34 @@ impl Umbral {
         Self::admin(&env)
     }
 
-    /// Versión de la forma de los datos guardados. Un contrato anterior a
-    /// este número no la guardaba: cuenta como 1.
+    /// Version of the shape of the stored data. A contract from before
+    /// this number did not store it: it counts as 1.
     pub fn version(env: Env) -> u32 {
         env.storage().instance().get(&Clave::Version).unwrap_or(1)
     }
 
-    /// Si la sala invitó alguna vez a esa cuenta, haya usado o no la
-    /// invitación. Sirve para dar fe de que estuvo (el contrato de monedas).
+    /// Whether the room ever invited that account, whether or not they used the
+    /// invitation. It is used to attest that they were there (the coin contract).
     pub fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
         env.storage()
             .persistent()
             .has(&Clave::Invitacion(sala, cuenta))
     }
 
-    /// Segundos entre proponer un cambio sensible y poder aplicarlo.
+    /// Seconds between proposing a sensitive change and being able to apply it.
     pub fn plazo_aviso(env: Env) -> u64 {
         env.storage().instance().get(&Clave::PlazoAviso).unwrap()
     }
 
-    /// La propuesta pendiente de un tipo, si hay.
+    /// The pending proposal of a type, if there is one.
     pub fn propuesta(env: Env, tipo: TipoCambio) -> Option<Propuesta> {
         env.storage().instance().get(&Clave::Propuesta(tipo))
     }
 }
 
-// ---------- Funciones internas ----------
+// ---------- Internal functions ----------
 
-/// Datos de una huella nueva antes de guardarla.
+/// Data of a new mark before storing it.
 struct Nueva {
     autor: Address,
     artista: Address,
@@ -1487,7 +1487,7 @@ impl Umbral {
         env.storage().instance().extend_ttl(UMBRAL_VIDA, VIDA);
     }
 
-    /// Renueva la vigencia de una sala (que ya existe) y de la instancia.
+    /// Renews the lifetime of a room (that already exists) and of the instance.
     fn extender_sala(env: &Env, sala: &BytesN<32>) {
         env.storage()
             .persistent()
@@ -1495,8 +1495,8 @@ impl Umbral {
         Self::renovar_instancia(env);
     }
 
-    /// Extiende la vigencia de un dato persistente sin reescribirlo. Si no
-    /// existe, devuelve `si_falta`.
+    /// Extends the lifetime of a persistent datum without rewriting it. If it does not
+    /// exist, it returns `si_falta`.
     fn extender(env: &Env, clave: &Clave, si_falta: Error) -> Result<(), Error> {
         if !env.storage().persistent().has(clave) {
             return Err(si_falta);
@@ -1508,9 +1508,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Extiende la vigencia de un dato persistente al menos hasta la fecha
-    /// `hasta` (segundos desde 1970) más un día de margen, y como mínimo la
-    /// vida de siempre. Nunca pasa del máximo que permite la red.
+    /// Extends the lifetime of a persistent datum at least until the date
+    /// `hasta` (seconds since 1970) plus one day of margin, and at least the
+    /// usual lifetime. It never goes past the maximum the network allows.
     fn extender_hasta(env: &Env, clave: &Clave, hasta: u64) {
         let ahora = env.ledger().timestamp();
         let ledgers = hasta.saturating_sub(ahora) / SEGUNDOS_LEDGER;
@@ -1531,8 +1531,8 @@ impl Umbral {
         env.crypto().sha256(&todo).to_bytes()
     }
 
-    /// Guarda una propuesta (reemplaza la pendiente del mismo tipo y reinicia
-    /// el plazo). Solo el administrador. Devuelve desde cuándo se aplica.
+    /// Stores a proposal (replaces the pending one of the same type and restarts
+    /// the period). Only the admin. Returns from when it applies.
     fn proponer(env: &Env, tipo: TipoCambio, cambio: Cambio) -> Result<u64, Error> {
         Self::admin(env).require_auth();
         let plazo: u64 = env.storage().instance().get(&Clave::PlazoAviso).unwrap();
@@ -1567,10 +1567,10 @@ impl Umbral {
             .ok_or(Error::NoHayPropuesta)
     }
 
-    /// Saca la propuesta pendiente de un tipo si ya pasó su plazo y todavía
-    /// no venció, y devuelve el cambio. La firma se revisa antes, en cada
-    /// `aplicar_*`. Una vencida queda guardada hasta que se cancela o se
-    /// reemplaza con otra propuesta, pero ya no se puede aplicar.
+    /// Takes the pending proposal of a type if its period has already passed and it has
+    /// not expired yet, and returns the change. The signature is checked before, in each
+    /// `aplicar_*`. An expired one stays stored until it is cancelled or
+    /// replaced with another proposal, but it can no longer be applied.
     fn tomar_propuesta(env: &Env, tipo: TipoCambio) -> Result<Cambio, Error> {
         let p = Self::leer_propuesta(env, tipo.clone())?;
         let ahora = env.ledger().timestamp();
@@ -1585,10 +1585,10 @@ impl Umbral {
         Ok(p.cambio)
     }
 
-    /// La huella tiene que estar activa, y también cada huella de la que
-    /// desciende hasta la obra raíz. Así retirar o moderar una huella corta
-    /// todo lo que cuelga de ella, no solo cuando es la raíz. Se revisan
-    /// hasta `PROFUNDIDAD_MAX` huellas hacia arriba y siempre la raíz.
+    /// The mark has to be active, and so does each mark it
+    /// descends from, up to the root work. That way withdrawing or moderating a mark cuts
+    /// everything that hangs from it, not only when it is the root. Up to
+    /// `PROFUNDIDAD_MAX` marks upward are checked, and always the root.
     fn exigir_activa(env: &Env, id: &BytesN<32>, huella: &Huella) -> Result<(), Error> {
         if !huella.activa {
             return Err(Error::Retirada);
@@ -1615,9 +1615,9 @@ impl Umbral {
         Ok(())
     }
 
-    /// Si la huella es de una sala que hoy tiene su muestra en curso y el
-    /// artista aceptó esa muestra, devuelve el museo y la parte acordada.
-    /// Renueva la vigencia de la muestra, del acuerdo y de la sala que lee.
+    /// If the mark belongs to a room whose show is in progress today and the
+    /// artist accepted that show, it returns the museum and the agreed share.
+    /// It renews the lifetime of the show, of the agreement and of the room it reads.
     fn museo_en_muestra(
         env: &Env,
         sala: &Option<BytesN<32>>,
@@ -1664,14 +1664,14 @@ impl Umbral {
             .unwrap_or_else(|| inst.get(&Clave::ParteAutor).unwrap())
     }
 
-    /// `monto * bps / 10000`, con control de desborde. Redondea hacia abajo:
-    /// lo que sobra del redondeo va al tesoro.
+    /// `monto * bps / 10000`, with overflow checks. Rounds down:
+    /// what is left from rounding goes to the treasury.
     fn parte_de(monto: i128, bps: u32) -> Result<i128, Error> {
         Ok(monto.checked_mul(bps as i128).ok_or(Error::Desborde)? / (TOTAL_BPS as i128))
     }
 
-    /// Si una cuenta tiene una invitación sin usar en una sala. Si la
-    /// invitación existe, renueva su vigencia.
+    /// Whether an account has an unused invitation in a room. If the
+    /// invitation exists, its lifetime is renewed.
     fn invitacion_disponible(env: &Env, sala: &BytesN<32>, cuenta: &Address) -> bool {
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
         let disponible: Option<bool> = env.storage().persistent().get(&clave);
@@ -1683,12 +1683,12 @@ impl Umbral {
         disponible.unwrap_or(false)
     }
 
-    /// Si una obra de `autor` en `sala` se expone sin costo (UMBRAL ABIERTO
-    /// presencial). Hace falta que la sala exista y tenga una muestra, que solo
-    /// puede cargar el administrador (`abrir_muestra`) y no terminó. Quien
-    /// expone tiene que ser el museo de la sala o un artista con acuerdo
-    /// vigente (`acuerdo_vigente`: lo aprobó el museo y firmó esa muestra). Una
-    /// sala abierta por cualquiera, sin muestra de UMBRAL, nunca es gratis.
+    /// Whether a work by `autor` in `sala` is exhibited at no cost (in-person UMBRAL ABIERTO).
+    /// The room has to exist and have a show, which only
+    /// the admin can load (`abrir_muestra`) and which has not ended. Whoever
+    /// exhibits has to be the room's museum or an artist with an agreement
+    /// in force (`acuerdo_vigente`: the museum approved them and they signed that show). A
+    /// room opened by anyone, with no UMBRAL show, is never free.
     fn exposicion_gratis(env: &Env, sala: &BytesN<32>, autor: &Address) -> bool {
         let museo: Address = match env.storage().persistent().get(&Clave::Sala(sala.clone())) {
             Some(m) => m,
@@ -1708,9 +1708,9 @@ impl Umbral {
         *autor == museo || Self::acuerdo_vigente(env, sala, autor)
     }
 
-    /// Si el artista aceptó la muestra que la sala tiene cargada y esa
-    /// muestra todavía no terminó (en curso o por empezar). Renueva la
-    /// vigencia de la muestra y del acuerdo que lee.
+    /// Whether the artist accepted the show the room has loaded and that
+    /// show has not ended yet (in progress or about to start). It renews the
+    /// lifetime of the show and of the agreement it reads.
     fn acuerdo_vigente(env: &Env, sala: &BytesN<32>, artista: &Address) -> bool {
         let clave_muestra = Clave::Muestra(sala.clone());
         let m: Muestra = match env.storage().persistent().get(&clave_muestra) {
@@ -1727,8 +1727,8 @@ impl Umbral {
         aceptada == m && env.ledger().timestamp() <= m.hasta
     }
 
-    /// Si el fondo de la sala en esa moneda alcanza para `precio`. Si el
-    /// fondo existe, renueva su vigencia.
+    /// Whether the room's fund in that currency is enough for `precio`. If the
+    /// fund exists, its lifetime is renewed.
     fn fondo_alcanza(env: &Env, sala: &BytesN<32>, moneda: &Address, precio: i128) -> bool {
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
         let fondo: Option<i128> = env.storage().persistent().get(&clave);
@@ -1740,8 +1740,8 @@ impl Umbral {
         fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
     }
 
-    /// El tope que fijó el museo para el fondo de su sala (0 si no hay).
-    /// Si existe, renueva su vigencia.
+    /// The cap the museum set for its room's fund (0 if there is none).
+    /// If it exists, its lifetime is renewed.
     fn tope_vigente(env: &Env, sala: &BytesN<32>, moneda: &Address) -> i128 {
         let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
         let tope: Option<i128> = env.storage().persistent().get(&clave);
@@ -1767,10 +1767,10 @@ impl Umbral {
         .publish(env);
     }
 
-    /// Gasta la invitación de la cuenta y descuenta `precio` del fondo de la
-    /// sala. La plata no se mueve: ya está en el contrato y la reparte quien
-    /// llama. Falla con `FondoInsuficiente` si el fondo no alcanza, y con
-    /// `NoAutorizado` si la cuenta no tiene una invitación sin usar.
+    /// Spends the account's invitation and subtracts `precio` from the room's
+    /// fund. The money does not move: it is already in the contract and whoever
+    /// calls splits it. It fails with `FondoInsuficiente` if the fund is not enough, and with
+    /// `NoAutorizado` if the account does not have an unused invitation.
     fn usar_patrocinio(
         env: &Env,
         sala: &BytesN<32>,
@@ -1835,7 +1835,7 @@ impl Umbral {
         Ok(())
     }
 
-    /// Lo común a `comentar` y `comentar_con_monto`.
+    /// What `comentar` and `comentar_con_monto` share.
     #[allow(clippy::too_many_arguments)]
     fn continuar(
         env: Env,
@@ -1856,10 +1856,10 @@ impl Umbral {
             return Err(Error::NoAdmiteRespuestas);
         }
 
-        // Encuentro en persona: si la obra es de una sala, el museo invitó a
-        // quien comenta, el fondo alcanza y no es su propia obra, paga el
-        // fondo de la sala. El reparto es el mismo. Si falta algo de eso,
-        // paga quien comenta y la invitación queda sin gastar.
+        // In-person event: if the work belongs to a room, the museum invited
+        // whoever comments, the fund is enough and it is not their own work, the room's
+        // fund pays. The split is the same. If any of that is missing,
+        // whoever comments pays and the invitation stays unspent.
         let mut patrocinada = false;
         if let Some(s) = original.sala.clone() {
             if autor != original.artista
@@ -1874,7 +1874,7 @@ impl Umbral {
         let museo = Self::museo_en_muestra(&env, &original.sala, &original.artista);
         let artista = (&original.artista, Self::parte_de_obra(&env, &original.raiz));
         let museo = museo.as_ref().map(|(m, bps)| (m, *bps));
-        // Lo que pagó el fondo ya está en el contrato; el resto lo pone quien firma.
+        // What the fund paid is already in the contract; whoever signs puts in the rest.
         let del_fondo = if patrocinada { precio } else { 0 };
         if del_fondo > 0 {
             Self::cobrar_y_repartir(&env, None, &moneda, del_fondo, Some(artista), museo)?;
@@ -1954,13 +1954,13 @@ impl Umbral {
         Ok(())
     }
 
-    /// Cobra `monto` a `pagador`. Si hay `artista`, su parte queda guardada en
-    /// el contrato a su nombre (la retira con `cobrar`) y el resto va a Umbral.
-    /// Se guarda en vez de pagarse directo para que un artista que no puede
-    /// recibir esa moneda no haga fallar la acción de otra persona.
-    /// Con `pagador` en `None`, el monto ya está en el contrato (lo pagó el
-    /// fondo de una sala): las partes del artista y de la sala solo se anotan
-    /// y lo de Umbral sale del contrato.
+    /// Charges `monto` to `pagador`. If there is an `artista`, their share is stored in
+    /// the contract in their name (they withdraw it with `cobrar`) and the rest goes to Umbral.
+    /// It is stored instead of paid directly so an artist who cannot
+    /// receive that currency does not make someone else's action fail.
+    /// With `pagador` as `None`, the amount is already in the contract (a room's
+    /// fund paid it): the artist's and the room's shares are only recorded
+    /// and Umbral's share leaves the contract.
     fn cobrar_y_repartir(
         env: &Env,
         pagador: Option<&Address>,
@@ -1973,10 +1973,10 @@ impl Umbral {
             return Err(Error::PrecioInvalido);
         }
         let cliente = token::TokenClient::new(env, moneda);
-        // Sin muestra, o con una muestra en la que la sala no cobra nada: el
-        // artista recibe la parte que tenía la obra al exponerse. Con muestra en curso y sala > 0%:
-        // Umbral se queda con el 30%, la sala con la parte acordada y el
-        // artista con el resto, que nunca baja del piso.
+        // With no show, or with a show in which the room charges nothing: the
+        // artist receives the share the work had when it was exhibited. With a show in progress and room > 0%:
+        // Umbral keeps 30%, the room the agreed share and the
+        // artist the rest, which never goes below the floor.
         let museo = museo.filter(|(_, bps)| *bps > 0);
         let (parte, parte_sala) = match (artista, museo) {
             (Some(_), Some((_, bps_sala))) => {
@@ -1994,7 +1994,7 @@ impl Umbral {
         };
         let yo = env.current_contract_address();
         let al_contrato = parte.checked_add(parte_sala).ok_or(Error::Desborde)?;
-        // Nunca se reparte más de lo que se pagó, aunque una actualización cambie los topes.
+        // More than what was paid is never split, even if an update changes the caps.
         if al_contrato > monto {
             return Err(Error::Desborde);
         }
@@ -2007,7 +2007,7 @@ impl Umbral {
         if let (Some((s, _)), true) = (museo, parte_sala > 0) {
             Self::sumar_saldo(env, s, moneda, parte_sala);
         }
-        // El redondeo queda del lado de Umbral: nunca se cobra de más ni de menos.
+        // Rounding stays on Umbral's side: it never charges more or less.
         let resto = monto - al_contrato;
         if resto > 0 {
             let tesoro: Address = env.storage().instance().get(&Clave::Tesoro).unwrap();

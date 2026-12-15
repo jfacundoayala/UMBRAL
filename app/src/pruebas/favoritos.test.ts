@@ -1,11 +1,11 @@
-// La firma de un favorito vale para una sola acción sobre una sola huella, y por pocos minutos.
-// Prueba el mismo código que corre en el servidor (supabase/functions/favoritos/firma.ts).
+// A favorite's signature is valid for a single action on a single mark, and only for a few minutes.
+// It tests the same code that runs on the server (supabase/functions/favoritos/firma.ts).
 import { describe, expect, it, vi } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
 
 vi.mock("../base", () => ({ publicar: vi.fn(), guardarBorrador: vi.fn(), subirArchivo: vi.fn() }));
 vi.mock("../achicar", () => ({ achicarFoto: vi.fn() }));
-// La billetera de la prueba firma como manda SEP-53, con la clave de `persona`.
+// The test wallet signs as SEP-53 requires, with `persona`'s key.
 const persona = Keypair.random();
 async function firmarSep53(clave: Keypair, mensaje: string): Promise<string> {
   const datos = new TextEncoder().encode("Stellar Signed Message:\n" + mensaje);
@@ -65,7 +65,7 @@ describe("firma de favoritos", () => {
     expect(vigente(hace(VALE_MINUTOS - 0.1), ahora)).toBe(true);
     expect(vigente(hace(VALE_MINUTOS + 0.1), ahora)).toBe(false);
     expect(vigente(hace(12 * 60), ahora)).toBe(false);
-    expect(vigente(hace(-2), ahora)).toBe(false); // fecha del futuro
+    expect(vigente(hace(-2), ahora)).toBe(false); // a date in the future
     expect(vigente("cualquier cosa", ahora)).toBe(false);
   });
 

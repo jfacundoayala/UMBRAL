@@ -1,5 +1,5 @@
-/* Portada con la foto a todo el ancho: la obra manda, el título va encima sobre una sombra oliva.
-   Mismo lenguaje que las salas oscuras del catálogo (Catalogo.css). */
+/* Home page with the photo full width: the work leads, the title sits on top over an olive shadow.
+   Same language as the catalogue's dark rooms (Catalogo.css). */
 .pf {
   position: relative;
   isolation: isolate;
@@ -20,7 +20,7 @@
   transform: scale(1.04);
   animation: pf-entra 1.4s cubic-bezier(.2, .7, .2, 1) both;
 }
-/* Sombra de abajo a la izquierda, donde va el texto: la foto se sigue viendo arriba y a la derecha. */
+/* Shadow from the bottom left, where the text goes: the photo still shows at the top and on the right. */
 .pf::before {
   content: "";
   position: absolute;
@@ -31,7 +31,7 @@
     linear-gradient(to top, rgba(43, 44, 30, .94) 0%, rgba(43, 44, 30, .55) 38%, rgba(43, 44, 30, .08) 72%),
     linear-gradient(to right, rgba(43, 44, 30, .55) 0%, rgba(43, 44, 30, 0) 60%);
 }
-/* Filete terracota al pie, como la línea de las cartelas. */
+/* Terracotta rule at the foot, like the line of the labels. */
 .pf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #A64F33; }
 
 .pf-texto {

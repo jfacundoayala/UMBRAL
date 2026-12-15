@@ -1,6 +1,6 @@
 # How we look after memories
 
-Test version, 28 Nov 2026. A lawyer reviews it before we operate with real money. It completes the [terms of use](terminos.md) and the [privacy policy](privacidad.md).
+Test version, 28 Nov 2026. A lawyer reviews it before we operate with real money. It completes the [terms of use](terms.md) and the [privacy policy](privacy.md).
 
 ## Who is responsible
 

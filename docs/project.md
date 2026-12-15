@@ -19,7 +19,7 @@
 - **Museums open for free and keep nothing.** In the 2020 ICOM survey, 82.6% of museums expected to cut programs and 12.8% feared closing for good ([ICOM](https://icom.museum/en/?p=38553)).
 - **The public is moved and leaves.** They have no simple way to give something back to the person who made the work.
 
-**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 600 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a mark, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [bienal-en-numeros.md](bienal-en-numeros.md).
+**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 600 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a mark, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [biennial-in-numbers.md](biennial-in-numbers.md).
 
 ## 2. The solution
 
@@ -59,7 +59,7 @@ The full circuit already ran on testnet, and each step has its public receipt:
 | The museum withdraws | Withdraws its 17.5 XLM | [`7d27a29e…`](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
 | The artist withdraws | Withdraws their 17.5 XLM | [`faad68eb…`](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
 
-A link-by-link guide is in [stellar-expert.md](stellar-expert.md) and every transaction is in [txs.md](txs.md).
+A link-by-link guide is in [stellar-expert.md](stellar-expert.md) and every transaction is in [transactions.md](transactions.md).
 
 ## 4. Architecture
 
@@ -120,7 +120,7 @@ Nobody trusts the browser: the `publicar` function reads the contract and compar
 5. The coin contract checks in the main contract that the room registered that person and that they do not already have a coin for that event.
 6. The coin appears in Mi colección and the person's name stays next to the works in the exhibition.
 
-More detail in [arquitectura.md](arquitectura.md).
+More detail in [architecture.md](architecture.md).
 
 ## 5. The contracts
 
@@ -134,7 +134,7 @@ More detail in [arquitectura.md](arquitectura.md).
 | `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, the museum and the artist | Sets the split of an exhibition. The museum chooses its artists (since 6 Dec 2026, with contrato-7) and each one signs: without both, the work does not enter |
 | `habilitar`, `emitir` | UMBRAL and the room | Enables an event and hands out the "I was there" coin |
 
-The full list of functions, events and storage is in [contrato.md](contrato.md).
+The full list of functions, events and storage is in [contract.md](contract.md).
 
 **Rules the contract itself enforces:**
 
@@ -193,7 +193,7 @@ UMBRAL lives off a share of each mark. It does not charge a subscription and it 
 | 100 | USD 175 | USD 175 | USD 150 |
 | 500 | USD 875 | USD 875 | USD 750 |
 
-Detail, customers and scale in [modelo-de-negocio.md](modelo-de-negocio.md).
+Detail, customers and scale in [business-model.md](business-model.md).
 
 ## 9. Where we are going
 
@@ -221,9 +221,9 @@ The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet i
 |---|---|
 | [README](../README.md) | The project presentation and how to run it |
 | [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward |
-| [arquitectura.md](arquitectura.md) | The pieces and the folders, in detail |
-| [contrato.md](contrato.md) | Every function of the contract, events and storage |
-| [txs.md](txs.md) | Every transaction on testnet, with its receipt |
-| [modelo-de-negocio.md](modelo-de-negocio.md) | Customer, prices, split and scale |
+| [architecture.md](architecture.md) | The pieces and the folders, in detail |
+| [contract.md](contract.md) | Every function of the contract, events and storage |
+| [transactions.md](transactions.md) | Every transaction on testnet, with its receipt |
+| [business-model.md](business-model.md) | Customer, prices, split and scale |
 | [mainnet.md](mainnet.md) | The move to mainnet |
-| [cuidado.md](cuidado.md), [terminos.md](terminos.md), [privacidad.md](privacidad.md) | How we look after people |
+| [care.md](care.md), [terms.md](terms.md), [privacy.md](privacy.md) | How we look after people |

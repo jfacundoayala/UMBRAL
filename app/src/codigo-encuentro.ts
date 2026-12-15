@@ -1,9 +1,9 @@
-// El encuentro en persona: quien va muestra un QR con su cuenta y la sala lo escanea al llegar.
+// The in-person event: whoever goes shows a QR with their account and the room scans it when they arrive.
 
 const CUENTA = /G[A-Z2-7]{55}/;
 
-/** La cuenta que trae un código escaneado o pegado, o null si no trae una.
- *  Acepta la cuenta sola o dentro de un texto (por ejemplo, "web+stellar:pay?destination=G…"). */
+/** The account a scanned or pasted code carries, or null if it does not carry one.
+ *  It accepts the account alone or inside a text (for example, "web+stellar:pay?destination=G…"). */
 export function cuentaDeCodigo(texto: string): string | null {
   const m = texto.trim().toUpperCase().match(CUENTA);
   return m ? m[0] : null;
@@ -11,7 +11,7 @@ export function cuentaDeCodigo(texto: string): string | null {
 
 export const enlaceMiCodigo = (sala?: string) => `${location.origin}/codigo${sala ? `?sala=${sala}` : ""}`;
 
-/** Lo que usa registrarLlegada de la red (en la app, las funciones de umbral.ts). */
+/** What registrarLlegada on the network uses (in the app, the functions in umbral.ts). */
 export type RedEncuentro = {
   haySellos: () => boolean;
   encuentro: (sala: string) => Promise<unknown>;
@@ -21,25 +21,25 @@ export type RedEncuentro = {
   emitirSello: (sala: string, cuenta: string) => Promise<{ id: number; yaLoTenia: boolean }>;
 };
 
-/** `repetida`: ya tenía la moneda, así que no se la registró de nuevo. */
+/** `repetida`: they already had the coin, so they were not registered again. */
 export type Llegada = { cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean; repetida?: boolean };
 
-/** La sala registra a quien llegó y le emite su moneda del encuentro.
- *  Si ya tiene la moneda de este encuentro, no se la registra de nuevo: registrarla otra vez
- *  le regalaría otra obra con el fondo de la sala. `alRegistrar` avisa apenas queda registrada. */
+/** The room registers whoever arrived and issues their event coin.
+ *  If they already have this event's coin, they are not registered again: registering them again
+ *  would gift them another work paid by the room's fund. `alRegistrar` reports as soon as they are registered. */
 export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: string, alRegistrar?: (l: Llegada) => void): Promise<Llegada> {
   const conMoneda = r.haySellos() && !!(await r.encuentro(sala));
   if (conMoneda) {
     const tiene = await r.selloEn(sala, cuenta);
     if (tiene !== null) return { cuenta, enlace: null, nft: tiene, yaLoTenia: true, repetida: true };
   }
-  // Si ya estaba registrada (y no usó el registro), no se registra de nuevo: solo falta su moneda.
+  // If they were already registered (and did not use the registration), they are not registered again: only their coin is missing.
   const ya = (await r.invitacion(sala, cuenta)).invitada;
   const enlace = ya ? null : (await r.registrarLlegada(sala, cuenta)).enlace;
   const registrada: Llegada = { cuenta, enlace, nft: null };
   alRegistrar?.(registrada);
   if (!conMoneda) return registrada;
-  // Segunda firma: la moneda única de este UMBRAL ABIERTO, a nombre de quien llegó.
+  // Second signature: this UMBRAL ABIERTO's unique coin, in the name of whoever arrived.
   const n = await r.emitirSello(sala, cuenta);
   return { cuenta, enlace, nft: n.id, yaLoTenia: n.yaLoTenia };
 }

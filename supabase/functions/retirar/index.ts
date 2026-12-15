@@ -1,18 +1,18 @@
-// Refleja en la base una huella retirada en la red (por su autor o por moderación).
-// No le cree al navegador: consulta el contrato y solo actúa si allá figura inactiva.
-// Al retirar se borra el contenido y los archivos; queda el código en la red.
+// Reflects in the database a mark withdrawn on the network (by its author or by moderation).
+// It does not trust the browser: it queries the contract and acts only if it is inactive there.
+// On withdrawal the content and the files are deleted; the code stays on the network.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, BASE_FEE, Contract, rpc, scValToNative, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-// El contrato vigente y, mientras dura el cambio de sistema, el anterior.
+// The current contract and, while the system change lasts, the previous one.
 const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72,CBKBVDVMXACPUJ6RTAY5YUBAD34Y6GQOLVVEKN235HPRKAUXXSR4ORHC").split(",");
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
-// Solo la web de UMBRAL (y sus vistas previas y localhost) puede llamar desde un navegador.
-// UMBRAL_ORIGENES, si está, es la lista exacta (separada por comas). Sin cabecera Origin
-// (la base, la función limpiar) se atiende igual: no es un navegador.
+// Only the UMBRAL web (and its previews and localhost) can call from a browser.
+// UMBRAL_ORIGENES, if set, is the exact list (comma-separated). With no Origin header
+// (the database, the limpiar function) it is served anyway: that is not a browser.
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
 const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
@@ -71,21 +71,21 @@ async function atender(req: Request): Promise<Response> {
   if (activa === undefined) return responder(502, { error: "No se pudo leer la huella en la red." });
   if (activa) return responder(409, { error: "En la red la huella sigue activa. Primero hay que retirarla con la billetera." });
 
-  // Primero la base: si falla, los archivos siguen ahí y la ficha no queda apuntando a algo borrado.
+  // The database first: if it fails, the files are still there and the record does not point at something deleted.
   const { error } = await base
     .from("huellas")
     .update({ estado: "retirada", nombre: "—", titulo: null, descripcion: null, texto: null, foto_ruta: null, audio_ruta: null, enlace: null })
     .eq("id", id);
   if (error) return responder(500, { error: "No se pudo actualizar la base." });
 
-  // Después los archivos. Si borrar falla, la huella ya figura retirada: se anota y se sigue.
+  // Then the files. If deleting fails, the mark is already marked withdrawn: it is logged and the function continues.
   const borrar = async (balde: string, ruta: string | null) => {
     if (!ruta) return;
     try {
       const { error: e } = await base.storage.from(balde).remove([ruta]);
-      if (e) console.error(`retirar: no se pudo borrar ${balde}/${ruta}: ${e.message}`);
+      if (e) console.error(`retirar: could not delete ${balde}/${ruta}: ${e.message}`);
     } catch (e) {
-      console.error(`retirar: no se pudo borrar ${balde}/${ruta}: ${e instanceof Error ? e.message : String(e)}`);
+      console.error(`retirar: could not delete ${balde}/${ruta}: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
   await borrar("obras", h.foto_ruta);

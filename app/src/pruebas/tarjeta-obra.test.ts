@@ -4,7 +4,7 @@ import { recortar, responder } from "../../api/obra.ts";
 const ID = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";
 const ORIGEN = "https://umbralmuseo.vercel.app";
 
-/** Un fetch falso que devuelve estas filas y guarda lo que se pidió. */
+/** A fake fetch that returns these rows and stores what was requested. */
 function base(filas: unknown[], ok = true) {
   const pedidos: { url: string; init?: RequestInit }[] = [];
   const leer = (async (url: string, init?: RequestInit) => {
@@ -27,7 +27,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).toContain(`<meta property="og:url" content="${ORIGEN}/o/${ID}">`);
     expect(html).toContain(`content="0;url=/#/obra/${ID}"`);
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
-    // Solo lo publicado, con la clave pública, y solo obras (no huellas).
+    // Only what is published, with the public key, and only works (not marks).
     expect(pedidos[0].url).toContain(`huellas_publicas?select=id,titulo,nombre,descripcion,foto_ruta&id=eq.${ID}&padre=is.null`);
     expect(String((pedidos[0].init?.headers as Record<string, string>).apikey)).toMatch(/^sb_publishable_/);
   });

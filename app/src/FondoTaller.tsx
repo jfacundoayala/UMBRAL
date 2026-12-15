@@ -1,6 +1,6 @@
-// El fondo de la portada: la pared de un taller con las obras de quienes expusieron en los UMBRAL ABIERTO,
-// pegadas con cinta y un poco torcidas. Es decoración: queda detrás de todo, sin foco ni lector de pantalla.
-// Se toma una obra de cada UMBRAL ABIERTO por vuelta, así se mezclan los lugares.
+// The home-page background: a studio wall with works by people who exhibited in the UMBRAL ABIERTO events,
+// taped up and a little crooked. It is decoration: it stays behind everything, with no focus and no screen reader.
+// One work is taken from each UMBRAL ABIERTO per pass, so the places mix.
 import { ABIERTOS } from "./VitrinaAbierto";
 import "./FondoTaller.css";
 

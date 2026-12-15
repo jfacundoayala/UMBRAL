@@ -31,12 +31,12 @@ app/               App in React + Vite + TypeScript.
   src/contrato/      Clients generated from the contracts. Not edited by hand.
 supabase/          Database schema and server functions.
 docs/              Specification, transactions, care for people, architecture and identity.
-  proyecto.md        The full project: what it is, how it works, architecture and roadmap.
+  project.md        The full project: what it is, how it works, architecture and roadmap.
 .github/workflows/ Automated workflows:
   ci.yml                  Lint, tests and build of the app, and contract tests, on every change.
-  verificar-contrato.yml  Compiles the published code and compares it byte for byte with the code on the network (SEP-58).
-  imagen-compilacion.yml  The fixed image the contracts are compiled with.
-  vigilar-propuestas.yml  Every 6 hours it reads the pending proposals of the main contract and warns if one appears that was not announced.
+  verify-contract.yml  Compiles the published code and compares it byte for byte with the code on the network (SEP-58).
+  build-image.yml  The fixed image the contracts are compiled with.
+  watch-proposals.yml  Every 6 hours it reads the pending proposals of the main contract and warns if one appears that was not announced.
 ```
 
 ## What happens when someone continues a mark
@@ -84,7 +84,7 @@ The `patrocinar` function receives the action already signed by the person and d
 
 ## Changes with notice
 
-Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced. The `vigilar-propuestas` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
+Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
 
 ## Design rules
 

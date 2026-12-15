@@ -1,13 +1,13 @@
-// Datos de una moneda "Estuve ahí" en el formato que leen billeteras y exploradores (SEP-50):
-// nombre, descripción, imagen y rasgos, en JSON. El contrato de sellos arma el enlace de cada
-// moneda como <base><número>, y /api/sello/<número> llega acá (regla en vercel.json).
-// Lee el contrato directo en la red: no le cree a nadie más.
+// Data for an "Estuve ahí" coin in the format wallets and explorers read (SEP-50):
+// name, description, image and traits, as JSON. The coin contract builds each
+// coin's link as <base><number>, and /api/sello/<number> lands here (rule in vercel.json).
+// It reads the contract directly on the network: it does not trust anyone else.
 import { Address, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 
 const entorno = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 const RPC = entorno.VITE_RPC_URL ?? "https://soroban-testnet.stellar.org";
 const SELLOS_ID = entorno.VITE_SELLOS_ID ?? "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
-/** Los temas que tienen su imagen dibujada en public/monedas. */
+/** Themes that have their image drawn in public/monedas. */
 const CON_IMAGEN = new Set(["archivo", "bienal", "camara", "fosil", "historia", "pintura", "vasija"]);
 
 type Sello = { cuenta: string; sala: Uint8Array; museo: string; momento: bigint | number };
@@ -16,7 +16,7 @@ export type Leer = (claves: xdr.ScVal[]) => Promise<unknown[]>;
 
 const clave = (variante: string, ...valores: xdr.ScVal[]) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(variante), ...valores]);
 
-/** Lee datos persistentes del contrato de sellos, en una consulta. */
+/** Reads persistent data from the coin contract, in one query. */
 const leerDeLaRed: Leer = async (claves) => {
   const contrato = Address.fromString(SELLOS_ID).toScAddress();
   const llaves = claves.map((key) =>
@@ -29,7 +29,7 @@ const leerDeLaRed: Leer = async (claves) => {
 
 const fecha = (segundos: number) => new Date(segundos * 1000).toISOString().slice(0, 10);
 
-/** Los datos de la moneda. `origen` es https://<dominio>, sin barra al final. */
+/** The coin's data. `origen` is https://<domain>, with no trailing slash. */
 export function datos(origen: string, id: number, s: Sello, e: Encuentro | null) {
   const encuentro = e?.nombre ? String(e.nombre) : "un encuentro de UMBRAL";
   const tema = e?.tema ? String(e.tema) : "";
@@ -48,7 +48,7 @@ export function datos(origen: string, id: number, s: Sello, e: Encuentro | null)
   };
 }
 
-/** Arma la respuesta. `leer` se puede cambiar en las pruebas. */
+/** Builds the response. `leer` can be replaced in tests. */
 export async function responder(url: string, leer: Leer = leerDeLaRed): Promise<Response> {
   const pedido = new URL(url);
   const json = { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" };
@@ -63,7 +63,7 @@ export async function responder(url: string, leer: Leer = leerDeLaRed): Promise<
     const [e] = (await leer([clave("Encuentro", xdr.ScVal.scvBytes(Buffer.from(s.sala)))])) as (Encuentro | undefined)[];
     return new Response(JSON.stringify(datos(pedido.origin, id, s, e ?? null)), {
       status: 200,
-      // Una moneda no cambia: se puede guardar un buen rato.
+      // A coin does not change: it can be cached for a good while.
       headers: { ...json, "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
     });
   } catch {

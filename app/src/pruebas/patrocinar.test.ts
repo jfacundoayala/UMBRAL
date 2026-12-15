@@ -1,6 +1,6 @@
-// UMBRAL paga la comisión de la red (transacción patrocinada).
-// Prueba las reglas del servidor (supabase/functions/patrocinar/revisar.ts) con operaciones
-// armadas igual que en la web, y cómo la web elige entre patrocinada o mandada por la persona.
+// UMBRAL pays the network fee (sponsored transaction).
+// It tests the server's rules (supabase/functions/patrocinar/revisar.ts) with operations
+// built the same way as on the web, and how the web chooses between sponsored or sent by the person.
 import { describe, expect, it, vi } from "vitest";
 import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { ACCIONES_SELLOS, ACCIONES_UMBRAL, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
@@ -20,14 +20,14 @@ function pedido(contrato: string, accion: string, { fee = "3800000", firmar = tr
     .setTimeout(30)
     .build();
   if (firmar) tx.sign(persona);
-  // Como la recibe el servidor: leída del XDR.
+  // As the server receives it: read from the XDR.
   return TransactionBuilder.fromXDR(tx.toXDR(), Networks.TESTNET);
 }
 
 describe("qué paga UMBRAL", () => {
   it("paga dejar una huella, cobrar y emitir un sello", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella") as never, contratoDe, REGLAS)).toBeNull();
-    // La huella de monto mayor: la comisión no depende del monto, así que se paga igual.
+    // The mark with a higher amount: the fee does not depend on the amount, so it is paid the same.
     expect(revisar(pedido(UMBRAL, "comentar_con_monto") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(UMBRAL, "cobrar") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(SELLOS, "emitir") as never, contratoDe, REGLAS)).toBeNull();
@@ -68,7 +68,7 @@ describe("UMBRAL no paga por recursos que la acción no necesita", () => {
   it("no paga si faltan datos que la acción toca: la red la rechazaría y cobraría igual", () => {
     expect(revisarRecursos({ ...simulado, escribe: ["huella"] }, simulado)).toMatch(/cambió/);
     expect(revisarRecursos({ ...simulado, lee: ["contrato"] }, simulado)).toMatch(/cambió/);
-    // Un dato que se escribe no alcanza con declararlo como de solo lectura.
+    // A piece of data that is written is not covered by declaring it read-only.
     expect(revisarRecursos({ ...simulado, lee: [...simulado.lee, "saldo"], escribe: ["huella"] }, simulado)).toMatch(/cambió/);
   });
 

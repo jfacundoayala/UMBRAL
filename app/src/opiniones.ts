@@ -1,5 +1,5 @@
-// La opinión de quien prueba UMBRAL: corta, opcional y sin datos personales.
-// Se guarda en la tabla `opiniones`, que el navegador solo puede llenar, no leer.
+// Feedback from someone trying UMBRAL: short, optional and with no personal data.
+// It is saved in the `opiniones` table, which the browser can only fill, not read.
 
 export type Rol = "artista" | "sala" | "publico";
 export type Pudo = "si" | "con_ayuda" | "no";
@@ -45,7 +45,7 @@ const limpio = (t: string) => {
   return s ? s : null;
 };
 
-/** Lo que va a la base, o un mensaje si falta algo. Sin apodo no se cita a nadie. */
+/** What goes to the database, or a message if something is missing. Without a nickname, nobody is quoted. */
 export function armarOpinion(r: Respuestas): Opinion | string {
   if (!r.rol) return "Contanos qué sos: artista, museo o sala, o público.";
   if (!r.pudo) return "Contanos si pudiste dejar tu huella.";

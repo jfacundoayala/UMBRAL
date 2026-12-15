@@ -1,7 +1,7 @@
-// ¿La obra existe en el mundo, como para pegarle una placa con QR al lado?
-// La base no guarda la disciplina, así que se decide por lo que cuenta quien la expuso:
-// si nombra una técnica o un material (tallado, acrílico, telar, chapa oxidada…), es física.
-// Las obras con audio son de sonido: se escuchan en la web y no llevan placa.
+// Does the work exist in the world, enough to stick a QR plaque beside it?
+// The database does not store the discipline, so it is decided from what the person who exhibited it says:
+// if they name a technique or a material (carved, acrylic, loom, oxidized sheet…), it is physical.
+// Works with audio are sound works: they are heard on the web and do not get a plaque.
 import type { Huella } from "./base";
 
 const TECNICAS = [
@@ -27,7 +27,7 @@ const TECNICAS = [
   "papel sensible",
   "con tinta",
   "instalaci[óo]n",
-  // Cada técnica se busca como palabra entera; los bordes cuentan las letras con tilde.
+  // Each technique is searched as a whole word; the edges count accented letters.
 ].map((t) => new RegExp(`(?<!\\p{L})(?:${t})(?!\\p{L})`, "u"));
 
 export function esObraFisica(obra: Pick<Huella, "titulo" | "descripcion" | "audio_ruta">): boolean {

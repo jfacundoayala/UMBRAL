@@ -1,6 +1,6 @@
-// /instituciones: lo que UMBRAL le ofrece a un museo, una galería o un encuentro artístico.
-// Qué gana, cómo funciona en la sala, el reparto de ejemplo, un panel con datos simulados y el pedido.
-// Sin palabras técnicas. La parte de la institución se acuerda con cada una: acá va solo un ejemplo.
+// /instituciones: what UMBRAL offers a museum, a gallery or an art event.
+// What it earns, how it works in the room, the sample split, a panel with simulated data and the request.
+// No technical words. The institution's share is agreed with each one: only an example goes here.
 import { identidad } from "./anfitriones";
 import { Contacto } from "./Contacto";
 import { CORREO_UMBRAL } from "./contactos";
@@ -39,12 +39,12 @@ const EQUIPO = [
   ["Lucía Paz", "Diseña las monedas, la identidad y cómo se ve cada exposición."],
 ] as const;
 
-/** La obra de la cartela de ejemplo: Trama de algodón, del Museo del Hombre Chaqueño. */
+/** The work on the sample label: Trama de algodón, from the Museo del Hombre Chaqueño. */
 const CARTELA_EJEMPLO = { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" };
 
 const bajarA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-/** Un UMBRAL ABIERTO de ejemplo con los números simulados de EjemploMuseo. */
+/** A sample UMBRAL ABIERTO with EjemploMuseo's simulated numbers. */
 function PanelEjemplo() {
   const a = ABIERTOS.find((x) => x.tema === "camara");
   const obras = (a?.obras ?? []).slice(0, 4);

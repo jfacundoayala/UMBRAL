@@ -1,12 +1,12 @@
-// Huellas pagadas que todavía no se publicaron.
-// Si la publicación falla después de pagar (se corta la conexión, se cierra la pestaña),
-// el id y el comprobante quedan guardados en este navegador y se vuelve a intentar
-// cada vez que se abre UMBRAL, sin firmar ni pagar de nuevo. El servidor igual
-// comprueba en la red que el pago existe antes de publicar.
+// Paid marks that have not been published yet.
+// If publishing fails after paying (the connection drops, the tab is closed),
+// the id and the receipt stay saved in this browser and it is tried again
+// every time UMBRAL is opened, without signing or paying again. The server still
+// checks on the network that the payment exists before publishing.
 import { publicar } from "./base";
 
 const CLAVE = "umbral-pendientes";
-/** El borrador pagado se guarda 7 días (ver la limpieza en esquema.sql): después ya no hay nada que publicar. */
+/** The paid draft is kept for 7 days (see the cleanup in esquema.sql): after that there is nothing left to publish. */
 const VIDA_MS = 7 * 24 * 3_600_000;
 
 type Pendiente = { id: string; hash: string; desde: number };
@@ -24,23 +24,23 @@ function guardar(lista: Pendiente[]) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(lista));
   } catch {
-    /* sin almacenamiento: queda solo el reintento del momento */
+    /* no storage: only the retry of the moment remains */
   }
 }
 
-/** Anota una huella pagada antes de intentar publicarla. Se llama apenas el pago sale hacia la red:
- *  si la pestaña se cierra durante la espera, la huella se publica sola al volver. */
+/** Records a paid mark before trying to publish it. It is called as soon as the payment goes out to the network:
+ *  if the tab closes during the wait, the mark publishes itself when the person comes back. */
 export function anotar(id: string, hash: string) {
   guardar([...leer().filter((p) => p.id !== id), { id, hash, desde: Date.now() }]);
 }
 
-/** Anota una huella que ya está pagada en la red aunque acá no haya comprobante (por ejemplo, la pagó un intento
- *  anterior). Si ya estaba anotada, no toca su comprobante. */
+/** Records a mark that is already paid on the network even if there is no receipt here (for example, an earlier
+ *  attempt paid it). If it was already recorded, it does not touch its receipt. */
 export function anotarSiFalta(id: string) {
   if (!leer().some((p) => p.id === id)) anotar(id, "");
 }
 
-/** `true` si esa huella ya estaba anotada (por un intento anterior). */
+/** `true` if that mark was already recorded (by an earlier attempt). */
 export function estaAnotada(id: string): boolean {
   return leer().some((p) => p.id === id);
 }
@@ -49,7 +49,7 @@ export function quitar(id: string) {
   guardar(leer().filter((p) => p.id !== id));
 }
 
-/** Reintenta publicar lo pendiente. Devuelve cuántas huellas se publicaron. */
+/** Retries publishing what is pending. Returns how many marks were published. */
 export async function reintentarPendientes(): Promise<number> {
   let publicadas = 0;
   for (const p of leer()) {
@@ -61,15 +61,15 @@ export async function reintentarPendientes(): Promise<number> {
       try {
         await publicar(p.id, p.hash);
       } catch (e) {
-        // El comprobante guardado puede ser el de un segundo intento que la red rechazó (el primero sí pagó).
-        // Sin comprobante, el servidor igual comprueba en el contrato que la huella está pagada.
+// The saved receipt may be from a second attempt the network rejected (the first one did pay).
+// Without a receipt, the server still checks on the contract that the mark is paid.
         if (!p.hash || !(e instanceof Error) || !/comprobante/i.test(e.message)) throw e;
         await publicar(p.id);
       }
       quitar(p.id);
       publicadas++;
     } catch {
-      /* se vuelve a intentar la próxima vez */
+      /* it will be tried again next time */
     }
   }
   return publicadas;

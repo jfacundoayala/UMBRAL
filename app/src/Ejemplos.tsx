@@ -1,20 +1,20 @@
-// Dos ejemplos de lo que deja UMBRAL, con números simulados: una exposición en un museo y la Bienal.
-// Van en la portada (después de las monedas) y en /instituciones. Los estilos son los de .inst-portada (Renovada.css).
+// Two examples of what UMBRAL leaves, with simulated numbers: an exhibition in a museum and the Biennial.
+// They go on the home page (after the coins) and on /instituciones. The styles are those of .inst-portada (Renovada.css).
 import type { ReactNode } from "react";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 
-/** La exposición de ejemplo: un mes en un museo (simulado). */
+/** The sample exhibition: one month in a museum (simulated). */
 export const PERSONAS_MUSEO = 200;
-/** Huellas por obra en la exposición de ejemplo, de la que más movió a la que menos (simuladas). */
+/** Marks per work in the sample exhibition, from the one that moved people most to the one that moved them least (simulated). */
 export const POR_OBRA = [105, 85, 65, 45];
 export const HUELLAS_MUSEO = POR_OBRA.reduce((s, n) => s + n, 0);
 
-/** La Bienal 2026: 1,6 millones de personas. Si 1 de cada 100 deja una sola huella. */
+/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single mark. */
 const PUBLICO_BIENAL = 1_600_000;
 const HUELLAS_BIENAL = PUBLICO_BIENAL / 100;
 const PRENSA_BIENAL = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
 
-/** Lo que se junta con n huellas para una parte del reparto (en %). */
+/** What n marks add up to for one share of the split (in %). */
 export const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
 const num = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
 export const usd = (x: number) => `${num(x)} dólares`;
@@ -54,7 +54,7 @@ function Ejemplo(p: {
   );
 }
 
-/** Un mes de exposición en un museo: lo que le queda a la institución. */
+/** One month of exhibition in a museum: what is left for the institution. */
 export function EjemploMuseo({ principal, children }: { principal?: boolean; children?: ReactNode }) {
   return (
     <Ejemplo
@@ -80,7 +80,7 @@ export function EjemploMuseo({ principal, children }: { principal?: boolean; chi
   );
 }
 
-/** La Bienal de las Esculturas con su público real de 2026, si 1 de cada 100 deja una huella. */
+/** The Bienal de las Esculturas with its real 2026 public, if 1 in 100 leaves a mark. */
 export function EjemploBienal({ children }: { children?: ReactNode }) {
   return (
     <Ejemplo

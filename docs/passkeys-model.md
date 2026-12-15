@@ -63,7 +63,7 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 
 To see whether a large mark costs more in fees, `apoyar` was simulated (read only, nothing sent) on the published testnet contract with 5, 100 and 10,000 USDC. **The resource fee came out exactly the same in all three cases: 81,085,373 stroops.** It confirms what was expected: the fee depends on the network's work, not on how much money moves.
 
-Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real marks paid (0.30 to 0.38 XLM according to `docs/contrato.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. It has to be measured in week 2 with a passkey account, with `comentar_con_monto` on the new contracts, before setting the maximum fee. The script used is in `/workspace/umbral-semana1/medir-comision.mjs` (outside the repo).
+Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real marks paid (0.30 to 0.38 XLM according to `docs/contract.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. It has to be measured in week 2 with a passkey account, with `comentar_con_monto` on the new contracts, before setting the maximum fee. The script used is in `/workspace/umbral-semana1/medir-comision.mjs` (outside the repo).
 
 ## What has to change in UMBRAL to accept C… accounts
 

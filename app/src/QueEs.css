@@ -1,4 +1,4 @@
-/* Qué es UMBRAL (#/que-es): bloques cortos, cifras grandes y fotos. */
+/* What UMBRAL is (#/que-es): short blocks, large figures and photos. */
 .que-es { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 6vw, 72px) var(--margen, 24px); }
 .que-es h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 6px 0 22px; max-width: 22em; }
 .qe-portada { text-align: center; padding-bottom: clamp(24px, 4vw, 48px); border-bottom: 1px solid var(--mineral); }
@@ -69,7 +69,7 @@
   .qe-museos li { scroll-snap-align: start; }
   .que-es h2 { font-size: 26px; }
   .qe-bajada { font-size: 17px; }
-  /* Celular: fotos grandes que se deslizan de costado, y textos de una línea. */
+  /* Phone: large photos that slide sideways, and one-line texts. */
   .qe-cifras, .qe-pasos, .qe-funciones { grid-template-columns: 1fr; }
   .qe-cifras li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .qe-cifras b { font-size: 40px; }

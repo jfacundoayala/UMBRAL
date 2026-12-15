@@ -41,7 +41,7 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 
 ### H-2 · Medium (operational) · With a period of 0 on testnet, proposal monitoring no longer gives time to react, and it does not watch the coin contract
 
-- **Where:** `.github/workflows/vigilar-propuestas.yml` (every 6 hours, only the main contract) and the period of 0 that the constructor allows on testnet.
+- **Where:** `.github/workflows/watch-proposals.yml` (every 6 hours, only the main contract) and the period of 0 that the constructor allows on testnet.
 - **What happens:** with a period of 0, a proposal can be applied in the same transaction in which it is proposed. The workflow's warning arrives when the change could already have been applied. In addition, the coin contract (`sellos`) has its own admin and its own proposals (`propuesta_admin`, `propuesta_codigo`) that the workflow does not read.
 - **Suggested fix:** on testnet, treat the workflow as a record and not as a defense (the defense is the 2-of-3 multisig); add the reading of `propuesta_admin` and `propuesta_codigo` of the coin contract; also watch the `CambioAplicado`/`AdminCambiado` events. On mainnet, with 7 days, the workflow works as an alarm again.
 - **Suggested test:** run the workflow by hand after proposing a test change on each contract and see that both appear.
@@ -101,11 +101,11 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 ## Pending for week 2
 
 - Full automated analysis (clippy in strict mode and, if possible, a Soroban-specific tool) and a review of each warning.
-- Finish the threat model (see [modelo-de-amenazas.md](modelo-de-amenazas.md)) with the data-flow diagram.
+- Finish the threat model (see [threat-model.md](threat-model.md)) with the data-flow diagram.
 - One commit and one test for each finding that is decided to be fixed (H-1, H-2, H-3, H-4, H-9 at least).
 - Review the server functions that touch money or signatures (`supabase/functions/patrocinar`, `publicar`) and the passkey relayer when it exists.
 
 ## Network data read during the review (read only, 15 Dec 2026)
 
 - The published contract `CDYPDVAV…HK72` has USDC prices of 10 (exhibit) and 5 (mark on a work), a notice period of 86,400 seconds (24 hours) and admin `GBLY…PH6B` (a single signature).
-- **It has the contrato-8 code proposal pending** (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contrato.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).
+- **It has the contrato-8 code proposal pending** (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contract.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).

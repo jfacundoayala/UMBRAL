@@ -1,6 +1,6 @@
-// Cuentas claras: cuánto cuesta cada cosa, quién lo paga y a dónde va. Los precios y la parte del artista
-// fuera de una exposición se leen en vivo del contrato; mientras llegan (o si la red no contesta) se
-// muestran los valores que rigen hoy.
+// Cuentas claras: what each thing costs, who pays it and where it goes. Prices and the artist's share
+// outside an exhibition are read live from the contract; until they arrive (or if the network does not answer)
+// the values in force today are shown.
 import { useEffect, useState } from "react";
 import { obras } from "./base";
 import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
@@ -20,12 +20,12 @@ const AVISOS: { fecha: string; texto: string }[] = [
   { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el porcentaje de cada obra y pedir la firma de varias personas para cualquier cambio." },
 ];
 
-/** "1 dólar", "1,75 dólares". */
+/** Shown as "1 dólar", "1,75 dólares". */
 const dolares = (x: number) =>
   `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
 const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
 
-/** "1 día", "7 días", "3 horas". */
+/** Shown as "1 día", "7 días", "3 horas". */
 const duracion = (segundos: number) => {
   if (segundos % 86_400 === 0) return `${segundos / 86_400} ${segundos === 86_400 ? "día" : "días"}`;
   const horas = Math.round(segundos / 3_600);

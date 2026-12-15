@@ -1,5 +1,5 @@
-/* Profundidad: las tarjetas se apoyan sobre la página con sombras en capas y se levantan al pasar,
-   y las fotos de las obras se inclinan como un cuadro que se mira de costado. */
+/* Depth: the cards rest on the page with layered shadows and lift on hover,
+   and the photos of the works tilt like a picture seen from the side. */
 .encuentro-ficha, .figurita a, .qe-funciones li, .qe-cifras li {
   box-shadow: 0 1px 2px rgba(36, 39, 25, .06), 0 10px 24px -10px rgba(36, 39, 25, .22), 0 34px 60px -34px rgba(36, 39, 25, .3);
   transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;

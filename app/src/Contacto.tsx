@@ -1,4 +1,4 @@
-// "Abrí tu exposición": el pedido corto de una institución. Se guarda en la base y lo revisa Facundo.
+// "Abrí tu exposición": an institution's short request. It is saved in the database and Facundo reviews it.
 import { useState } from "react";
 import { enviarContacto } from "./base";
 import { mensajeError } from "./comun";

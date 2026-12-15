@@ -1,7 +1,7 @@
-/* El celular: más imágenes y menos texto. Solo pantallas angostas, en la compu no cambia nada.
-   Las obras pasan a un carrusel con fotos grandes, y se esconde solo texto de apoyo (citas y bajadas), nunca el nombre de un enlace. */
+/* The phone: more images and less text. Narrow screens only; on a computer nothing changes.
+   Works become a carousel with large photos, and only supporting text is hidden (quotes and subtitles), never a link's name. */
 @media (max-width: 760px) {
-  /* Arriba: el título, los botones y enseguida las obras en carrusel, que ya asoman en la primera pantalla. */
+  /* At the top: the title, the buttons and then the works in a carousel, which already peek onto the first screen. */
   .portada-centrada.portada-c { min-height: 0; padding-top: 22px; }
   .portada-c > .portada-rotulo { order: 1; }
   .portada-c > h1 { order: 2; }
@@ -11,13 +11,13 @@
   .portada-c > .portada-lema { order: 6; }
   .portada-c > .portada-donde { order: 7; }
   .portada-c > .libre { order: 8; }
-  /* Los dos botones lado a lado, así las obras asoman en la primera pantalla. */
+  /* The two buttons side by side, so the works peek onto the first screen. */
   .portada-c > .portada-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
   .portada-c > .portada-elegir .elegir { padding: 12px 12px 14px; }
   .portada-c > .portada-elegir .elegir-titulo { font-size: 15px; letter-spacing: .06em; }
   .portada-c > .portada-elegir .elegir-sub { font-size: 13px; line-height: 1.3; }
 
-  /* Carrusel de obras: se desliza con el dedo. */
+  /* Works carousel: it slides with a finger. */
   .portada-c .muro,
   .pmas .pmas-obras {
     display: flex;
@@ -46,28 +46,28 @@
   .pmas .pmas-obras .tarjeta img,
   .pmas .pmas-obras .sin-foto { aspect-ratio: 4 / 5; }
 
-  /* Cómo funciona: cada paso con su título y su texto entero (cortarlo dejaba frases a medias). */
+  /* Cómo funciona: each step with its title and its full text (cutting it left sentences unfinished). */
   .como .como-pasos { gap: 14px; }
   .como .como-pasos p { margin: 2px 0 0; }
   .como .hilo .rec-resp ~ .rec-resp { display: none; }
 
-  /* La regla: la frase grande y los tres puntos, sin bajadas. */
+  /* The rule: the large phrase and the three points, without subtitles. */
   .regla .regla-lista span:not(.regla-tilde) { display: none; }
 
-  /* Para quién es: foto más alta y el texto entero. */
+  /* Who it is for: a taller photo and the full text. */
   .para-quien .para-foto { aspect-ratio: 1; }
 
-  /* Ficha de una obra: la foto arriba, grande, antes del hilo de huellas. Toca y lleva a la obra ampliada como antes. */
+  /* A work's page: the photo on top, large, before the thread of marks. Tap it and it opens the enlarged work as before. */
   .ficha-obra .obra-cabeza { flex-direction: column; align-items: stretch; gap: 12px; }
   .ficha-obra .obra-mini { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; }
   .ficha-obra .obra-mini img { width: 100%; height: 100%; object-fit: cover; }
 }
-/* En pantallas táctiles la cabecera no desenfoca lo que pasa por debajo: ese efecto se recalcula en cada cuadro al deslizar. */
+/* On touch screens the header does not blur what passes underneath: that effect is recalculated every frame while scrolling. */
 @media (max-width: 760px), (hover: none) {
   header, .fondo-taller ~ header { background: color-mix(in srgb, var(--marfil) 97%, transparent); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   .lp-ficha { background: var(--superficie); backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
-/* Enlaces sueltos: en pantallas táctiles tienen el alto de un dedo (44 px) sin cambiar cómo se ven. */
+/* Loose links: on touch screens they are a finger tall (44 px) without changing how they look. */
 @media (max-width: 760px), (hover: none) {
   .lp2-mas, .cuentas-enlaces a, .reparto-nota + a { display: inline-flex; align-items: center; min-height: 44px; }
 }

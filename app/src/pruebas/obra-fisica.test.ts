@@ -1,4 +1,4 @@
-// Qué obras llevan placa con QR: las que existen en el mundo. Los casos son las obras reales del cielo.
+// Which works get a QR plaque: the ones that exist in the world. The cases are the real works in The sky.
 import { describe, expect, it } from "vitest";
 import { esObraFisica } from "../fisica";
 

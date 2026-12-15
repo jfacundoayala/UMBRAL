@@ -1,4 +1,4 @@
-/* Exposiciones: una grilla de tarjetas, cada una con su foto, su fecha, su museo y la moneda apoyada en la esquina. */
+/* Exposiciones: a grid of cards, each with its photo, its date, its museum and the coin resting in the corner. */
 .expo-grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px); }
 .expo-grilla li { display: flex; min-width: 0; }
 .expo-tarjeta { flex: 1; display: flex; flex-direction: column; color: var(--tinta); text-decoration: none; }
@@ -6,7 +6,7 @@
 .expo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .expo-tarjeta:hover .expo-foto { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(33, 30, 25, .1), 0 18px 34px rgba(33, 30, 25, .2); }
 .expo-estado { z-index: 1; position: absolute; left: 10px; top: 10px; padding: 5px 10px; background: var(--marfil); color: var(--tinta); font-size: 14px; font-weight: 700; line-height: 1.2; }
-/* La moneda grande y sobre un fondo oscuro, así se lee aunque la foto sea clara. */
+/* The coin large and on a dark background, so it can be read even if the photo is light. */
 .expo-moneda { z-index: 1; position: absolute; right: 12px; bottom: 0; width: clamp(76px, 7vw, 96px); padding: 4px; border-radius: 50%; background: conic-gradient(from 210deg, #7a5a2a, #e8cd8a, #fff2c9, #b38b4c, #6e5124, #d9b873, #fff0c2, #9c7738, #7a5a2a); transform: translateY(42%); box-shadow: 0 0 0 3px var(--tinta), 0 10px 22px rgba(33, 30, 25, .4); transition: transform .3s ease; }
 .expo-tarjeta:hover .expo-moneda { transform: translateY(42%) scale(1.08) rotate(-6deg); }
 .expo-lugar { display: block; margin: 14px 0 0; padding-right: clamp(84px, 7.6vw, 104px); font-size: 15.5px; font-weight: 600; color: var(--petroleo); line-height: 1.3; }
@@ -16,7 +16,7 @@
 .expo-suenio .expo-titulo { font-style: italic; }
 .expo-suenio .expo-estado { background: var(--petroleo); color: var(--marfil); }
 .expo-otras { margin: clamp(40px, 6vw, 72px) 0 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 40px); }
-/* Lo que viene: la próxima exposición y la Bienal 2028. */
+/* What is coming: the next exhibition and the 2028 Biennial. */
 .expo-viene { margin-top: clamp(40px, 6vw, 72px); padding: clamp(24px, 4vw, 44px); background: var(--petroleo); color: var(--marfil); display: grid; gap: 10px; justify-items: start; }
 .expo-viene h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; }
 .expo-viene p { margin: 0; max-width: 52ch; font-size: 17px; }
@@ -27,7 +27,7 @@
 @media (max-width: 700px) { .expo-grilla { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .expo-foto { transition: none; } }
 
-/* Cada UMBRAL ABIERTO con sus obras adentro. */
+/* Each UMBRAL ABIERTO with its works inside. */
 .salas { padding: clamp(40px, 6vw, 88px) var(--margen) clamp(24px, 4vw, 56px); max-width: 1320px; margin: 0 auto; }
 .salas-cabeza { max-width: 46em; margin-bottom: clamp(24px, 4vw, 48px); }
 .salas-cabeza h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 56px); line-height: 1.02; letter-spacing: -.015em; margin: 10px 0 12px; }
@@ -46,13 +46,13 @@
 .sala-obras a { display: block; color: var(--tinta); text-decoration: none; }
 .sala-obras img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; background: var(--mineral); box-shadow: 0 1px 2px rgba(33, 30, 25, .08), 0 10px 22px rgba(33, 30, 25, .12); transition: transform .25s ease, box-shadow .25s ease; }
 .sala-obras a:hover img { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(33, 30, 25, .1), 0 18px 34px rgba(33, 30, 25, .18); }
-/* La cartela, como al lado de una obra en la sala. */
+/* The label, as beside a work in the room. */
 .sala-cartela { display: block; margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--bronce); }
 .sala-cartela b { display: block; font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.15; }
 .sala-cartela span { display: block; font-size: 14px; color: var(--tenue); margin-top: 2px; }
 .sala-obras a:hover .sala-cartela b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
-/* Celular y tablet: las fichas de la vitrina pasan de costado, y cada sala va en una columna. */
+/* Phone and tablet: the vitrine's cards slide sideways, and each room goes in one column. */
 @media (max-width: 1000px) {
   .sala { grid-template-columns: 1fr; }
   .sala-datos { display: grid; grid-template-columns: 120px 1fr; column-gap: 18px; align-items: center; }
@@ -68,12 +68,12 @@
   .sala-obras img { transition: none; }
 }
 
-/* Cuánto dura cada UMBRAL ABIERTO: 5 o 6 horas como mínimo. */
+/* How long each UMBRAL ABIERTO lasts: 5 or 6 hours at least. */
 .sala-horario { margin: 4px 0 10px; font-size: 15.5px; color: var(--tenue); }
-/* Una obra de texto, sin foto: su título en grande. */
+/* A text work, with no photo: its title large. */
 .sala-sin-foto { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 18px; text-align: center; font-family: var(--serif); font-size: 22px; line-height: 1.2; background: var(--marfil, #F0ECE0); border: 1px solid var(--mineral); color: var(--tinta); }
 
-/* Portada, Cómo funciona: varias obras y el UMBRAL ABIERTO en el que estuvieron. */
+/* Home page, Cómo funciona: several works and the UMBRAL ABIERTO they were in. */
 .como-que-es { max-width: 56ch; font-size: 17px; line-height: 1.5; margin: 0 0 18px; }
 .como-obras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; align-content: start; }
 .como-obras a { display: block; color: inherit; text-decoration: none; }
@@ -83,7 +83,7 @@
 .como-obras small { display: block; margin-top: 2px; font-size: 12px; letter-spacing: .06em; color: var(--petroleo, #3B3D28); }
 @media (min-width: 1100px) { .como-obras { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* Fotos reales de un encuentro. */
+/* Real photos of an event. */
 .noche { padding: clamp(40px, 6vw, 80px) var(--margen); border-top: 1px solid var(--mineral); }
 .noche h2 { margin: 6px 0 12px; }
 .noche-texto { max-width: 64ch; font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
@@ -92,10 +92,10 @@
 .noche-fotos span { display: block; margin-top: 8px; font-size: 14px; color: var(--tenue); }
 @media (max-width: 760px) { .noche-fotos { grid-template-columns: 1fr; } }
 
-/* Un encuentro con fotos reales en vez de obras, sin link. */
+/* An event with real photos instead of works, with no link. */
 .sala-fotos img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
 
-/* Portada, cierre: el pedido centrado. */
+/* Home page, close: the request centered. */
 .pmas-cierre { text-align: center; }
 .pmas-cierre > h2 { margin-left: auto; margin-right: auto; }
 @media (max-width: 760px) { .noche-fotos { grid-template-columns: 1fr; } }

@@ -1,4 +1,4 @@
-// "Contanos qué te pareció": formulario corto y opcional, sin billetera.
+// "Contanos qué te pareció": a short, optional form, with no wallet.
 import { useState } from "react";
 import { enviarOpinion } from "./base";
 import { mensajeError } from "./comun";

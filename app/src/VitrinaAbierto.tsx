@@ -1,22 +1,22 @@
-// La portada muestra los UMBRAL ABIERTO, no obras sueltas: el cliente es la institución (museo, galería o la Bienal).
-// Arriba, la vitrina con cada uno y su moneda. Abajo, cada UMBRAL ABIERTO con sus obras adentro, con su cartela.
-// Tocar una ficha de la vitrina baja hasta su UMBRAL ABIERTO.
-// Es lo primero que se ve, así que no espera a la red: los datos están escritos acá (son las obras de cada
-// ficha en #/umbral-abierto al 28/11) y las fotos son las miniaturas livianas de app/public/muestra.
-// Son ejemplos pensados para estos lugares, no exposiciones confirmadas, y la gente que fue a cada uno está
-// simulada para mostrar cómo se vería con concurrencia real (lo dice la web). El Instituto de Cultura no va:
-// no es un museo, acompaña a los museos, que tienen su nombre y su identidad.
+// The home page shows the UMBRAL ABIERTO events, not loose works: the client is the institution (museum, gallery or the Biennial).
+// At the top, the vitrine with each one and its coin. Below, each UMBRAL ABIERTO with its works inside, with its label.
+// Tapping a vitrine card scrolls down to its UMBRAL ABIERTO.
+// It is the first thing seen, so it does not wait for the network: the data is written here (they are the works of each
+// card in #/umbral-abierto as of 28 Nov) and the photos are the light thumbnails in app/public/muestra.
+// They are examples thought for these places, not confirmed exhibitions, and the people who went to each one are
+// simulated to show how it would look with real attendance (the site says so). The Instituto de Cultura is not included:
+// it is not a museum, it accompanies the museums, which have their name and their identity.
 import { identidad } from "./anfitriones";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./VitrinaAbierto.css";
 import { PortadaFoto } from "./PortadaFoto";
 
 type Obra = { id: string; titulo: string; de: string; sinFoto?: boolean };
-/** Fotos reales de un encuentro: [archivo, pie]. Las lleva un UMBRAL ABIERTO que muestra la sala en vez de obras. */
+/** Real photos of an event: [file, caption]. A UMBRAL ABIERTO that shows the room instead of works carries them. */
 type Foto = readonly [string, string];
 type Abierto = { tema: string; lugar: string; titulo: string; trato: string; horario: string; fecha?: string; obras: Obra[]; fotos?: readonly Foto[]; fueron?: number; suenio?: boolean };
 
-/** Cada UMBRAL ABIERTO con sus obras. La primera obra es la que va grande en la vitrina. */
+/** Each UMBRAL ABIERTO with its works. The first work is the one that goes large in the vitrine. */
 export const ABIERTOS: Abierto[] = [
   {
     tema: "camara",
@@ -118,18 +118,18 @@ export const ABIERTOS: Abierto[] = [
   },
 ];
 
-/** Las fotos de la ficha: las del encuentro si las tiene, si no las de sus obras (las que tienen foto). */
+/** The card's photos: the event's if it has them, otherwise its works' (the ones that have a photo). */
 export const fotosDe = (a: Abierto) => (a.fotos ? a.fotos.map(([src]) => src) : a.obras.filter((o) => !o.sinFoto).map((o) => `/muestra/${o.id}.webp`));
 
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-/** "Sábado 21 de noviembre de 2026" → el día siguiente a ese, para saber si ya pasó. */
+/** "Sábado 21 de noviembre de 2026" → the day after that, to know whether it has already passed. */
 function terminaEl(fecha?: string) {
   const m = /(\d{1,2}) de ([a-z]+) de (\d{4})/i.exec(fecha ?? "");
   const mes = m ? MESES.indexOf(m[2].toLowerCase()) : -1;
   return m && mes >= 0 ? new Date(Number(m[3]), mes, Number(m[1]) + 1) : undefined;
 }
-/** "21 nov" para la etiqueta de la tarjeta. */
+/** "21 nov" for the card's label. */
 const fechaCorta = (fecha?: string) => {
   const fin = terminaEl(fecha);
   if (!fin) return "";
@@ -147,7 +147,7 @@ export function cuantas(obras: Obra[]) {
 const anclaDe = (tema: string) => `abierto-${tema}`;
 const lugarDe = (a: Abierto) => (a.suenio ? "El sueño · UMBRAL × Bienal" : a.fotos ? a.lugar : `Ejemplo pensado para el ${a.lugar}`);
 
-/** Una tarjeta de la grilla: la foto, la moneda apoyada en la esquina, la fecha y el museo. */
+/** A grid card: the photo, the coin resting in the corner, the date and the museum. */
 function Tarjeta({ a }: { a: Abierto }) {
   const foto = fotosDe(a)[0];
   return (
@@ -171,12 +171,12 @@ function Tarjeta({ a }: { a: Abierto }) {
   );
 }
 
-/** Una exposición abierta: su moneda grande, de qué se trató y sus obras, cada una con su cartela. */
+/** An open exhibition: its large coin, what it was about and its works, each with its label. */
 function Sala({ a, conPortada }: { a: Abierto; conPortada?: boolean }) {
   return (
     <article id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>
       <div className="sala-datos">
-        {/* Grande y sin el modo chico: al darla vuelta se lee ESTUVE AHÍ en el dorso. */}
+        {/* Large and without the small mode: when flipped, ESTUVE AHÍ can be read on the back. */}
         <span className="sala-moneda">
           <Moneda tema={a.tema} {...identidad(a.tema)} />
         </span>
@@ -229,7 +229,7 @@ function Sala({ a, conPortada }: { a: Abierto; conPortada?: boolean }) {
   );
 }
 
-/** Lo que viene: la Bienal 2028 y el lugar para la próxima exposición. */
+/** What is coming: the 2028 Biennial and the place for the next exhibition. */
 function LoQueViene() {
   return (
     <aside className="expo-viene" aria-labelledby="expo-viene-titulo">
@@ -243,7 +243,7 @@ function LoQueViene() {
   );
 }
 
-/** Todas las exposiciones en una grilla. Con ?ver=<tema>, esa exposición completa y las demás abajo. */
+/** All the exhibitions in a grid. With ?ver=<theme>, that exhibition in full and the others below. */
 export function SalasAbiertas({ ver }: { ver?: string }) {
   const elegida = ABIERTOS.find((a) => a.tema === ver);
   if (elegida) {
@@ -300,7 +300,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
   );
 }
 
-/** El UMBRAL ABIERTO en el que está una obra, para mostrarlo en su ficha. */
+/** The UMBRAL ABIERTO a work is in, to show it on its page. */
 export function abiertoDe(id: string): Abierto | undefined {
   return ABIERTOS.find((a) => a.obras.some((o) => o.id === id));
 }

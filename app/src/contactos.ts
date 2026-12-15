@@ -1,7 +1,7 @@
-// El pedido de una institución que quiere abrir su exposición con UMBRAL.
-// Se guarda en la tabla `contactos`, que el navegador solo puede llenar, no leer. Lo revisa Facundo.
+// The request of an institution that wants to open its exhibition with UMBRAL.
+// It is saved in the `contactos` table, which the browser can only fill, not read. Facundo reviews it.
 
-/** El correo de UMBRAL para que una institución escriba directo. Vacío hasta que exista: así no se muestra. */
+/** UMBRAL's email so an institution can write directly. Empty until it exists: that way it is not shown. */
 export const CORREO_UMBRAL = "";
 
 export type Tipo = "museo" | "galeria" | "encuentro" | "otro";
@@ -30,14 +30,14 @@ export type Respuestas = { lugar: string; tipo: Tipo | null; ciudad: string; con
 
 const limpio = (t: string) => t.trim().replace(/\s+/g, " ");
 
-/** Un correo o un teléfono con al menos 8 números. */
+/** An email or a phone with at least 8 digits. */
 export function contactoValido(t: string): boolean {
   const s = limpio(t);
   if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return true;
   return /^[+\d\s().-]+$/.test(s) && (s.match(/\d/g)?.length ?? 0) >= 8;
 }
 
-/** Lo que va a la base, o un mensaje si falta algo. */
+/** What goes to the database, or a message if something is missing. */
 export function armarContacto(r: Respuestas): Contacto | string {
   const lugar = limpio(r.lugar);
   const ciudad = limpio(r.ciudad);

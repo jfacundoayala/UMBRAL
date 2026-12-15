@@ -77,7 +77,7 @@ describe("pendientes", () => {
   });
 
   it("si el comprobante guardado no sirve, publica sin comprobante", async () => {
-    // Un segundo intento que la red rechazó pisó el comprobante del pago bueno.
+    // A second attempt the network rejected overwrote the receipt of the good payment.
     anotar(ID1, H2);
     publicarMock.mockRejectedValueOnce(new Error("El pago quedó hecho, pero no se pudo publicar: Ese comprobante no es el de esta huella.")).mockResolvedValueOnce(null);
     expect(await reintentarPendientes()).toBe(1);

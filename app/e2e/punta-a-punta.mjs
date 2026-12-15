@@ -1,15 +1,15 @@
-// Prueba de punta a punta contra la red de pruebas de Stellar (testnet), con un navegador sin ventana.
-// Recorre: exponer una obra (con foto), continuarla, apoyarla, marcarla como favorita y cobrar.
+// End-to-end test against Stellar's test network (testnet), with a headless browser.
+// It walks through: exhibiting a work (with a photo), continuing it, supporting it, marking it as a favorite and collecting.
 //
-// OJO: gasta XLM de testnet (los carga friendbot), crea obras y huellas REALES en la base y no las borra.
-// La limpieza es manual (ver docs/pruebas-e2e.md). No corre con `npm test`.
+// NOTE: it spends testnet XLM (friendbot loads it), creates REAL works and marks in the database and does not delete them.
+// Cleanup is manual (see docs/e2e-tests.md). It does not run with `npm test`.
 //
-// Requisitos: el servidor de desarrollo corriendo (`npm run dev`), porque el firmante de prueba
-// (`?prueba`) solo existe en desarrollo, y un navegador Chromium (Edge o Chrome).
+// Requirements: the dev server running (`npm run dev`), because the test signer
+// (`?prueba`) only exists in development, and a Chromium browser (Edge or Chrome).
 //
-// Uso: npm run e2e -- [carpeta-capturas] [archivo-registro.json]
-// Variables: UMBRAL_URL (por defecto http://localhost:5173/?prueba#/), UMBRAL_NAVEGADOR (ruta a Edge o Chrome),
-//            UMBRAL_PUERTO_CDP (por defecto 9333).
+// Usage: npm run e2e -- [screenshots-folder] [log-file.json]
+// Variables: UMBRAL_URL (default http://localhost:5173/?prueba#/), UMBRAL_NAVEGADOR (path to Edge or Chrome),
+//            UMBRAL_PUERTO_CDP (default 9333).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -58,7 +58,7 @@ async function captura(nombre) {
   writeFileSync(join(carpeta, `app-${nombre}.png`), Buffer.from(r.data, "base64"));
   anotar("captura", { archivo: `app-${nombre}.png` });
 }
-/** Espera hasta que la expresión devuelva algo verdadero. */
+/** Waits until the expression returns something truthy. */
 async function esperar(expr, ms = 120000, que = expr) {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
@@ -89,11 +89,11 @@ async function entrarComo(nombre, crear) {
 }
 
 try {
-  // Conectarse a Edge
+  // Connect to Edge
   let pagina;
   for (let i = 0; i < 40 && !pagina; i++) {
     await dormir(500);
-    try { pagina = (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).find((t) => t.type === "page"); } catch { /* todavía no */ }
+    try { pagina = (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).find((t) => t.type === "page"); } catch { /* not yet */ }
   }
   if (!pagina) throw new Error("Edge no abrió");
   ws = new WebSocket(pagina.webSocketDebuggerUrl);
@@ -103,15 +103,15 @@ try {
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: URL0 });
   await esperar(`return !!window.umbralPrueba && !!document.querySelector('.portada')`, 30000, "carga");
-  await dormir(3500); // animaciones de la portada
+  await dormir(3500); // home-page animations
   await captura("01-portada");
 
-  // 1. Cielo antes
+  // 1. The sky before
   await js(`location.hash = '/cielo'`);
   await esperar(`return !document.body.innerText.includes('Mirando el cielo')`, 20000);
   await captura("02-cielo-antes");
 
-  // 2. La artista abre una obra (paga en XLM)
+  // 2. The artist opens a work (pays in XLM)
   const artista = await entrarComo("artista", true);
   await js(`poner(document.querySelector('header select'), $$('header option').find(o => o.textContent === 'XLM').value)`);
   await js(`location.hash = '/abrir'`);
@@ -141,7 +141,7 @@ try {
   anotar("obra", { id: idObra });
   await captura("05-ficha");
 
-  // 3. Alguien del público continúa (10 XLM)
+  // 3. Someone from the public continues (10 XLM)
   const publico = await entrarComo("publico", true);
   await esperar(`return document.querySelector('aside form .precio')?.innerText.includes('10 XLM')`, 30000, "precio continuar");
   await js(`const f = $$('aside form')[0];
@@ -157,19 +157,19 @@ try {
   const idHuella = await js(`return document.querySelector('.punto.sel') ? location.hash : null`);
   await captura("07-huella-publicada");
 
-  // 4. Apoyo de 5 XLM
+  // 4. Support of 5 XLM
   await js(`const f = $$('aside form')[1]; poner(f.querySelector('.monto input'), '5');`);
   await js(`boton('Firmar y apoyar').click()`);
   const apoyo = await esperar(`const f = $$('aside form')[1]; const e = estado(f); if (e.includes('Gracias') || f.querySelector('.estado .error')) return { e, enlaces: enlaces(f) };`, 180000, "apoyar");
   anotar("apoyar", apoyo);
   await captura("08-apoyo");
 
-  // 5. Favorito (firma de mensaje, gratis)
+  // 5. Favorite (message signature, free)
   await js(`document.querySelector('.favorito button').click()`);
   const fav = await esperar(`const b = document.querySelector('.favorito button'); const e = document.querySelector('.favorito .error'); if (b?.textContent === '★' || e) return { boton: b?.textContent, error: e?.textContent ?? null };`, 30000, "favorito");
   anotar("favorito", fav);
 
-  // 6. La artista cobra
+  // 6. The artist collects
   await entrarComo("artista", false);
   await js(`location.hash = '/cobrar'`);
   await esperar(`return document.querySelectorAll('.saldos-tarjetas li').length === 2`, 30000, "saldos");
@@ -183,7 +183,7 @@ try {
   anotar("saldos-despues", { saldos: await js(`return $$('.saldos-tarjetas li .cifra').map(x => x.textContent)`) });
   await captura("10-cobrado");
 
-  // 7. Cielo después
+  // 7. The sky after
   await js(`location.hash = '/cielo'`);
   await esperar(`return document.querySelectorAll('.obras li').length > 0`, 20000, "cielo con obras");
   await dormir(1500);
@@ -191,7 +191,7 @@ try {
   anotar("fin", { artista, publico, idObra, idHuella });
 } catch (e) {
   anotar("error", { mensaje: String(e?.message ?? e) });
-  try { await captura("zz-error"); } catch { /* nada */ }
+  try { await captura("zz-error"); } catch { /* nothing */ }
   process.exitCode = 1;
 } finally {
   writeFileSync(registro, JSON.stringify(log, null, 2));

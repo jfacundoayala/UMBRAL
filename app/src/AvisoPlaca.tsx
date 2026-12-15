@@ -1,8 +1,8 @@
-// Aviso de la ficha cuando se llega escaneando la placa: dice si la firmó la cuenta que expuso la obra.
+// Notice on the work page when someone arrives by scanning the plaque: it says whether the account that exhibited the work signed it.
 import { corta } from "./comun";
 import { codigoCorto } from "./placa-firma";
 
-/** `firmada` es null mientras se comprueba: no se muestra nada. */
+/** `firmada` is null while it is being checked: nothing is shown. */
 export default function AvisoPlaca({ firmada, obra }: { firmada: boolean | null; obra: { id: string; autor: string } }) {
   if (firmada === null) return null;
   if (!firmada) {

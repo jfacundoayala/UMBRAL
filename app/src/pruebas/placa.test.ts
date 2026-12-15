@@ -7,7 +7,7 @@ const ID = "d387c0738f34fd75510735cd50a625fd657be543f17183ab7910743c2a4deab6";
 const DIGEST = "ab".repeat(32);
 const SITIO = "umbralmuseo.vercel.app";
 
-/** Firma SEP-53, como hace la billetera. */
+/** SEP-53 signature, the way the wallet does it. */
 async function firmar(kp: Keypair, mensaje: string) {
   const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("Stellar Signed Message:\n" + mensaje)));
   return Buffer.from(kp.sign(hash));

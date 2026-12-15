@@ -35,11 +35,11 @@ Texts and photos live in a database. The network keeps the code (hash) of each p
 
 All of them are from the current contracts, except the support, which is from an earlier contract with the same function. The marks and the withdrawals were made on 5 Dec 2026 with demo accounts: one outside an exhibition (65/35) and one inside a museum exhibition (35/35/30).
 
-More receipts in [txs.md](txs.md).
+More receipts in [transactions.md](transactions.md).
 
 ## Why it says unverified
 
-Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins, since 5 Dec 2026, and [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) for the UMBRAL contract, since 6 Dec 2026). Both came back "Verified" byte for byte: [coins, run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and [UMBRAL contract, run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Anyone can repeat it with the [verificar-contrato](../.github/workflows/verificar-contrato.yml) workflow.
+Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins, since 5 Dec 2026, and [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) for the UMBRAL contract, since 6 Dec 2026). Both came back "Verified" byte for byte: [coins, run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and [UMBRAL contract, run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Anyone can repeat it with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
 
 ## Why the contract is the central piece
 

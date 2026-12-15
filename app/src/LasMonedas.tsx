@@ -1,6 +1,6 @@
-// En la portada: cada exposición con su moneda, y lo que hace distinta a cada moneda.
-// Se elige una exposición de la lista y al lado se ve su moneda grande, con sus rasgos.
-// La ficha cuenta lo de esa exposición: cuándo fue, cuántas monedas hay, qué se vio y qué muestra la moneda. Los estilos están en Renovada.css.
+// On the home page: each exhibition with its coin, and what makes each coin different.
+// An exhibition is chosen from the list and its large coin appears beside it, with its traits.
+// The card tells that exhibition's story: when it was, how many coins there are, what was seen and what the coin shows. The styles are in Renovada.css.
 import { useState } from "react";
 import { identidad } from "./anfitriones";
 import { rasgosDe } from "./Moneda";
@@ -15,7 +15,7 @@ const REGLAS = [
 
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** De "de 18 a 24 hs (6 horas)" saca a qué hora abre y cuántas horas dura. Sin horario fijo, de 18 a 24. */
+/** From "de 18 a 24 hs (6 horas)" it takes the opening hour and how many hours it lasts. With no fixed hours, from 18 to 24. */
 function franja(horario: string) {
   const m = /de (\d+) a (\d+)/.exec(horario);
   const abre = m ? Number(m[1]) : 18;

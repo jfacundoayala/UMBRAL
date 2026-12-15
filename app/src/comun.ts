@@ -1,4 +1,4 @@
-// Piezas que usan varias pantallas: monedas, rutas y formato.
+// Pieces several screens use: currencies, routes and formatting.
 import { useEffect, useState } from "react";
 import { MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
 
@@ -8,24 +8,24 @@ export const MONEDAS: Moneda[] = [
   { id: XLM_ID, codigo: "XLM" },
 ];
 export const monedaDe = (id: string) => MONEDAS.find((m) => m.id === id) ?? MONEDAS[0];
-/** Cómo se llama cada moneda en pantalla, sin siglas técnicas. */
+/** What each currency is called on screen, with no technical abbreviations. */
 export const nombreMoneda = (codigo: string) => (codigo === "USDC" ? "Dólar digital" : "Saldo de prueba (gratis)");
 
-/** Un monto en unidades mínimas, para leer: "1" o "2,50". */
+/** An amount in minimum units, for reading: "1" or "2,50". */
 export function plata(minimas: bigint, codigo: string) {
   const n = Number(minimas) / Number(UNIDAD);
-  // En pantalla nunca van siglas: el dólar digital vale un dólar y el XLM es el saldo de prueba.
+  // Abbreviations never go on screen: the digital dollar is worth one dollar and XLM is the test balance.
   const cifra = n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
   return codigo === "USDC" ? `${cifra} ${n === 1 ? "dólar" : "dólares"}` : `${cifra} en saldo de prueba`;
 }
 
-// Las uniones invisibles (U+2060) evitan que la cuenta se parta en dos renglones en el "…".
+// The invisible joins (U+2060) stop the account from breaking onto two lines at the "…".
 export const corta = (cuenta: string) => `${cuenta.slice(0, 4)}⁠…⁠${cuenta.slice(-4)}`;
 export const enlaceTx = (hash: string) => `${RED.explorador}/tx/${hash}`;
 export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Probá de nuevo.");
 
-/** Rutas como direcciones comunes (/exposiciones), así los buscadores leen cada página.
- *  Los enlaces viejos con "#/" (QR impresos, el token_uri de los sellos) siguen andando: se pasan a la nueva. */
+/** Routes as ordinary addresses (/exposiciones), so search engines read each page.
+ *  Old links with "#/" (printed QR codes, the coins' token_uri) still work: they are moved to the new one. */
 export type Ruta =
   | { pantalla: "portada" }
   | { pantalla: "cielo" }
@@ -48,13 +48,13 @@ export type Ruta =
   | { pantalla: "sello"; id: number }
   | { pantalla: "recorrido" };
 
-/** Llegada desde la placa de una obra: #/obra/<id>?desde=placa&f=<firma>. */
+/** Arrival from a work's plaque: #/obra/<id>?desde=placa&f=<firma>. */
 function placaDe(consulta: string) {
   const q = new URLSearchParams(consulta);
   return q.get("desde") === "placa" ? { firma: (q.get("f") ?? "").toLowerCase() } : undefined;
 }
 
-/** La dirección de esta página, con su consulta. Si llegó un enlace viejo con "#/", vale lo de después del #. */
+/** This page's address, with its query. If an old link with "#/" arrived, what comes after the # is what counts. */
 export function direccionActual() {
   return location.hash.startsWith("#/") ? location.hash.slice(1) : location.pathname + location.search;
 }
@@ -64,19 +64,19 @@ function leerRuta(): Ruta {
   return rutaDe(direccionActual());
 }
 
-/** Lee una ruta de una dirección ("/obra/<id>", o la vieja "#/obra/<id>"). Los datos que no son válidos se descartan. */
+/** Reads a route from an address ("/obra/<id>", or the old "#/obra/<id>"). Data that is not valid is discarded. */
 export function rutaDe(direccion: string): Ruta {
   const [camino, consulta = ""] = direccion.replace(/^#?\/?/, "").split("?");
   const partes = camino.split("/");
   if (partes[0] === "obras" || partes[0] === "cielo") return { pantalla: "cielo" };
   if (partes[0] === "obra" && partes[1]) {
-    // #/obra/<id>?dejar: llega directo al formulario para dejar una huella.
+    // #/obra/<id>?dejar: it goes straight to the form for leaving a mark.
     const dejar = new URLSearchParams(consulta).has("dejar") ? true : undefined;
     return { pantalla: "obra", id: partes[1], placa: placaDe(consulta), dejar };
   }
   if (partes[0] === "placa" && partes[1]) return { pantalla: "placa", id: partes[1] };
   if (partes[0] === "abrir") {
-    // Invitación de una sala: #/abrir?sala=<id de la sala>
+    // A room's invitation: #/abrir?sala=<room id>
     const sala = new URLSearchParams(consulta).get("sala")?.toLowerCase();
     return { pantalla: "abrir", sala: sala && /^[0-9a-f]{64}$/.test(sala) ? sala : undefined };
   }
@@ -104,10 +104,10 @@ export function rutaDe(direccion: string): Ruta {
   return { pantalla: "portada" };
 }
 
-/** Aviso interno de que la dirección cambió sin recargar la página. */
+/** Internal notice that the address changed without reloading the page. */
 const CAMBIO = "umbral:ruta";
 
-/** Archivos y servicios que no son pantallas de la app: esos enlaces se abren como siempre. */
+/** Files and services that are not screens of the app: those links open as usual. */
 const NO_ES_PANTALLA = /^\/(api|o|assets|muestra|noche|monedas|para-quien|portada|fuentes)\/|\.[a-z0-9]{2,5}$/i;
 
 export function useRuta(): Ruta {
@@ -117,11 +117,11 @@ export function useRuta(): Ruta {
       setRuta(leerRuta());
       window.scrollTo(0, 0);
     };
-    // Un enlace viejo escrito a mano con "#/" en la misma pestaña.
+    // An old link typed by hand with "#/" in the same tab.
     const conNumeral = () => {
       if (location.hash.startsWith("#/")) cambio();
     };
-    // Los enlaces de la app cambian de pantalla sin recargar.
+    // The app's links change screens without reloading.
     const clic = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target instanceof Element ? e.target.closest("a") : null;
@@ -147,7 +147,7 @@ export function useRuta(): Ruta {
   return ruta;
 }
 
-/** Va a otra pantalla de la app: "/obras", "/obra/<id>". */
+/** Goes to another screen of the app: "/obras", "/obra/<id>". */
 export const ir = (destino: string) => {
   const d = destino.startsWith("/") ? destino : `/${destino}`;
   if (d !== location.pathname + location.search) history.pushState(null, "", d);
@@ -155,8 +155,8 @@ export const ir = (destino: string) => {
 };
 
 
-/** Cuenta palabras como lo hace la base (separadas por espacios). */
+/** Counts words the way the database does (separated by spaces). */
 export const palabras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
-/** "Entre raíces": la obra de la portada y el ejemplo de placa con QR (una talla en algarrobo, existe en el mundo). */
+/** "Entre raíces": the home-page work and the QR plaque example (a carving in carob wood, it exists in the world). */
 export const OBRA_PORTADA = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";

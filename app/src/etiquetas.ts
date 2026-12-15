@@ -1,25 +1,25 @@
-// Qué nombres se muestran en la constelación 3D sin que se pisen.
-// Se ubican de a uno, por prioridad: el que se mira o se eligió, después la obra, después de adelante hacia atrás.
-// Un nombre se oculta si choca con otro ya ubicado o si toca el círculo de otro punto: debajo de uno
-// de adelante queda tapado, y encima de uno de atrás (sobre todo la foto de la obra) no se lee.
+// Which names are shown in the 3D constellation without overlapping.
+// They are placed one by one, by priority: the one being looked at or chosen, then the work, then from front to back.
+// A name is hidden if it collides with one already placed or if it touches another point's circle: under one
+// in front it gets covered, and on top of one behind (especially the work's photo) it cannot be read.
 
 export type Caja = { x: number; y: number; ancho: number; alto: number };
 export type Circulo = { x: number; y: number; r: number };
 export type Candidato = {
   id: string;
-  /** Profundidad: más alto, más cerca de quien mira. */
+  /** Depth: higher means closer to the viewer. */
   z: number;
-  /** Dónde iría el nombre. */
+  /** Where the name would go. */
   caja: Caja;
-  /** El círculo del punto, en pantalla. */
+  /** The point's circle, on screen. */
   circulo: Circulo;
-  /** Va primero (la obra, o la huella que se mira o se eligió). */
+  /** Goes first (the work, or the mark being looked at or chosen). */
   prioridad: number;
 };
 
 const chocan = (a: Caja, b: Caja) => a.x < b.x + b.ancho && b.x < a.x + a.ancho && a.y < b.y + b.alto && b.y < a.y + a.alto;
 
-/** La caja toca el círculo (se mide desde el punto de la caja más cercano al centro del círculo). */
+/** The box touches the circle (measured from the box's point closest to the circle's center). */
 function tapa(c: Circulo, k: Caja) {
   const px = Math.max(k.x, Math.min(c.x, k.x + k.ancho));
   const py = Math.max(k.y, Math.min(c.y, k.y + k.alto));
@@ -32,7 +32,7 @@ export function etiquetasVisibles(candidatos: Candidato[]): Set<string> {
   const visibles = new Set<string>();
   for (const c of orden) {
     if (puestas.some((p) => chocan(p, c.caja))) continue;
-    // La que se mira o se eligió se muestra igual: es la que la persona está buscando.
+    // The one being looked at or chosen is shown anyway: it is the one the person is looking for.
     if (c.prioridad < 2 && candidatos.some((o) => o.id !== c.id && tapa(o.circulo, c.caja))) continue;
     puestas.push(c.caja);
     visibles.add(c.id);
@@ -40,7 +40,7 @@ export function etiquetasVisibles(candidatos: Candidato[]): Set<string> {
   return visibles;
 }
 
-/** Caja aproximada de un nombre centrado en `x`, con la línea de base en `y`, en mayúsculas espaciadas. */
+/** Approximate box of a name centered at `x`, with the baseline at `y`, in spaced capitals. */
 export function cajaDeNombre(texto: string, x: number, y: number, tamano: number): Caja {
   const ancho = texto.length * tamano * 0.82 + tamano * 0.4;
   return { x: x - ancho / 2, y: y - tamano * 0.85, ancho, alto: tamano * 1.15 };

@@ -1,20 +1,20 @@
-// Qué operaciones paga UMBRAL. Sin nada propio del servidor ni del SDK: lo prueba la app
-// (app/src/pruebas/patrocinar.test.ts) con las mismas operaciones que arma la web.
-// UMBRAL solo paga la comisión de una llamada a sus contratos, a una acción de la lista,
-// y con un tope: así nadie usa la cuenta de UMBRAL para pagar otra cosa.
+// Which operations UMBRAL pays for. Nothing specific to the server or the SDK: the app tests it
+// (app/src/pruebas/patrocinar.test.ts) with the same operations the web builds.
+// UMBRAL only pays the fee of a call to its contracts, to an action on the list,
+// and with a cap: so nobody uses the UMBRAL account to pay for something else.
 
-/** Las acciones que firma la web, por contrato. */
-// `comentar_con_monto`: la huella de monto mayor (desde contrato-9). El monto que deja la persona no
-// cambia la comisión que paga UMBRAL de forma relevante: la comisión depende del trabajo de la red,
-// no de cuánta plata se mueve. Por eso el tope de abajo es sobre la comisión, nunca sobre el monto.
+/** The actions the web signs, per contract. */
+// `comentar_con_monto`: the higher-amount mark (since contrato-9). The amount the person leaves does not
+// change the fee UMBRAL pays in any relevant way: the fee depends on the network's work,
+// not on how much money moves. That is why the cap below is on the fee, never on the amount.
 export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "comentar_con_monto", "apoyar", "cobrar", "retirar", "registrar_llegada"];
 export const ACCIONES_SELLOS = ["emitir"];
 
-/** Comisión máxima que paga UMBRAL por operación, en stroops (1 XLM = 10.000.000).
- *  Una huella pagó de 0,30 a 0,38 XLM en la red de pruebas. */
+/** Maximum fee UMBRAL pays per operation, in stroops (1 XLM = 10,000,000).
+ *  A mark paid 0.30 to 0.38 XLM on the test network. */
 export const TOPE_POR_DEFECTO = 20_000_000;
 
-/** Lo mínimo de una transacción que hace falta mirar (lo cumple la Transaction del SDK). */
+/** The minimum of a transaction that has to be inspected (the SDK's Transaction satisfies it). */
 export type TxLike = {
   fee: string;
   source: string;
@@ -25,7 +25,7 @@ export type TxLike = {
 
 export type Reglas = { contratos: Record<string, string[]>; tope: number };
 
-/** `null` si UMBRAL puede pagar la comisión; si no, el motivo. */
+/** `null` if UMBRAL can pay the fee; otherwise, the reason. */
 export function revisar(tx: TxLike, contratoDe: (direccion: unknown) => string, reglas: Reglas): string | null {
   if (tx.innerTransaction !== undefined) return "Ya viene patrocinada.";
   if (!/^G[A-Z2-7]{55}$/.test(tx.source)) return "La cuenta que firma no es válida.";
@@ -48,25 +48,25 @@ export function revisar(tx: TxLike, contratoDe: (direccion: unknown) => string, 
   return null;
 }
 
-/** Lo que una acción dice que va a usar de la red (lo declarado al firmar o lo que dio la simulación). */
+/** What an action says it will use from the network (what was declared when signing, or what the simulation returned). */
 export type Recursos = {
-  /** Datos que solo lee y datos que escribe, cada uno como texto. */
+  /** Data it only reads and data it writes, each one as text. */
   lee: string[];
   escribe: string[];
   instrucciones: number;
   bytesLeidos: number;
   bytesEscritos: number;
-  /** Comisión de recursos, en stroops. */
+  /** Resource fee, in stroops. */
   comision: number;
 };
 
-/** Margen sobre lo simulado: la red cambia un poco entre que la persona firma y el servidor vuelve a simular. */
+/** Margin over the simulation: the network shifts a little between the person signing and the server simulating again. */
 const holgura = (simulado: number, piso: number) => Math.ceil(simulado * 1.5) + piso;
 
-/** `null` si lo declarado coincide con lo que la acción necesita de verdad; si no, el motivo.
- *  La red cobra la comisión aunque la acción falle al aplicarse, y la calcula sobre lo declarado:
- *  sin este control, alguien firma una acción válida con los datos incompletos o los recursos
- *  inflados, la simulación pasa igual y UMBRAL paga por algo que la red va a rechazar. */
+/** `null` if what was declared matches what the action really needs; otherwise, the reason.
+ *  The network charges the fee even if the action fails when applied, and it calculates it from what was declared:
+ *  without this check, someone signs a valid action with incomplete data or inflated resources,
+ *  the simulation still passes and UMBRAL pays for something the network is going to reject. */
 export function revisarRecursos(declarado: Recursos | null, simulado: Recursos): string | null {
   const NO = "La acción cambió desde que se preparó. Probá de nuevo.";
   if (!declarado) return NO;

@@ -1,6 +1,6 @@
-// El cierre de la portada: la pared de una sala, con las obras colgadas una al lado de la otra
-// y su cartela abajo, como en un montaje de museo. Se toca una obra y se abre su ficha.
-// El formato de cada cuadro sale de su id, así la pared no cambia entre visitas.
+// The close of the home page: a room's wall, with the works hung side by side
+// and their label below, like a museum hang. Tap a work and its page opens.
+// Each picture's format comes from its id, so the wall does not change between visits.
 import { urlFoto, urlTarjeta, type Huella } from "./base";
 import { ir } from "./comun";
 import "./Pared.css";
@@ -9,7 +9,7 @@ type Obra = Pick<Huella, "id" | "titulo" | "nombre" | "respuestas_publicadas" | 
 
 const FORMATOS = ["4 / 5", "1 / 1", "4 / 3", "3 / 4", "5 / 4"];
 
-/** Un formato fijo para cada obra, que sale de su id. */
+/** A fixed format for each work, taken from its id. */
 function formato(id: string) {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;

@@ -1,10 +1,10 @@
-// Deja abiertas en la red de pruebas todas las exposiciones de ejemplo de UMBRAL ABIERTO (VitrinaAbierto.tsx)
-// con 35% para la institución: UMBRAL abre la muestra de cada sala, el museo aprueba a cada artista y cada
-// artista firma el reparto. Usa umbral-admin (de la herramienta stellar) y las llaves de la siembra
-// (privado/siembra, ignoradas por git). Nunca imprime una llave.
+// Leaves open on the test network every sample UMBRAL ABIERTO exhibition (VitrinaAbierto.tsx)
+// with 35% for the institution: UMBRAL opens each room's exhibition, the museum approves each artist and each
+// artist signs the split. It uses umbral-admin (from the stellar tool) and the seeding keys
+// (privado/siembra, ignored by git). It never prints a key.
 //
-//   node scripts/abrir-todas.mjs            solo lee y dice qué haría
-//   node scripts/abrir-todas.mjs --firmar   firma y envía
+//   node scripts/abrir-todas.mjs            only reads and says what it would do
+//   node scripts/abrir-todas.mjs --firmar   signs and sends
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,7 @@ const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, "..", "..");
 const vitrina = readFileSync(join(aqui, "..", "src", "VitrinaAbierto.tsx"), "utf8");
 
-// Las exposiciones y sus obras, leídas del archivo de la vitrina.
+// The exhibitions and their works, read from the vitrine file.
 const expos = [];
 for (const bloque of vitrina.split(/\r?\n  \{\r?\n/).slice(1)) {
   const lugar = bloque.match(/lugar: "([^"]+)"/)?.[1];
@@ -30,7 +30,7 @@ for (const bloque of vitrina.split(/\r?\n  \{\r?\n/).slice(1)) {
   if (lugar && ids.length) expos.push({ lugar, obras: ids });
 }
 
-// Llaves de la siembra, por cuenta pública.
+// Seeding keys, by public account.
 const porCuenta = new Map();
 for (const f of ["llaves.json", "llaves-encuentros.json"]) {
   const d = JSON.parse(readFileSync(join(raiz, "privado", "siembra", f), "utf8"));

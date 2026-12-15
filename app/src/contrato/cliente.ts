@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Generado desde el contrato con: stellar contract bindings typescript. No editar a mano.
+// Generated from the contract with: stellar contract bindings typescript. Do not edit by hand.
 import { Buffer } from "buffer";
 import { Address } from "@stellar/stellar-sdk";
 import { AssembledTransaction, Client as ContractClient, Spec as ContractSpec } from "@stellar/stellar-sdk/contract";
@@ -31,96 +31,96 @@ if (typeof window !== "undefined") {
 
 export const Errors = {
   /**
-   * Ya hay una huella (o una sala) con ese identificador.
+   * There is already a mark (or a room) with that identifier.
    */
   1: {message:"YaExiste"},
   /**
-   * No hay ninguna huella (o dato) con ese identificador.
+   * There is no mark (or entry) with that identifier.
    */
   2: {message:"NoExiste"},
   /**
-   * La huella, o la obra raíz de su cadena, fue retirada.
+   * The mark, or the root work of its chain, was withdrawn.
    */
   3: {message:"Retirada"},
   /**
-   * El autor no permite comentarios sobre esa huella.
+   * The author does not allow comments on that mark.
    */
   4: {message:"NoAdmiteRespuestas"},
   /**
-   * Esa moneda no tiene precios cargados.
+   * That currency has no prices loaded.
    */
   5: {message:"MonedaNoAceptada"},
   /**
-   * El monto de un apoyo tiene que ser mayor que cero.
+   * A support amount has to be greater than zero.
    */
   6: {message:"MontoInvalido"},
   /**
-   * No hay saldo para cobrar.
+   * There is no balance to collect.
    */
   7: {message:"NadaParaCobrar"},
   /**
-   * Solo el autor puede hacer esto.
+   * Only the author can do this.
    */
   8: {message:"NoEsElAutor"},
   /**
-   * El porcentaje del artista tiene que estar entre el piso y el 100%.
+   * The artist's percentage has to be between the floor and 100%.
    */
   9: {message:"PorcentajeInvalido"},
   /**
-   * Un precio tiene que ser mayor que cero.
+   * A price has to be greater than zero.
    */
   10: {message:"PrecioInvalido"},
   /**
-   * Una suma se pasó del máximo.
+   * A sum went past the maximum.
    */
   11: {message:"Desborde"},
   /**
-   * No hay ninguna sala con ese identificador.
+   * There is no room with that identifier.
    */
   12: {message:"SalaNoExiste"},
   /**
-   * Esa cuenta ya tiene una invitación sin usar en esa sala.
+   * That account already has an unused invitation in that room.
    */
   13: {message:"YaInvitada"},
   /**
-   * El precio vigente es mayor que el máximo que aceptó quien paga.
+   * The current price is higher than the maximum the payer accepted.
    */
   14: {message:"PrecioSuperado"},
   /**
-   * Las fechas de la muestra no sirven: ya pasó, empieza muy lejos, dura
-   * más de 180 días, la sala tiene otra que todavía no terminó, o no hay
-   * muestra en curso para cerrar.
+   * The exhibition dates do not work: it already passed, it starts too far ahead, it lasts
+   * more than 180 days, the room has another that has not ended yet, or there is no
+   * current exhibition to close.
    */
   15: {message:"MuestraInvalida"},
   /**
-   * El fondo de la sala no alcanza para ese retiro.
+   * The room's fund is not enough for that withdrawal.
    */
   16: {message:"FondoInsuficiente"},
   /**
-   * El plazo de aviso tiene que estar entre 1 hora y 90 días.
+   * The notice period has to be between 1 hour and 90 days.
    */
   17: {message:"PlazoInvalido"},
   /**
-   * Todavía no pasó el plazo de aviso de esa propuesta.
+   * That proposal's notice period has not passed yet.
    */
   18: {message:"PlazoNoCumplido"},
   /**
-   * No hay ninguna propuesta de ese tipo pendiente.
+   * There is no pending proposal of that type.
    */
   19: {message:"NoHayPropuesta"},
   /**
-   * Esa cuenta no puede hacer esto.
+   * That account cannot do this.
    */
   20: {message:"NoAutorizado"},
   /**
-   * La propuesta venció sin aplicarse: hay que volver a proponerla.
+   * The proposal expired without being applied: it has to be proposed again.
    */
   21: {message:"PropuestaVencida"}
 }
 
 
 /**
- * Un cambio sensible con su valor nuevo.
+ * A sensitive change with its new value.
  */
 export type Cambio = {tag: "Codigo", values: readonly [Buffer]} | {tag: "ParteAutor", values: readonly [u32]} | {tag: "Admin", values: readonly [string]} | {tag: "Tesoro", values: readonly [string]};
 
@@ -129,41 +129,41 @@ export interface Huella {
   activa: boolean;
   admite_respuestas: boolean;
   /**
- * Cantidad de apoyos voluntarios recibidos.
+ * Number of voluntary supports received.
  */
 apoyos: u32;
   /**
- * Quien abrió la obra de la que desciende esta huella. En la obra
- * original es el mismo autor. Es el único que cobra, en toda la cadena.
+ * Whoever opened the work this mark descends from. On the original work
+ * it is the same author. They are the only one who collects, along the whole chain.
  */
 artista: string;
   autor: string;
   /**
- * Fecha del ledger en que se registró.
+ * Ledger date when it was registered.
  */
 creada: u64;
   /**
- * SHA-256 del documento exacto. El contenido vive fuera de la red.
+ * SHA-256 of the exact document. The content lives off the network.
  */
 digest: Buffer;
   /**
- * Huella de la que nació, si es un comentario.
+ * The mark it was born from, if it is a comment.
  */
 padre: Option<Buffer>;
   /**
- * `true` solo si la pagó el fondo de la sala por una invitación del
- * museo (una huella o una continuación): prueba que la persona estuvo ahí.
+ * `true` only if the room's fund paid it through a museum invitation
+ * (a mark or a continuation): proof that the person was there.
  */
 presencial: boolean;
   /**
- * Obra con la que empezó la cadena. En la obra original es su propio
- * identificador. Si la raíz se retira, la cadena entera deja de admitir
- * continuaciones y apoyos.
+ * The work the chain started with. On the original work it is its own
+ * identifier. If the root is withdrawn, the whole chain stops accepting
+ * continuations and supports.
  */
 raiz: Buffer;
   respuestas: u32;
   /**
- * Sala de museo a la que pertenece, si pertenece a alguna.
+ * Museum room it belongs to, if it belongs to one.
  */
 sala: Option<Buffer>;
 }
@@ -171,25 +171,25 @@ sala: Option<Buffer>;
 
 
 /**
- * Muestra con fecha de una sala. Las fechas son segundos desde 1970.
+ * A dated exhibition of a room. The dates are seconds since 1970.
  */
 export interface Muestra {
   desde: u64;
   hasta: u64;
   /**
- * Número de apertura en esa sala (1, 2, 3...). Sube cada vez que se
- * abre una muestra, así reabrir una igual no revive acuerdos viejos.
+ * Opening number in that room (1, 2, 3...). It goes up every time an
+ * exhibition is opened, so reopening the same one does not revive old agreements.
  */
 numero: u32;
   /**
- * Parte de cada continuación que recibe la sala, en puntos básicos.
+ * Share of each continuation the room receives, in basis points.
  */
 parte_sala_bps: u32;
 }
 
 
 /**
- * Precios en la unidad mínima de la moneda (7 decimales en XLM y USDC).
+ * Prices in the currency's minimum unit (7 decimals on XLM and USDC).
  */
 export interface Precios {
   comentario: i128;
@@ -198,8 +198,8 @@ export interface Precios {
 
 
 /**
- * Un cambio propuesto y entre qué fechas se puede aplicar (segundos desde
- * 1970, ambas incluidas).
+ * A proposed change and between which dates it can be applied (seconds since
+ * 1970, both included).
  */
 export interface Propuesta {
   aplicable_desde: u64;
@@ -208,7 +208,7 @@ export interface Propuesta {
 }
 
 /**
- * Tipo de cambio sensible. Hay como mucho una propuesta pendiente por tipo.
+ * Kind of sensitive change. There is at most one pending proposal per kind.
  */
 export type TipoCambio = {tag: "Codigo", values: void} | {tag: "ParteAutor", values: void} | {tag: "Admin", values: void} | {tag: "Tesoro", values: void};
 
@@ -236,15 +236,15 @@ export type TipoCambio = {tag: "Codigo", values: void} | {tag: "ParteAutor", val
 export interface Client {
   /**
    * Construct and simulate a fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cuánto queda en el fondo de patrocinio de una sala.
+   * How much is left in a room's sponsorship fund.
    */
   fondo: ({sala, moneda}: {sala: Buffer, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<i128>>
 
   /**
    * Construct and simulate a id_de transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Identificador de una huella: SHA-256 de la cuenta del autor seguida del
-   * código del contenido. Lo calcula el contrato, así nadie puede ocupar el
-   * identificador de otro ni quedar como autor de un envío ajeno.
+   * Identifier of a mark: SHA-256 of the author's account followed by the
+   * content code. The contract computes it, so nobody can take someone else's
+   * identifier or end up as the author of someone else's submission.
    */
   id_de: ({autor, digest}: {autor: string, digest: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Buffer>>
 
@@ -255,18 +255,18 @@ export interface Client {
 
   /**
    * Construct and simulate a apoyar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Apoyo voluntario de monto libre sobre cualquier huella activa de una
-   * obra activa. La parte del artista (`parte_autor`, la misma que en una
-   * huella fuera de una muestra) queda a su nombre (lo retira con `cobrar`)
-   * y el resto va a Umbral, que también se queda con lo que sobra del
-   * redondeo. Quien escribió una respuesta no cobra.
+   * Voluntary support of any amount on any active mark of an
+   * active work. The artist's share (`parte_autor`, the same as on a
+   * mark outside an exhibition) stays in their name (they withdraw it with `cobrar`)
+   * and the rest goes to Umbral, which also keeps what is left from
+   * rounding. Whoever wrote a reply does not collect.
    */
   apoyar: ({quien, id, moneda, monto}: {quien: string, id: Buffer, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a cobrar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El artista retira lo que juntó en una moneda. Devuelve el monto cobrado.
-   * Funciona aunque la moneda ya no se acepte para pagos nuevos.
+   * The artist withdraws what they collected in a currency. Returns the amount collected.
+   * It works even if the currency is no longer accepted for new payments.
    */
   cobrar: ({autor, moneda}: {autor: string, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<i128>>>
 
@@ -277,37 +277,37 @@ export interface Client {
 
   /**
    * Construct and simulate a id_sala transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Identificador de una sala: SHA-256 de los bytes "sala", seguidos de la
-   * cuenta del museo (en XDR, como en `id_de`) y de la semilla. El prefijo
-   * lo separa de los identificadores de huellas.
+   * Identifier of a room: SHA-256 of the bytes "sala", followed by the
+   * museum's account (in XDR, as in `id_de`) and the seed. The prefix
+   * separates it from mark identifiers.
    */
   id_sala: ({museo, semilla}: {museo: string, semilla: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Buffer>>
 
   /**
    * Construct and simulate a registrar_llegada transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo que abrió la sala registra la llegada de una persona al
-   * encuentro presencial: la que mostró su QR en la entrada. Ese registro
-   * es lo que después le permite recibir la moneda "Estuve ahí" (ver
-   * `registrada`). Mientras no se use, además, el fondo de la sala le paga
-   * una huella en la sala o una continuación sobre una obra de la sala (que
-   * no sea suya), una sola vez por registro (ver `invitada`). Solo el museo
-   * decide a quién registra, así nadie puede vaciar el fondo creando
-   * cuentas. Un registro ya usado se puede renovar para otro encuentro.
+   * The museum that opened the room registers a person's arrival at the
+   * in-person event: the one who showed their QR at the door. That registration
+   * is what later lets them receive the "Estuve ahí" coin (see
+   * `registrada`). While it is unused, the room's fund also pays them
+   * a mark in the room or a continuation on a work in the room (that
+   * is not theirs), once per registration (see `invitada`). Only the museum
+   * decides whom it registers, so nobody can empty the fund by creating
+   * accounts. A used registration can be renewed for another event.
    */
   registrar_llegada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a moderar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Moderación: el administrador de Umbral retira una huella. No borra el
-   * registro y el aviso dice que fue por moderación. Todo lo que cuelga
-   * de esa huella (o toda la cadena, si es la obra raíz) deja de admitir
-   * continuaciones y apoyos.
+   * Moderation: Umbral's admin withdraws a mark. It does not delete the
+   * record and the notice says it was for moderation. Everything that hangs
+   * from that mark (or the whole chain, if it is the root work) stops accepting
+   * continuations and supports.
    */
   moderar: ({id}: {id: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * La muestra de una sala, si alguna vez tuvo una.
+   * A room's exhibition, if it ever had one.
    */
   muestra: ({sala}: {sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Option<Muestra>>>
 
@@ -323,107 +323,107 @@ export interface Client {
 
   /**
    * Construct and simulate a renovar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede renovar la vigencia de una huella para que no se
-   * archive por falta de movimiento. No cambia ningún dato.
+   * Anyone can renew a mark's lifetime so it is not
+   * archived for lack of movement. It does not change any data.
    */
   renovar: ({id}: {id: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a retirar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El autor retira su huella: deja de admitir comentarios y apoyos.
-   * El registro histórico no se borra.
+   * The author withdraws their mark: it stops accepting comments and supports.
+   * The historical record is not deleted.
    */
   retirar: ({autor, id}: {autor: string, id: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a version transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Versión de la forma de los datos guardados. Un contrato anterior a
-   * este número no la guardaba: cuenta como 1.
+   * Version of the shape of the stored data. A contract from before
+   * this number did not store it: it counts as 1.
    */
   version: (options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
    * Construct and simulate a aprobado transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Si el museo de la sala aprobó a ese artista.
+   * Whether the room's museum approved that artist.
    */
   aprobado: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a comentar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Continúa una huella existente. Una parte del pago queda a nombre del
-   * artista que abrió la obra (sea cual sea el nivel de la cadena) y el
-   * resto va a Umbral. Quien escribió la huella continuada no cobra.
-   * Falla si la huella continuada o la obra raíz fueron retiradas.
-   * Si la obra es de una sala, el museo invitó a quien comenta, el fondo
-   * alcanza y no es su propia obra, paga el fondo de la sala (con el
-   * mismo reparto) y la continuación queda marcada como presencial. Si
-   * falta algo de eso, paga quien comenta y la invitación no se gasta.
-   * `precio_max`: lo máximo que acepta pagar quien firma.
+   * Continues an existing mark. Part of the payment stays in the name of the
+   * artist who opened the work (whatever the level of the chain) and the
+   * rest goes to Umbral. Whoever wrote the continued mark does not collect.
+   * It fails if the continued mark or the root work were withdrawn.
+   * If the work belongs to a room, the museum invited the commenter, the fund
+   * is enough and it is not their own work, the room's fund pays (with the
+   * same split) and the continuation is marked as in person. If
+   * any of that is missing, the commenter pays and the invitation is not spent.
+   * `precio_max`: the most the signer accepts to pay.
    */
   comentar: ({autor, digest, padre, admite_respuestas, moneda, precio_max}: {autor: string, digest: Buffer, padre: Buffer, admite_respuestas: boolean, moneda: string, precio_max: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a invitada transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Si una cuenta tiene una invitación sin usar en una sala.
+   * Whether an account has an unused invitation in a room.
    */
   invitada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a expone_gratis transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Si `autor` puede exponer gratis una obra en esa sala ahora mismo: la sala
-   * existe, UMBRAL le cargó una muestra que todavía no terminó (en curso o
-   * por empezar) y `autor` es el museo de la sala o es un artista que el
-   * museo aprobó y firmó esa misma muestra. Cualquier otro caso paga el
-   * precio de exponer en la web (`precios.huella`).
+   * Whether `autor` can exhibit a work for free in that room right now: the room
+   * exists, UMBRAL loaded an exhibition that has not ended (in progress or
+   * about to start) and `autor` is the room's museum or an artist the
+   * museum approved who signed that same exhibition. Any other case pays the
+   * price of exhibiting on the web (`precios.huella`).
    */
   expone_gratis: ({sala, autor}: {sala: Buffer, autor: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a museo_de transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Quién abrió una sala.
+   * Who opened a room.
    */
   museo_de: ({sala}: {sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<string>>>
 
   /**
    * Construct and simulate a propuesta transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * La propuesta pendiente de un tipo, si hay.
+   * The pending proposal of a kind, if there is one.
    */
   propuesta: ({tipo}: {tipo: TipoCambio}, options?: MethodOptions) => Promise<AssembledTransaction<Option<Propuesta>>>
 
   /**
    * Construct and simulate a abrir_sala transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Un museo o institución abre su sala dentro de Umbral. El identificador
-   * lo calcula el contrato a partir de la cuenta del museo y una `semilla`
-   * (ver `id_sala`), así nadie puede ocupar el de otro. Lo devuelve.
+   * A museum or institution opens its room inside Umbral. The contract
+   * computes the identifier from the museum's account and a `semilla`
+   * (see `id_sala`), so nobody can take someone else's. It returns it.
    */
   abrir_sala: ({museo, semilla}: {museo: string, semilla: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<Buffer>>>
 
   /**
    * Construct and simulate a parte_obra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Parte del artista que le toca a una obra (por su obra raíz) fuera de
-   * una muestra: la que regía cuando se expuso.
+   * The artist share a work gets (through its root work) outside
+   * an exhibition: the one in force when it was exhibited.
    */
   parte_obra: ({raiz}: {raiz: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<u32>>
 
   /**
    * Construct and simulate a patrocinar transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera (el museo o quien lo apoye) pone plata en el fondo de una
-   * sala. Ese fondo le paga a cada visitante que el museo invitó una
-   * huella en la sala o una continuación sobre una obra de la sala.
+   * Anyone (the museum or whoever supports it) puts money in a
+   * room's fund. That fund pays each visitor the museum invited
+   * a mark in the room or a continuation on a work in the room.
    */
   patrocinar: ({quien, sala, moneda, monto}: {quien: string, sala: Buffer, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a registrada transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Si la sala invitó alguna vez a esa cuenta, haya usado o no la
-   * invitación. Sirve para dar fe de que estuvo (el contrato de monedas).
+   * Whether the room ever invited that account, whether or not they used the
+   * invitation. Used to attest that they were there (the coin contract).
    */
   registrada: ({sala, cuenta}: {sala: Buffer, cuenta: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a tope_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Lo máximo que el fondo de una sala paga por una huella o una
-   * continuación en esa moneda. 0 si el museo todavía no lo fijó.
+   * The most a room's fund pays for a mark or a
+   * continuation in that currency. 0 if the museum has not set it yet.
    */
   tope_fondo: ({sala, moneda}: {sala: Buffer, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<i128>>
 
@@ -434,43 +434,43 @@ export interface Client {
 
   /**
    * Construct and simulate a plazo_aviso transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Segundos entre proponer un cambio sensible y poder aplicarlo.
+   * Seconds between proposing a sensitive change and being able to apply it.
    */
   plazo_aviso: (options?: MethodOptions) => Promise<AssembledTransaction<u64>>
 
   /**
    * Construct and simulate a dejar_huella transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Deja una huella nueva (expone una obra). El precio va al museo Umbral.
-   * **En un UMBRAL ABIERTO presencial es gratis** para el museo y para los
-   * artistas que firmaron su muestra (ver `expone_gratis`): no se cobra y
-   * la obra queda anotada en la sala. Sin sala, o con una sala sin muestra
-   * vigente (exposición en la web), cuesta `precios.huella`.
-   * Para nombrar una sala hace falta un vínculo real: una invitación sin
-   * usar, ser el museo o haber aceptado su muestra (en curso o por empezar);
-   * si no, `NoAutorizado`. Con invitación y fondo suficiente paga el fondo
-   * de la sala y la huella queda presencial; si el fondo no alcanza y la
-   * invitación es su único vínculo, falla con `FondoInsuficiente`.
-   * Devuelve `true` si la pagó el fondo (gratis o pagando uno mismo, `false`).
-   * El identificador lo calcula el contrato (ver `id_de`).
-   * `precio_max`: lo máximo que acepta pagar quien firma; si el precio
-   * subió, falla en vez de cobrar de más. No se compara si es gratis.
+   * Leaves a new mark (exhibits a work). The price goes to the Umbral museum.
+   * **At an in-person UMBRAL ABIERTO it is free** for the museum and for the
+   * artists who signed its exhibition (see `expone_gratis`): nothing is charged and
+   * the work is recorded in the room. With no room, or with a room that has no current
+   * exhibition (exhibition on the web), it costs `precios.huella`.
+   * Naming a room requires a real link: an unused invitation,
+   * being the museum, or having accepted its exhibition (in progress or about to start);
+   * otherwise, `NoAutorizado`. With an invitation and enough funds the room's
+   * fund pays and the mark is marked in person; if the fund is not enough and the
+   * invitation is their only link, it fails with `FondoInsuficiente`.
+   * Returns `true` if the fund paid it (free, or paying oneself, `false`).
+   * The contract computes the identifier (see `id_de`).
+   * `precio_max`: the most the signer accepts to pay; if the price
+   * went up, it fails instead of charging more. It is not compared if it is free.
    */
   dejar_huella: ({autor, digest, admite_respuestas, moneda, precio_max, sala}: {autor: string, digest: Buffer, admite_respuestas: boolean, moneda: string, precio_max: i128, sala: Option<Buffer>}, options?: MethodOptions) => Promise<AssembledTransaction<Result<boolean>>>
 
   /**
    * Construct and simulate a renovar_sala transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede renovar la vigencia de una sala y de su muestra.
+   * Anyone can renew the lifetime of a room and of its exhibition.
    */
   renovar_sala: ({sala}: {sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a abrir_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Umbral abre la muestra con fecha de una sala, a pedido de su museo.
-   * Mientras dura, cada continuación sobre una obra de esa sala le deja
-   * a la sala `parte_sala_bps` (de 0 a 40%), que se acuerda para cada
-   * muestra y queda publicado. El artista nunca baja del piso. Empieza
-   * como mucho 1 día antes de hoy y 365 días después, dura como mucho 180
-   * días y una sala no puede tener dos muestras a la vez.
+   * Umbral opens a room's dated exhibition, at its museum's request.
+   * While it lasts, each continuation on a work in that room leaves
+   * the room `parte_sala_bps` (from 0 to 40%), agreed for each
+   * exhibition and published. The artist never goes below the floor. It starts
+   * at most 1 day before today and 365 days after, lasts at most 180
+   * days and a room cannot have two exhibitions at once.
    */
   abrir_muestra: ({sala, desde, hasta, parte_sala_bps}: {sala: Buffer, desde: u64, hasta: u64, parte_sala_bps: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
@@ -481,161 +481,161 @@ export interface Client {
 
   /**
    * Construct and simulate a aplicar_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica el administrador propuesto, si ya pasó el plazo. Lo firma el
-   * administrador nuevo, para no entregarle el contrato a una cuenta que
-   * nadie controla. Borra las demás propuestas pendientes (código, tesoro
-   * y parte del artista): el administrador nuevo empieza sin herencias.
+   * Applies the proposed admin, if the period has already passed. The new
+   * admin signs it, so the contract is not handed to an account that
+   * nobody controls. It deletes the other pending proposals (code, treasury
+   * and artist share): the new admin starts with no inheritances.
    */
   aplicar_admin: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a fijar_precios transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Carga o cambia los precios de una moneda. Con esto la moneda pasa a ser aceptada.
+   * Loads or changes a currency's prices. With this the currency becomes accepted.
    */
   fijar_precios: ({moneda, precios}: {moneda: string, precios: Precios}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a quitar_moneda transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Deja de aceptar una moneda para pagos nuevos (huellas, continuaciones,
-   * apoyos y patrocinios). No toca lo ya guardado: los saldos se siguen
-   * cobrando y los fondos se siguen retirando.
+   * Stops accepting a currency for new payments (marks, continuations,
+   * supports and sponsorships). It does not touch what is already stored: balances can still
+   * be collected and funds can still be withdrawn.
    */
   quitar_moneda: ({moneda}: {moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a renovar_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede renovar la vigencia del fondo de una sala en una moneda.
+   * Anyone can renew the lifetime of a room's fund in a currency.
    */
   renovar_fondo: ({sala, moneda}: {sala: Buffer, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a renovar_saldo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede renovar la vigencia del saldo de una cuenta en una
-   * moneda. No cambia el monto.
+   * Anyone can renew the lifetime of an account's balance in a
+   * currency. It does not change the amount.
    */
   renovar_saldo: ({autor, moneda}: {autor: string, moneda: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a retirar_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo de la sala retira plata del fondo que no se usó. No vuelve a
-   * quien patrocinó: va al museo, que es quien decide a quién invita.
+   * The room's museum withdraws money from the fund that was not used. It does not go back to
+   * whoever sponsored it: it goes to the museum, which decides whom it invites.
    */
   retirar_fondo: ({sala, moneda, monto}: {sala: Buffer, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a acepto_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Si un artista aceptó la muestra que esa sala tiene cargada.
+   * Whether an artist accepted the exhibition that room has loaded.
    */
   acepto_muestra: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<boolean>>
 
   /**
    * Construct and simulate a aplicar_tesoro transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica el tesoro propuesto, si ya pasó el plazo. Solo el administrador.
+   * Applies the proposed treasury, if the period has already passed. Only the admin.
    */
   aplicar_tesoro: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a cerrar_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cierra ya la muestra de una sala (en curso o por empezar). La firma el
-   * museo de la sala o el administrador. Los acuerdos firmados con esa
-   * muestra dejan de valer solos y la sala puede abrir otra enseguida.
+   * Closes a room's exhibition now (in progress or about to start). The
+   * room's museum or the admin signs it. Agreements signed for that
+   * exhibition stop applying on their own and the room can open another right away.
    */
   cerrar_muestra: ({quien, sala}: {quien: string, sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_admin transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone un administrador nuevo (por ejemplo, una cuenta multifirma).
+   * Proposes a new admin (for example, a multisig account).
    */
   proponer_admin: ({nuevo}: {nuevo: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
   /**
    * Construct and simulate a aceptar_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El artista acepta, con su firma, el reparto de la muestra de una sala
-   * para sus obras de esa sala. Sin esta firma, sus obras siguen con el
-   * reparto de siempre aunque la sala esté en muestra. `numero`, `desde`,
-   * `hasta` y `parte_sala_bps` son la muestra que el artista vio: si no
-   * coinciden, falla.
-   * El museo de la sala tiene que haberlo aprobado antes (`aprobar_artista`).
+   * The artist accepts, with their signature, the split of a room's exhibition
+   * for their works in that room. Without this signature, their works keep the
+   * usual split even if the room is in an exhibition. `numero`, `desde`,
+   * `hasta` and `parte_sala_bps` are the exhibition the artist saw: if they do not
+   * match, it fails.
+   * The room's museum has to have approved them first (`aprobar_artista`).
    */
   aceptar_muestra: ({artista, sala, numero, desde, hasta, parte_sala_bps}: {artista: string, sala: Buffer, numero: u32, desde: u64, hasta: u64, parte_sala_bps: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a aprobar_artista transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo de la sala aprueba que un artista se sume a sus muestras. Sin esta
-   * aprobación, `aceptar_muestra` falla con `NoAutorizado`.
+   * The room's museum approves an artist joining its exhibitions. Without this
+   * approval, `aceptar_muestra` fails with `NoAutorizado`.
    */
   aprobar_artista: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_tesoro transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone una cuenta nueva para el tesoro de Umbral.
+   * Proposes a new account for Umbral's treasury.
    */
   proponer_tesoro: ({nuevo}: {nuevo: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
   /**
    * Construct and simulate a renovar_acuerdo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Cualquiera puede renovar la vigencia del acuerdo de un artista con la
-   * muestra de una sala: hasta el fin de esa muestra, y como mínimo la
-   * vida de siempre.
+   * Anyone can renew the lifetime of an artist's agreement with a
+   * room's exhibition: until the end of that exhibition, and at least the
+   * usual lifetime.
    */
   renovar_acuerdo: ({sala, artista}: {sala: Buffer, artista: string}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a fijar_tope_fondo transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El museo de la sala fija lo máximo que su fondo paga por una huella o
-   * una continuación en esa moneda. Si el precio sube por encima de ese
-   * tope, el fondo deja de pagar hasta que el museo lo acepte: nadie más
-   * puede hacer que el fondo pague un precio que el museo no vio. Con
-   * tope 0 el fondo queda en pausa.
+   * The room's museum sets the most its fund pays for a mark or
+   * a continuation in that currency. If the price rises above that
+   * cap, the fund stops paying until the museum accepts it: nobody else
+   * can make the fund pay a price the museum did not see. With
+   * cap 0 the fund is paused.
    */
   fijar_tope_fondo: ({sala, moneda, tope}: {sala: Buffer, moneda: string, tope: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a salir_de_muestra transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El artista se sale de la muestra de una sala que había aceptado. Desde
-   * ese momento sus obras de esa sala vuelven al reparto de siempre. Puede
-   * volver a aceptarla con `aceptar_muestra`. Falla si no tiene acuerdo.
+   * The artist leaves a room's exhibition they had accepted. From
+   * that moment their works in that room go back to the usual split. They can
+   * accept it again with `aceptar_muestra`. It fails if they have no agreement.
    */
   salir_de_muestra: ({artista, sala}: {artista: string, sala: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a cancelar_propuesta transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * El administrador cancela una propuesta pendiente.
+   * The admin cancels a pending proposal.
    */
   cancelar_propuesta: ({tipo}: {tipo: TipoCambio}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a comentar_con_monto transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Como `comentar`, pero quien firma elige cuánto paga: el precio es el
-   * mínimo y todo el monto se reparte igual. Si paga el fondo de la sala,
-   * cubre el precio y la diferencia sale de quien firma.
+   * Like `comentar`, but the signer chooses how much they pay: the price is the
+   * minimum and the whole amount is split the same way. If the room's fund pays,
+   * it covers the price and the difference comes from the signer.
    */
   comentar_con_monto: ({autor, digest, padre, admite_respuestas, moneda, monto}: {autor: string, digest: Buffer, padre: Buffer, admite_respuestas: boolean, moneda: string, monto: i128}, options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a aplicar_parte_autor transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica la parte del artista propuesta, si ya pasó el plazo. Los saldos
-   * ya anotados no cambian.
+   * Applies the proposed artist share, if the period has already passed. Balances
+   * already recorded do not change.
    */
   aplicar_parte_autor: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_parte_autor transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone cambiar la parte que recibe el artista. Nunca por debajo del piso.
+   * Proposes changing the share the artist receives. Never below the floor.
    */
   proponer_parte_autor: ({parte_autor_bps}: {parte_autor_bps: u32}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 
   /**
    * Construct and simulate a aplicar_actualizacion transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Aplica la actualización propuesta, si ya pasó el plazo. Sin perder
-   * huellas, saldos ni fondos. Solo el administrador.
+   * Applies the proposed update, if the period has already passed. Without losing
+   * marks, balances or funds. Only the admin.
    */
   aplicar_actualizacion: (options?: MethodOptions) => Promise<AssembledTransaction<Result<void>>>
 
   /**
    * Construct and simulate a proponer_actualizacion transaction. Returns an `AssembledTransaction` object which will have a `result` field containing the result of the simulation. If this transaction changes contract state, you will need to call `signAndSend()` on the returned object.
-   * Propone reemplazar el código del contrato por uno ya subido a la red.
-   * Devuelve desde cuándo se puede aplicar.
+   * Proposes replacing the contract's code with one already uploaded to the network.
+   * Returns from when it can be applied.
    */
   proponer_actualizacion: ({wasm_hash}: {wasm_hash: Buffer}, options?: MethodOptions) => Promise<AssembledTransaction<Result<u64>>>
 

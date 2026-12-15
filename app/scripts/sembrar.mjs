@@ -1,37 +1,37 @@
-// Siembra: vuelve a crear la colección de El cielo en un contrato nuevo de la red de pruebas.
+// Seeding: recreates The sky's collection on a new contract on the test network.
 //
-// Las obras y huellas de hoy las dejaron cuentas de prueba cuyas llaves no se guardaron, así que
-// no se pueden "mudar": se rehacen con cuentas nuevas, por el mismo camino que usa la app
-// (borrador en la base → firma y pago en el contrato → función `publicar`).
-// El documento, el código de contenido y el id salen del código de la app (src/umbral.ts y src/base.ts),
-// cargado desde Node con Vite: no hay una segunda versión de esas cuentas.
+// Today's works and marks were left by test accounts whose keys were not saved, so
+// they cannot be "moved": they are rebuilt with new accounts, by the same path the app uses
+// (draft in the database → signature and payment on the contract → the `publicar` function).
+// The document, the content code and the id come from the app's code (src/umbral.ts and src/base.ts),
+// loaded from Node with Vite: there is no second version of those calculations.
 //
-// Uso (desde app/):
-//   node scripts/sembrar.mjs --ensayo          lee, arma el árbol y revisa todo; no crea ni envía nada
-//   UMBRAL_CONTRATO=C... node scripts/sembrar.mjs   siembra de verdad en ese contrato
-// Opciones:
-//   --solo=N       solo las primeras N obras
-//   --a-la-vez=N   cuántas obras reciben huellas al mismo tiempo (por defecto 5)
-//   --con-sala     incluye las obras abiertas por una sala. Para cada sala vieja crea una cuenta de museo,
-//                  abre una sala nueva (`abrir_sala(museo, semilla) -> id`), le pone fondo e invita a la
-//                  cuenta del artista: la obra queda pagada por el fondo y marcada como presencial.
-//   --con-fichas   suma las obras nuevas de privado/fotos-libres/fichas.json (material con licencia libre):
-//                  cada ficha es una obra con su archivo ya bajado, el crédito al final de la descripción
-//                  y sus huellas de ejemplo. La ficha cuyo archivo todavía no está bajado se saltea y se avisa.
-//   --mezclar      cambia el orden de las obras para que no queden seguidas las del mismo tipo (sonido,
-//                  foto, solo texto, museo, paisaje...). El cielo muestra primero lo último que se sembró,
-//                  así que el orden de siembra es el orden en que se ven. Siempre da el mismo orden.
+// Usage (from app/):
+//   node scripts/sembrar.mjs --ensayo          reads, builds the tree and checks everything; creates and sends nothing
+//   UMBRAL_CONTRATO=C... node scripts/sembrar.mjs   really seeds that contract
+// Options:
+//   --solo=N       only the first N works
+//   --a-la-vez=N   how many works receive marks at the same time (default 5)
+//   --con-sala     includes works opened by a room. For each old room it creates a museum account,
+//                  opens a new room (`abrir_sala(museo, semilla) -> id`), puts funds in it and invites the
+//                  artist's account: the work is paid by the fund and marked as in person.
+//   --con-fichas   adds the new works from privado/fotos-libres/fichas.json (freely licensed material):
+//                  each card is a work with its file already downloaded, the credit at the end of the description
+//                  and its sample marks. A card whose file is not downloaded yet is skipped and reported.
+//   --mezclar      changes the order of the works so ones of the same kind are not in a row (sound,
+//                  photo, text only, museum, landscape...). The sky shows the latest seeded first,
+//                  so the seeding order is the order they are seen in. It always gives the same order.
 //
-// Orden: primero las obras, una por una y en el orden original (así El cielo las ordena igual).
-// Después las huellas: dentro de cada obra van en su orden (padres antes que hijos) y varias obras
-// avanzan a la vez. Cada cuenta firma de a una acción por vez (una cola por cuenta), así no se pisan.
+// Order: works first, one by one and in the original order (so The sky orders them the same way).
+// Then the marks: inside each work they go in their order (parents before children) and several works
+// advance at once. Each account signs one action at a time (a queue per account), so they do not collide.
 //
-// Guarda en privado/siembra/ (carpeta ignorada por git; NUNCA se imprime ni se sube):
-//   llaves.json            cuenta vieja → llave secreta de la cuenta nueva ("sala:<id>" → la del museo de esa sala)
-//   mapa-<contrato>.json   id viejo → id nuevo, comprobante y estado
-//   cambios.json           (opcional, lo escribe una persona) id viejo de una obra → { foto, descripcion, derechos }
-//                          para sembrarla con otra foto (ruta desde la raíz del repo), otro texto u otros derechos
-// Es idempotente: si se corta, se vuelve a correr y sigue donde quedó.
+// It saves in privado/siembra/ (a folder ignored by git; it is NEVER printed or uploaded):
+//   llaves.json            old account → secret key of the new account ("sala:<id>" → that room's museum)
+//   mapa-<contract>.json   old id → new id, receipt and status
+//   cambios.json           (optional, written by a person) old work id → { foto, descripcion, derechos }
+//                          to seed it with another photo (path from the repo root), another text or other rights
+// It is idempotent: if it is cut off, it is run again and continues where it left off.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +51,7 @@ if (!ENSAYO && !/^C[A-Z2-7]{55}$/.test(CONTRATO)) {
   console.error("Falta UMBRAL_CONTRATO (el id del contrato nuevo). Para probar sin enviar nada: --ensayo");
   process.exit(1);
 }
-// La app lee el contrato de VITE_CONTRATO_ID: se le pasa el nuevo antes de cargar su código.
+// The app reads the contract from VITE_CONTRATO_ID: the new one is passed before its code is loaded.
 if (CONTRATO) process.env.VITE_CONTRATO_ID = CONTRATO;
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -77,7 +77,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const corta = (s) => `${s.slice(0, 4)}…${s.slice(-4)}`;
 const xlm = (n) => `${Number(n) / Number(UNIDAD)} XLM`;
 
-/** Reintenta lo que puede fallar por la red. Los rechazos claros (del contrato o de la base) no se reintentan. */
+/** Retries what can fail because of the network. Clear rejections (from the contract or the database) are not retried. */
 async function reintentar(que, hacer, veces = 4) {
   let ultimo;
   for (let i = 0; i < veces; i++) {
@@ -94,9 +94,9 @@ async function reintentar(que, hacer, veces = 4) {
   throw ultimo;
 }
 
-// ---------------------------------------------------------------- 1. Leer lo que hoy se ve en El cielo
+// ---------------------------------------------------------------- 1. Read what The sky shows today
 
-/** Tipo de archivo por su extensión (lo que la app guardó al subirlo). */
+/** File type by its extension (what the app stored when it was uploaded). */
 const tipoPorRuta = (ruta) => {
   const ext = ruta.split(".").pop();
   const de = (tabla) => Object.entries(tabla).find(([, e]) => e === ext)?.[0];
@@ -112,18 +112,18 @@ async function bajar(url, ruta) {
 }
 
 console.log(`Red: ${RED.nombre}. Contrato: ${CONTRATO_ID}${ENSAYO ? "  (ENSAYO: no se crea ni se envía nada)" : ""}`);
-// Lo que ya sembró una corrida anterior también está en la base: no es colección vieja, no se vuelve a sembrar.
+// What an earlier run already seeded is also in the database: it is not the old collection, it is not seeded again.
 const yaSembradas = new Set(Object.values(leerJson(ARCHIVO_MAPA)).map((v) => v.nuevo));
 const todas = (await base.obras("nuevas")).filter((o) => !yaSembradas.has(o.id)).sort((a, b) => a.recibido.localeCompare(b.recibido));
 const aparte = todas.filter((o) => o.sala && !CON_SALA);
 let obras = todas.filter((o) => !o.sala || CON_SALA);
 if (SOLO) obras = obras.slice(0, SOLO);
 
-/** Cada obra con sus huellas en orden: padres antes que hijos. */
+/** Each work with its marks in order: parents before children. */
 const arboles = [];
 for (const obra of obras) {
   const { huellas } = await reintentar("leer constelación", () => base.constelacion(obra.id));
-  // La sal de cada huella (parte del documento firmado) está en la vista pública, pero la app no la pide: se lee aparte.
+  // Each mark's salt (part of the signed document) is in the public view, but the app does not request it: it is read separately.
   const sales = await reintentar("leer sal", async () => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/huellas_publicas?select=id,sal,enlace&or=(id.eq.${obra.id},raiz.eq.${obra.id})`, { headers: { apikey: SUPABASE_CLAVE_PUBLICA, Authorization: `Bearer ${SUPABASE_CLAVE_PUBLICA}` } });
     if (!r.ok) throw new Error(`fetch sal ${r.status}`);
@@ -138,7 +138,7 @@ for (const obra of obras) {
   const lista = [];
   const saltadas = [];
   for (const h of [...huellas].sort((a, b) => a.recibido.localeCompare(b.recibido))) {
-    // Una huella retirada no se rehace, ni lo que colgaba de ella.
+    // A withdrawn mark is not rebuilt, nor is what hung from it.
     if (h.estado !== "publicada" || !h.padre || !vivas.has(h.padre)) saltadas.push(h);
     else {
       vivas.add(h.id);
@@ -148,12 +148,12 @@ for (const obra of obras) {
   arboles.push({ obra, huellas: lista, saltadas });
 }
 
-// Obras nuevas con licencia libre (--con-fichas). No vienen de la base: se arman acá con la misma forma.
+// New freely licensed works (--con-fichas). They do not come from the database: they are built here in the same shape.
 const avisos = [];
 if (CON_FICHAS) {
   const RAIZ = join(APP, "..");
   const ARCHIVO_SALES = join(PRIVADO, "sales-fichas.json");
-  // La sal de cada documento se guarda: si la corrida se corta, al seguir sale el mismo código y el mismo id.
+  // Each document's salt is saved: if the run is cut off, continuing produces the same code and the same id.
   const sales = leerJson(ARCHIVO_SALES);
   const salDe = (clave) => (sales[clave] ??= randomBytes(16).toString("hex"));
   const { fichas = [] } = leerJson(join(RAIZ, "privado", "fotos-libres", "fichas.json"));
@@ -179,8 +179,8 @@ if (MEZCLAR) {
   const tipoDe = ({ obra }) => obra.ficha?.tipo ?? (obra.sala ? "encuentro" : obra.audio_ruta ? "sonido" : obra.foto_ruta ? "foto" : "texto");
   const grupos = new Map();
   for (const a of arboles) grupos.set(tipoDe(a), [...(grupos.get(tipoDe(a)) ?? []), a]);
-  // Cada grupo se reparte parejo a lo largo de toda la lista: el elemento k de un grupo de n va en la
-  // posición (k + 0,5) / n. Así los grupos grandes quedan intercalados y los chicos, bien separados.
+  // Each group is spread evenly along the whole list: element k of a group of n goes at
+  // position (k + 0.5) / n. So the large groups are interleaved and the small ones stay well apart.
   const mezcladas = [...grupos.values()]
     .flatMap((g, i) => g.map((arbol, k) => ({ arbol, lugar: (k + 0.5) / g.length + i * 1e-6 })))
     .sort((x, y) => x.lugar - y.lugar)
@@ -192,12 +192,12 @@ const total = arboles.reduce((s, a) => s + 1 + a.huellas.length, 0);
 const autores = new Set(arboles.flatMap((a) => [a.obra.autor, ...a.huellas.map((h) => h.autor)]));
 console.log(`\n${arboles.length} obras y ${total - arboles.length} huellas (${total} en total) de ${autores.size} cuentas.`);
 
-// ---------------------------------------------------------------- 2. Armar cada documento y revisarlo contra el original
+// ---------------------------------------------------------------- 2. Build each document and check it against the original
 
 const DERECHOS = ["autoria", "dominio_publico", "autorizacion"];
 const cambios = leerJson(join(PRIVADO, "cambios.json"));
-const archivos = new Map(); // id viejo → { foto, audio, codigoFoto, codigoAudio }
-const documentos = new Map(); // id viejo → Documento
+const archivos = new Map(); // old id → { foto, audio, codigoFoto, codigoAudio }
+const documentos = new Map(); // old id → Documento
 const deDisco = (ruta) => new File([readFileSync(join(APP, "..", ruta))], ruta.split("/").pop(), { type: tipoPorRuta(ruta) });
 
 for (const { obra, huellas } of arboles) {
@@ -210,10 +210,10 @@ for (const { obra, huellas } of arboles) {
   if (audio && (!(audio.type in EXTENSION_AUDIO) || audio.size > 5 * 1024 * 1024)) throw new Error(`El audio de "${obra.titulo}" tiene que ser mp3, m4a, webm u ogg y pesar hasta 5 MB.`);
   const a = { foto, audio, codigoFoto: foto ? await umbral.codigoDeArchivo(foto) : undefined, codigoAudio: audio ? await umbral.codigoDeArchivo(audio) : undefined };
   archivos.set(obra.id, a);
-  // Mismo contenido que el original: mismos textos, misma fecha, misma sal y los mismos archivos.
+  // The same content as the original: the same texts, the same date, the same salt and the same files.
   const comun = { texto: obra.texto ?? "", nombre: obra.nombre ?? "", titulo: obra.titulo ?? "", descripcion: cambio?.descripcion ?? obra.descripcion ?? "", creado: obra.creado, sal: obra.sal };
   const conArchivos = { ...comun, ...(a.codigoFoto ? { foto: a.codigoFoto } : {}), ...(a.codigoAudio ? { audio: a.codigoAudio } : {}) };
-  // La vista pública no trae los derechos declarados: se deducen probando cuál da el código original.
+  // The public view does not bring the declared rights: they are deduced by trying which one gives the original code.
   let derechos = ficha ? (ficha.derechos ?? "autorizacion") : null;
   for (const d of ficha ? [] : DERECHOS) {
     if ((await umbral.codigoDe({ ...conArchivos, derechos: d })).toString("hex") === obra.digest) derechos = d;
@@ -237,7 +237,7 @@ for (const { obra, huellas } of arboles) {
   }
 }
 
-// ---------------------------------------------------------------- 3. Mostrar el plan
+// ---------------------------------------------------------------- 3. Show the plan
 
 const precios = await reintentar("leer precios", () => umbral.preciosVigentes(XLM_ID));
 const gasto = new Map();
@@ -270,7 +270,7 @@ if (ENSAYO) {
   process.exit(0);
 }
 
-// ---------------------------------------------------------------- 4. Cuentas nuevas (una por cada cuenta original)
+// ---------------------------------------------------------------- 4. New accounts (one for each original account)
 
 const llaves = leerJson(ARCHIVO_LLAVES);
 const mapa = leerJson(ARCHIVO_MAPA);
@@ -284,7 +284,7 @@ for (const vieja of autores) {
 if (nuevas) guardarJson(ARCHIVO_LLAVES, llaves);
 console.log(`\nCuentas: ${autores.size} (${nuevas} nuevas). Las llaves quedan en privado/siembra/llaves.json y no se muestran.`);
 
-// Cada sala vieja tiene su cuenta de museo nueva.
+// Each old room has its new museum account.
 for (const sala of new Set(arboles.map((a) => a.obra.sala).filter(Boolean))) {
   if (llaves[`sala:${sala}`]) continue;
   llaves[`sala:${sala}`] = Keypair.random().secret();
@@ -309,17 +309,17 @@ const firmante = (vieja) => async (xdr) => {
   return { signedTxXdr: tx.toXDR() };
 };
 
-// ---------------------------------------------------------------- 5. Colas: una por cuenta, y un tope de obras a la vez
+// ---------------------------------------------------------------- 5. Queues: one per account, and a cap of works at a time
 
 const colas = new Map();
-/** Corre `hacer` cuando termina lo anterior de esa misma cola (una cuenta firma de a una acción). */
+/** Runs `hacer` when the previous item in that same queue finishes (an account signs one action at a time). */
 function enCola(clave, hacer) {
   const turno = (colas.get(clave) ?? Promise.resolve()).then(hacer, hacer);
   colas.set(clave, turno.catch(() => undefined));
   return turno;
 }
 
-/** Corre `hacer` sobre cada elemento, con `tope` a la vez como mucho. */
+/** Runs `hacer` on each item, with at most `tope` at a time. */
 async function deATantos(lista, tope, hacer) {
   let i = 0;
   await Promise.all(
@@ -329,14 +329,14 @@ async function deATantos(lista, tope, hacer) {
   );
 }
 
-// ---------------------------------------------------------------- 6. Salas (solo con --con-sala)
+// ---------------------------------------------------------------- 6. Rooms (only with --con-sala)
 
 const anotar = (viejo, datos) => {
   mapa[viejo] = { ...mapa[viejo], ...datos };
   guardarJson(ARCHIVO_MAPA, mapa);
 };
 
-/** Firma y manda una acción del contrato que la app no tiene envuelta (abrir sala, poner fondo). */
+/** Signs and sends a contract action the app does not wrap (open a room, add funds). */
 async function mandar(que, armar) {
   return reintentar(que, async () => {
     const enviado = await (await armar()).signAndSend();
@@ -346,7 +346,7 @@ async function mandar(que, armar) {
   });
 }
 
-/** Deja lista la sala nueva que reemplaza a `vieja`, con fondo y con `invitada` invitada. Devuelve el id nuevo. */
+/** Prepares the new room that replaces `vieja`, with funds and with `invitada` invited. Returns the new id. */
 async function prepararSala(vieja, invitada) {
   const clave = `sala:${vieja}`;
   return enCola(clave, async () => {
@@ -356,7 +356,7 @@ async function prepararSala(vieja, invitada) {
     if (typeof c.id_sala !== "function") throw new Error("El cliente del contrato no tiene id_sala: falta regenerarlo para el contrato nuevo.");
     if (!mapa[clave]?.semilla) anotar(clave, { semilla: randomBytes(32).toString("hex"), cuenta: museo });
     const semilla = Buffer.from(mapa[clave].semilla, "hex");
-    // El id de la sala lo calcula el contrato con la cuenta del museo y la semilla.
+    // The contract computes the room's id from the museum's account and the seed.
     const nuevo = Buffer.from((await c.id_sala({ museo, semilla })).result).toString("hex");
     anotar(clave, { nuevo });
     if (!(await umbral.museoDe(nuevo))) {
@@ -371,9 +371,9 @@ async function prepararSala(vieja, invitada) {
   });
 }
 
-// ---------------------------------------------------------------- 7. Sembrar: borrador → archivos → firma y pago → publicar
+// ---------------------------------------------------------------- 7. Seed: draft → files → signature and payment → publish
 
-/** Paga y publica una huella. Si ya estaba pagada (corrida anterior), solo publica. */
+/** Pays and publishes a mark. If it was already paid (an earlier run), it only publishes. */
 async function pagarYPublicar(viejo, id, pagar) {
   let hash = mapa[viejo]?.tx ?? "";
   if (!hash) {
@@ -381,7 +381,7 @@ async function pagarYPublicar(viejo, id, pagar) {
       hash = (await reintentar("pagar", pagar)).hash;
     } catch (e) {
       if (e instanceof umbral.PagoSinConfirmar) {
-        hash = e.hash; // salió pero la red no confirmó a tiempo: el servidor lo comprueba al publicar
+        hash = e.hash; // it went out but the network did not confirm in time: the server checks it when publishing
         await dormir(8000);
       } else if (e?.message !== "Ya dejaste esta huella.") throw e;
     }
@@ -407,7 +407,7 @@ const fallo = (etiqueta, e) => {
   console.log(`  ✗ ${etiqueta}: ${e?.message ?? e}`);
 };
 
-// Primero las obras, una por una y en su orden.
+// Works first, one by one and in their order.
 console.log("\nObras:");
 for (const { obra } of arboles) {
   const etiqueta = `"${obra.titulo}" — ${obra.nombre}`;
@@ -436,7 +436,7 @@ for (const { obra } of arboles) {
   }
 }
 
-// Después las huellas: cada obra en su orden, varias obras a la vez.
+// Then the marks: each work in its order, several works at once.
 console.log(`\nHuellas (${A_LA_VEZ} obras a la vez):`);
 await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
   if (!mapa[obra.id]?.publicada) return;
@@ -454,7 +454,7 @@ await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
           const digest = await umbral.codigoDe(doc);
           const id = (await umbral.idDe(cuenta, digest)).toString("hex");
           anotar(h.id, { nuevo: id, cuenta });
-          // En el contrato, una continuación hereda la sala de su obra: el borrador tiene que decir lo mismo.
+          // On the contract, a continuation inherits its work's room: the draft has to say the same.
           const sala = obra.sala ? mapa[`sala:${obra.sala}`].nuevo : null;
           await reintentar("borrador", () => base.guardarBorrador({ id, digest: digest.toString("hex"), autor: cuenta, artista, moneda: XLM_ID, padre, sala }, doc));
           await pagarYPublicar(h.id, id, () => umbral.continuar(cuenta, firmante(h.autor), padre, doc, precios.continuar, XLM_ID));

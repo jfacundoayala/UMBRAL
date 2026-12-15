@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Pruebas de punta a punta que solo leen: recorren la web como una persona, sin firmar ni pagar nada.
-// Por defecto prueban la versión compilada en esta máquina; con UMBRAL_URL prueban la publicada.
+// End-to-end tests that only read: they walk the site like a person, without signing or paying anything.
+// By default they test the build on this machine; with UMBRAL_URL they test the published site.
 const URL_BASE = process.env.UMBRAL_URL ?? "http://localhost:4180";
 
 export default defineConfig({

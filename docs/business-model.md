@@ -8,7 +8,7 @@ UMBRAL is offered to institutions, not to each person: museums, the Biennial and
 
 **The split since 30 Nov 2026.** In an exhibition, UMBRAL has a fixed 30% of each mark. The institution agrees its share in each exhibition and the artist receives the rest. The base agreement is 35% for the institution, 35% for the artist and 30% for UMBRAL. Joining costs the institution nothing, it is a collaboration and UMBRAL earns only from its share. Artists join mostly through an institution, and they can also exhibit on their own (10 USDC). The testnet contract already allows this split with an exhibition (`abrir_muestra` and `aceptar_muestra`). The percentages are reviewed against the study of gallery, museum and platform commissions.
 
-The table below is what the contract charges today. On 5 Dec 2026 a full exhibition ran at 35/35/30, with the museum and the artist withdrawing ([receipts](proyecto.md#3-how-it-works-step-by-step)).
+The table below is what the contract charges today. On 5 Dec 2026 a full exhibition ran at 35/35/30, with the museum and the artist withdrawing ([receipts](project.md#3-how-it-works-step-by-step)).
 
 | Action | Price | Artist | UMBRAL | Room |
 |---|---|---|---|---|

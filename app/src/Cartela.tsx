@@ -1,6 +1,6 @@
-// La cartela de UMBRAL: el cartoncito que va al lado de la obra en la sala, con el logo, la obra y el QR
-// para dejar la huella. Es papel impreso, sin chip. La misma pieza se ve en la web (ficha de la obra,
-// Para instituciones) y se imprime desde /placa/<id>.
+// UMBRAL's label: the little card that goes beside the work in the room, with the logo, the work and the QR
+// for leaving the mark. It is printed paper, with no chip. The same piece is seen on the web (the work's page,
+// Para instituciones) and is printed from /placa/<id>.
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Isotipo } from "./Isotipo";
@@ -9,13 +9,13 @@ import "./Cartela.css";
 type Props = {
   titulo: string;
   autor?: string | null;
-  /** Línea chica bajo el autor: la técnica, el año o el museo. */
+  /** Small line under the author: the technique, the year or the museum. */
   detalle?: string | null;
-  /** A dónde lleva el QR: la ficha de la obra con el formulario abierto. */
+  /** Where the QR leads: the work's page with the form open. */
   enlace: string;
-  /** Código corto de la obra (ABCD-1234), para comprobar que la cartela es de esta obra. */
+  /** Short code of the work (ABCD-1234), to check that the label belongs to this work. */
   codigo: string;
-  /** Texto chico del pie, a la derecha del código. */
+  /** Small footer text, to the right of the code. */
   pie?: string;
   className?: string;
 };
@@ -68,7 +68,7 @@ export function Cartela({ titulo, autor, detalle, enlace, codigo, pie, className
   );
 }
 
-/** La cartela apoyada en la pared, al lado de la obra: así se ve en la sala. */
+/** The label resting on the wall, beside the work: how it looks in the room. */
 export function CartelaEnSala({ foto, ...cartela }: Props & { foto?: string | null }) {
   return (
     <figure className="cartela-sala">

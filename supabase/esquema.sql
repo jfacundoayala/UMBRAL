@@ -1,5 +1,5 @@
--- Base de datos de UMBRAL. Se corre una sola vez en un proyecto Supabase vacío.
--- No contiene claves.
+-- UMBRAL database. Run once on an empty Supabase project.
+-- Contains no keys.
 
 do $$
 begin
@@ -188,9 +188,9 @@ for each row execute function public.huellas_actualizar_conteo_respuestas();
 
 
 -- ---------------------------------------------------------------------------
--- Filtro automático antes de cobrar. La app guarda la huella como pendiente
--- ANTES de pedir la firma: si el texto no pasa, no se llega a pagar.
--- La lista de palabras se carga desde el servidor; el navegador no la ve.
+-- Automatic filter before charging. The app saves the mark as pending
+-- BEFORE asking for the signature: if the text fails, payment never starts.
+-- The word list is loaded from the server; the browser never sees it.
 -- ---------------------------------------------------------------------------
 create table if not exists privado.palabras_bloqueadas (
   palabra text primary key check (palabra = lower(palabra) and char_length(palabra) >= 3)
@@ -213,13 +213,13 @@ $$;
 revoke execute on function privado.texto_permitido(text) from public;
 grant execute on function privado.texto_permitido(text) to anon, authenticated;
 
--- Cuántos borradores esperando pago tiene una cuenta en la última hora. Un
--- borrador no es una huella: nadie lo ve y no se publica sin pago. Con 5 se
--- frena, para que nadie llene la base de borradores.
--- OJO: este límite solo por cuenta dejaba frenar a un tercero (la cuenta la
--- escribe el navegador sin firma). Lo reemplaza la sección "Límites de pagos y
--- seguridad (28/11/2026)", parte A: cuenta por cuenta Y por origen del pedido,
--- más un tope por origen. Esa sección borra esta función.
+-- How many drafts waiting for payment an account has in the last hour. A
+-- draft is not a mark: nobody sees it and it is not published without payment.
+-- At 5 it stops, so nobody can fill the database with drafts.
+-- NOTE: this per-account limit let a third party stall someone (the account is
+-- written by the browser without a signature). It is replaced by the section
+-- "Payment limits and security (28 Nov 2026)", part A: per account AND per
+-- request origin, plus a cap per origin. That section drops this function.
 create or replace function privado.pendientes_de(p_autor text)
 returns integer
 language sql
@@ -259,8 +259,8 @@ create policy huellas_insertar_pendientes
   with check (
     estado = 'pendiente'
     and tx_hash is null
-    -- El filtro automático vale solo para las respuestas del público. Las
-    -- obras de artistas no se filtran: si hay un problema, las revisa una persona.
+    -- The automatic filter applies only to replies from the public. Artists'
+    -- works are not filtered: if there is a problem, a person reviews them.
     and (padre is null or (privado.texto_permitido(nombre) and privado.texto_permitido(texto)))
     and privado.pendientes_de(autor) < 5
     and (
@@ -317,7 +317,7 @@ where h.estado in ('publicada', 'retirada');
 
 alter view public.huellas_publicas owner to postgres;
 comment on view public.huellas_publicas is
-  'Vista security_invoker=false, propiedad de postgres: muestra publicadas y retiradas; en las retiradas oculta nombre, título, descripción, texto, foto, audio, enlace y sal (con la sal, un texto corto se podría adivinar contra el código que quedó en la red).';
+  'security_invoker=false view, owned by postgres: shows published and withdrawn rows; on withdrawn rows it hides name, title, description, text, photo, audio, link and salt (with the salt, a short text could be guessed against the code that remains on the network).';
 grant select on public.huellas_publicas to anon, authenticated;
 
 create or replace view public.obras_con_conteo
@@ -329,7 +329,7 @@ where h.padre is null and h.estado = 'publicada';
 
 alter view public.obras_con_conteo owner to postgres;
 comment on view public.obras_con_conteo is
-  'Obras publicadas; respuestas_publicadas cuenta todas las respuestas de la cadena mediante raiz.';
+  'Published works; respuestas_publicadas counts every reply in the chain through raiz.';
 grant select on public.obras_con_conteo to anon, authenticated;
 
 create schema if not exists privado;
@@ -403,12 +403,12 @@ create policy audios_subir_a_obra_pendiente
     and lower(storage.extension(name)) in ('mp3', 'm4a', 'webm', 'ogg')
   );
 
--- Limpieza manual; después hay que borrar los archivos de Storage por la API.
+-- Manual cleanup; afterwards the Storage files have to be deleted through the API.
 -- delete from public.huellas where estado = 'pendiente' and tx_hash is null and recibido < now() - interval '24 hours';
 
 -- ---------------------------------------------------------------------------
--- Obras que forman parte de la muestra de una sala. Una obra entra cuando la
--- sala la eligió; la firma del artista se lee del contrato. Solo escribe el servidor.
+-- Works that belong to a room's show. A work enters when the room chose it;
+-- the artist's signature is read from the contract. Only the server writes.
 -- ---------------------------------------------------------------------------
 create table if not exists public.muestra_obras (
   sala text not null check (sala ~ '^[0-9a-f]{64}$'),
@@ -429,21 +429,21 @@ create policy muestra_obras_leer
   using (true);
 
 -- ---------------------------------------------------------------------------
--- Cierres aplicados el 27/11/2026 al proyecto "umbral" (los pidió el revisor
--- de seguridad de Supabase).
+-- Lockdown applied on 27 Nov 2026 to the "umbral" project (requested by the
+-- Supabase security reviewer).
 -- ---------------------------------------------------------------------------
 revoke execute on function public.huellas_antes_insertar() from public, anon, authenticated;
 revoke execute on function public.huellas_actualizar_conteo_respuestas() from public, anon, authenticated;
 alter table privado.palabras_bloqueadas enable row level security;
 grant usage on schema privado to service_role;
 grant all on table privado.palabras_bloqueadas to service_role;
--- Función que crea Supabase al tildar "activar reglas en tablas nuevas".
--- Si no existe en el proyecto, borrar este renglón.
+-- Function Supabase creates when "enable RLS on new tables" is checked.
+-- If it does not exist in the project, delete this line.
 revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Retiro y limpieza (aplicado el 27/11/2026).
--- Una huella retirada no guarda contenido: título y texto pueden quedar vacíos.
+-- Withdrawal and cleanup (applied 27 Nov 2026).
+-- A withdrawn mark stores no content: title and text may be empty.
 -- ---------------------------------------------------------------------------
 alter table public.huellas drop constraint huellas_titulo_obra;
 alter table public.huellas add constraint huellas_titulo_obra check (
@@ -459,7 +459,7 @@ alter table public.huellas add constraint huellas_texto_respuesta check (
   estado = 'retirada' or padre is null or (texto is not null and char_length(btrim(texto)) >= 3)
 );
 
--- Los borradores que nunca se pagaron se borran solos a las 24 horas.
+-- Drafts that were never paid are deleted on their own after 24 hours.
 create extension if not exists pg_cron;
 select cron.schedule(
   'umbral-borrar-borradores-viejos',
@@ -468,8 +468,9 @@ select cron.schedule(
 );
 
 -- ---------------------------------------------------------------------------
--- Derechos de la obra (27/11/2026): quien abre una obra declara si es su autor,
--- si es de dominio público o si tiene autorización. Entra en el digest.
+-- Rights in the work (27 Nov 2026): whoever opens a work declares whether they
+-- are the author, whether it is in the public domain, or whether they have
+-- permission. It goes into the digest.
 -- ---------------------------------------------------------------------------
 alter table public.huellas add column if not exists derechos text null;
 alter table public.huellas drop constraint if exists huellas_derechos_valores;
@@ -483,12 +484,12 @@ alter table public.huellas add constraint huellas_derechos_solo_obras
   );
 
 -- ---------------------------------------------------------------------------
--- Arreglos de la auditoría de código (27/11/2026).
--- 1. El límite de 20 palabras del título: '\s+' (con standard_conforming_strings)
---    es el patrón de espacios. Las versiones anteriores partían por "\s" literal o por "s".
--- 2. Un borrador pagado que no llegó a publicarse se guarda 7 días, no 24 horas:
---    `publicar` ya no necesita el comprobante, así que se puede publicar al volver.
--- 3. Solo se aceptan los nombres de archivo que usa la app: un archivo por borrador.
+-- Fixes from the code audit (27 Nov 2026).
+-- 1. The 20-word title limit: '\s+' (with standard_conforming_strings)
+--    is the whitespace pattern. Earlier versions split on a literal "\s" or on "s".
+-- 2. A paid draft that was never published is kept for 7 days, not 24 hours:
+--    `publicar` no longer needs the receipt, so it can be published on return.
+-- 3. Only the file names the app uses are accepted: one file per draft.
 -- ---------------------------------------------------------------------------
 alter table public.huellas drop constraint huellas_titulo_obra;
 alter table public.huellas add constraint huellas_titulo_obra check (
@@ -529,11 +530,11 @@ create policy audios_subir_a_obra_pendiente
   );
 
 -- ---------------------------------------------------------------------------
--- Opiniones de quienes prueban UMBRAL (28/11/2026). SIN APLICAR TODAVÍA.
--- Formulario corto y opcional, sin billetera ni cuenta. Sirve para mejorar la
--- app y, solo si la persona marca la casilla, para citarla en la entrega.
--- No pide datos personales. El navegador solo puede insertar: nadie la lee
--- desde la app (se lee desde el panel de Supabase).
+-- Feedback from people trying UMBRAL (28 Nov 2026). NOT APPLIED YET.
+-- Short optional form, with no wallet and no account. It is used to improve
+-- the app and, only if the person checks the box, to quote them in the delivery.
+-- It asks for no personal data. The browser can only insert: nobody reads it
+-- from the app (it is read from the Supabase dashboard).
 -- ---------------------------------------------------------------------------
 create table if not exists public.opiniones (
   id bigint generated always as identity primary key,
@@ -555,7 +556,7 @@ create table if not exists public.opiniones (
 
 alter table public.opiniones enable row level security;
 
--- Solo insertar, y solo estas columnas: id y fecha las pone la base.
+-- Insert only, and only these columns: the database sets id and the timestamp.
 revoke all on public.opiniones from anon, authenticated;
 grant insert (desde, rol, pudo, costo, cambiaria, apodo, citar) on public.opiniones to anon, authenticated;
 
@@ -571,39 +572,39 @@ create policy opiniones_insertar
   );
 
 -- ---------------------------------------------------------------------------
--- Límites de pagos y seguridad (28/11/2026). Aplicado el 28/11.
--- Se corre entero, de una vez (va en una sola transacción). No contiene claves.
+-- Payment limits and security (28 Nov 2026). Applied on 28 Nov.
+-- Run as a whole, in one go (it is a single transaction). Contains no keys.
 --
--- A. Borradores sin firma: el límite ya no se cuenta solo por cuenta (cualquiera
---    podía dejar 5 borradores a nombre de otra cuenta y frenarla una hora), sino
---    por cuenta y por origen del pedido.
--- B. La vista huellas_publicas pasa a respetar las reglas de la tabla
---    (security_invoker). Para eso el retiro limpia la fila en la base.
--- C. Borradores pagados: antes de que la limpieza de 7 días los borre, la base
---    le pide a la función `publicar` que los publique. `publicar` lee el
---    contrato: si la huella está pagada, queda publicada y ya no se borra.
---    Sirve también para quien pagó y cerró la pestaña y no volvió.
+-- A. Unsigned drafts: the limit is no longer counted only per account (anyone
+--    could leave 5 drafts in another account's name and stall it for an hour),
+--    but per account and per request origin.
+-- B. The huellas_publicas view comes to respect the table's rules
+--    (security_invoker). For that, withdrawal clears the row in the database.
+-- C. Paid drafts: before the 7-day cleanup deletes them, the database
+--    asks the `publicar` function to publish them. `publicar` reads the
+--    contract: if the mark is paid, it stays published and is no longer deleted.
+--    It also covers whoever paid, closed the tab and did not come back.
 --
--- Antes de aplicar C hay que cargar dos ajustes (ver el final del archivo).
+-- Before applying C, two settings have to be loaded (see the end of the file).
 -- ---------------------------------------------------------------------------
 begin;
 
 -- ===========================================================================
--- A. Borradores: límite por cuenta y por origen
+-- A. Drafts: limit per account and per origin
 -- ===========================================================================
 
--- De dónde vino el pedido, sin guardar la dirección en claro. Solo vive mientras
--- la fila es un borrador: al publicarse o retirarse se borra (ver B).
+-- Where the request came from, without storing the address in the clear. It lives only while
+-- the row is a draft: it is cleared on publish or withdrawal (see B).
 alter table public.huellas add column if not exists origen text null;
 comment on column public.huellas.origen is
-  'Solo en borradores: código (md5) de la dirección desde la que llegó el pedido. Sirve para el límite de borradores. Se vacía al publicar o retirar.';
+  'Drafts only: code (md5) of the address the request came from. Used for the draft limit. Cleared on publish or withdrawal.';
 
 create index if not exists huellas_pendientes_origen_idx
   on public.huellas (origen, recibido)
   where estado = 'pendiente';
 
--- La dirección la pone la puerta de entrada de Supabase en las cabeceras del pedido.
--- (Guía "Securing your API" de Supabase: x-forwarded-for, primer valor.)
+-- Supabase's gateway puts the address in the request headers.
+-- (Supabase guide "Securing your API": x-forwarded-for, first value.)
 create or replace function privado.origen_del_pedido()
 returns text
 language sql
@@ -623,7 +624,7 @@ as $$
 $$;
 revoke execute on function privado.origen_del_pedido() from public, anon, authenticated;
 
--- El origen lo pone siempre la base: lo que mande el navegador en esa columna se pisa.
+-- The database always sets the origin: whatever the browser sends in that column is overwritten.
 create or replace function public.huellas_poner_origen()
 returns trigger
 language plpgsql
@@ -642,8 +643,8 @@ create trigger huellas_poner_origen
 before insert on public.huellas
 for each row execute function public.huellas_poner_origen();
 
--- Borradores de esa cuenta DESDE ESE ORIGEN en la última hora. Los que otra
--- persona deje a su nombre desde otro lado no le cuentan.
+-- Drafts of that account FROM THAT ORIGIN in the last hour. Ones another
+-- person leaves in their name from somewhere else do not count against them.
 create or replace function privado.pendientes_de(p_autor text, p_origen text)
 returns integer
 language sql
@@ -661,9 +662,9 @@ $$;
 revoke execute on function privado.pendientes_de(text, text) from public;
 grant execute on function privado.pendientes_de(text, text) to anon, authenticated;
 
--- Borradores de ese origen, de cualquier cuenta, en la última hora. Frena a
--- quien cambia de cuenta para llenar la base. Un borrador pagado deja de
--- contar apenas se publica, así que una sala con mucha gente no llega al tope.
+-- Drafts from that origin, of any account, in the last hour. It stops
+-- whoever switches accounts to fill the database. A paid draft stops
+-- counting as soon as it is published, so a busy room does not hit the cap.
 create or replace function privado.pendientes_del_origen(p_origen text)
 returns integer
 language sql
@@ -680,7 +681,7 @@ $$;
 revoke execute on function privado.pendientes_del_origen(text) from public;
 grant execute on function privado.pendientes_del_origen(text) to anon, authenticated;
 
--- La misma regla de antes, con los dos límites nuevos en lugar de pendientes_de(autor).
+-- The same rule as before, with the two new limits instead of pendientes_de(autor).
 drop policy if exists huellas_insertar_pendientes on public.huellas;
 create policy huellas_insertar_pendientes
   on public.huellas
@@ -705,26 +706,26 @@ create policy huellas_insertar_pendientes
     )
   );
 
--- La versión vieja (solo por cuenta) ya no la usa nadie.
+-- The old version (per account only) is no longer used by anyone.
 drop function if exists privado.pendientes_de(text);
 
 -- ===========================================================================
--- B. La vista pública respeta las reglas de la tabla
+-- B. The public view respects the table's rules
 -- ===========================================================================
 
--- Las que ya estaban retiradas: se les cambia la sal ahora, ANTES de crear el
--- disparador (que después no deja tocar la sal de una retirada). El contenido
--- ya lo había borrado `retirar`; se repasa igual.
+-- Rows already withdrawn: their salt is changed now, BEFORE creating the
+-- trigger (which afterwards will not let the salt of a withdrawn row be touched).
+-- `retirar` had already deleted the content; it is gone over again anyway.
 update public.huellas
   set sal = pg_catalog.replace(pg_catalog.gen_random_uuid()::text, '-', ''),
       nombre = '—', titulo = null, descripcion = null, texto = null,
       foto_ruta = null, audio_ruta = null, enlace = null
   where estado = 'retirada';
 
--- Al dejar de ser borrador se vacía el origen. Al retirarse, la base misma borra
--- el contenido y cambia la sal (con la sal vieja, un texto corto se podría
--- adivinar contra el código que quedó en la red). Antes esto dependía de la
--- función `retirar` y de que la vista ocultara la sal.
+-- When a row stops being a draft, the origin is cleared. On withdrawal, the database
+-- itself deletes the content and changes the salt (with the old salt, a short text could
+-- be guessed against the code that remains on the network). This used to depend on the
+-- `retirar` function and on the view hiding the salt.
 create or replace function public.huellas_antes_actualizar()
 returns trigger
 language plpgsql
@@ -759,8 +760,8 @@ create trigger huellas_antes_actualizar
 before update on public.huellas
 for each row execute function public.huellas_antes_actualizar();
 
--- Cualquiera puede leer publicadas y retiradas. De una retirada queda solo lo
--- que ya es público en la red: id, código, comprobante, cuentas y fechas.
+-- Anyone can read published and withdrawn rows. A withdrawn row keeps only what
+-- is already public on the network: id, code, receipt, accounts and dates.
 drop policy if exists huellas_leer_publicadas on public.huellas;
 create policy huellas_leer_publicadas
   on public.huellas
@@ -768,20 +769,20 @@ create policy huellas_leer_publicadas
   to anon, authenticated
   using (estado in ('publicada', 'retirada'));
 
--- Misma vista, mismas columnas. Ahora corre con los permisos de quien consulta.
--- Las columnas ocultas de las retiradas quedan como segunda barrera.
+-- Same view, same columns. It now runs with the permissions of whoever is querying.
+-- The hidden columns of withdrawn rows remain as a second barrier.
 alter view public.huellas_publicas set (security_invoker = true);
 comment on view public.huellas_publicas is
-  'Vista security_invoker=true: muestra publicadas y retiradas según la regla huellas_leer_publicadas. En las retiradas no hay contenido (lo borra el disparador huellas_antes_actualizar) y además la vista lo oculta.';
+  'security_invoker=true view: shows published and withdrawn rows under the huellas_leer_publicadas policy. Withdrawn rows have no content (the huellas_antes_actualizar trigger deletes it) and the view hides it as well.';
 
 -- ===========================================================================
--- C. Borradores pagados: publicarlos antes de que la limpieza los borre
+-- C. Paid drafts: publish them before cleanup deletes them
 -- ===========================================================================
 
 create extension if not exists pg_net;
 
--- Dos datos que la base necesita para llamar a `publicar`: la dirección del
--- proyecto y la clave pública (la misma que usa la web; no es secreta).
+-- Two values the database needs to call `publicar`: the project
+-- address and the public key (the same one the web uses; it is not secret).
 create table if not exists privado.ajustes (
   clave text primary key,
   valor text not null
@@ -790,12 +791,12 @@ alter table privado.ajustes enable row level security;
 revoke all on table privado.ajustes from public, anon, authenticated;
 grant all on table privado.ajustes to service_role;
 
--- Pide publicar los borradores que pueden estar pagados:
---   · los recientes (entre 10 minutos y 3 horas): pagó y cerró la pestaña;
---   · los que están por borrarse (más de 5 días): última oportunidad.
--- `publicar` no le cree a nadie: lee el contrato y publica solo si la huella
--- está pagada. Si no lo está, contesta que no y el borrador sigue su curso.
--- Devuelve cuántos pedidos mandó. Sin los ajustes cargados, no hace nada.
+-- Asks to publish drafts that may be paid:
+--   · recent ones (between 10 minutes and 3 hours): they paid and closed the tab;
+--   · ones about to be deleted (more than 5 days): last chance.
+-- `publicar` trusts nobody: it reads the contract and publishes only if the mark
+-- is paid. If it is not, it answers no and the draft continues on its course.
+-- Returns how many requests it sent. Without the settings loaded, it does nothing.
 create or replace function privado.reintentar_borradores()
 returns integer
 language plpgsql
@@ -859,58 +860,58 @@ select cron.schedule(
   $$select privado.reintentar_borradores()$$
 );
 
--- La limpieza queda igual (7 días). Para entonces cada borrador ya pasó unas
--- 96 veces por `publicar`: si estaba pagado, ya no es borrador.
+-- Cleanup stays the same (7 days). By then each draft has been through
+-- `publicar` about 96 times: if it was paid, it is no longer a draft.
 
 commit;
 
 -- ---------------------------------------------------------------------------
--- DESPUÉS de aplicar: cargar los dos ajustes (a mano, no van en el repositorio).
+-- AFTER applying: load the two settings (by hand; they do not go in the repository).
 --
 --   insert into privado.ajustes (clave, valor) values
---     ('url_proyecto', 'https://<ref-del-proyecto>.supabase.co'),
---     ('clave_publica', '<la clave pública del proyecto>')
+--     ('url_proyecto', 'https://<project-ref>.supabase.co'),
+--     ('clave_publica', '<the project public key>')
 --   on conflict (clave) do update set valor = excluded.valor;
 --
--- COMPROBACIONES (cada una dice qué tiene que dar):
+-- CHECKS (each one says what it must return):
 --
--- 1. La vista sigue leyendo como anónimo y no muestra borradores:
+-- 1. The view still reads as anonymous and does not show drafts:
 --      set local role anon;
---      select estado, count(*) from public.huellas_publicas group by 1;   -- solo publicada y retirada
+--      select estado, count(*) from public.huellas_publicas group by 1;   -- only publicada and retirada
 --      select count(*) from public.huellas where estado = 'pendiente';    -- 0
 --      reset role;
--- 2. Ninguna retirada conserva contenido:
+-- 2. No withdrawn row keeps content:
 --      select count(*) from public.huellas
 --      where estado = 'retirada' and (titulo is not null or texto is not null or descripcion is not null
 --        or foto_ruta is not null or audio_ruta is not null or enlace is not null or nombre <> '—');   -- 0
--- 3. El origen llega de verdad (hacer UN borrador desde la web y mirar):
+-- 3. The origin really arrives (make ONE draft from the web and look):
 --      select origen, count(*) from public.huellas where estado = 'pendiente' group by 1;
---    Si todos dan lo mismo que
+--    If every row matches
 --      select md5('sin-origen');
---    la cabecera no está llegando: el límite por origen pasa a ser uno solo para todos (40 por hora).
---    En ese caso avisar antes de dejarlo así.
--- 4. Ningún origen queda guardado fuera de los borradores:
+--    the header is not arriving: the per-origin limit becomes a single limit for everyone (40 per hour).
+--    In that case, report it before leaving it that way.
+-- 4. No origin is stored outside drafts:
 --      select count(*) from public.huellas where estado <> 'pendiente' and origen is not null;   -- 0
--- 5. El reintento manda pedidos y `publicar` contesta:
+-- 5. The retry sends requests and `publicar` answers:
 --      select privado.reintentar_borradores();
 --      select status_code, content::text from net._http_response order by created desc limit 5;
---    402 = no estaba pagada (normal). 200 = se publicó. 401 = la clave pública está mal cargada.
--- 6. Los dos trabajos están programados:
+--    402 = it was not paid (normal). 200 = it was published. 401 = the public key was loaded wrong.
+-- 6. Both jobs are scheduled:
 --      select jobname, schedule from cron.job where jobname like 'umbral-%';
 --
--- PARA VOLVER ATRÁS: correr de nuevo las secciones de esquema.sql que definen
--- privado.pendientes_de(text), la regla huellas_insertar_pendientes, la regla
--- huellas_leer_publicadas y la vista huellas_publicas, y
+-- TO ROLL BACK: run again the sections of esquema.sql that define
+-- privado.pendientes_de(text), the huellas_insertar_pendientes policy, the
+-- huellas_leer_publicadas policy and the huellas_publicas view, and
 --   select cron.unschedule('umbral-publicar-pagadas');
 --   drop trigger huellas_poner_origen on public.huellas;
 --   drop trigger huellas_antes_actualizar on public.huellas;
--- (La sal de las retiradas no vuelve: ya no hacía falta.)
+-- (The salt of withdrawn rows does not come back: it was no longer needed.)
 -- ---------------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------------
--- Pedidos de instituciones (30/11/2026). El formulario "Abrí tu exposición".
--- Como las opiniones, el navegador solo puede insertar y no puede leer nada.
--- Lo revisa Facundo desde el panel de Supabase.
+-- Requests from institutions (30 Nov 2026). The "Abrí tu exposición" form.
+-- Like feedback, the browser can only insert and cannot read anything.
+-- Facundo reviews it from the Supabase dashboard.
 -- ---------------------------------------------------------------------------
 create table if not exists public.contactos (
   id bigint generated always as identity primary key,
@@ -946,11 +947,11 @@ create policy contactos_insertar
   );
 
 -- ---------------------------------------------------------------------------
--- Archivos y limpieza (3/12/2026, auditoría W-1 y W-2).
--- 1. Solo se sube el archivo que anotó el borrador, con ese nombre exacto.
--- 2. La limpieza de borradores viejos la hace la función `limpiar`: consulta
---    el contrato, nunca borra un borrador pagado (lo publica) y borra los
---    archivos junto con el borrador, además de los archivos que no usa nadie.
+-- Files and cleanup (3 Dec 2026, audit W-1 and W-2).
+-- 1. Only the file the draft recorded is uploaded, with that exact name.
+-- 2. Cleanup of old drafts is done by the `limpiar` function: it queries
+--    the contract, never deletes a paid draft (it publishes it) and deletes the
+--    files along with the draft, plus files nobody uses.
 -- ---------------------------------------------------------------------------
 create or replace function privado.es_archivo_de_obra_pendiente(p_deposito text, p_nombre text)
 returns boolean
@@ -996,7 +997,7 @@ create policy audios_subir_a_obra_pendiente
     and privado.es_archivo_de_obra_pendiente(bucket_id, name)
   );
 
--- Archivos que no usa ninguna huella, subidos hace más de un día. Solo para el servidor.
+-- Files no mark uses, uploaded more than a day ago. For the server only.
 create or replace function public.archivos_sin_uso(p_limite integer default 200)
 returns table (deposito text, nombre text)
 language sql
@@ -1018,7 +1019,7 @@ $$;
 revoke execute on function public.archivos_sin_uso(integer) from public, anon, authenticated;
 grant execute on function public.archivos_sin_uso(integer) to service_role;
 
--- La tarea de cada hora llama a `limpiar` en vez de borrar directo.
+-- The hourly job calls `limpiar` instead of deleting directly.
 create or replace function privado.pedir_limpieza()
 returns void
 language plpgsql
@@ -1048,15 +1049,15 @@ end;
 $$;
 revoke execute on function privado.pedir_limpieza() from public, anon, authenticated;
 
--- La tarea de cada hora ya no borra directo: pide la limpieza.
+-- The hourly job no longer deletes directly: it asks for cleanup.
 select cron.unschedule('umbral-borrar-borradores-viejos');
 select cron.schedule('umbral-limpiar', '17 * * * *', $$select privado.pedir_limpieza()$$);
 
 -- ---------------------------------------------------------------------------
--- Límite de pedidos por origen (3/12/2026, auditoría W-3).
--- `publicar` cuenta los pedidos de cada IP (guardada como SHA-256, nunca en claro)
--- por minuto. Pasado el tope responde 429. Lo que pide el propio servidor
--- (la función limpiar, con la clave de servicio) no cuenta, ni el reintento de la base (que manda la clave interna).
+-- Request limit per origin (3 Dec 2026, audit W-3).
+-- `publicar` counts each IP's requests (stored as SHA-256, never in the clear)
+-- per minute. Past the cap it answers 429. What the server itself asks for
+-- (the limpiar function, with the service key) does not count, nor the database retry (which sends the internal key).
 -- ---------------------------------------------------------------------------
 create table if not exists privado.pedidos (
   clave text not null,
@@ -1066,8 +1067,8 @@ create table if not exists privado.pedidos (
 );
 revoke all on privado.pedidos from public, anon, authenticated;
 
--- Los pedidos que manda la propia base (el reintento de cada media hora) llevan una clave
--- interna y no cuentan para el límite. La clave se genera acá y no sale de la base.
+-- Requests the database itself sends (the retry every half hour) carry an internal
+-- key and do not count toward the limit. The key is generated here and does not leave the database.
 insert into privado.ajustes (clave, valor)
 values ('clave_interna', pg_catalog.encode(extensions.gen_random_bytes(24), 'hex'))
 on conflict (clave) do nothing;
@@ -1099,7 +1100,7 @@ $$;
 revoke execute on function public.permitir_pedido(text, integer, text) from public, anon, authenticated;
 grant execute on function public.permitir_pedido(text, integer, text) to service_role;
 
--- El reintento manda la clave interna en la cabecera x-umbral-interno.
+-- The retry sends the internal key in the x-umbral-interno header.
 do $$
 declare
   v_def text := pg_catalog.pg_get_functiondef('privado.reintentar_borradores()'::regprocedure);
@@ -1117,9 +1118,9 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- `limpiar` solo atiende a la propia base (5/12/2026).
--- La base manda la clave interna en x-umbral-interno; la función la compara con
--- es_interno, que solo puede llamar el servidor (clave de servicio).
+-- `limpiar` only answers the database itself (5 Dec 2026).
+-- The database sends the internal key in x-umbral-interno; the function compares it with
+-- es_interno, which only the server can call (service key).
 -- ---------------------------------------------------------------------------
 create or replace function public.es_interno(p_interno text)
 returns boolean
@@ -1167,10 +1168,10 @@ $$;
 revoke execute on function privado.pedir_limpieza() from public, anon, authenticated;
 
 -- ============================================================================
--- Comisión de red pagada por UMBRAL (transacción patrocinada, "fee bump").
--- La clave de la cuenta que paga la crea la función `patrocinar` la primera vez
--- y queda solo acá: nadie la escribe ni la ve. Si dos pedidos la crean a la vez,
--- gana la primera y las dos usan la misma.
+-- Network fee paid by UMBRAL (sponsored transaction, "fee bump").
+-- The paying account's key is created by the `patrocinar` function the first time
+-- and stays only here: nobody writes it or sees it. If two requests create it at once,
+-- the first one wins and both use the same key.
 create or replace function public.clave_patrocinio(p_nueva text default null)
 returns text
 language plpgsql
@@ -1193,9 +1194,9 @@ revoke execute on function public.clave_patrocinio(text) from public, anon, auth
 grant execute on function public.clave_patrocinio(text) to service_role;
 
 -- ---------------------------------------------------------------------------
--- Tope por día para la función que paga la comisión de la red (6/12/2026).
--- `permitir_pedido` cuenta por minuto; esto cuenta por día (UTC), para que la cuenta
--- que paga no pueda gastar más que un máximo diario aunque el abuso sea lento.
+-- Daily cap for the function that pays the network fee (6 Dec 2026).
+-- `permitir_pedido` counts per minute; this counts per day (UTC), so the paying
+-- account cannot spend more than a daily maximum even if the abuse is slow.
 create table if not exists privado.pedidos_dia (
   clave text not null,
   dia date not null,
@@ -1227,8 +1228,8 @@ revoke execute on function public.permitir_por_dia(text, integer) from public, a
 grant execute on function public.permitir_por_dia(text, integer) to service_role;
 
 -- ---------------------------------------------------------------------------
--- Tope de altas en opiniones y contactos (06/12/2026): 10 por minuto y 200 por
--- día desde un mismo origen. Sin esto, cualquiera podía llenar esas tablas.
+-- Cap on inserts into opiniones and contactos (6 Dec 2026): 10 per minute and 200
+-- per day from the same origin. Without this, anyone could fill those tables.
 -- ---------------------------------------------------------------------------
 create or replace function public.limitar_altas()
 returns trigger

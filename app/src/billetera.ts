@@ -1,10 +1,10 @@
-// Ingreso con Stellar Wallets Kit: la persona elige su billetera en una ventana.
-// No dependemos de una sola. Cualquier otra forma de ingreso (por ejemplo, con correo)
-// solo tiene que dar una cuenta y una función para firmar: las pantallas no cambian.
+// Sign-in with Stellar Wallets Kit: the person chooses their wallet in a window.
+// We do not depend on a single one. Any other way of signing in (for example, with email)
+// only has to provide an account and a function to sign: the screens do not change.
 //
-// El kit es uno solo para toda la app: se prepara una vez y después se usan sus funciones.
-// Las seis billeteras son de la lista que la documentación oficial de Stellar da como
-// compatibles y que no necesitan configuración extra. Varial es el nuevo nombre de Freighter.
+// There is a single kit for the whole app: it is prepared once and then its functions are used.
+// The six wallets are from the list that Stellar's official documentation gives as
+// compatible and that need no extra configuration. Varial is Freighter's new name.
 import { Networks, StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
 import { ALBEDO_ID, AlbedoModule } from "@creit.tech/stellar-wallets-kit/modules/albedo";
 import { HanaModule } from "@creit.tech/stellar-wallets-kit/modules/hana";
@@ -30,7 +30,7 @@ StellarWalletsKit.init({
   network: Networks.TESTNET,
 });
 
-// La ventana del kit viene en inglés: le traducimos el título y la etiqueta de instalar.
+// The kit's window comes in English: we translate its title and the install label.
 const TITULOS: Record<string, string> = {
   "Connect Wallet": "Elegí tu billetera",
   "Connect a Wallet": "Elegí tu billetera",
@@ -42,8 +42,8 @@ modalTitle.subscribe((t) => {
   if (traducido) queueMicrotask(() => { modalTitle.value = traducido; });
 });
 
-/** Devuelve la cuenta de la persona. Con "albedo" va directo a esa billetera (se usa desde el navegador,
- *  sin instalar nada); sin nada, abre la ventana para elegir entre todas. */
+/** Returns the person's account. With "albedo" it goes straight to that wallet (it is used from the browser,
+ *  with nothing to install); with nothing, it opens the window to choose among all of them. */
 export async function entrar(cual?: "albedo"): Promise<string> {
   if (modoPrueba) return cuentaDePrueba();
   if (cual === "albedo") {
@@ -51,14 +51,14 @@ export async function entrar(cual?: "albedo"): Promise<string> {
     return (await StellarWalletsKit.fetchAddress()).address;
   }
   const pedido = StellarWalletsKit.authModal();
-  // El kit dibuja su ventana al final de la página: la marcamos para darle nuestro estilo
-  // (y sacar el pie en inglés, ver App.css).
+// The kit draws its window at the end of the page: we mark it so we can give it our style
+// (and remove the English footer, see App.css).
   document.body.lastElementChild?.classList.add("ventana-billeteras");
   const { address } = await pedido;
   return address;
 }
 
-/** Si la persona ya había entrado antes, devuelve su cuenta sin preguntar. */
+/** If the person had already signed in, it returns their account without asking. */
 export async function cuentaGuardada(): Promise<string | null> {
   if (modoPrueba) return null;
   try {
@@ -75,8 +75,8 @@ export async function salir(): Promise<void> {
 }
 
 /**
- * `true` o `false` si la billetera dice en qué red está; `null` si no lo informa
- * (no todas lo hacen). Sirve para avisar antes de firmar en la red equivocada.
+ * `true` or `false` if the wallet says which network it is on; `null` if it does not report it
+ * (not all of them do). Used to warn before signing on the wrong network.
  */
 export async function enLaRedDePruebas(): Promise<boolean | null> {
   try {
@@ -87,8 +87,8 @@ export async function enLaRedDePruebas(): Promise<boolean | null> {
   }
 }
 
-/** Firma con la billetera elegida. Si la billetera está en otra red, frena antes de firmar.
- *  Con `cuenta`, le pide a la billetera que firme esa cuenta y no la que tenga activa. */
+/** Signs with the chosen wallet. If the wallet is on another network, it stops before signing.
+ *  With `cuenta`, it asks the wallet to sign that account and not whichever one it has active. */
 export const firmar: Firmar = async (xdr, cuenta) => {
   if (modoPrueba) return firmarDePrueba(xdr);
   if ((await enLaRedDePruebas()) === false) {
@@ -99,7 +99,7 @@ export const firmar: Firmar = async (xdr, cuenta) => {
   return { signedTxXdr };
 };
 
-/** Firma un mensaje (no una transacción: no cuesta nada). Sirve para probar que la cuenta es tuya. */
+/** Signs a message (not a transaction: it costs nothing). Used to prove the account is yours. */
 export async function firmarMensaje(mensaje: string, cuenta: string): Promise<string> {
   if (modoPrueba) return firmarMensajeDePrueba(mensaje);
   const { signedMessage } = await StellarWalletsKit.signMessage(mensaje, { networkPassphrase: RED.frase, address: cuenta });

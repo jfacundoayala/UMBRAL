@@ -1,7 +1,7 @@
-// Firmante de prueba: SOLO en modo desarrollo y SOLO si la dirección tiene "?prueba".
-// Sirve para recorrer la app de punta a punta sin billetera de navegador.
-// Las cuentas se crean al momento (Keypair.random), se fondean con Friendbot (XLM de prueba)
-// y viven solo en la memoria de la pestaña: ninguna clave se guarda en archivos ni en el navegador.
+// Test signer: ONLY in development mode and ONLY if the address has "?prueba".
+// It is for walking the app end to end without a browser wallet.
+// Accounts are created on the spot (Keypair.random), funded with Friendbot (test XLM)
+// and live only in the tab's memory: no key is saved in files or in the browser.
 import { Buffer } from "buffer";
 import { Keypair, TransactionBuilder } from "@stellar/stellar-sdk";
 import { RED } from "./config";
@@ -16,8 +16,8 @@ function actual(): Keypair {
   return cuentas.get(activa)!;
 }
 
-/** Crea una cuenta nueva, la fondea con Friendbot y la deja activa. Devuelve su dirección pública.
- *  Con `sinFondos`, la cuenta queda sin crear en la red (sirve para probar el botón "Cargar fondos de prueba"). */
+/** Creates a new account, funds it with Friendbot and leaves it active. Returns its public address.
+ *  With `sinFondos`, the account is left uncreated on the network (used to test the "Cargar fondos de prueba" button). */
 async function crear(nombre: string, sinFondos = false): Promise<string> {
   const kp = Keypair.random();
   if (!sinFondos) {
@@ -43,7 +43,7 @@ export async function firmarDePrueba(xdr: string): Promise<{ signedTxXdr: string
   return { signedTxXdr: tx.toXDR() };
 }
 
-/** SEP-53: se firma el SHA-256 de "Stellar Signed Message:\n" + mensaje. */
+/** SEP-53: the SHA-256 of "Stellar Signed Message:\n" + message is signed. */
 export async function firmarMensajeDePrueba(mensaje: string): Promise<string> {
   const datos = new TextEncoder().encode("Stellar Signed Message:\n" + mensaje);
   const hash = Buffer.from(await crypto.subtle.digest("SHA-256", datos));
@@ -51,6 +51,6 @@ export async function firmarMensajeDePrueba(mensaje: string): Promise<string> {
 }
 
 if (import.meta.env.DEV && modoPrueba) {
-  // Para manejar la prueba desde la consola o un script. Solo expone direcciones públicas.
+  // For driving the test from the console or a script. It only exposes public addresses.
   (window as unknown as { umbralPrueba: unknown }).umbralPrueba = { crear, usar, cuentas: () => [...cuentas].map(([n, k]) => [n, k.publicKey()]) };
 }

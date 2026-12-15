@@ -42,7 +42,7 @@
 | Sign a withdrawal as if they were the artist | `cobrar` requires the artist's signature (`require_auth`). | — |
 | A fake museum opens a room with a real one's name | Anyone can open a room, but its id depends on the museum's account and only the admin opens exhibitions. | The web should show only known rooms (a curated list); document it. |
 | Theft of one of the 3 multisig keys | 2 of 3 are required. | Keep each key on a different device; a procedure to rotate a signature. |
-| Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Define in week 2 how an account is recovered or revoked (see `docs/passkeys-modelo.md`). |
+| Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Define in week 2 how an account is recovered or revoked (see `docs/passkeys-model.md`). |
 
 ### T — Changing data
 
@@ -73,7 +73,7 @@
 
 | Threat | What stops it today | What is missing |
 |---|---|---|
-| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-modelo.md`). |
+| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-model.md`). |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
 | A coin list of an account that grows without a limit | Reading by pages. | **H-9**: also store by position. |
 | A very long chain of replies | A check up to 64 levels. | **H-4**. |
