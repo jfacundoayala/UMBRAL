@@ -1733,6 +1733,25 @@ fn un_plazo_de_aviso_menor_a_una_hora_se_rechaza() {
 }
 
 #[test]
+fn en_la_red_de_pruebas_el_plazo_puede_ser_cero() {
+    use soroban_sdk::testutils::Ledger as _;
+    let env = Env::default();
+    env.mock_all_auths();
+    env.ledger().with_mut(|l| {
+        l.network_id = [
+            0xce, 0xe0, 0x30, 0x2d, 0x59, 0x84, 0x4d, 0x32, 0xbd, 0xca, 0x91, 0x5c, 0x82, 0x03,
+            0xdd, 0x44, 0xb3, 0x3f, 0xbb, 0x7e, 0xdc, 0x19, 0x05, 0x1e, 0xa3, 0x7a, 0xbe, 0xdf,
+            0x28, 0xec, 0xd4, 0x72,
+        ];
+    });
+    let admin = Address::generate(&env);
+    let id = env.register(Umbral, (admin.clone(), admin, 8_000u32, 0u64));
+    let c = UmbralClient::new(&env, &id);
+    c.proponer_parte_autor(&5_000);
+    c.aplicar_parte_autor();
+}
+
+#[test]
 #[should_panic(expected = "Error(Contract, #17)")]
 fn un_plazo_de_aviso_de_mas_de_90_dias_se_rechaza() {
     let env = Env::default();

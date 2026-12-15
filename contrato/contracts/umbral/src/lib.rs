@@ -47,6 +47,12 @@ const MUESTRA_ATRASO_MAX: u64 = SEGUNDOS_DIA;
 const MUESTRA_ANTICIPO_MAX: u64 = 365 * SEGUNDOS_DIA;
 /// Plazo mínimo entre proponer un cambio sensible y aplicarlo (1 hora).
 const PLAZO_MIN: u64 = 3_600;
+/// Identificador de la red de pruebas (testnet). Solo ahí se admite un plazo
+/// menor al mínimo, hasta cero, para poder probar cambios sin esperar.
+const RED_DE_PRUEBA: [u8; 32] = [
+    0xce, 0xe0, 0x30, 0x2d, 0x59, 0x84, 0x4d, 0x32, 0xbd, 0xca, 0x91, 0x5c, 0x82, 0x03, 0xdd, 0x44,
+    0xb3, 0x3f, 0xbb, 0x7e, 0xdc, 0x19, 0x05, 0x1e, 0xa3, 0x7a, 0xbe, 0xdf, 0x28, 0xec, 0xd4, 0x72,
+];
 /// Plazo máximo, para que un error al crear el contrato no lo deje sin
 /// poder cambiar nada (90 días).
 const PLAZO_MAX: u64 = 90 * SEGUNDOS_DIA;
@@ -483,7 +489,12 @@ impl Umbral {
         if parte_autor_bps < PISO_AUTOR_BPS || parte_autor_bps > TOTAL_BPS {
             soroban_sdk::panic_with_error!(&env, Error::PorcentajeInvalido);
         }
-        if !(PLAZO_MIN..=PLAZO_MAX).contains(&plazo_aviso) {
+        let minimo = if env.ledger().network_id().to_array() == RED_DE_PRUEBA {
+            0
+        } else {
+            PLAZO_MIN
+        };
+        if !(minimo..=PLAZO_MAX).contains(&plazo_aviso) {
             soroban_sdk::panic_with_error!(&env, Error::PlazoInvalido);
         }
         let inst = env.storage().instance();

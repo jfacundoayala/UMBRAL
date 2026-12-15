@@ -5,7 +5,7 @@ Guía para desplegar el contrato en la red principal de Stellar, donde los fondo
 ## Qué hace `contrato/mainnet.sh`
 
 1. Comprueba que el wasm sea el verificado, el mismo que corre en testnet. Su sha256 se pasa en `WASM_ESPERADO` (hoy `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a`, release contrato-7, ver [contrato.md](contrato.md)). No recompila: si el archivo no coincide, no sigue.
-2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, 3 en la de pruebas; el contrato que hoy corre en testnet se desplegó con 24 horas).
+2. Sube el código y despliega el contrato, con administrador, tesoro, parte del artista (65%) y plazo de aviso para los cambios sensibles (7 días por defecto en la red principal, sin espera en la de pruebas; el contrato que hoy corre en testnet se desplegó con 24 horas).
 3. Fija precios en XLM y en USDC.
 4. Hace una prueba chica en XLM, con centavos: expone una obra, la continúa y el artista cobra.
 
