@@ -229,6 +229,12 @@ pub enum Clave {
     /// Lo máximo que el fondo de una sala paga por una huella o una
     /// continuación: (sala, moneda). Lo decide el museo.
     TopeFondo(BytesN<32>, Address),
+    /// Parte del artista con la que se expuso una obra, por obra raíz.
+    /// Se guarda al dejarla y no cambia más.
+    ParteObra(BytesN<32>),
+    /// Parte del artista de las obras anteriores a `ParteObra`: la que regía
+    /// antes del primer cambio. Se anota una sola vez.
+    ParteBase,
 }
 
 /// Se creó el contrato: quién lo administra, adónde va lo de Umbral, qué
@@ -264,6 +270,16 @@ pub struct CambioAplicado {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PropuestaCancelada {
     pub cambio: Cambio,
+}
+
+/// Una huella de monto libre: cuánto se pagó por ella.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct MarcaDejada {
+    #[topic]
+    pub id: BytesN<32>,
+    pub moneda: Address,
+    pub monto: i128,
 }
 
 #[contractevent]
@@ -477,7 +493,13 @@ impl Umbral {
         inst.set(&Clave::PlazoAviso, &plazo_aviso);
         inst.set(&Clave::Version, &VERSION_DATOS);
         Self::renovar_instancia(&env);
-        Creado { admin, tesoro, parte_autor_bps, plazo_aviso }.publish(&env);
+        Creado {
+            admin,
+            tesoro,
+            parte_autor_bps,
+            plazo_aviso,
+        }
+        .publish(&env);
     }
 
     // ---------- Administración ----------
@@ -488,10 +510,16 @@ impl Umbral {
         if precios.huella <= 0 || precios.comentario <= 0 {
             return Err(Error::PrecioInvalido);
         }
-        env.storage().instance().set(&Clave::Precios(moneda.clone()), &precios);
+        env.storage()
+            .instance()
+            .set(&Clave::Precios(moneda.clone()), &precios);
         Self::renovar_instancia(&env);
-        PreciosFijados { moneda, huella: precios.huella, comentario: precios.comentario }
-            .publish(&env);
+        PreciosFijados {
+            moneda,
+            huella: precios.huella,
+            comentario: precios.comentario,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -532,7 +560,10 @@ impl Umbral {
     pub fn aplicar_actualizacion(env: Env) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if let Cambio::Codigo(wasm_hash) = Self::tomar_propuesta(&env, TipoCambio::Codigo)? {
-            CambioAplicado { cambio: Cambio::Codigo(wasm_hash.clone()) }.publish(&env);
+            CambioAplicado {
+                cambio: Cambio::Codigo(wasm_hash.clone()),
+            }
+            .publish(&env);
             env.deployer()
                 .update_current_contract(soroban_sdk::ContractExecutable::Wasm(wasm_hash));
         }
@@ -544,7 +575,11 @@ impl Umbral {
         if parte_autor_bps < PISO_AUTOR_BPS || parte_autor_bps > TOTAL_BPS {
             return Err(Error::PorcentajeInvalido);
         }
-        Self::proponer(&env, TipoCambio::ParteAutor, Cambio::ParteAutor(parte_autor_bps))
+        Self::proponer(
+            &env,
+            TipoCambio::ParteAutor,
+            Cambio::ParteAutor(parte_autor_bps),
+        )
     }
 
     /// Aplica la parte del artista propuesta, si ya pasó el plazo. Los saldos
@@ -552,8 +587,17 @@ impl Umbral {
     pub fn aplicar_parte_autor(env: Env) -> Result<(), Error> {
         Self::admin(&env).require_auth();
         if let Cambio::ParteAutor(bps) = Self::tomar_propuesta(&env, TipoCambio::ParteAutor)? {
-            env.storage().instance().set(&Clave::ParteAutor, &bps);
-            CambioAplicado { cambio: Cambio::ParteAutor(bps) }.publish(&env);
+            let inst = env.storage().instance();
+            // Las obras sin parte propia se quedan con la que tenían.
+            if !inst.has(&Clave::ParteBase) {
+                let anterior: u32 = inst.get(&Clave::ParteAutor).unwrap();
+                inst.set(&Clave::ParteBase, &anterior);
+            }
+            inst.set(&Clave::ParteAutor, &bps);
+            CambioAplicado {
+                cambio: Cambio::ParteAutor(bps),
+            }
+            .publish(&env);
         }
         Ok(())
     }
@@ -572,16 +616,26 @@ impl Umbral {
         if let Cambio::Admin(nuevo) = p.cambio {
             nuevo.require_auth();
             Self::tomar_propuesta(&env, TipoCambio::Admin)?;
-            for tipo in [TipoCambio::Codigo, TipoCambio::Tesoro, TipoCambio::ParteAutor] {
+            for tipo in [
+                TipoCambio::Codigo,
+                TipoCambio::Tesoro,
+                TipoCambio::ParteAutor,
+            ] {
                 let clave = Clave::Propuesta(tipo);
                 let pendiente: Option<Propuesta> = env.storage().instance().get(&clave);
                 if let Some(vieja) = pendiente {
                     env.storage().instance().remove(&clave);
-                    PropuestaCancelada { cambio: vieja.cambio }.publish(&env);
+                    PropuestaCancelada {
+                        cambio: vieja.cambio,
+                    }
+                    .publish(&env);
                 }
             }
             env.storage().instance().set(&Clave::Admin, &nuevo);
-            CambioAplicado { cambio: Cambio::Admin(nuevo) }.publish(&env);
+            CambioAplicado {
+                cambio: Cambio::Admin(nuevo),
+            }
+            .publish(&env);
         }
         Ok(())
     }
@@ -596,7 +650,10 @@ impl Umbral {
         Self::admin(&env).require_auth();
         if let Cambio::Tesoro(nuevo) = Self::tomar_propuesta(&env, TipoCambio::Tesoro)? {
             env.storage().instance().set(&Clave::Tesoro, &nuevo);
-            CambioAplicado { cambio: Cambio::Tesoro(nuevo) }.publish(&env);
+            CambioAplicado {
+                cambio: Cambio::Tesoro(nuevo),
+            }
+            .publish(&env);
         }
         Ok(())
     }
@@ -624,9 +681,15 @@ impl Umbral {
             return Err(Error::YaExiste);
         }
         env.storage().persistent().set(&clave, &museo);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::renovar_instancia(&env);
-        SalaAbierta { sala: sala.clone(), museo }.publish(&env);
+        SalaAbierta {
+            sala: sala.clone(),
+            museo,
+        }
+        .publish(&env);
         Ok(sala)
     }
 
@@ -666,12 +729,25 @@ impl Umbral {
             }
             numero = m.numero.checked_add(1).ok_or(Error::Desborde)?;
         }
-        env.storage()
-            .persistent()
-            .set(&clave, &Muestra { numero, desde, hasta, parte_sala_bps });
+        env.storage().persistent().set(
+            &clave,
+            &Muestra {
+                numero,
+                desde,
+                hasta,
+                parte_sala_bps,
+            },
+        );
         Self::extender_hasta(&env, &clave, hasta);
         Self::extender_sala(&env, &sala);
-        MuestraAbierta { sala, numero, desde, hasta, parte_sala_bps }.publish(&env);
+        MuestraAbierta {
+            sala,
+            numero,
+            desde,
+            hasta,
+            parte_sala_bps,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -685,7 +761,11 @@ impl Umbral {
             return Err(Error::NoAutorizado);
         }
         let clave = Clave::Muestra(sala.clone());
-        let mut m: Muestra = env.storage().persistent().get(&clave).ok_or(Error::MuestraInvalida)?;
+        let mut m: Muestra = env
+            .storage()
+            .persistent()
+            .get(&clave)
+            .ok_or(Error::MuestraInvalida)?;
         let ahora = env.ledger().timestamp();
         if m.hasta < ahora {
             return Err(Error::MuestraInvalida);
@@ -696,9 +776,16 @@ impl Umbral {
             m.desde = m.hasta;
         }
         env.storage().persistent().set(&clave, &m);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
-        MuestraCerrada { sala, quien, hasta: m.hasta }.publish(&env);
+        MuestraCerrada {
+            sala,
+            quien,
+            hasta: m.hasta,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -709,7 +796,9 @@ impl Umbral {
         museo.require_auth();
         let clave = Clave::Aprobado(sala.clone(), artista.clone());
         env.storage().persistent().set(&clave, &true);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         ArtistaAprobado { sala, artista }.publish(&env);
         Ok(())
@@ -717,7 +806,9 @@ impl Umbral {
 
     /// Si el museo de la sala aprobó a ese artista.
     pub fn aprobado(env: Env, sala: BytesN<32>, artista: Address) -> bool {
-        env.storage().persistent().has(&Clave::Aprobado(sala, artista))
+        env.storage()
+            .persistent()
+            .has(&Clave::Aprobado(sala, artista))
     }
 
     /// El artista acepta, con su firma, el reparto de la muestra de una sala
@@ -758,14 +849,23 @@ impl Umbral {
             return Err(Error::NoAutorizado);
         }
         if env.storage().persistent().has(&clave_aprobado) {
-            env.storage().persistent().extend_ttl(&clave_aprobado, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave_aprobado, UMBRAL_VIDA, VIDA);
         }
         let clave = Clave::Acuerdo(sala.clone(), artista.clone());
         env.storage().persistent().set(&clave, &m);
         Self::extender_hasta(&env, &clave, m.hasta);
         Self::extender_hasta(&env, &clave_muestra, m.hasta);
         Self::extender_sala(&env, &sala);
-        MuestraAceptada { sala, artista, numero, desde: m.desde, parte_sala_bps }.publish(&env);
+        MuestraAceptada {
+            sala,
+            artista,
+            numero,
+            desde: m.desde,
+            parte_sala_bps,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -799,7 +899,9 @@ impl Umbral {
             return Err(Error::YaInvitada);
         }
         env.storage().persistent().set(&clave, &true);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         VisitanteInvitado { sala, cuenta }.publish(&env);
         Ok(())
@@ -835,9 +937,17 @@ impl Umbral {
         let actual: i128 = env.storage().persistent().get(&clave).unwrap_or(0);
         let nuevo = actual.checked_add(monto).ok_or(Error::Desborde)?;
         env.storage().persistent().set(&clave, &nuevo);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
-        SalaPatrocinada { sala, quien, moneda, monto }.publish(&env);
+        SalaPatrocinada {
+            sala,
+            quien,
+            moneda,
+            monto,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -884,7 +994,9 @@ impl Umbral {
             env.storage().persistent().remove(&clave);
         } else {
             env.storage().persistent().set(&clave, &(fondo - monto));
-            env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         token::TokenClient::new(&env, &moneda).transfer(
             &env.current_contract_address(),
@@ -892,7 +1004,13 @@ impl Umbral {
             &monto,
         );
         Self::extender_sala(&env, &sala);
-        FondoRetirado { sala, museo, moneda, monto }.publish(&env);
+        FondoRetirado {
+            sala,
+            museo,
+            moneda,
+            monto,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -941,7 +1059,11 @@ impl Umbral {
                 // no se le cobra de su bolsillo. Sin invitación, sin ser el
                 // museo y sin muestra aceptada, la obra no puede decir que es
                 // de esa sala.
-                return Err(if invitada { Error::FondoInsuficiente } else { Error::NoAutorizado });
+                return Err(if invitada {
+                    Error::FondoInsuficiente
+                } else {
+                    Error::NoAutorizado
+                });
             }
             // El museo o el artista con muestra aceptada pagan como siempre.
         }
@@ -950,10 +1072,20 @@ impl Umbral {
         Self::cobrar_y_repartir(&env, pagador, &moneda, precios.huella, None, None)?;
         let artista = autor.clone();
         let raiz = id.clone();
+        Self::fijar_parte_obra(&env, &raiz);
         Self::guardar_nueva(
             &env,
             id,
-            Nueva { autor, artista, digest, padre: None, raiz, sala, presencial: patrocinada, admite_respuestas },
+            Nueva {
+                autor,
+                artista,
+                digest,
+                padre: None,
+                raiz,
+                sala,
+                presencial: patrocinada,
+                admite_respuestas,
+            },
         );
         Ok(patrocinada)
     }
@@ -981,57 +1113,50 @@ impl Umbral {
         if precios.comentario > precio_max {
             return Err(Error::PrecioSuperado);
         }
-        let id = Self::id_de(env.clone(), autor.clone(), digest.clone());
-        Self::exigir_id_libre(&env, &id)?;
-
-        let mut original = Self::obtener(env.clone(), padre.clone())?;
-        Self::exigir_activa(&env, &padre, &original)?;
-        if !original.admite_respuestas {
-            return Err(Error::NoAdmiteRespuestas);
-        }
-
-        // Encuentro en persona: si la obra es de una sala, el museo invitó a
-        // quien comenta, el fondo alcanza y no es su propia obra, paga el
-        // fondo de la sala. El reparto es el mismo. Si falta algo de eso,
-        // paga quien comenta y la invitación queda sin gastar.
-        let mut patrocinada = false;
-        if let Some(s) = original.sala.clone() {
-            if autor != original.artista
-                && Self::invitacion_disponible(&env, &s, &autor)
-                && Self::fondo_alcanza(&env, &s, &moneda, precios.comentario)
-            {
-                Self::extender_sala(&env, &s);
-                Self::usar_patrocinio(&env, &s, &autor, &moneda, precios.comentario)?;
-                patrocinada = true;
-            }
-        }
-        let pagador = if patrocinada { None } else { Some(&autor) };
-        let museo = Self::museo_en_muestra(&env, &original.sala, &original.artista);
-        Self::cobrar_y_repartir(
-            &env,
-            pagador,
-            &moneda,
-            precios.comentario,
-            Some(&original.artista),
-            museo.as_ref().map(|(m, bps)| (m, *bps)),
-        )?;
-
-        original.respuestas = original.respuestas.checked_add(1).ok_or(Error::Desborde)?;
-        Self::guardar(&env, &padre, &original);
-        let nueva = Nueva {
+        let precio = precios.comentario;
+        Self::continuar(
+            env,
             autor,
-            artista: original.artista.clone(),
             digest,
-            padre: Some(padre),
-            raiz: original.raiz.clone(),
-            sala: original.sala.clone(),
-            presencial: patrocinada,
+            padre,
             admite_respuestas,
-        };
-        Self::guardar_nueva(&env, id, nueva);
+            moneda,
+            precio,
+            precio,
+        )?;
         Ok(())
     }
 
+    /// Como `comentar`, pero quien firma elige cuánto paga: el precio es el
+    /// mínimo y todo el monto se reparte igual. Si paga el fondo de la sala,
+    /// cubre el precio y la diferencia sale de quien firma.
+    pub fn comentar_con_monto(
+        env: Env,
+        autor: Address,
+        digest: BytesN<32>,
+        padre: BytesN<32>,
+        admite_respuestas: bool,
+        moneda: Address,
+        monto: i128,
+    ) -> Result<(), Error> {
+        autor.require_auth();
+        let precio = Self::precios(env.clone(), moneda.clone())?.comentario;
+        if monto < precio {
+            return Err(Error::MontoInvalido);
+        }
+        let id = Self::continuar(
+            env.clone(),
+            autor,
+            digest,
+            padre,
+            admite_respuestas,
+            moneda.clone(),
+            precio,
+            monto,
+        )?;
+        MarcaDejada { id, moneda, monto }.publish(&env);
+        Ok(())
+    }
     /// Apoyo voluntario de monto libre sobre cualquier huella activa de una
     /// obra activa. La parte del artista (`parte_autor`, la misma que en una
     /// huella fuera de una muestra) queda a su nombre (lo retira con `cobrar`)
@@ -1055,7 +1180,7 @@ impl Umbral {
 
         // Primero la parte del artista; el redondeo queda del lado de Umbral,
         // como en el resto del contrato.
-        let bps_artista: u32 = env.storage().instance().get(&Clave::ParteAutor).unwrap();
+        let bps_artista = Self::parte_de_obra(&env, &huella.raiz);
         let para_artista = Self::parte_de(monto, bps_artista)?;
         let para_umbral = monto - para_artista;
         let cliente = token::TokenClient::new(&env, &moneda);
@@ -1071,14 +1196,27 @@ impl Umbral {
         huella.apoyos = huella.apoyos.checked_add(1).ok_or(Error::Desborde)?;
         Self::guardar(&env, &id, &huella);
         Self::renovar_instancia(&env);
-        HuellaApoyada { id, quien, moneda, monto }.publish(&env);
+        HuellaApoyada {
+            id,
+            quien,
+            moneda,
+            monto,
+        }
+        .publish(&env);
         Ok(())
     }
 
     /// Cualquiera puede renovar la vigencia de una huella para que no se
     /// archive por falta de movimiento. No cambia ningún dato.
     pub fn renovar(env: Env, id: BytesN<32>) -> Result<(), Error> {
-        Self::extender(&env, &Clave::Huella(id), Error::NoExiste)
+        Self::extender(&env, &Clave::Huella(id.clone()), Error::NoExiste)?;
+        let parte = Clave::ParteObra(id);
+        if env.storage().persistent().has(&parte) {
+            env.storage()
+                .persistent()
+                .extend_ttl(&parte, UMBRAL_VIDA, VIDA);
+        }
+        Ok(())
     }
 
     /// Cualquiera puede renovar la vigencia del saldo de una cuenta en una
@@ -1097,7 +1235,9 @@ impl Umbral {
         Self::extender(&env, &Clave::Sala(sala.clone()), Error::SalaNoExiste)?;
         let muestra = Clave::Muestra(sala);
         if env.storage().persistent().has(&muestra) {
-            env.storage().persistent().extend_ttl(&muestra, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&muestra, UMBRAL_VIDA, VIDA);
         }
         Ok(())
     }
@@ -1107,7 +1247,11 @@ impl Umbral {
     /// vida de siempre.
     pub fn renovar_acuerdo(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let clave = Clave::Acuerdo(sala, artista);
-        let a: Muestra = env.storage().persistent().get(&clave).ok_or(Error::NoExiste)?;
+        let a: Muestra = env
+            .storage()
+            .persistent()
+            .get(&clave)
+            .ok_or(Error::NoExiste)?;
         Self::extender_hasta(&env, &clave, a.hasta);
         Self::renovar_instancia(&env);
         Ok(())
@@ -1130,7 +1274,12 @@ impl Umbral {
             &monto,
         );
         Self::renovar_instancia(&env);
-        Cobro { autor, moneda, monto }.publish(&env);
+        Cobro {
+            autor,
+            moneda,
+            monto,
+        }
+        .publish(&env);
         Ok(monto)
     }
 
@@ -1203,8 +1352,14 @@ impl Umbral {
 
     /// Si un artista aceptó la muestra que esa sala tiene cargada.
     pub fn acepto_muestra(env: Env, sala: BytesN<32>, artista: Address) -> bool {
-        let m: Option<Muestra> = env.storage().persistent().get(&Clave::Muestra(sala.clone()));
-        let aceptada: Option<Muestra> = env.storage().persistent().get(&Clave::Acuerdo(sala, artista));
+        let m: Option<Muestra> = env
+            .storage()
+            .persistent()
+            .get(&Clave::Muestra(sala.clone()));
+        let aceptada: Option<Muestra> = env
+            .storage()
+            .persistent()
+            .get(&Clave::Acuerdo(sala, artista));
         match (m, aceptada) {
             (Some(m), Some(a)) => m == a,
             _ => false,
@@ -1237,6 +1392,12 @@ impl Umbral {
         env.storage().instance().get(&Clave::ParteAutor).unwrap()
     }
 
+    /// Parte del artista que le toca a una obra (por su obra raíz) fuera de
+    /// una muestra: la que regía cuando se expuso.
+    pub fn parte_obra(env: Env, raiz: BytesN<32>) -> u32 {
+        Self::parte_de_obra(&env, &raiz)
+    }
+
     pub fn tesoro(env: Env) -> Address {
         env.storage().instance().get(&Clave::Tesoro).unwrap()
     }
@@ -1254,7 +1415,9 @@ impl Umbral {
     /// Si la sala invitó alguna vez a esa cuenta, haya usado o no la
     /// invitación. Sirve para dar fe de que estuvo (el contrato de monedas).
     pub fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
-        env.storage().persistent().has(&Clave::Invitacion(sala, cuenta))
+        env.storage()
+            .persistent()
+            .has(&Clave::Invitacion(sala, cuenta))
     }
 
     /// Segundos entre proponer un cambio sensible y poder aplicarlo.
@@ -1305,7 +1468,9 @@ impl Umbral {
         if !env.storage().persistent().has(clave) {
             return Err(si_falta);
         }
-        env.storage().persistent().extend_ttl(clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(clave, UMBRAL_VIDA, VIDA);
         Self::renovar_instancia(env);
         Ok(())
     }
@@ -1346,10 +1511,19 @@ impl Umbral {
         let aplicable_hasta = aplicable_desde
             .checked_add(VIGENCIA_PROPUESTA)
             .ok_or(Error::Desborde)?;
-        let p = Propuesta { cambio: cambio.clone(), aplicable_desde, aplicable_hasta };
+        let p = Propuesta {
+            cambio: cambio.clone(),
+            aplicable_desde,
+            aplicable_hasta,
+        };
         env.storage().instance().set(&Clave::Propuesta(tipo), &p);
         Self::renovar_instancia(env);
-        CambioPropuesto { cambio, aplicable_desde, aplicable_hasta }.publish(env);
+        CambioPropuesto {
+            cambio,
+            aplicable_desde,
+            aplicable_hasta,
+        }
+        .publish(env);
         Ok(aplicable_desde)
     }
 
@@ -1435,6 +1609,28 @@ impl Umbral {
         Some((museo, m.parte_sala_bps))
     }
 
+    fn fijar_parte_obra(env: &Env, raiz: &BytesN<32>) {
+        let bps: u32 = env.storage().instance().get(&Clave::ParteAutor).unwrap();
+        let clave = Clave::ParteObra(raiz.clone());
+        env.storage().persistent().set(&clave, &bps);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+    }
+
+    fn parte_de_obra(env: &Env, raiz: &BytesN<32>) -> u32 {
+        let clave = Clave::ParteObra(raiz.clone());
+        if let Some(bps) = env.storage().persistent().get(&clave) {
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+            return bps;
+        }
+        let inst = env.storage().instance();
+        inst.get(&Clave::ParteBase)
+            .unwrap_or_else(|| inst.get(&Clave::ParteAutor).unwrap())
+    }
+
     /// `monto * bps / 10000`, con control de desborde. Redondea hacia abajo:
     /// lo que sobra del redondeo va al tesoro.
     fn parte_de(monto: i128, bps: u32) -> Result<i128, Error> {
@@ -1447,7 +1643,9 @@ impl Umbral {
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
         let disponible: Option<bool> = env.storage().persistent().get(&clave);
         if disponible.is_some() {
-            env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         disponible.unwrap_or(false)
     }
@@ -1477,7 +1675,9 @@ impl Umbral {
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
         let fondo: Option<i128> = env.storage().persistent().get(&clave);
         if fondo.is_some() {
-            env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
     }
@@ -1488,7 +1688,9 @@ impl Umbral {
         let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
         let tope: Option<i128> = env.storage().persistent().get(&clave);
         if tope.is_some() {
-            env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         tope.unwrap_or(0)
     }
@@ -1496,8 +1698,15 @@ impl Umbral {
     fn guardar_tope(env: &Env, sala: &BytesN<32>, moneda: &Address, tope: i128) {
         let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
         env.storage().persistent().set(&clave, &tope);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
-        TopeFondoFijado { sala: sala.clone(), moneda: moneda.clone(), tope }.publish(env);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        TopeFondoFijado {
+            sala: sala.clone(),
+            moneda: moneda.clone(),
+            tope,
+        }
+        .publish(env);
     }
 
     /// Gasta la invitación de la cuenta y descuenta `precio` del fondo de la
@@ -1525,9 +1734,13 @@ impl Umbral {
             return Err(Error::FondoInsuficiente);
         }
         env.storage().persistent().set(&clave, &(fondo - precio));
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         env.storage().persistent().set(&invitacion, &false);
-        env.storage().persistent().extend_ttl(&invitacion, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&invitacion, UMBRAL_VIDA, VIDA);
         FondoUsado {
             sala: sala.clone(),
             cuenta: autor.clone(),
@@ -1546,8 +1759,15 @@ impl Umbral {
             None => soroban_sdk::panic_with_error!(env, Error::Desborde),
         };
         env.storage().persistent().set(&clave, &nuevo);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
-        SaldoAcreditado { beneficiario: autor.clone(), moneda: moneda.clone(), monto }.publish(env);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        SaldoAcreditado {
+            beneficiario: autor.clone(),
+            moneda: moneda.clone(),
+            monto,
+        }
+        .publish(env);
     }
 
     fn exigir_id_libre(env: &Env, id: &BytesN<32>) -> Result<(), Error> {
@@ -1557,10 +1777,83 @@ impl Umbral {
         Ok(())
     }
 
+    /// Lo común a `comentar` y `comentar_con_monto`.
+    #[allow(clippy::too_many_arguments)]
+    fn continuar(
+        env: Env,
+        autor: Address,
+        digest: BytesN<32>,
+        padre: BytesN<32>,
+        admite_respuestas: bool,
+        moneda: Address,
+        precio: i128,
+        monto: i128,
+    ) -> Result<BytesN<32>, Error> {
+        let id = Self::id_de(env.clone(), autor.clone(), digest.clone());
+        Self::exigir_id_libre(&env, &id)?;
+
+        let mut original = Self::obtener(env.clone(), padre.clone())?;
+        Self::exigir_activa(&env, &padre, &original)?;
+        if !original.admite_respuestas {
+            return Err(Error::NoAdmiteRespuestas);
+        }
+
+        // Encuentro en persona: si la obra es de una sala, el museo invitó a
+        // quien comenta, el fondo alcanza y no es su propia obra, paga el
+        // fondo de la sala. El reparto es el mismo. Si falta algo de eso,
+        // paga quien comenta y la invitación queda sin gastar.
+        let mut patrocinada = false;
+        if let Some(s) = original.sala.clone() {
+            if autor != original.artista
+                && Self::invitacion_disponible(&env, &s, &autor)
+                && Self::fondo_alcanza(&env, &s, &moneda, precio)
+            {
+                Self::extender_sala(&env, &s);
+                Self::usar_patrocinio(&env, &s, &autor, &moneda, precio)?;
+                patrocinada = true;
+            }
+        }
+        let museo = Self::museo_en_muestra(&env, &original.sala, &original.artista);
+        let artista = (&original.artista, Self::parte_de_obra(&env, &original.raiz));
+        let museo = museo.as_ref().map(|(m, bps)| (m, *bps));
+        // Lo que pagó el fondo ya está en el contrato; el resto lo pone quien firma.
+        let del_fondo = if patrocinada { precio } else { 0 };
+        if del_fondo > 0 {
+            Self::cobrar_y_repartir(&env, None, &moneda, del_fondo, Some(artista), museo)?;
+        }
+        if monto > del_fondo {
+            Self::cobrar_y_repartir(
+                &env,
+                Some(&autor),
+                &moneda,
+                monto - del_fondo,
+                Some(artista),
+                museo,
+            )?;
+        }
+
+        original.respuestas = original.respuestas.checked_add(1).ok_or(Error::Desborde)?;
+        Self::guardar(&env, &padre, &original);
+        let nueva = Nueva {
+            autor,
+            artista: original.artista.clone(),
+            digest,
+            padre: Some(padre),
+            raiz: original.raiz.clone(),
+            sala: original.sala.clone(),
+            presencial: patrocinada,
+            admite_respuestas,
+        };
+        Self::guardar_nueva(&env, id.clone(), nueva);
+        Ok(id)
+    }
+
     fn guardar(env: &Env, id: &BytesN<32>, huella: &Huella) {
         let clave = Clave::Huella(id.clone());
         env.storage().persistent().set(&clave, huella);
-        env.storage().persistent().extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
     }
 
     fn guardar_nueva(env: &Env, id: BytesN<32>, n: Nueva) {
@@ -1615,7 +1908,7 @@ impl Umbral {
         pagador: Option<&Address>,
         moneda: &Address,
         monto: i128,
-        artista: Option<&Address>,
+        artista: Option<(&Address, u32)>,
         museo: Option<(&Address, u32)>,
     ) -> Result<(), Error> {
         if monto <= 0 {
@@ -1623,7 +1916,7 @@ impl Umbral {
         }
         let cliente = token::TokenClient::new(env, moneda);
         // Sin muestra, o con una muestra en la que la sala no cobra nada: el
-        // artista recibe su parte (80%). Con muestra en curso y sala > 0%:
+        // artista recibe la parte que tenía la obra al exponerse. Con muestra en curso y sala > 0%:
         // Umbral se queda con el 30%, la sala con la parte acordada y el
         // artista con el resto, que nunca baja del piso.
         let museo = museo.filter(|(_, bps)| *bps > 0);
@@ -1633,12 +1926,12 @@ impl Umbral {
                     .saturating_sub(MUESTRA_UMBRAL_BPS)
                     .saturating_sub(bps_sala)
                     .max(PISO_AUTOR_BPS);
-                (Self::parte_de(monto, bps_artista)?, Self::parte_de(monto, bps_sala)?)
+                (
+                    Self::parte_de(monto, bps_artista)?,
+                    Self::parte_de(monto, bps_sala)?,
+                )
             }
-            (Some(_), None) => {
-                let bps: u32 = env.storage().instance().get(&Clave::ParteAutor).unwrap();
-                (Self::parte_de(monto, bps)?, 0)
-            }
+            (Some((_, bps)), None) => (Self::parte_de(monto, bps)?, 0),
             (None, _) => (0, 0),
         };
         let yo = env.current_contract_address();
@@ -1650,7 +1943,7 @@ impl Umbral {
         if let (Some(p), true) = (pagador, al_contrato > 0) {
             cliente.transfer(p, &yo, &al_contrato);
         }
-        if let (Some(a), true) = (artista, parte > 0) {
+        if let (Some((a, _)), true) = (artista, parte > 0) {
             Self::sumar_saldo(env, a, moneda, parte);
         }
         if let (Some((s, _)), true) = (museo, parte_sala > 0) {

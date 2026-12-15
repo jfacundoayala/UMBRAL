@@ -20,9 +20,12 @@
 //! mismo plazo de aviso que el contrato de UMBRAL.
 #![no_std]
 use soroban_sdk::{
-    contract, contractclient, contracterror, contractevent, contractimpl, contracttype, Address,
-    Bytes, BytesN, Env, String, Symbol, Vec,
+    contract, contractclient, contracterror, contractevent, contractimpl, contractmeta,
+    contracttype, Address, Bytes, BytesN, Env, String, Symbol, Vec,
 };
+
+// Declara la norma que cumple (SEP-47): es un NFT según SEP-50.
+contractmeta!(key = "sep", val = "50");
 
 /// Un día en ledgers (uno cada 5 segundos, aprox.).
 const DIA: u32 = 17_280;
@@ -146,6 +149,14 @@ pub struct SelloEmitido {
     pub id: u32,
 }
 
+/// El aviso estándar de SEP-50 cuando se emite un sello: `["mint", to]`, con el número.
+#[contractevent(data_format = "single-value")]
+pub struct Mint {
+    #[topic]
+    pub to: Address,
+    pub token_id: u32,
+}
+
 #[contractevent]
 pub struct EncuentroHabilitado {
     #[topic]
@@ -178,11 +189,23 @@ pub struct CodigoActualizado {
     pub wasm_hash: BytesN<32>,
 }
 
+/// Se descartaron las propuestas pendientes (de administrador y de código).
+#[contractevent]
+pub struct PropuestasCanceladas {}
+
+/// Cambió la dirección base de los enlaces de los sellos.
+#[contractevent]
+pub struct UriBaseCambiada {
+    pub uri_base: Bytes,
+}
+
 #[contract]
 pub struct Sellos;
 
 fn renovar(env: &Env, clave: &Clave) {
-    env.storage().persistent().extend_ttl(clave, UMBRAL_VIDA, VIDA);
+    env.storage()
+        .persistent()
+        .extend_ttl(clave, UMBRAL_VIDA, VIDA);
 }
 
 fn renovar_instancia(env: &Env) {
@@ -255,24 +278,44 @@ impl Sellos {
         let clave = Clave::Encuentro(sala.clone());
         let anterior: Option<Encuentro> = env.storage().persistent().get(&clave);
         if let Some(a) = &anterior {
-            if Self::asistentes(env.clone(), sala.clone()) > 0 && (a.nombre != nombre || a.tema != tema) {
+            if Self::asistentes(env.clone(), sala.clone()) > 0
+                && (a.nombre != nombre || a.tema != tema)
+            {
                 return Err(Error::YaEntregoSellos);
             }
         }
         env.storage().persistent().set(
             &clave,
-            &Encuentro { nombre: nombre.clone(), tema: tema.clone(), desde, hasta },
+            &Encuentro {
+                nombre: nombre.clone(),
+                tema: tema.clone(),
+                desde,
+                hasta,
+            },
         );
         renovar(&env, &clave);
         if anterior.is_none() {
-            let n: u32 = env.storage().instance().get(&Clave::CantEncuentros).unwrap_or(0);
+            let n: u32 = env
+                .storage()
+                .instance()
+                .get(&Clave::CantEncuentros)
+                .unwrap_or(0);
             let clave_n = Clave::EncuentroN(n);
             env.storage().persistent().set(&clave_n, &sala);
             renovar(&env, &clave_n);
-            env.storage().instance().set(&Clave::CantEncuentros, &(n + 1));
+            env.storage()
+                .instance()
+                .set(&Clave::CantEncuentros, &(n + 1));
         }
         renovar_instancia(&env);
-        EncuentroHabilitado { sala, nombre, tema, desde, hasta }.publish(&env);
+        EncuentroHabilitado {
+            sala,
+            nombre,
+            tema,
+            desde,
+            hasta,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -309,7 +352,12 @@ impl Sellos {
         env.storage().instance().set(&Clave::Total, &id);
         renovar_instancia(&env);
 
-        let sello = Sello { cuenta: cuenta.clone(), sala: sala.clone(), museo, momento: ahora };
+        let sello = Sello {
+            cuenta: cuenta.clone(),
+            sala: sala.clone(),
+            museo,
+            momento: ahora,
+        };
         let clave_sello = Clave::Sello(id);
         env.storage().persistent().set(&clave_sello, &sello);
         renovar(&env, &clave_sello);
@@ -322,11 +370,20 @@ impl Sellos {
         renovar(&env, &clave_asis);
 
         let clave_cuenta = Clave::DeCuenta(cuenta.clone());
-        let mut lista: Vec<u32> = env.storage().persistent().get(&clave_cuenta).unwrap_or(Vec::new(&env));
+        let mut lista: Vec<u32> = env
+            .storage()
+            .persistent()
+            .get(&clave_cuenta)
+            .unwrap_or(Vec::new(&env));
         lista.push_back(id);
         env.storage().persistent().set(&clave_cuenta, &lista);
         renovar(&env, &clave_cuenta);
 
+        Mint {
+            to: cuenta.clone(),
+            token_id: id,
+        }
+        .publish(&env);
         SelloEmitido { cuenta, sala, id }.publish(&env);
         Ok(id)
     }
@@ -335,7 +392,10 @@ impl Sellos {
     pub fn renovar(env: Env, id: u32) -> Result<(), Error> {
         let sello = Self::sello(env.clone(), id)?;
         renovar(&env, &Clave::Sello(id));
-        renovar(&env, &Clave::DeSala(sello.sala.clone(), sello.cuenta.clone()));
+        renovar(
+            &env,
+            &Clave::DeSala(sello.sala.clone(), sello.cuenta.clone()),
+        );
         renovar(&env, &Clave::DeCuenta(sello.cuenta));
         let enc = Clave::Encuentro(sello.sala.clone());
         if env.storage().persistent().has(&enc) {
@@ -351,19 +411,34 @@ impl Sellos {
     /// Propone un administrador nuevo. Se aplica pasado el plazo de aviso del contrato de UMBRAL.
     pub fn proponer_admin(env: Env, nuevo: Address) -> Result<u64, Error> {
         admin(&env).require_auth();
-        let aplicable_desde = env.ledger().timestamp().saturating_add(umbral(&env).plazo_aviso());
-        env.storage()
-            .instance()
-            .set(&Clave::PropAdmin, &PropuestaAdmin { nuevo: nuevo.clone(), aplicable_desde });
+        let aplicable_desde = env
+            .ledger()
+            .timestamp()
+            .saturating_add(umbral(&env).plazo_aviso());
+        env.storage().instance().set(
+            &Clave::PropAdmin,
+            &PropuestaAdmin {
+                nuevo: nuevo.clone(),
+                aplicable_desde,
+            },
+        );
         renovar_instancia(&env);
-        AdminPropuesto { nuevo, aplicable_desde }.publish(&env);
+        AdminPropuesto {
+            nuevo,
+            aplicable_desde,
+        }
+        .publish(&env);
         Ok(aplicable_desde)
     }
 
     /// Aplica el administrador propuesto. Firman el actual y el nuevo.
     pub fn aplicar_admin(env: Env) -> Result<(), Error> {
         admin(&env).require_auth();
-        let p: PropuestaAdmin = env.storage().instance().get(&Clave::PropAdmin).ok_or(Error::NoHayPropuesta)?;
+        let p: PropuestaAdmin = env
+            .storage()
+            .instance()
+            .get(&Clave::PropAdmin)
+            .ok_or(Error::NoHayPropuesta)?;
         exigir_plazo(&env, p.aplicable_desde)?;
         p.nuevo.require_auth();
         env.storage().instance().set(&Clave::Admin, &p.nuevo);
@@ -376,24 +451,41 @@ impl Sellos {
     /// Propone reemplazar el código por uno ya subido a la red.
     pub fn proponer_actualizacion(env: Env, wasm_hash: BytesN<32>) -> Result<u64, Error> {
         admin(&env).require_auth();
-        let aplicable_desde = env.ledger().timestamp().saturating_add(umbral(&env).plazo_aviso());
+        let aplicable_desde = env
+            .ledger()
+            .timestamp()
+            .saturating_add(umbral(&env).plazo_aviso());
         env.storage().instance().set(
             &Clave::PropCodigo,
-            &PropuestaCodigo { wasm_hash: wasm_hash.clone(), aplicable_desde },
+            &PropuestaCodigo {
+                wasm_hash: wasm_hash.clone(),
+                aplicable_desde,
+            },
         );
         renovar_instancia(&env);
-        CodigoPropuesto { wasm_hash, aplicable_desde }.publish(&env);
+        CodigoPropuesto {
+            wasm_hash,
+            aplicable_desde,
+        }
+        .publish(&env);
         Ok(aplicable_desde)
     }
 
     /// Aplica el código propuesto, pasado el plazo de aviso.
     pub fn aplicar_actualizacion(env: Env) -> Result<(), Error> {
         admin(&env).require_auth();
-        let p: PropuestaCodigo = env.storage().instance().get(&Clave::PropCodigo).ok_or(Error::NoHayPropuesta)?;
+        let p: PropuestaCodigo = env
+            .storage()
+            .instance()
+            .get(&Clave::PropCodigo)
+            .ok_or(Error::NoHayPropuesta)?;
         exigir_plazo(&env, p.aplicable_desde)?;
         env.storage().instance().remove(&Clave::PropCodigo);
         renovar_instancia(&env);
-        CodigoActualizado { wasm_hash: p.wasm_hash.clone() }.publish(&env);
+        CodigoActualizado {
+            wasm_hash: p.wasm_hash.clone(),
+        }
+        .publish(&env);
         env.deployer().update_current_contract_wasm(p.wasm_hash);
         Ok(())
     }
@@ -404,6 +496,7 @@ impl Sellos {
         env.storage().instance().remove(&Clave::PropAdmin);
         env.storage().instance().remove(&Clave::PropCodigo);
         renovar_instancia(&env);
+        PropuestasCanceladas {}.publish(&env);
         Ok(())
     }
 
@@ -414,13 +507,17 @@ impl Sellos {
         validar_uri(&uri_base)?;
         env.storage().instance().set(&Clave::UriBase, &uri_base);
         renovar_instancia(&env);
+        UriBaseCambiada { uri_base }.publish(&env);
         Ok(())
     }
 
     // ---------- Lectura ----------
 
     pub fn sello(env: Env, id: u32) -> Result<Sello, Error> {
-        env.storage().persistent().get(&Clave::Sello(id)).ok_or(Error::NoExiste)
+        env.storage()
+            .persistent()
+            .get(&Clave::Sello(id))
+            .ok_or(Error::NoExiste)
     }
 
     /// El encuentro, si UMBRAL lo habilitó.
@@ -430,12 +527,18 @@ impl Sellos {
 
     /// Cuántas personas recibieron el sello de ese encuentro.
     pub fn asistentes(env: Env, sala: BytesN<32>) -> u32 {
-        env.storage().persistent().get(&Clave::Asistentes(sala)).unwrap_or(0)
+        env.storage()
+            .persistent()
+            .get(&Clave::Asistentes(sala))
+            .unwrap_or(0)
     }
 
     /// Cuántos encuentros hay habilitados.
     pub fn cantidad_encuentros(env: Env) -> u32 {
-        env.storage().instance().get(&Clave::CantEncuentros).unwrap_or(0)
+        env.storage()
+            .instance()
+            .get(&Clave::CantEncuentros)
+            .unwrap_or(0)
     }
 
     /// Los encuentros habilitados, en orden, desde la posición `desde` (empieza en 0).
@@ -456,7 +559,21 @@ impl Sellos {
 
     /// Los sellos de una cuenta, en el orden en que los recibió.
     pub fn sellos_de(env: Env, cuenta: Address) -> Vec<u32> {
-        env.storage().persistent().get(&Clave::DeCuenta(cuenta)).unwrap_or(Vec::new(&env))
+        env.storage()
+            .persistent()
+            .get(&Clave::DeCuenta(cuenta))
+            .unwrap_or(Vec::new(&env))
+    }
+
+    /// Una página de los sellos de una cuenta, desde la posición `desde`
+    /// (empieza en 0). Devuelve hasta `cuantos` (como máximo 100).
+    pub fn sellos_de_pagina(env: Env, cuenta: Address, desde: u32, cuantos: u32) -> Vec<u32> {
+        let todos = Self::sellos_de(env, cuenta);
+        let inicio = desde.min(todos.len());
+        let fin = inicio
+            .saturating_add(cuantos.min(PAGINA_MAX))
+            .min(todos.len());
+        todos.slice(inicio..fin)
     }
 
     /// El sello de una cuenta en un encuentro, si lo tiene.

@@ -844,6 +844,60 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "ParteObra"
+                  },
+                  {
+                    "bytes": "9f4bfbc3d95fb33bdcfc5e8f05e19ccb9e6341c6ce81fe4974783df28928ca2c"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u32": 3000
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
+                    "symbol": "ParteObra"
+                  },
+                  {
+                    "bytes": "ea90450bc02fe3fbfa206afc1a62d17d426caf39def667f5855a3a0445bba98d"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u32": 3000
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "Sala"
                   },
                   {

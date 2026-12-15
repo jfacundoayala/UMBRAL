@@ -950,6 +950,33 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "ParteObra"
+                  },
+                  {
+                    "bytes": "c4047c73c54c43beac6914ea6c4c604859211544f6a7d02cbf8d7e4b36460c49"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u32": 8000
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "Sala"
                   },
                   {
