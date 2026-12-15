@@ -56,7 +56,7 @@ docs/              Especificación, transacciones, cuidado de las personas, arqu
 1. El museo abre su sala en el contrato principal (`abrir_sala`).
 2. UMBRAL habilita el encuentro de esa sala en el contrato de los NFT (`habilitar`), con su nombre y el tema de la moneda.
 3. En el encuentro, quien llega muestra en su celular el QR con su cuenta.
-4. El museo lo escanea desde la pantalla del encuentro y firma dos cosas: el registro de esa persona (`invitar`) y su moneda (`emitir`).
+4. El museo lo escanea desde la pantalla del encuentro y firma dos cosas: el registro de esa persona (`registrar_llegada`) y su moneda (`emitir`).
 5. El contrato de los NFT comprueba en el contrato principal que la sala registró a esa persona, y que no tiene ya una moneda de ese encuentro.
 6. La moneda aparece en Mi colección y su nombre queda junto a las obras de la exposición.
 

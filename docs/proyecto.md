@@ -116,7 +116,7 @@ Nadie le cree al navegador: la función `publicar` lee el contrato y compara el 
 1. El museo abre su sala en el contrato principal (`abrir_sala`).
 2. UMBRAL habilita el encuentro en el contrato de las monedas (`habilitar`), con su nombre y su diseño.
 3. Quien llega muestra en su celular un QR con su cuenta.
-4. La sala lo escanea desde la pantalla del encuentro y firma su registro (`invitar`) y su moneda (`emitir`).
+4. La sala lo escanea desde la pantalla del encuentro y firma su registro (`registrar_llegada`) y su moneda (`emitir`).
 5. El contrato de las monedas comprueba en el contrato principal que la sala registró a esa persona y que no tiene ya una moneda de ese encuentro.
 6. La moneda aparece en Mi colección y el nombre de la persona queda junto a las obras de la exposición.
 
@@ -126,11 +126,11 @@ Más detalle en [arquitectura.md](arquitectura.md).
 
 | Función | Quién firma | Qué hace |
 |---|---|---|
-| `dejar_huella` | El artista (o el fondo de la sala que lo invitó) | Expone una obra. Cuesta 10 USDC |
+| `dejar_huella` | El artista (o el fondo de la sala donde llegó) | Expone una obra. Cuesta 10 USDC en la web; en un UMBRAL ABIERTO presencial es gratis para el museo y para los artistas que firmaron su muestra |
 | `comentar` | Quien deja la huella | Deja una huella sobre una obra y reparte el pago en la misma transacción |
 | `apoyar` | Quien apoya | Aporte de monto libre, repartido como una huella |
 | `cobrar` | El artista | Retira todo su saldo en una moneda |
-| `abrir_sala`, `invitar` | El museo | Registra su sala y a quien llegó al encuentro |
+| `abrir_sala`, `registrar_llegada` | El museo | Registra su sala y a quien llegó al encuentro |
 | `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, el museo y el artista | Fija el reparto de una exposición. El museo elige a sus artistas (desde el 06/12/2026, con contrato-7) y cada uno firma: sin las dos cosas, la obra no entra |
 | `habilitar`, `emitir` | UMBRAL y la sala | Habilita un encuentro y entrega la moneda "Estuve ahí" |
 
@@ -183,7 +183,8 @@ UMBRAL vive de una parte de cada huella. No cobra suscripción ni vende publicid
 | Entrar al UMBRAL ABIERTO y llevarse la moneda | Gratis | |
 | Dejar una huella en una exposición | 5 USDC | 35% institución, 35% artista, 30% UMBRAL |
 | Dejar una huella fuera de una exposición | 5 USDC | 65% artista, 35% UMBRAL |
-| Exponer una obra | 10 USDC | UMBRAL |
+| Exponer una obra en la web | 10 USDC | UMBRAL |
+| Exponer una obra en un UMBRAL ABIERTO presencial | Gratis | |
 
 **Lo que deja un UMBRAL ABIERTO:**
 
@@ -207,6 +208,21 @@ Detalle, clientes y escala en [modelo-de-negocio.md](modelo-de-negocio.md).
 | 7 | Latinoamérica | Cada museo y galería con su propia moneda |
 
 El paso a la red principal ya está preparado: [mainnet.md](mainnet.md).
+
+### Ideas para un segundo Instaward
+
+Quedan fuera del sprint aprobado. Las vamos anotando a medida que aparecen. La versión que se evalúa es la del README, en inglés.
+
+| # | Idea | Qué cambio sería | Qué mejora | Qué efecto tiene |
+|---|---|---|---|---|
+| 1 | Informe por obra | Una pantalla o un informe que muestre cuánto generó cada obra, en vez de solo el saldo total del artista. Se calcula con las huellas registradas en la red para cada obra, sin cambiar el contrato. | El artista y el museo ven qué obras generan más, y el artista puede comprobar que le llegaron todas sus huellas. | Más confianza y números más claros. |
+| 2 | UMBRAL cobra y envía cripto | En vez de que cada artista y cada museo retiren del contrato con su billetera, UMBRAL cobra y le envía a cada uno su parte en cripto, en XLM o en USDC. | Cobran también quienes no quieren usar billetera. | Pueden sumarse más museos. Antes hay que revisarlo legalmente, porque UMBRAL guardaría plata de otros antes de enviarla. |
+| 3 | Una billetera por artista | Que cada artista tenga una sola billetera que reciba las huellas de todas sus obras, no una por obra. Hoy el contrato ya guarda un saldo por artista y por moneda de pago, y el artista lo cobra todo junto con `cobrar`. Falta comprobar que la web y el pago sigan la misma regla. | El artista maneja una sola cuenta. | Menos errores al cobrar. |
+| 4 | Sacar el fondo del museo que paga huellas de visitantes | Sacar el código donde el museo carga un fondo (`patrocinar`) que paga la huella de quien registró, o el costo de exponer de un artista. | Los museos no usan billetera ni cargan fondos: es código sin uso que igual hay que revisar. | Menos funciones, menos riesgos y reglas más simples. |
+| 5 | Aclarar "retirar mi huella" | Hoy el botón "Retirar mi huella" aparece igual en la obra del artista y en la huella del visitante. Que diga "Retirar mi obra" o "Retirar mi comentario", y que explique qué se borra. | Cada persona entiende qué retira y qué queda. | Menos confusión, y textos de privacidad que coinciden con lo que pasa. |
+| 6 | El visitante escanea el QR de la entrada y UMBRAL entrega la moneda | Hoy el visitante muestra su QR y el museo lo escanea y firma el registro y la moneda. Cambiarlo para que el visitante escanee un QR en la entrada: si no tiene cuenta, la crea; si tiene, recibe la moneda. La moneda "Estuve ahí" es de UMBRAL, una edición especial en colaboración con cada museo, así que la entrega UMBRAL. | El museo no necesita una persona ni una billetera en la puerta. | Una entrada que funciona sin nadie atendiéndola. |
+| 7 | En mainnet, solo UMBRAL abre salas | Hoy `abrir_sala` deja que cualquier cuenta abra una sala a su nombre. En mainnet, pedir la firma del administrador (la multifirma). | Nadie de afuera crea salas que parezcan oficiales. | UMBRAL controla las salas de mainnet. |
+| 8 | Pasar el administrador del contrato de monedas a la multifirma | El contrato de monedas tiene su propio administrador. Pasarlo a la misma multifirma 2 de 3. | Si quedara con una sola clave, esa clave podría cambiar su código o su administrador. | Ningún contrato se puede cambiar con una sola persona. |
 
 ## 10. Equipo
 

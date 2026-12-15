@@ -10,6 +10,7 @@ import { placaFirmada } from "./placa-firma";
 import { RED, UNIDAD } from "./config";
 import Reproductor from "./Reproductor";
 import { textoReparto, type RepartoObra } from "./reparto";
+import { quienPagaExponer, salaParaElContrato } from "./exponer-en-sala";
 import "./Formularios.css";
 import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
@@ -846,16 +847,23 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
 
 // ---------------------------------------------------------------- Abrir una obra
 
-/** Si la persona llegó con una invitación de sala: de qué museo es y si el fondo le paga la obra. */
+/** Si la persona llegó desde una sala: de qué museo es, si exponer ahí es gratis (UMBRAL ABIERTO presencial)
+ *  y si el fondo le paga la obra. */
 function useInvitacion(sala: string | undefined, cuenta: string | null, moneda: string) {
-  const [datos, setDatos] = useState<{ museo: string | null; invitada: boolean; fondo: bigint } | null>(null);
+  const [datos, setDatos] = useState<{ museo: string | null; invitada: boolean; fondo: bigint; gratis: boolean } | null>(null);
   useEffect(() => {
     if (!sala) return;
     let vivo = true;
     redLuego()
-      .then((r) => Promise.all([r.museoDe(sala), cuenta ? r.invitacion(sala, cuenta, moneda) : Promise.resolve({ invitada: false, fondo: 0n })]))
-      .then(([museo, inv]) => vivo && setDatos({ museo, ...inv }))
-      .catch(() => vivo && setDatos({ museo: null, invitada: false, fondo: 0n }));
+      .then((r) =>
+        Promise.all([
+          r.museoDe(sala),
+          cuenta ? r.invitacion(sala, cuenta, moneda) : Promise.resolve({ invitada: false, fondo: 0n }),
+          cuenta ? r.exponeGratis(sala, cuenta) : Promise.resolve(false),
+        ]),
+      )
+      .then(([museo, inv, gratis]) => vivo && setDatos({ museo, ...inv, gratis }))
+      .catch(() => vivo && setDatos({ museo: null, invitada: false, fondo: 0n, gratis: false }));
     return () => {
       vivo = false;
     };
@@ -1026,7 +1034,9 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     `${sesion.cuenta}|${sesion.moneda.id}|${titulo.trim()}|${descripcion.trim()}|${nombre.trim()}|${foto?.name}|${foto?.size}|${foto?.lastModified}|${audio?.name}|${audio?.size}|${audio?.lastModified}|${sala}|${derechos}`,
     () => ({ texto: "", titulo: titulo.trim(), descripcion: descripcion.trim(), nombre: nombre.trim(), derechos: derechos ?? undefined }),
   );
-  const pagaLaSala = !!inv?.invitada && precio !== undefined && inv.fondo >= precio;
+  const quienPaga = quienPagaExponer({ gratis: !!inv?.gratis, invitada: !!inv?.invitada, fondo: inv?.fondo ?? 0n, precio });
+  const gratis = quienPaga === "nadie";
+  const pagaLaSala = quienPaga === "fondo";
   const listo = (!sala || inv?.museo) && nPalabras >= 1 && nPalabras <= 20 && titulo.trim().length <= 200 && descripcion.length <= 400 && nombre.trim().length > 0 && derechos !== null && permiso && precio !== undefined && !a.ocupado;
   const faltan = [
     nPalabras < 1 && "el título",
@@ -1110,8 +1120,8 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             ? "Leyendo el registro de la sala…"
             : !inv.museo
               ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
-              : `Llegaste desde una sala de exposición. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
-          {inv?.museo && sesion.cuenta && !pagaLaSala && (
+              : `Llegaste desde una sala de exposición. ${gratis ? "Es un UMBRAL ABIERTO presencial: exponer tu obra acá es gratis." : pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
+          {inv?.museo && sesion.cuenta && !pagaLaSala && !gratis && (
             <>
               {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
             </>
@@ -1126,7 +1136,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             if (!sesion.cuenta || precio === undefined) return;
             const cuenta = sesion.cuenta;
             a.correr(async (avance) => {
-              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, pagaLaSala ? sala : undefined);
+              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, salaParaElContrato(quienPaga, sala));
               setNueva(r.id);
               return r;
             });
@@ -1201,15 +1211,21 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                 <ElegirMoneda sesion={sesion} />
                 <div className="resumen-fila" aria-hidden="true">
                   <span>Total</span>
-                  <b>{pagaLaSala ? "Paga la sala" : textoPrecio}</b>
+                  <b>{gratis ? "Gratis" : pagaLaSala ? "Paga la sala" : textoPrecio}</b>
                 </div>
                 <p className="precio">
-                  Subirlo cuesta <b>{textoPrecio}</b>, que van a UMBRAL.
-                  {pagaLaSala && " Esta vez los paga el fondo de la sala."}
+                  {gratis ? (
+                    <>Exponerlo en esta sala <b>no cuesta nada</b>: es parte de un UMBRAL ABIERTO presencial. Solo se cobra por exponer en la web, fuera de una sala.</>
+                  ) : (
+                    <>
+                      Subirlo cuesta <b>{textoPrecio}</b>, que van a UMBRAL.
+                      {pagaLaSala && " Esta vez los paga el fondo de la sala."}
+                    </>
+                  )}
                 </p>
                 {sesion.cuenta ? (
                   <button className="btn lleno grande" disabled={!listo}>
-                    {pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
+                    {gratis ? "Firmar (sin costo)" : pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
                   </button>
                 ) : (
                   <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />

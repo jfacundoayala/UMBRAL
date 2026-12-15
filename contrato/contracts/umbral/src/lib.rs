@@ -896,12 +896,15 @@ impl Umbral {
         Ok(())
     }
 
-    /// El museo que abrió la sala invita a una cuenta: el fondo de la sala le
-    /// paga una huella en la sala o una continuación sobre una obra de la
-    /// sala (que no sea suya), una sola vez por invitación. Solo el museo decide a
-    /// quién invita, así nadie puede vaciar el fondo creando cuentas. Una
-    /// invitación ya usada se puede renovar para otro encuentro.
-    pub fn invitar(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<(), Error> {
+    /// El museo que abrió la sala registra la llegada de una persona al
+    /// encuentro presencial: la que mostró su QR en la entrada. Ese registro
+    /// es lo que después le permite recibir la moneda "Estuve ahí" (ver
+    /// `registrada`). Mientras no se use, además, el fondo de la sala le paga
+    /// una huella en la sala o una continuación sobre una obra de la sala (que
+    /// no sea suya), una sola vez por registro (ver `invitada`). Solo el museo
+    /// decide a quién registra, así nadie puede vaciar el fondo creando
+    /// cuentas. Un registro ya usado se puede renovar para otro encuentro.
+    pub fn registrar_llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
@@ -1027,19 +1030,20 @@ impl Umbral {
 
     // ---------- Acciones de los usuarios ----------
 
-    /// Deja una huella nueva. El precio completo va al museo Umbral.
-    /// Para nombrar una sala hace falta un vínculo real con ella: una
-    /// invitación sin usar, ser el museo que la abrió o haber aceptado su
-    /// muestra (en curso o por empezar). Si no, falla con `NoAutorizado`.
-    /// Con invitación y fondo suficiente paga el fondo de la sala y no el
-    /// autor, y la huella queda marcada como presencial. Si el fondo no
-    /// alcanza y la invitación es su único vínculo, falla con
-    /// `FondoInsuficiente` en vez de cobrarle; el museo y el artista con
-    /// muestra aceptada pagan ellos y la invitación queda sin gastar.
-    /// Devuelve `true` si la pagó el fondo.
+    /// Deja una huella nueva (expone una obra). El precio va al museo Umbral.
+    /// **En un UMBRAL ABIERTO presencial es gratis** para el museo y para los
+    /// artistas que firmaron su muestra (ver `expone_gratis`): no se cobra y
+    /// la obra queda anotada en la sala. Sin sala, o con una sala sin muestra
+    /// vigente (exposición en la web), cuesta `precios.huella`.
+    /// Para nombrar una sala hace falta un vínculo real: una invitación sin
+    /// usar, ser el museo o haber aceptado su muestra (en curso o por empezar);
+    /// si no, `NoAutorizado`. Con invitación y fondo suficiente paga el fondo
+    /// de la sala y la huella queda presencial; si el fondo no alcanza y la
+    /// invitación es su único vínculo, falla con `FondoInsuficiente`.
+    /// Devuelve `true` si la pagó el fondo (gratis o pagando uno mismo, `false`).
     /// El identificador lo calcula el contrato (ver `id_de`).
-    /// `precio_max`: lo máximo que acepta pagar quien firma. Si el precio
-    /// cambió y es mayor, la acción falla en vez de cobrar de más.
+    /// `precio_max`: lo máximo que acepta pagar quien firma; si el precio
+    /// subió, falla en vez de cobrar de más. No se compara si es gratis.
     pub fn dejar_huella(
         env: Env,
         autor: Address,
@@ -1051,14 +1055,20 @@ impl Umbral {
     ) -> Result<bool, Error> {
         autor.require_auth();
         let precios = Self::precios(env.clone(), moneda.clone())?;
-        if precios.huella > precio_max {
+        // Exponer en un UMBRAL ABIERTO presencial no cuesta nada. Solo vale con
+        // una sala real y una muestra que cargó UMBRAL y sigue vigente.
+        let gratis = match sala.clone() {
+            Some(s) => Self::exposicion_gratis(&env, &s, &autor),
+            None => false,
+        };
+        if !gratis && precios.huella > precio_max {
             return Err(Error::PrecioSuperado);
         }
         let id = Self::id_de(env.clone(), autor.clone(), digest.clone());
         Self::exigir_id_libre(&env, &id)?;
 
         let mut patrocinada = false;
-        if let Some(s) = sala.clone() {
+        if let (Some(s), false) = (sala.clone(), gratis) {
             let museo = Self::museo_de(env.clone(), s.clone())?;
             Self::extender_sala(&env, &s);
             let invitada = Self::invitacion_disponible(&env, &s, &autor);
@@ -1079,8 +1089,11 @@ impl Umbral {
             // El museo o el artista con muestra aceptada pagan como siempre.
         }
         // Lo que pagó el fondo ya está en el contrato: sale de ahí.
-        let pagador = if patrocinada { None } else { Some(&autor) };
-        Self::cobrar_y_repartir(&env, pagador, &moneda, precios.huella, None, None)?;
+        // Si la exposición es gratis no se cobra ni se reparte nada.
+        if !gratis {
+            let pagador = if patrocinada { None } else { Some(&autor) };
+            Self::cobrar_y_repartir(&env, pagador, &moneda, precios.huella, None, None)?;
+        }
         let artista = autor.clone();
         let raiz = id.clone();
         Self::fijar_parte_obra(&env, &raiz);
@@ -1377,6 +1390,15 @@ impl Umbral {
         }
     }
 
+    /// Si `autor` puede exponer gratis una obra en esa sala ahora mismo: la sala
+    /// existe, UMBRAL le cargó una muestra que todavía no terminó (en curso o
+    /// por empezar) y `autor` es el museo de la sala o es un artista que el
+    /// museo aprobó y firmó esa misma muestra. Cualquier otro caso paga el
+    /// precio de exponer en la web (`precios.huella`).
+    pub fn expone_gratis(env: Env, sala: BytesN<32>, autor: Address) -> bool {
+        Self::exposicion_gratis(&env, &sala, &autor)
+    }
+
     /// La muestra de una sala, si alguna vez tuvo una.
     pub fn muestra(env: Env, sala: BytesN<32>) -> Option<Muestra> {
         env.storage().persistent().get(&Clave::Muestra(sala))
@@ -1659,6 +1681,31 @@ impl Umbral {
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         disponible.unwrap_or(false)
+    }
+
+    /// Si una obra de `autor` en `sala` se expone sin costo (UMBRAL ABIERTO
+    /// presencial). Hace falta que la sala exista y tenga una muestra, que solo
+    /// puede cargar el administrador (`abrir_muestra`) y no terminó. Quien
+    /// expone tiene que ser el museo de la sala o un artista con acuerdo
+    /// vigente (`acuerdo_vigente`: lo aprobó el museo y firmó esa muestra). Una
+    /// sala abierta por cualquiera, sin muestra de UMBRAL, nunca es gratis.
+    fn exposicion_gratis(env: &Env, sala: &BytesN<32>, autor: &Address) -> bool {
+        let museo: Address = match env.storage().persistent().get(&Clave::Sala(sala.clone())) {
+            Some(m) => m,
+            None => return false,
+        };
+        let m: Muestra = match env
+            .storage()
+            .persistent()
+            .get(&Clave::Muestra(sala.clone()))
+        {
+            Some(m) => m,
+            None => return false,
+        };
+        if env.ledger().timestamp() > m.hasta {
+            return false;
+        }
+        *autor == museo || Self::acuerdo_vigente(env, sala, autor)
     }
 
     /// Si el artista aceptó la muestra que la sala tiene cargada y esa

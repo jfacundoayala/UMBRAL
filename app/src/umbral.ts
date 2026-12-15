@@ -338,10 +338,10 @@ export async function museoDe(salaHex: string): Promise<string | null> {
   return r.isOk() ? r.unwrap() : null;
 }
 
-/** La cuenta que abrió la sala registra a otra: su fondo le paga una huella, una vez. Firma la sala. */
-export async function invitar(museo: string, firmar: Firmar, salaHex: string, invitada: string) {
+/** El museo que abrió la sala registra la llegada de otra cuenta (la que mostró su QR en la entrada). Firma la sala. */
+export async function registrarLlegada(museo: string, firmar: Firmar, salaHex: string, llegada: string) {
   const c = cliente(museo, firmar);
-  return enviar(() => c.invitar({ sala: Buffer.from(salaHex, "hex"), cuenta: invitada }));
+  return enviar(() => c.registrar_llegada({ sala: Buffer.from(salaHex, "hex"), cuenta: llegada }));
 }
 
 /** Si la sala registró a esta cuenta (y el registro no se usó) y cuánto le queda al fondo. No pide firma. */
@@ -349,6 +349,17 @@ export async function invitacion(salaHex: string, cuenta: string, moneda: string
   const sala = Buffer.from(salaHex, "hex");
   const [inv, fondo] = await Promise.all([cliente().invitada({ sala, cuenta }), cliente().fondo({ sala, moneda })]);
   return { invitada: Boolean(inv.result), fondo: BigInt(fondo.result) };
+}
+
+/** `true` si esa cuenta puede exponer gratis una obra en esa sala: UMBRAL ABIERTO presencial (la sala tiene una muestra
+ *  cargada por UMBRAL que no terminó y la cuenta es el museo o un artista aprobado que firmó esa muestra). No pide firma.
+ *  Lo decide el contrato al exponer; esto solo lo muestra en pantalla. Si el contrato todavía no tiene esta lectura, es `false`. */
+export async function exponeGratis(salaHex: string, autor: string): Promise<boolean> {
+  try {
+    return Boolean((await cliente().expone_gratis({ sala: Buffer.from(salaHex, "hex"), autor })).result);
+  } catch {
+    return false;
+  }
 }
 
 /** `true` si el fondo de una sala pagó esa transacción (el contrato deja el aviso "fondo_usado"). */

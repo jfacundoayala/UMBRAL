@@ -4,7 +4,7 @@
 // y con un tope: así nadie usa la cuenta de UMBRAL para pagar otra cosa.
 
 /** Las acciones que firma la web, por contrato. */
-export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "apoyar", "cobrar", "retirar", "invitar"];
+export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "apoyar", "cobrar", "retirar", "registrar_llegada"];
 export const ACCIONES_SELLOS = ["emitir"];
 
 /** Comisión máxima que paga UMBRAL por operación, en stroops (1 XLM = 10.000.000).

@@ -6,17 +6,17 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 
 | Función | Quién firma | Qué hace |
 |---|---|---|
-| `dejar_huella` | Quien expone la obra | Expone una obra. El precio va entero a umbral. Si es de alguien que la sala registró al llegar a un encuentro, paga el fondo de la sala. |
+| `dejar_huella` | Quien expone la obra | Expone una obra. En un UMBRAL ABIERTO presencial es gratis para el museo y para los artistas que firmaron su muestra (ver `expone_gratis`). Fuera de eso, es decir en la web, el precio va entero a umbral. Si es de alguien que la sala registró al llegar a un encuentro, paga el fondo de la sala. |
 | `comentar` | Quien deja la huella | Deja una huella sobre una obra (o sobre otra huella, si admite respuestas). Si la obra es de una sala y la sala invitó a quien la deja, puede pagar el fondo de la sala. Fuera de una muestra, la parte del artista (`parte_autor`, 65% desde el 05/12/2026) queda a su nombre y el resto va a UMBRAL. Durante una muestra aceptada por el artista, umbral recibe el 30%, la sala su parte y el artista el resto, nunca menos del 30%. |
 | `apoyar` | Quien apoya | Apoyo de monto libre, repartido igual que una huella fuera de una exposición (65% para el artista y 35% para UMBRAL). |
 | `cobrar` | El artista | Retira todo su saldo en una moneda. |
 | `retirar` | Quien escribió la huella | La marca como retirada. |
 | `renovar`, `renovar_saldo`, `renovar_fondo`, `renovar_sala`, `renovar_acuerdo` | Cualquiera | Extienden la vigencia de una huella, de un saldo sin cobrar, de un fondo, de una sala o del acuerdo de un artista con una muestra. |
 | `abrir_sala` | El museo | Registra una sala a su nombre. El identificador lo calcula el contrato con la cuenta del museo y una semilla (`id_sala`), así nadie puede ocupar el de otro. Lo devuelve. |
-| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. En la práctica el fondo es del museo: puede retirarlo o invitarse a sí mismo, así que quien aporta le está donando al museo. |
+| `patrocinar` | Quien aporta | Carga fondos en una sala. No se devuelven a quien patrocinó. En la práctica el fondo es del museo: puede retirarlo o registrarse a sí mismo, así que quien aporta le está donando al museo. |
 | `retirar_fondo` | El museo de la sala | Retira lo que no se usó del fondo. Va al museo. |
 | `fijar_tope_fondo` | El museo de la sala | Fija lo máximo que su fondo paga por una huella o una continuación. Cuando el museo carga el fondo, el tope queda en los precios de ese momento; si un precio sube después, el fondo deja de pagar hasta que el museo lo acepte. Con tope 0 el fondo queda en pausa (desde contrato-8). `tope_fondo` lo lee cualquiera. |
-| `invitar` | El museo de la sala | Registra a quien llegó al encuentro. El registro se usa una sola vez. |
+| `registrar_llegada` | El museo de la sala | Registra a quien llegó al encuentro y escaneó su QR en la entrada (antes se llamaba `invitar`). El registro se usa una sola vez. |
 | `abrir_muestra` | El administrador | Abre la muestra de una sala: fechas (hasta 180 días, con inicio entre 1 día antes y 365 días después de hoy) y parte de la sala (0% a 40%). Una sala no puede tener dos muestras a la vez. |
 | `cerrar_muestra` | El museo de la sala o el administrador | Cierra la muestra antes de su fecha. |
 | `salir_de_muestra` | El artista | Sale de una muestra que aceptó. Desde ese momento vuelve el reparto de siempre. |
@@ -30,7 +30,7 @@ Contrato en Soroban (soroban-sdk 30), en `contrato/contracts/umbral/src/lib.rs`.
 | `proponer_tesoro` / `aplicar_tesoro` | El administrador | Cambia la cuenta que recibe la parte de umbral, en dos pasos. |
 | `proponer_admin` / `aplicar_admin` | Propone el administrador y aplica el nuevo | Pasa el contrato a otra cuenta (por ejemplo, una de varias firmas). Lo firma la cuenta nueva, para no entregarlo a una que nadie controla. Borra las demás propuestas pendientes. |
 | `cancelar_propuesta` | El administrador | Cancela una propuesta pendiente. |
-| `obtener`, `saldo`, `precios`, `id_de`, `id_sala`, `invitada`, `museo_de`, `muestra`, `acepto_muestra`, `aprobado`, `fondo`, `parte_autor`, `tesoro`, `administrador`, `plazo_aviso`, `propuesta` | Nadie (lectura) | Consultas. |
+| `obtener`, `saldo`, `precios`, `id_de`, `id_sala`, `invitada`, `expone_gratis`, `museo_de`, `muestra`, `acepto_muestra`, `aprobado`, `fondo`, `parte_autor`, `tesoro`, `administrador`, `plazo_aviso`, `propuesta` | Nadie (lectura) | Consultas. |
 
 **Quién paga cada huella.** El modelo es que cada persona paga la suya. Se reparte en el mismo pago: fuera de una exposición, la parte del artista que rige (`parte_autor`, 65% desde el 05/12/2026) queda a su nombre y el resto va a UMBRAL; en una exposición, además cobra la sala. El contrato permite que el fondo de una sala pague la huella de quien la sala invitó, pero hoy los fondos de las salas de ejemplo están en 0, así que cada persona paga su huella. La comisión de la red la paga UMBRAL: es de centavos (una huella pagó de 0,30 a 0,38 XLM en la red de pruebas, unos 4 centavos de dólar). Desde el 05/12/2026 la paga de verdad: la persona firma su acción y la función del servidor `patrocinar` (supabase/functions/patrocinar, distinta de la función `patrocinar` del contrato, que carga el fondo de una sala) la envuelve en una transacción patrocinada (fee bump) de una cuenta de UMBRAL, que es la que paga la comisión. Solo patrocina acciones de los contratos de UMBRAL, con un tope de 2 XLM por operación y límites por persona y por minuto, y antes la simula para no pagar por algo que la red va a rechazar. Primera huella así: [6dd0d011…](https://stellar.expert/explorer/testnet/tx/6dd0d0117b582b9e314c047352f97c0f9ca0dfc927a43d023496538c196ef9ae), comisión de 0,20 XLM a cargo de UMBRAL. La cuenta de la persona todavía tiene que existir en la red; eso lo resuelve la entrada con passkeys.
 
