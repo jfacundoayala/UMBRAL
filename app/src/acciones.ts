@@ -62,13 +62,14 @@ async function idYCodigo(cuenta: string, doc: Documento) {
 }
 
 /** Continuar una huella: solo texto. Devuelve el comprobante y el id de la huella nueva. */
-export async function continuarHuella(cuenta: string, obra: Huella, padre: string, doc: Documento, precio: bigint, moneda: string, avance: Avance) {
+/** `monto`: lo que eligió dejar la persona (igual o mayor al precio). Sin `monto`, se paga el precio justo. */
+export async function continuarHuella(cuenta: string, obra: Huella, padre: string, doc: Documento, precio: bigint, moneda: string, avance: Avance, monto?: bigint) {
   const { id, digest } = await idYCodigo(cuenta, doc);
   avance("Guardando tu texto…");
   // La huella hereda la sala de la obra (si la obra llegó invitada por una sala, la base lo exige).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
   avance("Firmá en tu billetera…");
-  const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar), avance);
+  const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar, monto), avance);
   return { ...recibo, id };
 }
 

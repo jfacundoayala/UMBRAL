@@ -15,8 +15,8 @@ CLAVE="${CLAVE:-umbral-main}"          # alias de stellar-cli que firma
 ADMIN="${ADMIN:?Falta ADMIN: la dirección pública (G...) de la cuenta $CLAVE}"
 TESORO="${TESORO:-$ADMIN}"             # adónde va la parte de UMBRAL (en la red principal, una cuenta aparte del admin)
 PARTE_AUTOR_BPS="${PARTE_AUTOR_BPS:-6500}"   # 65% para el artista, igual que en testnet
-if [ "$RED" = mainnet ]; then PLAZO_DEF=604800; else PLAZO_DEF=259200; fi
-PLAZO_AVISO="${PLAZO_AVISO:-$PLAZO_DEF}"     # entre proponer y aplicar un cambio sensible: 7 días en la red principal, 3 en la de pruebas
+if [ "$RED" = mainnet ]; then PLAZO_DEF=604800; else PLAZO_DEF=0; fi
+PLAZO_AVISO="${PLAZO_AVISO:-$PLAZO_DEF}"     # entre proponer y aplicar un cambio sensible: 7 días en la red principal, sin espera en la de pruebas
 SIMULAR="${SIMULAR:-0}"                # 1 = simula todo y no envía nada
 CONTRATO="${CONTRATO:-}"               # si ya se desplegó, se saltean subir y desplegar
 CONFIRMAR_TODO="${CONFIRMAR_TODO:-0}"  # solo para probar en testnet sin preguntar

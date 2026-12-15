@@ -10,7 +10,7 @@ function red(o: { moneda?: number | null; invitada?: boolean; encuentro?: boolea
     encuentro: vi.fn(async () => (o.encuentro === false ? null : { nombre: "x" })),
     selloEn: vi.fn(async () => o.moneda ?? null),
     invitacion: vi.fn(async () => ({ invitada: !!o.invitada })),
-    invitar: vi.fn(async () => ({ enlace: "https://comprobante" })),
+    registrarLlegada: vi.fn(async () => ({ enlace: "https://comprobante" })),
     emitirSello: vi.fn(async () => ({ id: 7, yaLoTenia: false })),
   } satisfies RedEncuentro;
 }
@@ -20,7 +20,7 @@ describe("registrarLlegada", () => {
     const r = red({ moneda: 3, invitada: false });
     const l = await registrarLlegada(r, SALA, G);
     expect(l).toEqual({ cuenta: G, enlace: null, nft: 3, yaLoTenia: true, repetida: true });
-    expect(r.invitar).not.toHaveBeenCalled();
+    expect(r.registrarLlegada).not.toHaveBeenCalled();
     expect(r.emitirSello).not.toHaveBeenCalled();
   });
 
@@ -28,7 +28,7 @@ describe("registrarLlegada", () => {
     const r = red();
     const avisos: unknown[] = [];
     const l = await registrarLlegada(r, SALA, G, (x) => avisos.push(x));
-    expect(r.invitar).toHaveBeenCalledOnce();
+    expect(r.registrarLlegada).toHaveBeenCalledOnce();
     expect(avisos).toEqual([{ cuenta: G, enlace: "https://comprobante", nft: null }]);
     expect(l).toEqual({ cuenta: G, enlace: "https://comprobante", nft: 7, yaLoTenia: false });
   });
@@ -36,7 +36,7 @@ describe("registrarLlegada", () => {
   it("si ya estaba registrada y sin usar, solo falta la moneda", async () => {
     const r = red({ invitada: true });
     const l = await registrarLlegada(r, SALA, G);
-    expect(r.invitar).not.toHaveBeenCalled();
+    expect(r.registrarLlegada).not.toHaveBeenCalled();
     expect(l.nft).toBe(7);
   });
 

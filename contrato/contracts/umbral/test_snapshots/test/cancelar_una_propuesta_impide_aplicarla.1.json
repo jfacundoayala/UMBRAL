@@ -610,6 +610,18 @@
                       "key": {
                         "vec": [
                           {
+                            "symbol": "ParteBase"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "u32": 8000
+                      }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
                             "symbol": "PlazoAviso"
                           }
                         ]

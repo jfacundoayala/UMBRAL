@@ -98,7 +98,7 @@
           "function": {
             "contract_fn": {
               "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM",
-              "function_name": "invitar",
+              "function_name": "registrar_llegada",
               "args": [
                 {
                   "bytes": "9f85bf361674460bfc5577adb564b6e12592849d5596978191d27fae9c4294a0"

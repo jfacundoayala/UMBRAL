@@ -37,15 +37,36 @@ fn mundo() -> Mundo {
     let uid = env.register(ContratoUmbral, (admin.clone(), tesoro, 8_000u32, PLAZO));
     let u = ClienteUmbral::new(&env, &uid);
     let sala = u.abrir_sala(&museo, &BytesN::from_array(&env, &[7; 32]));
-    let id = env.register(Sellos, (uid, admin.clone(), uri(&env, "https://umbralmuseo.vercel.app/api/sello/")));
+    let id = env.register(
+        Sellos,
+        (
+            uid,
+            admin.clone(),
+            uri(&env, "https://umbralmuseo.vercel.app/api/sello/"),
+        ),
+    );
     let c = SellosClient::new(&env, &id);
-    c.habilitar(&sala, &String::from_str(&env, "Noche de museos"), &symbol_short!("escultura"), &AHORA, &(AHORA + SEMANA));
-    Mundo { env, u, c, admin, museo, sala, ana }
+    c.habilitar(
+        &sala,
+        &String::from_str(&env, "Noche de museos"),
+        &symbol_short!("escultura"),
+        &AHORA,
+        &(AHORA + SEMANA),
+    );
+    Mundo {
+        env,
+        u,
+        c,
+        admin,
+        museo,
+        sala,
+        ana,
+    }
 }
 
 /// La sala registra a la persona en UMBRAL y le emite su sello.
 fn registrar_y_emitir(m: &Mundo, cuenta: &Address) -> u32 {
-    m.u.invitar(&m.sala, cuenta);
+    m.u.registrar_llegada(&m.sala, cuenta);
     m.c.emitir(&m.sala, cuenta)
 }
 
@@ -79,24 +100,40 @@ fn el_museo_emite_el_sello_de_quien_registro() {
 #[test]
 fn sin_registro_en_la_sala_no_hay_sello() {
     let m = mundo();
-    assert_eq!(m.c.try_emitir(&m.sala, &m.ana), Err(Ok(Error::NoRegistrada)));
+    assert_eq!(
+        m.c.try_emitir(&m.sala, &m.ana),
+        Err(Ok(Error::NoRegistrada))
+    );
     assert_eq!(m.c.total(), 0);
 }
 
 #[test]
 fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
     // Antes: dejaba su huella con el fondo de la sala, la invitación quedaba usada
-    // y el sello fallaba, así que el museo la volvía a invitar (y le regalaba otra huella).
+    // y el sello fallaba, así que el museo volvía a registrar su llegada (y le regalaba otra huella).
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     let tk = {
         let emisor = Address::generate(&m.env);
         m.env.register_stellar_asset_contract_v2(emisor).address()
     };
     soroban_sdk::token::StellarAssetClient::new(&m.env, &tk).mint(&m.museo, &1_000_000_000);
-    m.u.fijar_precios(&tk, &umbral::Precios { huella: 10_000_000, comentario: 10_000_000 });
+    m.u.fijar_precios(
+        &tk,
+        &umbral::Precios {
+            huella: 10_000_000,
+            comentario: 10_000_000,
+        },
+    );
     m.u.patrocinar(&m.museo, &m.sala, &tk, &100_000_000);
-    m.u.dejar_huella(&m.ana, &BytesN::from_array(&m.env, &[5; 32]), &true, &tk, &i128::MAX, &Some(m.sala.clone()));
+    m.u.dejar_huella(
+        &m.ana,
+        &BytesN::from_array(&m.env, &[5; 32]),
+        &true,
+        &tk,
+        &i128::MAX,
+        &Some(m.sala.clone()),
+    );
     assert!(!m.u.invitada(&m.sala, &m.ana));
     assert_eq!(m.c.emitir(&m.sala, &m.ana), 1);
 }
@@ -104,7 +141,7 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
 #[test]
 fn sin_la_firma_del_museo_no_se_emite() {
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     m.env.set_auths(&[]);
     assert!(m.c.try_emitir(&m.sala, &m.ana).is_err());
     assert_eq!(m.c.total(), 0);
@@ -115,9 +152,13 @@ fn una_sala_que_umbral_no_habilito_no_da_sellos() {
     let m = mundo();
     // Cualquier cuenta puede abrir una sala en UMBRAL, pero sin habilitarla no reparte sellos.
     let trucho = Address::generate(&m.env);
-    let otra = m.u.abrir_sala(&trucho, &BytesN::from_array(&m.env, &[9; 32]));
-    m.u.invitar(&otra, &m.ana);
-    assert_eq!(m.c.try_emitir(&otra, &m.ana), Err(Ok(Error::EncuentroNoHabilitado)));
+    let otra =
+        m.u.abrir_sala(&trucho, &BytesN::from_array(&m.env, &[9; 32]));
+    m.u.registrar_llegada(&otra, &m.ana);
+    assert_eq!(
+        m.c.try_emitir(&otra, &m.ana),
+        Err(Ok(Error::EncuentroNoHabilitado))
+    );
 }
 
 #[test]
@@ -130,13 +171,27 @@ fn solo_umbral_habilita_y_solo_salas_que_existen() {
         Err(Ok(Error::SalaNoExiste))
     );
     assert_eq!(
-        m.c.try_habilitar(&m.sala, &String::from_str(&m.env, ""), &symbol_short!("radio"), &AHORA, &(AHORA + 1)),
+        m.c.try_habilitar(
+            &m.sala,
+            &String::from_str(&m.env, ""),
+            &symbol_short!("radio"),
+            &AHORA,
+            &(AHORA + 1)
+        ),
         Err(Ok(Error::NombreInvalido))
     );
-    let otra = m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[3; 32]));
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[3; 32]));
     m.env.set_auths(&[]);
-    assert!(m.c
-        .try_habilitar(&otra, &String::from_str(&m.env, "Bienal"), &symbol_short!("radio"), &AHORA, &(AHORA + 1))
+    assert!(m
+        .c
+        .try_habilitar(
+            &otra,
+            &String::from_str(&m.env, "Bienal"),
+            &symbol_short!("radio"),
+            &AHORA,
+            &(AHORA + 1)
+        )
         .is_err());
     assert_eq!(m.c.admin(), m.admin);
 }
@@ -145,13 +200,20 @@ fn solo_umbral_habilita_y_solo_salas_que_existen() {
 fn las_fechas_tienen_que_tener_sentido() {
     let m = mundo();
     let n = String::from_str(&m.env, "Bienal");
-    let otra = m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[3; 32]));
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[3; 32]));
     assert_eq!(
         m.c.try_habilitar(&otra, &n, &symbol_short!("radio"), &AHORA, &AHORA),
         Err(Ok(Error::FechasInvalidas))
     );
     assert_eq!(
-        m.c.try_habilitar(&otra, &n, &symbol_short!("radio"), &AHORA, &(AHORA + 367 * 86_400)),
+        m.c.try_habilitar(
+            &otra,
+            &n,
+            &symbol_short!("radio"),
+            &AHORA,
+            &(AHORA + 367 * 86_400)
+        ),
         Err(Ok(Error::FechasInvalidas))
     );
 }
@@ -159,13 +221,23 @@ fn las_fechas_tienen_que_tener_sentido() {
 #[test]
 fn fuera_de_fecha_no_se_emite() {
     let m = mundo();
-    m.u.invitar(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &m.ana);
     ir_a(&m, AHORA + SEMANA + 1);
-    assert_eq!(m.c.try_emitir(&m.sala, &m.ana), Err(Ok(Error::FueraDeFecha)));
-    let otra = m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[4; 32]));
+    assert_eq!(
+        m.c.try_emitir(&m.sala, &m.ana),
+        Err(Ok(Error::FueraDeFecha))
+    );
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[4; 32]));
     let t = AHORA + SEMANA + 1;
-    m.c.habilitar(&otra, &String::from_str(&m.env, "Mañana"), &symbol_short!("radio"), &(t + 86_400), &(t + 2 * 86_400));
-    m.u.invitar(&otra, &m.ana);
+    m.c.habilitar(
+        &otra,
+        &String::from_str(&m.env, "Mañana"),
+        &symbol_short!("radio"),
+        &(t + 86_400),
+        &(t + 2 * 86_400),
+    );
+    m.u.registrar_llegada(&otra, &m.ana);
     assert_eq!(m.c.try_emitir(&otra, &m.ana), Err(Ok(Error::FueraDeFecha)));
     ir_a(&m, t + 86_400);
     assert_eq!(m.c.emitir(&otra, &m.ana), 1);
@@ -176,18 +248,42 @@ fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
     let m = mundo();
     let otro = String::from_str(&m.env, "Otro nombre");
     // Antes de entregar sellos se puede corregir.
-    m.c.habilitar(&m.sala, &otro, &symbol_short!("radio"), &AHORA, &(AHORA + SEMANA));
+    m.c.habilitar(
+        &m.sala,
+        &otro,
+        &symbol_short!("radio"),
+        &AHORA,
+        &(AHORA + SEMANA),
+    );
     registrar_y_emitir(&m, &m.ana);
     assert_eq!(
-        m.c.try_habilitar(&m.sala, &String::from_str(&m.env, "Trucho"), &symbol_short!("radio"), &AHORA, &(AHORA + SEMANA)),
+        m.c.try_habilitar(
+            &m.sala,
+            &String::from_str(&m.env, "Trucho"),
+            &symbol_short!("radio"),
+            &AHORA,
+            &(AHORA + SEMANA)
+        ),
         Err(Ok(Error::YaEntregoSellos))
     );
     assert_eq!(
-        m.c.try_habilitar(&m.sala, &otro, &symbol_short!("camara"), &AHORA, &(AHORA + SEMANA)),
+        m.c.try_habilitar(
+            &m.sala,
+            &otro,
+            &symbol_short!("camara"),
+            &AHORA,
+            &(AHORA + SEMANA)
+        ),
         Err(Ok(Error::YaEntregoSellos))
     );
     // Las fechas sí se pueden extender.
-    m.c.habilitar(&m.sala, &otro, &symbol_short!("radio"), &AHORA, &(AHORA + 2 * SEMANA));
+    m.c.habilitar(
+        &m.sala,
+        &otro,
+        &symbol_short!("radio"),
+        &AHORA,
+        &(AHORA + 2 * SEMANA),
+    );
     assert_eq!(m.c.encuentro(&m.sala).unwrap().hasta, AHORA + 2 * SEMANA);
     assert_eq!(m.c.cantidad_encuentros(), 1);
 }
@@ -196,7 +292,10 @@ fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
 fn un_solo_sello_por_persona_y_por_encuentro() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
-    assert_eq!(m.c.try_emitir(&m.sala, &m.ana), Err(Ok(Error::YaTieneSello)));
+    assert_eq!(
+        m.c.try_emitir(&m.sala, &m.ana),
+        Err(Ok(Error::YaTieneSello))
+    );
     let beto = Address::generate(&m.env);
     assert_eq!(registrar_y_emitir(&m, &beto), 2);
     assert_eq!(m.c.asistentes(&m.sala), 2);
@@ -205,10 +304,17 @@ fn un_solo_sello_por_persona_y_por_encuentro() {
 #[test]
 fn otro_encuentro_es_otra_sala_y_da_otro_sello() {
     let m = mundo();
-    let otra = m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
-    m.c.habilitar(&otra, &String::from_str(&m.env, "Bienal, día 2"), &symbol_short!("camara"), &AHORA, &(AHORA + SEMANA));
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
+    m.c.habilitar(
+        &otra,
+        &String::from_str(&m.env, "Bienal, día 2"),
+        &symbol_short!("camara"),
+        &AHORA,
+        &(AHORA + SEMANA),
+    );
     assert_eq!(registrar_y_emitir(&m, &m.ana), 1);
-    m.u.invitar(&otra, &m.ana);
+    m.u.registrar_llegada(&otra, &m.ana);
     assert_eq!(m.c.emitir(&otra, &m.ana), 2);
     assert_eq!(m.c.sellos_de(&m.ana), vec![&m.env, 1u32, 2u32]);
     assert_eq!(m.c.cantidad_encuentros(), 2);
@@ -219,8 +325,15 @@ fn otro_encuentro_es_otra_sala_y_da_otro_sello() {
 fn los_encuentros_se_leen_por_paginas() {
     let m = mundo();
     for i in 0..5u8 {
-        let s = m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[20 + i; 32]));
-        m.c.habilitar(&s, &String::from_str(&m.env, "E"), &symbol_short!("radio"), &AHORA, &(AHORA + 1));
+        let s =
+            m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[20 + i; 32]));
+        m.c.habilitar(
+            &s,
+            &String::from_str(&m.env, "E"),
+            &symbol_short!("radio"),
+            &AHORA,
+            &(AHORA + 1),
+        );
     }
     assert_eq!(m.c.cantidad_encuentros(), 6);
     assert_eq!(m.c.encuentros(&0, &4).len(), 4);
@@ -235,10 +348,22 @@ fn los_sellos_no_se_transfieren_ni_se_autorizan() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
     let beto = Address::generate(&m.env);
-    assert_eq!(m.c.try_transfer(&m.ana, &beto, &1), Err(Ok(Error::NoSeTransfiere)));
-    assert_eq!(m.c.try_transfer_from(&beto, &m.ana, &beto, &1), Err(Ok(Error::NoSeTransfiere)));
-    assert_eq!(m.c.try_approve(&m.ana, &beto, &1, &100), Err(Ok(Error::NoSeTransfiere)));
-    assert_eq!(m.c.try_approve_for_all(&m.ana, &beto, &100), Err(Ok(Error::NoSeTransfiere)));
+    assert_eq!(
+        m.c.try_transfer(&m.ana, &beto, &1),
+        Err(Ok(Error::NoSeTransfiere))
+    );
+    assert_eq!(
+        m.c.try_transfer_from(&beto, &m.ana, &beto, &1),
+        Err(Ok(Error::NoSeTransfiere))
+    );
+    assert_eq!(
+        m.c.try_approve(&m.ana, &beto, &1, &100),
+        Err(Ok(Error::NoSeTransfiere))
+    );
+    assert_eq!(
+        m.c.try_approve_for_all(&m.ana, &beto, &100),
+        Err(Ok(Error::NoSeTransfiere))
+    );
     assert_eq!(m.c.get_approved(&1), None);
     assert!(!m.c.is_approved_for_all(&m.ana, &beto));
     assert_eq!(m.c.owner_of(&1), m.ana);
@@ -261,12 +386,21 @@ fn nombre_simbolo_y_enlace_de_cada_sello() {
     }
     assert_eq!(m.c.name(), String::from_str(&m.env, "UMBRAL Estuve ahí"));
     assert_eq!(m.c.symbol(), String::from_str(&m.env, "ESTUVE"));
-    assert_eq!(m.c.token_uri(&12), String::from_str(&m.env, "https://umbralmuseo.vercel.app/api/sello/12"));
+    assert_eq!(
+        m.c.token_uri(&12),
+        String::from_str(&m.env, "https://umbralmuseo.vercel.app/api/sello/12")
+    );
     assert_eq!(m.c.try_token_uri(&99), Err(Ok(Error::NoExiste)));
     // Con un dominio propio, los enlaces de todos los sellos cambian juntos.
     m.c.fijar_uri_base(&uri(&m.env, "https://umbral.art/sello/"));
-    assert_eq!(m.c.token_uri(&1), String::from_str(&m.env, "https://umbral.art/sello/1"));
-    assert_eq!(m.c.try_fijar_uri_base(&uri(&m.env, "")), Err(Ok(Error::UriInvalida)));
+    assert_eq!(
+        m.c.token_uri(&1),
+        String::from_str(&m.env, "https://umbral.art/sello/1")
+    );
+    assert_eq!(
+        m.c.try_fijar_uri_base(&uri(&m.env, "")),
+        Err(Ok(Error::UriInvalida))
+    );
 }
 
 #[test]
@@ -294,7 +428,10 @@ fn una_propuesta_vieja_vence_y_se_puede_cancelar() {
     m.c.cancelar_propuestas();
     assert_eq!(m.c.propuesta_admin(), None);
     assert_eq!(m.c.propuesta_codigo(), None);
-    assert_eq!(m.c.try_aplicar_actualizacion(), Err(Ok(Error::NoHayPropuesta)));
+    assert_eq!(
+        m.c.try_aplicar_actualizacion(),
+        Err(Ok(Error::NoHayPropuesta))
+    );
 }
 
 #[test]
@@ -302,6 +439,72 @@ fn sin_la_firma_del_admin_no_se_propone_nada() {
     let m = mundo();
     m.env.set_auths(&[]);
     assert!(m.c.try_proponer_admin(&m.ana).is_err());
-    assert!(m.c.try_proponer_actualizacion(&BytesN::from_array(&m.env, &[1; 32])).is_err());
+    assert!(m
+        .c
+        .try_proponer_actualizacion(&BytesN::from_array(&m.env, &[1; 32]))
+        .is_err());
     assert!(m.c.try_fijar_uri_base(&uri(&m.env, "https://x/")).is_err());
+}
+
+#[test]
+fn al_emitir_sale_el_aviso_mint_de_sep_50() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let m = mundo();
+    registrar_y_emitir(&m, &m.ana);
+    let avisos = m.env.events().all().filter_by_contract(&m.c.address);
+    assert_eq!(
+        avisos,
+        std::vec![
+            Mint {
+                to: m.ana.clone(),
+                token_id: 1
+            }
+            .to_xdr(&m.env, &m.c.address),
+            SelloEmitido {
+                cuenta: m.ana.clone(),
+                sala: m.sala.clone(),
+                id: 1
+            }
+            .to_xdr(&m.env, &m.c.address),
+        ]
+    );
+}
+
+#[test]
+fn los_sellos_de_una_cuenta_se_leen_por_paginas() {
+    let m = mundo();
+    registrar_y_emitir(&m, &m.ana);
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[8; 32]));
+    m.c.habilitar(
+        &otra,
+        &String::from_str(&m.env, "Bienal"),
+        &symbol_short!("radio"),
+        &AHORA,
+        &(AHORA + SEMANA),
+    );
+    m.u.registrar_llegada(&otra, &m.ana);
+    m.c.emitir(&otra, &m.ana);
+
+    assert_eq!(m.c.sellos_de_pagina(&m.ana, &0, &1), vec![&m.env, 1]);
+    assert_eq!(m.c.sellos_de_pagina(&m.ana, &1, &10), vec![&m.env, 2]);
+    assert_eq!(m.c.sellos_de_pagina(&m.ana, &5, &10), vec![&m.env]);
+}
+
+#[test]
+fn cancelar_propuestas_y_cambiar_el_enlace_dejan_aviso() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let m = mundo();
+    m.c.proponer_admin(&Address::generate(&m.env));
+    m.c.cancelar_propuestas();
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&m.c.address),
+        std::vec![PropuestasCanceladas {}.to_xdr(&m.env, &m.c.address)]
+    );
+    let nueva = uri(&m.env, "https://ejemplo.org/sello/");
+    m.c.fijar_uri_base(&nueva);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&m.c.address),
+        std::vec![UriBaseCambiada { uri_base: nueva }.to_xdr(&m.env, &m.c.address)]
+    );
 }

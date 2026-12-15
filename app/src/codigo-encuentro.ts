@@ -17,7 +17,7 @@ export type RedEncuentro = {
   encuentro: (sala: string) => Promise<unknown>;
   selloEn: (sala: string, cuenta: string) => Promise<number | null>;
   invitacion: (sala: string, cuenta: string) => Promise<{ invitada: boolean }>;
-  invitar: (sala: string, cuenta: string) => Promise<{ enlace: string | null }>;
+  registrarLlegada: (sala: string, cuenta: string) => Promise<{ enlace: string | null }>;
   emitirSello: (sala: string, cuenta: string) => Promise<{ id: number; yaLoTenia: boolean }>;
 };
 
@@ -35,7 +35,7 @@ export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: st
   }
   // Si ya estaba registrada (y no usó el registro), no se registra de nuevo: solo falta su moneda.
   const ya = (await r.invitacion(sala, cuenta)).invitada;
-  const enlace = ya ? null : (await r.invitar(sala, cuenta)).enlace;
+  const enlace = ya ? null : (await r.registrarLlegada(sala, cuenta)).enlace;
   const registrada: Llegada = { cuenta, enlace, nft: null };
   alRegistrar?.(registrada);
   if (!conMoneda) return registrada;

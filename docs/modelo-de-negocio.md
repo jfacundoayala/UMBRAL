@@ -14,7 +14,8 @@ La tabla de abajo es lo que cobra hoy el contrato. El 05/12/2026 corrió una exp
 |---|---|---|---|---|
 | Mirar y guardar favoritos | Gratis | — | — | — |
 | Entrar al UMBRAL ABIERTO y llevarse la moneda "Estuve ahí" | Gratis | — | — | — |
-| Exponer una obra (lo paga el artista; si lo invita un museo, lo paga el museo) | 10 USDC | — | 100% | — |
+| Exponer una obra en la web, fuera de un UMBRAL ABIERTO presencial (lo paga el artista) | 10 USDC | — | 100% | — |
+| Exponer una obra en un UMBRAL ABIERTO presencial (el museo y sus artistas firmantes) | Gratis | — | — | — |
 | Dejar una huella frente a una obra, fuera de una exposición (la paga cada persona) | 5 USDC | 65% (80% hasta el 5/12/2026) | 35% | — |
 | Apoyar (aporte libre, sin texto) | Libre | 65% (igual que la huella fuera de una exposición) | 35% | — |
 | Huella durante una exposición de una institución | 5 USDC | 35% (el contrato nunca baja del 30%) | 30% | 35% (el contrato permite hasta 40%) |

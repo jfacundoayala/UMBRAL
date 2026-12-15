@@ -366,7 +366,7 @@ async function prepararSala(vieja, invitada) {
     }
     const estado = await umbral.invitacion(nuevo, invitada, XLM_ID);
     if (estado.fondo < precios.huella) await mandar("poner fondo", () => c.patrocinar({ quien: museo, sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, monto: precios.huella - estado.fondo }));
-    if (!estado.invitada) await reintentar("invitar", () => umbral.invitar(museo, firmante(clave), nuevo, invitada));
+    if (!estado.invitada) await reintentar("registrar llegada", () => umbral.registrarLlegada(museo, firmante(clave), nuevo, invitada));
     return nuevo;
   });
 }

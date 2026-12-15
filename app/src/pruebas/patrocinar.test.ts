@@ -27,6 +27,8 @@ function pedido(contrato: string, accion: string, { fee = "3800000", firmar = tr
 describe("qué paga UMBRAL", () => {
   it("paga dejar una huella, cobrar y emitir un sello", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella") as never, contratoDe, REGLAS)).toBeNull();
+    // La huella de monto mayor: la comisión no depende del monto, así que se paga igual.
+    expect(revisar(pedido(UMBRAL, "comentar_con_monto") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(UMBRAL, "cobrar") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(SELLOS, "emitir") as never, contratoDe, REGLAS)).toBeNull();
   });

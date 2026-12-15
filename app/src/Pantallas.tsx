@@ -10,6 +10,8 @@ import { placaFirmada } from "./placa-firma";
 import { RED, UNIDAD } from "./config";
 import Reproductor from "./Reproductor";
 import { textoReparto, type RepartoObra } from "./reparto";
+import { quienPagaExponer, salaParaElContrato } from "./exponer-en-sala";
+import { aTexto, leerMonto, repartirMonto } from "./monto-huella";
 import "./Formularios.css";
 import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
@@ -167,13 +169,13 @@ function useRepartoNumeros(obra: Huella, aporte = false) {
   useEffect(() => {
     let vivo = true;
     red()
-      .then((u) => u.repartoDeObra(sala, obra.artista || obra.autor))
+      .then((u) => u.repartoDeObra(sala, obra.artista || obra.autor, obra.raiz ?? obra.id))
       .then((x) => vivo && setR(x))
       .catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [sala, obra.artista, obra.autor]);
+  }, [sala, obra.artista, obra.autor, obra.raiz, obra.id]);
   return r;
 }
 
@@ -743,12 +745,20 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
   const [permiso, setPermiso] = useState(false);
   const { precios, conocidos, enUsdc, error: sinPrecio } = usePrecios(sesion.moneda.id);
   const reparto = useRepartoDeObra(obra);
+  const numeros = useRepartoNumeros(obra);
   const a = useAccion();
   const limpio = texto.trim();
+  // El monto arranca en el precio y la persona puede escribir cualquier monto mayor, sin tope.
+  // `null` mientras no lo tocó: así sigue al precio si cambia la moneda o llega el precio leído de la red.
+  const [montoTexto, setMontoTexto] = useState<string | null>(null);
   const doc = useDocumento(`${sesion.cuenta}|${sesion.moneda.id}|${padre.id}|${limpio}|${nombre.trim()}`, () => ({ texto: limpio, nombre: nombre.trim() }));
   const precio = precios?.continuar;
   const visto = precio ?? conocidos?.continuar;
-  const listo = limpio.length >= 3 && limpio.length <= 300 && nombre.trim().length > 0 && permiso && precio !== undefined && !a.ocupado;
+  const campo = montoTexto ?? (visto !== undefined ? aTexto(visto) : "");
+  const monto = precio !== undefined ? leerMonto(campo, precio, plata(precio, sesion.moneda.codigo)) : null;
+  const elegido = monto?.ok ? monto.minimas : undefined;
+  const listo = limpio.length >= 3 && limpio.length <= 300 && nombre.trim().length > 0 && permiso && elegido !== undefined && !a.ocupado;
+  const partes = elegido !== undefined && numeros ? repartirMonto(elegido, numeros) : null;
 
   if (padre.estado === "retirada") return null;
   return (
@@ -756,12 +766,13 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       className="caja"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!sesion.cuenta || precio === undefined) return;
+        if (!sesion.cuenta || precio === undefined || elegido === undefined) return;
         const cuenta = sesion.cuenta;
         a.correr(async (avance) => {
-          const r = await (await acciones()).continuarHuella(cuenta, obra, padre.id, doc(), precio, sesion.moneda.id, avance);
+          const r = await (await acciones()).continuarHuella(cuenta, obra, padre.id, doc(), precio, sesion.moneda.id, avance, elegido);
           setTexto("");
           setPermiso(false);
+          setMontoTexto(null);
           alPublicar(r.id, r.enlace);
           return r;
         });
@@ -784,16 +795,40 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       </label>
       <ElegirMoneda sesion={sesion} />
       <p className="precio">
-        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. {reparto}
+        Cuesta desde <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. Si querés, podés dejar más. {reparto}
       </p>
+      <label className="campo monto-huella">
+        <span>Cuánto dejás ({sesion.moneda.codigo === "USDC" ? "en dólares" : "en saldo de prueba"})</span>
+        <input
+          inputMode="decimal"
+          value={campo}
+          disabled={precio === undefined}
+          aria-invalid={monto !== null && !monto.ok}
+          aria-describedby="monto-huella-ayuda"
+          onChange={(e) => setMontoTexto(e.target.value)}
+          onBlur={() => {
+            // Menos que el mínimo no: al salir del campo vuelve al mínimo.
+            if (monto && !monto.ok) setMontoTexto(null);
+          }}
+        />
+        <small id="monto-huella-ayuda" className={monto && !monto.ok ? "error" : undefined}>
+          {monto && !monto.ok
+            ? monto.motivo
+            : partes && elegido !== undefined
+              ? partes.institucion > 0n
+                ? `De ${plata(elegido, sesion.moneda.codigo)}: ${plata(partes.artista, sesion.moneda.codigo)} a quien hizo la obra, ${plata(partes.institucion, sesion.moneda.codigo)} a la institución y ${plata(partes.umbral, sesion.moneda.codigo)} a UMBRAL.`
+                : `De ${plata(elegido, sesion.moneda.codigo)}: ${plata(partes.artista, sesion.moneda.codigo)} a quien hizo la obra y ${plata(partes.umbral, sesion.moneda.codigo)} a UMBRAL.`
+              : "El mínimo es el precio de la huella. Podés escribir un monto mayor."}
+        </small>
+      </label>
       {sesion.cuenta ? (
         <button className="btn lleno" disabled={!listo}>
-          Firmar y pagar {precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
+          Firmar y pagar {elegido !== undefined ? plata(elegido, sesion.moneda.codigo) : precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
         <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." boton="Entrar y dejar mi huella" />
       )}
-      {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
+      {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && elegido !== undefined && (
         <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
       )}
       <Estado a={a} listo="Listo, tu huella ya está en el hilo de esta obra." opinar />
@@ -846,16 +881,23 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
 
 // ---------------------------------------------------------------- Abrir una obra
 
-/** Si la persona llegó con una invitación de sala: de qué museo es y si el fondo le paga la obra. */
+/** Si la persona llegó desde una sala: de qué museo es, si exponer ahí es gratis (UMBRAL ABIERTO presencial)
+ *  y si el fondo le paga la obra. */
 function useInvitacion(sala: string | undefined, cuenta: string | null, moneda: string) {
-  const [datos, setDatos] = useState<{ museo: string | null; invitada: boolean; fondo: bigint } | null>(null);
+  const [datos, setDatos] = useState<{ museo: string | null; invitada: boolean; fondo: bigint; gratis: boolean } | null>(null);
   useEffect(() => {
     if (!sala) return;
     let vivo = true;
     redLuego()
-      .then((r) => Promise.all([r.museoDe(sala), cuenta ? r.invitacion(sala, cuenta, moneda) : Promise.resolve({ invitada: false, fondo: 0n })]))
-      .then(([museo, inv]) => vivo && setDatos({ museo, ...inv }))
-      .catch(() => vivo && setDatos({ museo: null, invitada: false, fondo: 0n }));
+      .then((r) =>
+        Promise.all([
+          r.museoDe(sala),
+          cuenta ? r.invitacion(sala, cuenta, moneda) : Promise.resolve({ invitada: false, fondo: 0n }),
+          cuenta ? r.exponeGratis(sala, cuenta) : Promise.resolve(false),
+        ]),
+      )
+      .then(([museo, inv, gratis]) => vivo && setDatos({ museo, ...inv, gratis }))
+      .catch(() => vivo && setDatos({ museo: null, invitada: false, fondo: 0n, gratis: false }));
     return () => {
       vivo = false;
     };
@@ -1026,7 +1068,9 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
     `${sesion.cuenta}|${sesion.moneda.id}|${titulo.trim()}|${descripcion.trim()}|${nombre.trim()}|${foto?.name}|${foto?.size}|${foto?.lastModified}|${audio?.name}|${audio?.size}|${audio?.lastModified}|${sala}|${derechos}`,
     () => ({ texto: "", titulo: titulo.trim(), descripcion: descripcion.trim(), nombre: nombre.trim(), derechos: derechos ?? undefined }),
   );
-  const pagaLaSala = !!inv?.invitada && precio !== undefined && inv.fondo >= precio;
+  const quienPaga = quienPagaExponer({ gratis: !!inv?.gratis, invitada: !!inv?.invitada, fondo: inv?.fondo ?? 0n, precio });
+  const gratis = quienPaga === "nadie";
+  const pagaLaSala = quienPaga === "fondo";
   const listo = (!sala || inv?.museo) && nPalabras >= 1 && nPalabras <= 20 && titulo.trim().length <= 200 && descripcion.length <= 400 && nombre.trim().length > 0 && derechos !== null && permiso && precio !== undefined && !a.ocupado;
   const faltan = [
     nPalabras < 1 && "el título",
@@ -1110,8 +1154,8 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             ? "Leyendo el registro de la sala…"
             : !inv.museo
               ? "Esa sala no existe. Podés subirla igual, sin sala, desde \"Subí lo tuyo\"."
-              : `Llegaste desde una sala de exposición. ${pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
-          {inv?.museo && sesion.cuenta && !pagaLaSala && (
+              : `Llegaste desde una sala de exposición. ${gratis ? "Es un UMBRAL ABIERTO presencial: exponer tu obra acá es gratis." : pagaLaSala ? "Su fondo paga esta obra, vos no pagás nada." : sesion.cuenta ? "La sala todavía no registró tu llegada (o se le acabó el fondo). La obra la pagás vos." : "Entrá para ver si la sala te paga la obra."}`}
+          {inv?.museo && sesion.cuenta && !pagaLaSala && !gratis && (
             <>
               {" "}Si estás en la sala, <a href={`/codigo?sala=${sala}`}>mostrá tu código para el encuentro</a> y la sala registra tu llegada.
             </>
@@ -1126,7 +1170,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             if (!sesion.cuenta || precio === undefined) return;
             const cuenta = sesion.cuenta;
             a.correr(async (avance) => {
-              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, pagaLaSala ? sala : undefined);
+              const r = await (await acciones()).abrirObra(cuenta, doc(), { foto, audio }, precio, sesion.moneda.id, avance, salaParaElContrato(quienPaga, sala));
               setNueva(r.id);
               return r;
             });
@@ -1201,15 +1245,21 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                 <ElegirMoneda sesion={sesion} />
                 <div className="resumen-fila" aria-hidden="true">
                   <span>Total</span>
-                  <b>{pagaLaSala ? "Paga la sala" : textoPrecio}</b>
+                  <b>{gratis ? "Gratis" : pagaLaSala ? "Paga la sala" : textoPrecio}</b>
                 </div>
                 <p className="precio">
-                  Subirlo cuesta <b>{textoPrecio}</b>, que van a UMBRAL.
-                  {pagaLaSala && " Esta vez los paga el fondo de la sala."}
+                  {gratis ? (
+                    <>Exponerlo en esta sala <b>no cuesta nada</b>: es parte de un UMBRAL ABIERTO presencial. Solo se cobra por exponer en la web, fuera de una sala.</>
+                  ) : (
+                    <>
+                      Subirlo cuesta <b>{textoPrecio}</b>, que van a UMBRAL.
+                      {pagaLaSala && " Esta vez los paga el fondo de la sala."}
+                    </>
+                  )}
                 </p>
                 {sesion.cuenta ? (
                   <button className="btn lleno grande" disabled={!listo}>
-                    {pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
+                    {gratis ? "Firmar (sin costo)" : pagaLaSala ? "Firmar (paga la sala)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
                   </button>
                 ) : (
                   <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />

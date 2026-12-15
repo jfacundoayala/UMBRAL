@@ -56,7 +56,7 @@ docs/              Especificación, transacciones, cuidado de las personas, arqu
 1. El museo abre su sala en el contrato principal (`abrir_sala`).
 2. UMBRAL habilita el encuentro de esa sala en el contrato de los NFT (`habilitar`), con su nombre y el tema de la moneda.
 3. En el encuentro, quien llega muestra en su celular el QR con su cuenta.
-4. El museo lo escanea desde la pantalla del encuentro y firma dos cosas: el registro de esa persona (`invitar`) y su moneda (`emitir`).
+4. El museo lo escanea desde la pantalla del encuentro y firma dos cosas: el registro de esa persona (`registrar_llegada`) y su moneda (`emitir`).
 5. El contrato de los NFT comprueba en el contrato principal que la sala registró a esa persona, y que no tiene ya una moneda de ese encuentro.
 6. La moneda aparece en Mi colección y su nombre queda junto a las obras de la exposición.
 
@@ -84,7 +84,7 @@ La función `patrocinar` recibe la acción ya firmada por la persona y decide si
 
 ## Cambios con aviso
 
-Los cambios sensibles (código, parte del artista, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 24 horas en la red de pruebas y 7 días en la red principal. El flujo `vigilar-propuestas` avisa si aparece una propuesta sin anunciar.
+Los cambios sensibles (código, parte del artista, cuenta de UMBRAL y administrador) se proponen en la red y recién se aplican después del plazo de aviso: 7 días en la red principal. En la red de pruebas, los contratos nuevos (contrato-9) se despliegan sin espera, para probar los cambios en el momento; el contrato que hoy corre en testnet sigue con 24 horas hasta que se reemplace. El flujo `vigilar-propuestas` avisa si aparece una propuesta sin anunciar (en la red de pruebas sin espera, el aviso llega cuando el cambio ya se pudo aplicar: ahí lo que protege es la multifirma).
 
 ## Reglas de diseño
 
