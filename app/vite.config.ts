@@ -2,8 +2,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// La ventana para elegir con qué entrar viene de Stellar Wallets Kit, que solo está en inglés y no trae
-// opción de idioma. Al armar la web se cambian sus textos por los nuestros, sin tocar la librería.
+// The window for choosing how to sign in comes from Stellar Wallets Kit, which is only in English and has no
+// language option. When the site is built, its texts are replaced with ours, without touching the library.
 const TEXTOS_BILLETERA: [string, string][] = [
   ['"Connect a Wallet"', '"Conecta tu billetera"'],
   ['"Connect Wallet"', '"Conecta tu billetera"'],
@@ -42,6 +42,6 @@ function billeteraEnCastellano(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [billeteraEnCastellano(), react()],
-  // vitest corre las pruebas de src/; las de punta a punta (pw/) las corre Playwright.
+  // vitest runs the tests in src/; Playwright runs the end-to-end tests (pw/).
   test: { include: ['src/**/*.test.{ts,tsx}'] },
 })
