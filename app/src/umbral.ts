@@ -7,6 +7,8 @@ import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
 import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
 import { mandarPatrocinada, PATROCINIO } from "./patrocinio";
+import { funcionParaMonto } from "./monto-huella";
+import type { CambioPendiente } from "./avisos-red";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
 /** Función que firma un pedido con la billetera de la persona. `cuenta` es la cuenta que tiene que firmar. */
@@ -279,20 +281,19 @@ export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continúa una huella que ya existe. */
-export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar) {
+/** Continúa una huella que ya existe. Con `monto` mayor al precio, la persona eligió dejar más:
+ *  se usa `comentar_con_monto` (desde contrato-9), que reparte todo el monto igual que el precio y
+ *  rechaza cualquier monto menor al precio. Con el monto justo se sigue usando `comentar`. */
+export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar, monto?: bigint) {
   const c = cliente(cuenta, firmar);
   const digest = await codigoDe(doc);
   const id = await idDe(cuenta, digest);
+  const padre = Buffer.from(padreHex, "hex");
+  const conMonto = monto !== undefined && funcionParaMonto(monto, precioMax) === "comentar_con_monto";
   const recibo = await enviar(() =>
-    c.comentar({
-      autor: cuenta,
-      digest,
-      padre: Buffer.from(padreHex, "hex"),
-      admite_respuestas: true,
-      moneda,
-      precio_max: precioMax,
-    }),
+    conMonto
+      ? c.comentar_con_monto({ autor: cuenta, digest, padre, admite_respuestas: true, moneda, monto: monto as bigint })
+      : c.comentar({ autor: cuenta, digest, padre, admite_respuestas: true, moneda, precio_max: precioMax }),
     alEnviar,
   );
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
@@ -384,12 +385,25 @@ export async function repartoVigente(): Promise<{ autor: number; tesoro: string 
 
 import type { RepartoObra } from "./reparto";
 
+/** Parte del artista fija de una obra, en %, desde contrato-9 (`parte_obra`). El contrato publicado
+ *  antes no la tiene: si la lectura falla, vale la parte general. No pide firma. */
+async function parteDeObra(raizHex: string, general: number): Promise<number> {
+  try {
+    const r = await cliente().parte_obra({ raiz: Buffer.from(raizHex, "hex") });
+    const bps = Number(r.result);
+    return Number.isFinite(bps) && bps > 0 ? bps / 100 : general;
+  } catch {
+    return general;
+  }
+}
+
 /** Cómo se reparte hoy una huella a esta obra, en %. Si la obra está en una exposición en curso que su
  *  artista aceptó, entra la institución: UMBRAL el 30%, la institución su parte y el artista el resto
  *  (nunca menos del 30%). Si no, el reparto general (65% el artista desde el 5/12/2026). No pide firma. */
-export async function repartoDeObra(salaHex: string | null, artista: string): Promise<RepartoObra> {
+export async function repartoDeObra(salaHex: string | null, artista: string, raizHex?: string): Promise<RepartoObra> {
   const general = await repartoVigente();
-  const fuera = { artista: general.autor, institucion: 0, umbral: 100 - general.autor };
+  const autor = raizHex ? await parteDeObra(raizHex, general.autor) : general.autor;
+  const fuera = { artista: autor, institucion: 0, umbral: 100 - autor };
   if (!salaHex) return fuera;
   const sala = Buffer.from(salaHex, "hex");
   const [m, acepto] = await Promise.all([cliente().muestra({ sala }), cliente().acepto_muestra({ sala, artista })]);
@@ -398,6 +412,77 @@ export async function repartoDeObra(salaHex: string | null, artista: string): Pr
   if (!muestra || !acepto.result || muestra.parte_sala_bps <= 0 || ahora < Number(muestra.desde) || ahora > Number(muestra.hasta)) return fuera;
   const institucion = muestra.parte_sala_bps / 100;
   return { artista: Math.max(100 - 30 - institucion, 30), institucion, umbral: 30 };
+}
+
+// ---------- Cambios anunciados y fondos de las salas (Cuentas claras) ----------
+
+const TIPOS = ["Codigo", "ParteAutor", "Admin", "Tesoro"] as const;
+
+/** Los cambios propuestos que todavía no se aplicaron, en los dos contratos. No pide firma.
+ *  Si una lectura falla, ese cambio no se muestra (la página avisa que no pudo leer todo). */
+export async function cambiosPendientes(): Promise<CambioPendiente[]> {
+  const c = cliente();
+  const s = sellos();
+  const [umbral, admin, codigo] = await Promise.all([
+    Promise.all(TIPOS.map((tag) => c.propuesta({ tipo: { tag, values: undefined } as never }).then((r) => r.result))),
+    s.propuesta_admin().then((r) => r.result),
+    s.propuesta_codigo().then((r) => r.result),
+  ]);
+  const lista: CambioPendiente[] = [];
+  for (const p of umbral) {
+    if (!p) continue;
+    const desde = Number(p.aplicable_desde);
+    const hasta = Number(p.aplicable_hasta);
+    const v = p.cambio.values[0];
+    if (p.cambio.tag === "ParteAutor") lista.push({ contrato: "umbral", tipo: "ParteAutor", valor: Number(v) / 100, desde, hasta });
+    else if (p.cambio.tag === "Codigo") lista.push({ contrato: "umbral", tipo: "Codigo", valor: Buffer.from(v as Uint8Array).toString("hex"), desde, hasta });
+    else lista.push({ contrato: "umbral", tipo: p.cambio.tag, valor: String(v), desde, hasta });
+  }
+  if (admin) lista.push({ contrato: "sellos", tipo: "Admin", valor: String(admin.nuevo), desde: Number(admin.aplicable_desde) });
+  if (codigo) lista.push({ contrato: "sellos", tipo: "Codigo", valor: Buffer.from(codigo.wasm_hash).toString("hex"), desde: Number(codigo.aplicable_desde) });
+  return lista;
+}
+
+/** Cuánto aviso da el contrato antes de aplicar un cambio y cuántas firmas pide la cuenta que lo
+ *  administra (se lee de la cuenta en la red: con la multifirma 2 de 3 da 2). No pide firma. */
+export async function leerGobierno(): Promise<{ plazo: number; firmas: number | null }> {
+  const c = cliente();
+  const [p, admin] = await Promise.all([c.plazo_aviso(), c.administrador()]);
+  return { plazo: Number(p.result), firmas: await firmasDeCuenta(String(admin.result)).catch(() => null) };
+}
+
+/** Cuántas firmas, de las de más peso, hacen falta para llegar al umbral medio de una cuenta
+ *  (el que pide una llamada a un contrato). Una cuenta común da 1. */
+export async function firmasDeCuenta(cuenta: string): Promise<number | null> {
+  const r = await fetch(`${RED.horizonUrl}/accounts/${cuenta}`);
+  if (!r.ok) return null;
+  const a = (await r.json()) as { thresholds?: { med_threshold?: number }; signers?: { weight: number }[] };
+  return firmasNecesarias(a.thresholds?.med_threshold ?? 0, (a.signers ?? []).map((x) => x.weight));
+}
+
+/** Con el umbral y los pesos de las firmas, cuántas hacen falta como mínimo. `null` si no alcanzan nunca. */
+export function firmasNecesarias(umbral: number, pesos: number[]): number | null {
+  const orden = pesos.filter((w) => w > 0).sort((x, y) => y - x);
+  if (orden.length === 0) return null;
+  if (umbral <= 0) return 1;
+  let suma = 0;
+  for (let i = 0; i < orden.length; i++) {
+    suma += orden[i];
+    if (suma >= umbral) return i + 1;
+  }
+  return null;
+}
+
+/** Fondo y tope de cada sala en una moneda: lo máximo que su fondo paga por huella. No pide firma. */
+export async function topesDeSalas(salasHex: string[], moneda: string = MONEDA_ID): Promise<{ sala: string; tope: bigint; fondo: bigint }[]> {
+  const c = cliente();
+  return Promise.all(
+    salasHex.map(async (s) => {
+      const sala = Buffer.from(s, "hex");
+      const [tope, fondo] = await Promise.all([c.tope_fondo({ sala, moneda }), c.fondo({ sala, moneda })]);
+      return { sala: s, tope: BigInt(tope.result), fondo: BigInt(fondo.result) };
+    }),
+  );
 }
 
 // ---------- Sellos NFT "Estuve ahí" ----------

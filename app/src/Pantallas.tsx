@@ -11,6 +11,7 @@ import { RED, UNIDAD } from "./config";
 import Reproductor from "./Reproductor";
 import { textoReparto, type RepartoObra } from "./reparto";
 import { quienPagaExponer, salaParaElContrato } from "./exponer-en-sala";
+import { aTexto, leerMonto, repartirMonto } from "./monto-huella";
 import "./Formularios.css";
 import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
@@ -168,13 +169,13 @@ function useRepartoNumeros(obra: Huella, aporte = false) {
   useEffect(() => {
     let vivo = true;
     red()
-      .then((u) => u.repartoDeObra(sala, obra.artista || obra.autor))
+      .then((u) => u.repartoDeObra(sala, obra.artista || obra.autor, obra.raiz ?? obra.id))
       .then((x) => vivo && setR(x))
       .catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [sala, obra.artista, obra.autor]);
+  }, [sala, obra.artista, obra.autor, obra.raiz, obra.id]);
   return r;
 }
 
@@ -744,12 +745,20 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
   const [permiso, setPermiso] = useState(false);
   const { precios, conocidos, enUsdc, error: sinPrecio } = usePrecios(sesion.moneda.id);
   const reparto = useRepartoDeObra(obra);
+  const numeros = useRepartoNumeros(obra);
   const a = useAccion();
   const limpio = texto.trim();
+  // El monto arranca en el precio y la persona puede escribir cualquier monto mayor, sin tope.
+  // `null` mientras no lo tocó: así sigue al precio si cambia la moneda o llega el precio leído de la red.
+  const [montoTexto, setMontoTexto] = useState<string | null>(null);
   const doc = useDocumento(`${sesion.cuenta}|${sesion.moneda.id}|${padre.id}|${limpio}|${nombre.trim()}`, () => ({ texto: limpio, nombre: nombre.trim() }));
   const precio = precios?.continuar;
   const visto = precio ?? conocidos?.continuar;
-  const listo = limpio.length >= 3 && limpio.length <= 300 && nombre.trim().length > 0 && permiso && precio !== undefined && !a.ocupado;
+  const campo = montoTexto ?? (visto !== undefined ? aTexto(visto) : "");
+  const monto = precio !== undefined ? leerMonto(campo, precio, plata(precio, sesion.moneda.codigo)) : null;
+  const elegido = monto?.ok ? monto.minimas : undefined;
+  const listo = limpio.length >= 3 && limpio.length <= 300 && nombre.trim().length > 0 && permiso && elegido !== undefined && !a.ocupado;
+  const partes = elegido !== undefined && numeros ? repartirMonto(elegido, numeros) : null;
 
   if (padre.estado === "retirada") return null;
   return (
@@ -757,12 +766,13 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       className="caja"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!sesion.cuenta || precio === undefined) return;
+        if (!sesion.cuenta || precio === undefined || elegido === undefined) return;
         const cuenta = sesion.cuenta;
         a.correr(async (avance) => {
-          const r = await (await acciones()).continuarHuella(cuenta, obra, padre.id, doc(), precio, sesion.moneda.id, avance);
+          const r = await (await acciones()).continuarHuella(cuenta, obra, padre.id, doc(), precio, sesion.moneda.id, avance, elegido);
           setTexto("");
           setPermiso(false);
+          setMontoTexto(null);
           alPublicar(r.id, r.enlace);
           return r;
         });
@@ -785,16 +795,40 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       </label>
       <ElegirMoneda sesion={sesion} />
       <p className="precio">
-        Cuesta <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. {reparto}
+        Cuesta desde <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. Si querés, podés dejar más. {reparto}
       </p>
+      <label className="campo monto-huella">
+        <span>Cuánto dejás ({sesion.moneda.codigo === "USDC" ? "en dólares" : "en saldo de prueba"})</span>
+        <input
+          inputMode="decimal"
+          value={campo}
+          disabled={precio === undefined}
+          aria-invalid={monto !== null && !monto.ok}
+          aria-describedby="monto-huella-ayuda"
+          onChange={(e) => setMontoTexto(e.target.value)}
+          onBlur={() => {
+            // Menos que el mínimo no: al salir del campo vuelve al mínimo.
+            if (monto && !monto.ok) setMontoTexto(null);
+          }}
+        />
+        <small id="monto-huella-ayuda" className={monto && !monto.ok ? "error" : undefined}>
+          {monto && !monto.ok
+            ? monto.motivo
+            : partes && elegido !== undefined
+              ? partes.institucion > 0n
+                ? `De ${plata(elegido, sesion.moneda.codigo)}: ${plata(partes.artista, sesion.moneda.codigo)} a quien hizo la obra, ${plata(partes.institucion, sesion.moneda.codigo)} a la institución y ${plata(partes.umbral, sesion.moneda.codigo)} a UMBRAL.`
+                : `De ${plata(elegido, sesion.moneda.codigo)}: ${plata(partes.artista, sesion.moneda.codigo)} a quien hizo la obra y ${plata(partes.umbral, sesion.moneda.codigo)} a UMBRAL.`
+              : "El mínimo es el precio de la huella. Podés escribir un monto mayor."}
+        </small>
+      </label>
       {sesion.cuenta ? (
         <button className="btn lleno" disabled={!listo}>
-          Firmar y pagar {precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
+          Firmar y pagar {elegido !== undefined ? plata(elegido, sesion.moneda.codigo) : precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
         <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." boton="Entrar y dejar mi huella" />
       )}
-      {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && (
+      {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && elegido !== undefined && (
         <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
       )}
       <Estado a={a} listo="Listo, tu huella ya está en el hilo de esta obra." opinar />
