@@ -2,7 +2,7 @@
 
 **Status:** a working draft, started on 15 Dec 2026. It is not an external audit: it is the line-by-line review the team does, as Deliverable 1 of the Instaward asks. Week 2 adds the full automated analysis, the finished threat model and a fix (with its test) for each finding.
 
-**What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, not merged):
+**What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, merged on 15 Dec 2026):
 
 - `contrato/contracts/umbral/src/lib.rs` (1,973 lines): the mark record, the payments and splits, the rooms, the funds and the two-step changes.
 - `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" coins (non-transferable NFT, SEP-50).
@@ -98,6 +98,22 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 - `sellos/src/lib.rs:489`: `update_current_contract_wasm` is marked as old in soroban-sdk 30; use `update_current_contract` like the main contract.
 - `umbral/src/test.rs:3430`: an unused import.
 
+## What was done with each finding (16 Dec 2026, contrato-10)
+
+| Finding | Result | Test |
+|---|---|---|
+| H-1 | **Fixed.** The automatic cap is set only the first time the museum loads its fund | `recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo` |
+| H-2 | Open. The workflow has to read the coin contract's proposals too | |
+| H-3 | **Fixed.** A room's fund pays marks and never works. Exhibiting in a room requires being its museum or an artist who accepted its show | `un_invitado_no_expone_en_la_sala_ni_gasta_su_fondo` |
+| H-4 | **Fixed.** A chain with more than 64 replies between a mark and its work is rejected (`CadenaMuyLarga`). The longest one touches 83 ledger entries; testnet and mainnet allow 400 per transaction | `una_cadena_no_pasa_del_largo_que_se_puede_revisar` |
+| H-5 to H-8 | Documented behavior, no change | |
+| H-9 | **Accepted.** An account gets at most one coin per event and UMBRAL enables every event, so the list grows very slowly. With 1,000 coins, issuing another one writes less than 20 KB, and the network allows 132 KB per transaction. One entry per position would make every read more expensive | `una_cuenta_con_mil_monedas_puede_recibir_otra` |
+| H-12 (new) | **Fixed.** Free exhibiting had no maximum and started as soon as the show was loaded, up to a year before. Now it starts 30 days before the show, with up to 200 works per show | `una_muestra_tiene_un_tope_de_obras_gratis`, `las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra` |
+
+Besides, on testnet a sensitive change no longer waits, whatever period the contract was created with (`en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una`). On any other network the stored period still applies.
+
+**Accepted on purpose:** one artist can use all the free works of a show (the museum chooses who it approves); a reply chain longer than 64 created before contrato-10 takes no more marks or gifts at its end, while its work still does; and a cap set before contrato-10 stays as it was until the museum changes it.
+
 ## Pending for week 2
 
 - Full automated analysis (clippy in strict mode and, if possible, a Soroban-specific tool) and a review of each warning.
@@ -108,4 +124,4 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 ## Network data read during the review (read only, 15 Dec 2026)
 
 - The published contract `CDYPDVAV…HK72` has USDC prices of 10 (exhibit) and 5 (mark on a work), a notice period of 86,400 seconds (24 hours) and admin `GBLY…PH6B` (a single signature).
-- **It has the contrato-8 code proposal pending** (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contract.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).
+- **It had the contrato-8 code proposal pending** when it was read, before contrato-9 replaced it (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contract.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).
