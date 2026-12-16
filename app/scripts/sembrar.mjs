@@ -366,6 +366,8 @@ async function prepararSala(vieja, invitada) {
     }
     const estado = await umbral.invitacion(nuevo, invitada, XLM_ID);
     if (estado.fondo < precios.huella) await mandar("poner fondo", () => c.patrocinar({ quien: museo, sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, monto: precios.huella - estado.fondo }));
+    // The fund pays nothing until the museum signs its cap (since contrato-10).
+    if ((await c.tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID })).result === 0n) await mandar("firmar el tope", () => c.fijar_tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, tope: precios.continuar }));
     if (!estado.invitada) await reintentar("registrar llegada", () => umbral.registrarLlegada(museo, firmante(clave), nuevo, invitada));
     return nuevo;
   });

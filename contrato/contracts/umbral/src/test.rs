@@ -422,12 +422,19 @@ fn la_firma_que_se_pide_es_la_de_quien_paga() {
     assert_eq!(m.env.auths()[0].0, m.caro);
 }
 
+/// The museum loads its room's fund and signs the cap: the price of a mark today.
+fn cargar_fondo(m: &Mundo, museo: &Address, sala: &BytesN<32>, monto: i128) {
+    m.c.patrocinar(museo, sala, &m.moneda, &monto);
+    let precio = m.c.precios(&m.moneda).comentario;
+    m.c.fijar_tope_fondo(sala, &m.moneda, &precio);
+}
+
 fn sala_con_fondo(m: &Mundo, monto: i128) -> (Address, BytesN<32>) {
     let museo = Address::generate(&m.env);
     token::StellarAssetClient::new(&m.env, &m.moneda).mint(&museo, &(1_000 * XLM));
     let sala = m.c.abrir_sala(&museo, &h(&m.env, 200));
     if monto > 0 {
-        m.c.patrocinar(&museo, &sala, &m.moneda, &monto);
+        cargar_fondo(m, &museo, &sala, monto);
     }
     (museo, sala)
 }
@@ -2152,7 +2159,7 @@ fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
 #[test]
 fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(4 * USDC));
+    cargar_fondo(&m, &museo, &sala, 4 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
@@ -2173,7 +2180,7 @@ fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
 #[test]
 fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(2 * USDC));
+    cargar_fondo(&m, &museo, &sala, 2 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     assert!(!m.c.invitada(&sala, &m.beto));
@@ -2600,7 +2607,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 100 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
-    // The automatic cap is the price of a mark, not the price of exhibiting.
+    // The museum signed the price of a mark it saw that day.
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_COMENTARIO);
     m.c.registrar_llegada(&sala, &m.ana);
 
@@ -2699,25 +2706,40 @@ fn recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo() {
         },
     );
     m.c.patrocinar(&museo, &sala, &otra, &P_COMENTARIO);
-    assert_eq!(m.c.tope_fondo(&sala, &otra), P_COMENTARIO);
+    assert_eq!(m.c.tope_fondo(&sala, &otra), 0);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
 }
 
 #[test]
-fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
+fn el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
-    // Caro puts money into the fund: the cap stays unset and the fund does not pay.
-    m.c.patrocinar(&m.caro, &sala, &m.moneda, &(3 * P_COMENTARIO));
-    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.ana);
-    m.c.comentar(&m.ana, &h(&m.env, 101), &obra, &true, &m.moneda, &MAX);
-    assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
-    // The museum loads it for the first time: now there is a cap and the fund pays.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &1);
-    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_COMENTARIO);
-    m.c.comentar(&m.ana, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
-    assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * P_COMENTARIO + 1);
+    // Neither Caro nor the museum itself sets the cap by putting money in: the fund
+    // does not pay, Ana pays for her mark and her invitation stays.
+    let mut pagado = 0;
+    for (n, quien) in [(101, &m.caro), (102, &museo)] {
+        m.c.patrocinar(quien, &sala, &m.moneda, &(3 * P_COMENTARIO));
+        assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
+        m.c.comentar(&m.ana, &h(&m.env, n), &obra, &true, &m.moneda, &MAX);
+        pagado += P_COMENTARIO;
+        assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - pagado);
+        assert!(m.c.invitada(&sala, &m.ana));
+    }
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 6 * P_COMENTARIO);
+
+    // The museum signs its cap: now the fund pays. One unit less would not be enough.
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &(P_COMENTARIO - 1));
+    m.c.comentar(&m.ana, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 6 * P_COMENTARIO);
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &P_COMENTARIO);
+    assert_eq!(m.env.auths()[0].0, museo);
+    let antes = m.tk.balance(&m.ana);
+    m.c.comentar(&m.ana, &h(&m.env, 104), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.tk.balance(&m.ana), antes);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_COMENTARIO);
+    assert!(!m.c.invitada(&sala, &m.ana));
 }
 
 #[test]
@@ -3129,7 +3151,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
             comentario: precio,
         },
     );
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     let contrato_antes = m.tk.balance(&m.c.address);
@@ -3170,7 +3192,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
     let (m, museo, sala, obra) = sala_con_obra();
     assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.beto);
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(USDC - 1));
+    cargar_fondo(&m, &museo, &sala, USDC - 1);
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
     // The fund is one unit short: Beto is not stuck, he pays as
@@ -3199,7 +3221,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
 fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
     let (m, museo, sala, obra) = sala_con_obra();
     // There is fund to spare and the museum registers Ana's arrival.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &m.ana);
     let ana_antes = m.tk.balance(&m.ana);
     let tesoro_antes = m.tk.balance(&m.tesoro);
@@ -3304,7 +3326,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
 #[test]
 fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
 
     // Caro was not invited: she pays, and the fund is not touched.
     m.c.comentar(&m.caro, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
@@ -3845,7 +3867,7 @@ fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
 fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone() {
     let (m, museo, sala) = sala_en_muestra();
     // The museum registers itself (as it used to, so the fund would pay) and there is fund to spare.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &museo);
     let antes = m.tk.balance(&museo);
     let paga_el_fondo = m.c.dejar_huella(

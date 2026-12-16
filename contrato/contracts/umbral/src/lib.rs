@@ -914,7 +914,7 @@ impl Umbral {
     /// The museum that opened the room registers a person's arrival at the
     /// in-person event: the one who showed their QR at the entrance. That registration
     /// is what later lets them receive the "Estuve ahí" coin (see
-    /// `registrada`). While it is unused, the room's fund also pays them
+    /// `llegada`). While it is unused, the room's fund also pays them
     /// a mark on a work from the room (that is not their own), once per
     /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
@@ -947,7 +947,9 @@ impl Umbral {
 
     /// Anyone (the museum or whoever supports it) puts money in a room's
     /// fund. That fund pays each visitor the museum invited for a
-    /// mark on a work from the room. It never pays for exhibiting works.
+    /// mark on a work from the room. It never pays for exhibiting works. Loading it does
+    /// not set how much it can pay: until the museum signs its cap (`fijar_tope_fondo`),
+    /// the fund pays nothing.
     pub fn patrocinar(
         env: Env,
         quien: Address,
@@ -956,17 +958,12 @@ impl Umbral {
         monto: i128,
     ) -> Result<(), Error> {
         quien.require_auth();
-        let precios = Self::precios(env.clone(), moneda.clone())?;
+        // Only currencies with prices are accepted.
+        Self::precios(env.clone(), moneda.clone())?;
         if monto <= 0 {
             return Err(Error::MontoInvalido);
         }
-        let museo = Self::museo_de(env.clone(), sala.clone())?;
-        // The first time the museum loads it, the fund's cap is set to the price of a
-        // mark on a work (`comentario`) the museum saw when it signed. If it already has a cap (or a pause, which is
-        // a cap of 0), reloading respects it. If someone else loads it, the cap does not change.
-        if quien == museo && !Self::tiene_tope(&env, &sala, &moneda) {
-            Self::guardar_tope(&env, &sala, &moneda, precios.comentario);
-        }
+        Self::museo_de(env.clone(), sala.clone())?;
         token::TokenClient::new(&env, &moneda).transfer(
             &quien,
             env.current_contract_address(),
@@ -1475,7 +1472,7 @@ impl Umbral {
     }
 
     /// Whether the room ever invited that account, whether or not they used the
-    /// invitation. It is used to attest that they were there (the coin contract).
+    /// invitation. It does not say when: the coin contract asks for `llegada`.
     pub fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
         env.storage()
             .persistent()
@@ -1798,19 +1795,6 @@ impl Umbral {
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
-    }
-
-    /// Whether the museum already set a cap for its room's fund, even if it is 0 (paused).
-    /// If it exists, its lifetime is renewed.
-    fn tiene_tope(env: &Env, sala: &BytesN<32>, moneda: &Address) -> bool {
-        let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
-        let hay = env.storage().persistent().has(&clave);
-        if hay {
-            env.storage()
-                .persistent()
-                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
-        }
-        hay
     }
 
     /// The cap the museum set for its room's fund (0 if there is none).
