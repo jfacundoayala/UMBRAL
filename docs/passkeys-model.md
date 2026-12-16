@@ -1,6 +1,6 @@
 # Passkey accounts: which model to use (Instaward week 1)
 
-**Status:** a proposal to decide, 15 Dec 2026. Nothing has been created on the network yet: choosing the model is the week 1 deliverable ("account model chosen"). The version that works comes in week 2.
+**Status:** model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). The version that works comes in week 2.
 
 ## The problem, in plain words
 
@@ -43,14 +43,14 @@ The team decided that **UMBRAL pays them**. With OpenZeppelin Relayer there are 
 
 ## The relayer UMBRAL pays: how not to lose money
 
-The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The prototype of those rules is already written and tested on this branch: `supabase/functions/relayer-passkeys/reglas.ts`, with 12 tests in `app/src/pruebas/relayer-passkeys.test.ts`.
+The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The prototype of those rules is already written and tested on this branch: `supabase/functions/relayer-passkeys/reglas.ts`, with 13 tests in `app/src/pruebas/relayer-passkeys.test.ts`.
 
 | Risk (what someone would try) | Brake |
 |---|---|
-| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract and account creation with the approved factory. Everything else is rejected. |
+| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract, `recibir` of the coin contract and the creation of accounts with the approved code. Everything else is rejected. |
 | Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
 | That the signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
-| That someone who is not the author pays | The signer has to be the author of the mark. |
+| That someone who is not the author pays | The signer has to be the author of the mark, or whoever receives the coin. |
 | Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of accounts per connection (IP) and per day, and the proposal to **create the account only with a door code** (a new QR the museum shows and that changes often; it does not exist today: the QR in `codigo-encuentro.ts` is the visitor's) or with an invitation. |
 | Leave many marks to spend our fees | Each mark costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
@@ -58,6 +58,19 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 | That the relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
 | An error or an attack that keeps spending | A **general brake** (`pausado`) that cuts everything without deploying, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an account that is not online (as `docs/mainnet.md` already says). |
 | That a cap blocks a large mark (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (marks of 5, 100 and 1,000,000 USDC pass). |
+
+### What creating an account costs
+
+Simulated on testnet on 16 Dec 2026 with Smart Account Kit 0.11.1 and the OpenZeppelin account v0.8.0 (code `c514d35e…b9e1`, WebAuthn verifier `CC7EKIHQ…OM3F`). Nothing was sent.
+
+| What | Result |
+|---|---|
+| Network resource fee | **0.0467 XLM** per account |
+| Accounts 100 XLM pays for | about 2,100 |
+| What the visitor does | One step: their fingerprint or their face |
+| What the visitor needs beforehand | Nothing: no wallet and no XLM |
+
+The kit creates each account directly from its code, with no factory in between, so the relayer's rules approve the code's hash. To repeat it: [`app/scripts/measure-passkey-account.mjs`](../app/scripts/measure-passkey-account.mjs). The cost of receiving the coin and leaving a mark from one of these accounts is measured in week 2, with real accounts.
 
 ### Measuring the fee with large amounts
 
@@ -87,7 +100,7 @@ Today several parts only accept G… accounts:
 ## What could NOT be verified
 
 - The OpenZeppelin audit (v0.7.0) was not read in full; only its scope is known from what the kit says.
-- The addresses of the account, WebAuthn verifier and factory contracts that the kit publishes for testnet were not checked one by one.
+- The WebAuthn verifier the kit publishes for testnet was checked: it exists and answers. Its code was not compared with the audited version.
 - That a contract account can hold USDC without a "trustline" is based on how the Stellar asset contract (SAC) works; confirm it in the official documentation before building.
 - The real value of the fee (see the measurement above).
 - WebAuthn was not tested on a phone: a prototype of real registration needs to create an account on testnet (a transaction), and that waits until it is authorized.
