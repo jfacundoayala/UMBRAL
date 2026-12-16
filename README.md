@@ -12,12 +12,12 @@
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
 
-> A visitor stands in front of a work in a museum, writes a few words and leaves 5 dollars. Seconds later USD 1.75 is in the artist's balance, USD 1.75 in the museum's and USD 1.50 in UMBRAL's, with a public receipt anyone can check. Entry is free, joining costs a museum nothing and the artist never gets less than 30%. It runs on Stellar, and nobody has to see it.
+> A visitor stands in front of a work in a museum, writes a few words and leaves 5 USDC. Seconds later 1.75 USDC is in the artist's balance, 1.75 USDC in the museum's and 1.50 USDC in UMBRAL's, with a public receipt anyone can check. Entry is free, joining costs a museum nothing and the artist never gets less than 30%. It runs on Stellar, and nobody has to see it.
 
 | Who | What they get |
 |---|---|
-| **The artist** | USD 1.75 from every 5 dollar mark, in seconds, to withdraw whenever they want. Today a Biennial sculptor is paid once |
-| **The museum** | USD 175 for every 100 marks left in its exhibition, and joining costs nothing |
+| **The artist** | 1.75 USDC from every 5 USDC mark, in seconds, to withdraw whenever they want. Today a Biennial sculptor is paid once |
+| **The museum** | 175 USDC for every 100 marks left in its exhibition, and joining costs nothing |
 | **The visitor** | Free entry, a numbered "I was there" coin and their name next to the work they backed |
 | **Every payment** | About 4 US cents in network fees, paid by UMBRAL, and a public receipt |
 
@@ -33,7 +33,7 @@
 | Sculptors | 393 valid applications from 70 countries, 10 selected from 10 countries |
 | Economy (2024) | ARS 7 billion in direct spending, hotels 100% full and 27.5% more revenue in related businesses |
 | Hotels 2026 | 90% occupancy in Resistencia, with stays of 5 to 7 nights |
-| What a sculptor earns | A USD 6,000 fee, paid once. With UMBRAL at 1% of the audience, USD 2,800 more for each one |
+| What a sculptor earns | A USD 6,000 fee, paid once. With UMBRAL at 1% of the audience, 2,800 USDC more for each one |
 
 ![The UMBRAL home page. A venue opens its exhibition, visitors walk in free with the "I was there" coin and every mark pays the artist](docs/screenshots/home-2026-12.jpg)
 
@@ -129,7 +129,13 @@ People who cannot be there take part from their phone with a mark or a free-amou
 | What if someone lies? | Nobody can withdraw someone else's balance, publish without paying, add a work without its author's signature or get the coin of an exhibition they did not attend. A rule change is announced and applied only after the notice period |
 | Who pays and how much? | The visitor pays 5 USDC per mark. The contract splits it on the spot, 1.75 to the venue, 1.75 to the artist and 1.50 to UMBRAL |
 
-Stellar is where a 5 dollar payment makes sense for an artist in Resistencia. It costs a fraction of a cent, settles in seconds, has USDC issued by Circle and a network of anchors to cash out into pesos across Latin America. Without Stellar, a mark would be an anonymous card donation that pays fees, takes days and reaches the institution, not the artist.
+Stellar is where a 5 USDC payment makes sense for an artist in Resistencia. It costs a fraction of a cent, settles in seconds, has USDC issued by Circle and a network of anchors to cash out into pesos across Latin America. Without Stellar, a mark would be an anonymous card donation that pays fees, takes days and reaches the institution, not the artist.
+
+### Why USDC
+
+Every price in UMBRAL is in **USDC**, the digital dollar [issued by Circle](https://www.circle.com/usdc) and redeemable 1:1 for US dollars. A mark is 5 USDC and exhibiting a work on the web is 10 USDC, so artists and museums know what they earn without following the price of XLM.
+
+We chose it because it is the stablecoin people on Stellar already know. It is the largest one on the network, with about 443 million USDC in circulation, more than six times the next one ([DefiLlama](https://defillama.com/stablecoins/stellar), 16 Dec 2026). Circle has issued it natively on Stellar [since February 2021](https://stellar.org/press/usdc-is-live-on-the-stellar-network). On testnet, UMBRAL uses [Circle's test USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses), which has no real value.
 
 ### What UMBRAL brings to Stellar
 
@@ -143,7 +149,7 @@ Stellar is where a 5 dollar payment makes sense for an artist in Resistencia. It
 |---|---|
 | Soroban contract (soroban-sdk 30) | Charges every mark and splits it in one transaction, with a 30% floor for the artist |
 | Second Soroban contract | The "I was there" coin, one per person and per exhibition, minted only by the venue |
-| USDC (and test XLM) | The payment, in digital dollars |
+| USDC (and test XLM) | The payment, in digital dollars issued by Circle |
 | Stellar Wallets Kit | Each person picks their wallet, with Spanish labels |
 | Message signing (SEP-53) | Save favorites and sign the QR plaque at no cost |
 | Verifiable builds (SEP-58) | Anyone can check that the code on-chain is the code in this repository |
@@ -154,12 +160,12 @@ Stellar is where a 5 dollar payment makes sense for an artist in Resistencia. It
 
 | Marks in one UMBRAL ABIERTO | Venue (35%) | Artists (35%) | UMBRAL (30%) | Total |
 |---|---|---|---|---|
-| 50 | USD 87.50 | USD 87.50 | USD 75 | USD 250 |
-| 100 | USD 175 | USD 175 | USD 150 | USD 500 |
-| 200 | USD 350 | USD 350 | USD 300 | USD 1,000 |
-| 500 | USD 875 | USD 875 | USD 750 | USD 2,500 |
+| 50 | 87.50 USDC | 87.50 USDC | 75 USDC | 250 USDC |
+| 100 | 175 USDC | 175 USDC | 150 USDC | 500 USDC |
+| 200 | 350 USDC | 350 USDC | 300 USDC | 1,000 USDC |
+| 500 | 875 USDC | 875 USDC | 750 USDC | 2,500 USDC |
 
-**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves USD 1.50 to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail in [`docs/business-model.md`](docs/business-model.md).
+**A mark is new money.** Today a sculpture in the street or a painting in a room earns its author nothing after the prize or the sale. With UMBRAL every person who is moved adds to it. A 5 USDC mark leaves 1.50 USDC to UMBRAL and costs about 4 cents in network fees, so UMBRAL keeps over 35 times what the network charges. No ads and no selling data. More detail in [`docs/business-model.md`](docs/business-model.md).
 
 ## How we compare
 

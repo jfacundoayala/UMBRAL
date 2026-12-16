@@ -49,7 +49,7 @@ export function Cartela({ titulo, autor, detalle, enlace, codigo, pie, className
             <br />
             <b>escaneá y dejá tu huella.</b>
           </p>
-          <p className="cartela-letra">Unas palabras y 5 dólares. Le llegan al artista y al museo en segundos.</p>
+          <p className="cartela-letra">Unas palabras y 5 USDC. Le llegan al artista y al museo en segundos.</p>
         </div>
         <div className="cartela-qr">
           <div className="cartela-qr-codigo" role="img" aria-label="Código QR para dejar tu huella en esta obra" dangerouslySetInnerHTML={{ __html: qr }} />

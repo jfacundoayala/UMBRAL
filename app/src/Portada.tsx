@@ -27,7 +27,7 @@ const ESTAMPAS = [
 const PASOS = [
   ["Vas", "Entrás gratis a la exposición de un museo o una galería.", "Entrada libre"],
   ["Te llevás la moneda", "La sala la escanea en la puerta. Es única, numerada y prueba que estuviste.", "Gratis"],
-  ["Dejás tu huella", `Frente a la obra que te movió: unas palabras y ${PRECIO_HUELLA_USD} dólares.`, `${PRECIO_HUELLA_USD} dólares`],
+  ["Dejás tu huella", `Frente a la obra que te movió: unas palabras y ${PRECIO_HUELLA_USD} USDC.`, `${PRECIO_HUELLA_USD} USDC`],
   ["Se reparte solo", "En el mismo pago: el artista, la institución y UMBRAL. Con comprobante público.", "Al instante"],
 ] as const;
 
@@ -58,7 +58,7 @@ export default function Portada() {
           <h1>
             Andá al museo. Dejá tu huella. <em>El artista cobra.</em>
           </h1>
-          <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} dólares. Le llegan al artista y al museo en el mismo momento.</p>
+          <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} USDC. Le llegan al artista y al museo en el mismo momento.</p>
           <div className="cat-botones">
             <a className="cat-btn oscuro" href="/exposiciones">Ver exposiciones</a>
             <a className="cat-btn terracota" href={OBRA_DEMO}>
@@ -171,7 +171,7 @@ export default function Portada() {
         <div className="cat-seccion">
           <div>
             <p className="cat-punto">(06) La huella</p>
-            <h2 id="cat-huella">{PRECIO_HUELLA_USD} dólares. Tres partes. Un solo pago.</h2>
+            <h2 id="cat-huella">{PRECIO_HUELLA_USD} USDC. Tres partes. Un solo pago.</h2>
             <p>Cada huella se reparte sola, en el mismo momento. Nadie la toca a mano y cada uno retira lo suyo cuando quiere.</p>
           </div>
           <ul className="cat-reparto">

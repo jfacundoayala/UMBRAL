@@ -8,15 +8,15 @@ export const MONEDAS: Moneda[] = [
   { id: XLM_ID, codigo: "XLM" },
 ];
 export const monedaDe = (id: string) => MONEDAS.find((m) => m.id === id) ?? MONEDAS[0];
-/** What each currency is called on screen, with no technical abbreviations. */
-export const nombreMoneda = (codigo: string) => (codigo === "USDC" ? "Dólar digital" : "Saldo de prueba (gratis)");
+/** What each currency is called on screen, in plain words. */
+export const nombreMoneda = (codigo: string) => (codigo === "USDC" ? "USDC (dólar digital)" : "Saldo de prueba (gratis)");
 
 /** An amount in minimum units, for reading: "1" or "2,50". */
 export function plata(minimas: bigint, codigo: string) {
   const n = Number(minimas) / Number(UNIDAD);
-  // Abbreviations never go on screen: the digital dollar is worth one dollar and XLM is the test balance.
+  // Prices are in USDC, which Cuentas claras explains. XLM is the test balance.
   const cifra = n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
-  return codigo === "USDC" ? `${cifra} ${n === 1 ? "dólar" : "dólares"}` : `${cifra} en saldo de prueba`;
+  return codigo === "USDC" ? `${cifra} USDC` : `${cifra} en saldo de prueba`;
 }
 
 // The invisible joins (U+2060) stop the account from breaking onto two lines at the "…".

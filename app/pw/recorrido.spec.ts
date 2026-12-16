@@ -92,7 +92,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("374,5 dólares").first()).toBeVisible();
+  await expect(page.getByText("374,5 USDC").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -176,7 +176,7 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
   await expect(page.getByText("Si sos artista", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("10 dólares", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("10 USDC", { exact: true })).toBeVisible({ timeout: 30_000 });
   // Outside an exhibition: 80/20 until 5 Dec 2026 and 65/35 after (read live from the contract).
   await expect(page.getByText(/^(80|65)%$/).first()).toBeVisible();
   await expect(page.getByText(/^(20|35)%$/).first()).toBeVisible();

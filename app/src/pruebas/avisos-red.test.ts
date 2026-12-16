@@ -3,7 +3,7 @@ import { textoCambio, textoTope } from "../avisos-red";
 import { firmasNecesarias } from "../umbral";
 
 const MULTIFIRMA = "GAEEAKHMPLVP36SRH2AQJJOBZ5MGYNL5OWAQEJFY333VSSFPA3VKK5F7";
-const enDolares = (m: bigint) => `${Number(m) / 1e7} dólares`;
+const enUsdc = (m: bigint) => `${Number(m) / 1e7} USDC`;
 
 describe("cambios anunciados", () => {
   it("explica un cambio de administrador que ya se puede aplicar", () => {
@@ -25,11 +25,11 @@ describe("cambios anunciados", () => {
 
 describe("tope del fondo de una sala", () => {
   it("muestra el tope y lo que queda", () => {
-    expect(textoTope(50_000_000n, 200_000_000n, enDolares)).toBe("Paga hasta 5 dólares por huella. Quedan 20 dólares.");
+    expect(textoTope(50_000_000n, 200_000_000n, enUsdc)).toBe("Paga hasta 5 USDC por huella. Quedan 20 USDC.");
   });
   it("con tope 0 el fondo está en pausa", () => {
-    expect(textoTope(0n, 100_000_000n, enDolares)).toMatch(/en pausa/);
-    expect(textoTope(0n, 0n, enDolares)).toBe("Sin fondo para invitar.");
+    expect(textoTope(0n, 100_000_000n, enUsdc)).toMatch(/en pausa/);
+    expect(textoTope(0n, 0n, enUsdc)).toBe("Sin fondo para invitar.");
   });
 });
 

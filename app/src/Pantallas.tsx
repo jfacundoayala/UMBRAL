@@ -148,7 +148,7 @@ function usePrecios(moneda: string) {
   return { precios, conocidos: precios ?? guardados, enUsdc, error: fallo === moneda && !precios };
 }
 
-/** "5 dólares", or "5 dólares (50 en saldo de prueba)" if paying with another currency: first the price in dollars, then what leaves the account. */
+/** "5 USDC", or "5 USDC (50 en saldo de prueba)" if paying with another currency: first the price in USDC, then what leaves the account. */
 function precioEnUsdc(pago: bigint, codigo: string, usdc?: bigint) {
   return codigo === "USDC" || usdc === undefined ? plata(pago, codigo) : `${plata(usdc, "USDC")} (${plata(pago, codigo)})`;
 }
@@ -798,7 +798,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
         Cuesta desde <b>{visto !== undefined ? precioEnUsdc(visto, sesion.moneda.codigo, enUsdc?.continuar) : sinPrecio ? "(no se pudo leer el precio)" : "(leyendo el precio)"}</b>. Si querés, podés dejar más. {reparto}
       </p>
       <label className="campo monto-huella">
-        <span>Cuánto dejás ({sesion.moneda.codigo === "USDC" ? "en dólares" : "en saldo de prueba"})</span>
+        <span>Cuánto dejás ({sesion.moneda.codigo === "USDC" ? "en USDC" : "en saldo de prueba"})</span>
         <input
           inputMode="decimal"
           value={campo}
@@ -860,8 +860,8 @@ function Apoyar({ obra, sesion }: { obra: Huella; sesion: Sesion }) {
       <ElegirMoneda sesion={sesion} />
       <div className="fila">
         <label className="monto">
-          <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo === "USDC" ? "dólares" : "saldo de prueba"}`} />
-          <span>{sesion.moneda.codigo === "USDC" ? (Number(monto.replace(",", ".")) === 1 ? "dólar" : "dólares") : "de prueba"}</span>
+          <input inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} aria-label={`Monto en ${sesion.moneda.codigo === "USDC" ? "USDC" : "saldo de prueba"}`} />
+          <span>{sesion.moneda.codigo === "USDC" ? "USDC" : "de prueba"}</span>
         </label>
         {sesion.cuenta ? (
           <button className="btn lleno" disabled={!valido || a.ocupado}>

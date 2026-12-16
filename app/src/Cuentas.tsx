@@ -10,9 +10,9 @@ import { cambiosPendientes, encuentros, preciosVigentes, repartoVigente, topesDe
 import { textoCambio, textoTope, type CambioPendiente } from "./avisos-red";
 import "./Cuentas.css";
 
-/** Shown as "1 dólar", "1,75 dólares". */
-const dolares = (x: number) =>
-  `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
+/** Shown as "5 USDC", "1,75 USDC". */
+const usdc = (x: number) =>
+  `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} USDC`;
 const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
 
 export function Cuentas() {
@@ -68,7 +68,8 @@ export function Cuentas() {
       <p className="rotulo">Cuentas claras</p>
       <h1 className="titulo">Cuánto cuesta y a dónde va</h1>
       <p className="sub">
-        En UMBRAL se paga con dólares digitales: cada uno vale un dólar. Cada pago queda en un registro público que
+        En UMBRAL se paga en USDC, el dólar digital que emite la empresa Circle: 1 USDC equivale a 1 dólar. Lo elegimos
+        porque es el más usado en Stellar, la red donde funciona UMBRAL. Cada pago queda en un registro público que
         cualquiera puede revisar, y los precios de esta página se leen en vivo de ese registro.
       </p>
       {error && <p className="aviso-error" role="alert">No pudimos leer todo del registro. Te mostramos los valores de hoy; probá de nuevo en un rato.</p>}
@@ -77,7 +78,7 @@ export function Cuentas() {
       <ul className="cuentas-roles">
         <li>
           <p className="cuentas-rol">Si sos artista</p>
-          <b className="cuentas-cifra">{dolares(precio.exponer)}</b>
+          <b className="cuentas-cifra">{usdc(precio.exponer)}</b>
           <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público y su placa con QR.</p>
           <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
         </li>
@@ -85,24 +86,24 @@ export function Cuentas() {
           <p className="cuentas-rol">Si vas a mirar</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Entrar, mirar y llevarte la moneda Estuve ahí.</p>
-          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {dolares(h)}.</p>
+          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {usdc(h)}.</p>
         </li>
         <li>
           <p className="cuentas-rol">Si sos un museo</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Sumarte no cuesta nada.</p>
-          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {dolares(PRECIO_EXPONER_USD)} para exponer.</p>
+          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {usdc(PRECIO_EXPONER_USD)} para exponer.</p>
         </li>
       </ul>
 
-      <h2 className="h3">A dónde van los {dolares(h)} de cada huella</h2>
+      <h2 className="h3">A dónde van los {usdc(h)} de cada huella</h2>
       <div className="cuentas-caso">
         <h3>En la exposición de un museo</h3>
         <div className="cuentas-barra" role="img" aria-label={enMuestra.map((p) => `${p.pct}% para ${p.quien}`).join(", ")}>
           {enMuestra.map((p) => (
             <span key={p.quien} style={{ flexGrow: p.pct }}>
               <b>{p.pct}%</b>
-              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+              <span>{usdc((h * p.pct) / 100)} para {p.quien}</span>
             </span>
           ))}
         </div>
@@ -114,14 +115,14 @@ export function Cuentas() {
           {enColeccion.map((p) => (
             <span key={p.quien} style={{ flexGrow: p.pct }}>
               <b>{p.pct}%</b>
-              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+              <span>{usdc((h * p.pct) / 100)} para {p.quien}</span>
             </span>
           ))}
         </div>
         <p className="cuentas-chico">Cuando alguien deja su huella en tu obra desde la web, sin exposición de por medio.</p>
       </div>
       <p className="cuentas-chico">
-        Los {dolares(precio.exponer)} de exponer una obra van completos a UMBRAL: sostienen la web, el registro y la moneda que se regala a cada visitante.
+        Los {usdc(precio.exponer)} de exponer una obra van completos a UMBRAL: sostienen la web, el registro y la moneda que se regala a cada visitante.
       </p>
 
       {prueba && (

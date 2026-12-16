@@ -65,7 +65,7 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 
 export function QueEs() {
   // A sample count with the Biennial 2026's real public: if 1% leaves a single mark.
-  const unidad = "dólares";
+  const unidad = "USDC";
   const huellas = 16_000;
   const juntado = huellas * PRECIO_HUELLA_USD;
   const n = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
@@ -196,7 +196,7 @@ export function QueEs() {
         <div className="qe-cuenta">
           <p className="rotulo">Una cuenta de ejemplo</p>
           <p>
-            Si solo el 1% de quienes fueron en 2026 dejara una huella de {PRECIO_HUELLA_USD} dólares, serían <b>{n(huellas)} huellas</b>. Juntarían{" "}
+            Si solo el 1% de quienes fueron en 2026 dejara una huella de {PRECIO_HUELLA_USD} USDC, serían <b>{n(huellas)} huellas</b>. Juntarían{" "}
             <b>
               {n(juntado)} {unidad}
             </b>{" "}
@@ -272,7 +272,7 @@ export function QueEs() {
         <h2 id="qe-modelo">El público entra gratis. Su huella le paga al artista.</h2>
         <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
-            <b>{PRECIO_HUELLA_USD} dólares</b>
+            <b>{PRECIO_HUELLA_USD} USDC</b>
             <span>cada huella. Por ejemplo, {R.artista}% al artista, {R.institucion}% al museo y {R.umbral}% a UMBRAL</span>
           </li>
           <li>

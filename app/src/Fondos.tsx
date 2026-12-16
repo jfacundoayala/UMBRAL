@@ -76,8 +76,8 @@ export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: stri
       <div className="ayuda-fondos" role="status">
         <p>
           {estado.usdc === null
-            ? "Elegiste pagar en dólares, pero tu cuenta todavía no los tiene habilitados."
-            : "Elegiste pagar en dólares, pero tu cuenta no tiene saldo en dólares."}{" "}
+            ? "Elegiste pagar en USDC, pero tu cuenta todavía no lo tiene habilitado."
+            : "Elegiste pagar en USDC, pero tu cuenta no tiene saldo en USDC."}{" "}
           Para probar, lo más fácil es pagar con el saldo de prueba gratis.
         </p>
         <button className="btn lleno" onClick={() => cambiarMoneda(monedaDe(XLM_ID))}>

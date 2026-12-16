@@ -27,14 +27,14 @@ The table below is what the contract charges today. On 5 Dec 2026 a full exhibit
 
 **The base agreement with each institution:** 35% for the institution, 35% for the artist and 30% for UMBRAL. The institution is the main customer, so it takes the same as the artist.
 
-**What an UMBRAL ABIERTO leaves** (marks of USD 5, 35% institution, 35% artists, 30% UMBRAL):
+**What an UMBRAL ABIERTO leaves** (marks of 5 USDC, 35% institution, 35% artists, 30% UMBRAL):
 
 | Marks | Institution | Artists | UMBRAL | Total |
 |---|---|---|---|---|
-| 50 | USD 87.50 | USD 87.50 | USD 75 | USD 250 |
-| 100 | USD 175 | USD 175 | USD 150 | USD 500 |
-| 200 | USD 350 | USD 350 | USD 300 | USD 1,000 |
-| 500 | USD 875 | USD 875 | USD 750 | USD 2,500 |
+| 50 | 87.50 USDC | 87.50 USDC | 75 USDC | 250 USDC |
+| 100 | 175 USDC | 175 USDC | 150 USDC | 500 USDC |
+| 200 | 350 USDC | 350 USDC | 300 USDC | 1,000 USDC |
+| 500 | 875 USDC | 875 USDC | 750 USDC | 2,500 USDC |
 
 One person can leave several marks, one for each work that moves them.
 

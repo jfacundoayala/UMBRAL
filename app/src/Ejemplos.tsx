@@ -17,7 +17,7 @@ const PRENSA_BIENAL = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-e
 /** What n marks add up to for one share of the split (in %). */
 export const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
 const num = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
-export const usd = (x: number) => `${num(x)} dólares`;
+export const usd = (x: number) => `${num(x)} USDC`;
 
 type Foto = { src: string; srcSet: string; alt: string; pie: ReactNode };
 
