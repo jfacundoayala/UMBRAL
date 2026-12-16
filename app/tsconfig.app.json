@@ -23,6 +23,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  // Importan código del servidor (fuera de app/), que no se sube a Vercel. Vitest la prueba igual.
-  "exclude": ["src/pruebas/favoritos.test.ts", "src/pruebas/patrocinar.test.ts"]
+  // They import server code (outside app/), which is not uploaded to Vercel. Vitest still runs them.
+  "exclude": ["src/pruebas/favoritos.test.ts", "src/pruebas/patrocinar.test.ts", "src/pruebas/relayer-passkeys.test.ts"]
 }
