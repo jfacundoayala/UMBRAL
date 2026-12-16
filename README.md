@@ -257,7 +257,7 @@ Every code or split change is proposed on-chain and applied only after the notic
 
 USD 5,000, 30 days, all on testnet. Three deliverables remove the three things that keep UMBRAL out of a museum. The full plan is in [`docs/instaward-sow.md`](docs/instaward-sow.md).
 
-1. **Contracts no single key can touch (USD 1,700).** Split stored per work, any mark from 5 USDC up, a 2-of-3 multisig admin, venue-signed caps, the stamp contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Ready for the Soroban Audit Bank.
+1. **Contracts no single key can touch (USD 1,700).** Split stored per work, a 2-of-3 multisig admin, venue-signed caps, the stamp contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Ready for the Soroban Audit Bank.
 2. **A Stellar account in one touch (USD 1,600).** Passkey sign-up with an OpenZeppelin Smart Account and a relayer that pays the fee. No seed phrase, no XLM, and the key never leaves the phone.
 3. **The whole visit, proven on a phone (USD 1,700).** Door and gallery screens, a public demo, a private test with at least five invited visitors, real costs measured from on-chain fees and an anchor test with SEP-10, SEP-45 and SEP-24.
 
