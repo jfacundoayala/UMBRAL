@@ -6,7 +6,7 @@ import { obras } from "./base";
 import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
 import { plata } from "./comun";
 import { PRECIO_EXPONER_USD, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
-import { cambiosPendientes, encuentros, leerGobierno, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
+import { cambiosPendientes, encuentros, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
 import { textoCambio, textoTope, type CambioPendiente } from "./avisos-red";
 import "./Cuentas.css";
 
@@ -15,13 +15,6 @@ const dolares = (x: number) =>
   `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
 const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
 
-/** Shown as "1 día", "7 días", "3 horas". */
-const duracion = (segundos: number) => {
-  if (segundos % 86_400 === 0) return `${segundos / 86_400} ${segundos === 86_400 ? "día" : "días"}`;
-  const horas = Math.round(segundos / 3_600);
-  return `${horas} ${horas === 1 ? "hora" : "horas"}`;
-};
-
 export function Cuentas() {
   const [autor, setAutor] = useState(80);
   const [tesoro, setTesoro] = useState<string | null>(null);
@@ -29,7 +22,6 @@ export function Cuentas() {
   const [prueba, setPrueba] = useState<{ huella: bigint; exponer: bigint } | null>(null);
   const [numeros, setNumeros] = useState<{ obras: number; huellas: number } | null>(null);
   const [error, setError] = useState(false);
-  const [gobierno, setGobierno] = useState<{ plazo: number; firmas: number | null } | null>(null);
   const [cambios, setCambios] = useState<CambioPendiente[] | null>(null);
   const [topes, setTopes] = useState<{ nombre: string; texto: string }[] | null>(null);
 
@@ -45,9 +37,6 @@ export function Cuentas() {
       .catch(() => setError(true));
     preciosVigentes(XLM_ID)
       .then((p) => setPrueba({ huella: p.continuar, exponer: p.huella }))
-      .catch(() => undefined);
-    leerGobierno()
-      .then(setGobierno)
       .catch(() => undefined);
     cambiosPendientes()
       .then(setCambios)
@@ -159,35 +148,6 @@ export function Cuentas() {
         <li>La parte del artista nunca baja del 30%.</li>
       </ul>
 
-      <h2 className="h3">Lo que todavía puede cambiar</h2>
-      <p>
-        Hoy UMBRAL puede cambiar la parte del artista fuera de una exposición, siempre entre 30% y 100%, y mejorar el sistema.{" "}
-        {gobierno === null
-          ? "Esos cambios se avisan antes de aplicarse."
-          : gobierno.plazo === 0
-            ? "En esta demostración, en la red de pruebas, esos cambios se pueden aplicar apenas se anuncian, para probarlos sin esperar. En la red real van a tener 7 días de aviso."
-            : `Esos cambios se avisan antes y recién se aplican ${duracion(gobierno.plazo)} después.`}{" "}
-        Los precios se pueden cambiar en el momento: los de esta página son siempre los que rigen hoy.{" "}
-        {gobierno?.firmas == null
-          ? ""
-          : gobierno.firmas > 1
-            ? `Cualquier cambio necesita la firma de ${gobierno.firmas} personas del equipo.`
-            : "Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas."}
-      </p>
-
-      <h2 className="h3">Cambios anunciados</h2>
-      {cambios === null ? (
-        <p className="cuentas-chico">Leyendo el registro…</p>
-      ) : cambios.length === 0 ? (
-        <p className="cuentas-chico">Hoy no hay ningún cambio anunciado.</p>
-      ) : (
-        <ul className="cuentas-avisos">
-          {cambios.map((c) => (
-            <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
-          ))}
-        </ul>
-      )}
-
       {topes && topes.length > 0 && (
         <>
           <h2 className="h3">El fondo de cada sala</h2>
@@ -201,6 +161,18 @@ export function Cuentas() {
             ))}
           </ul>
         </>
+      )}
+
+      {/* For whoever reviews the project: closed, and only there if a change was proposed on the contract. */}
+      {cambios && cambios.length > 0 && (
+        <details className="cuentas-chico">
+          <summary>Información técnica</summary>
+          <ul>
+            {cambios.map((c) => (
+              <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
+            ))}
+          </ul>
+        </details>
       )}
     </section>
   );
