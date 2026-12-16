@@ -31,6 +31,7 @@ describe("qué paga UMBRAL", () => {
     expect(revisar(pedido(UMBRAL, "comentar_con_monto") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(UMBRAL, "cobrar") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(SELLOS, "emitir") as never, contratoDe, REGLAS)).toBeNull();
+    expect(revisar(pedido(SELLOS, "recibir") as never, contratoDe, REGLAS)).toBeNull();
   });
 
   it("no paga acciones de otros contratos ni acciones de administración", () => {

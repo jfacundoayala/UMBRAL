@@ -8,7 +8,7 @@
 // change the fee UMBRAL pays in any relevant way: the fee depends on the network's work,
 // not on how much money moves. That is why the cap below is on the fee, never on the amount.
 export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "comentar_con_monto", "apoyar", "cobrar", "retirar", "registrar_llegada"];
-export const ACCIONES_SELLOS = ["emitir"];
+export const ACCIONES_SELLOS = ["emitir", "recibir"];
 
 /** Maximum fee UMBRAL pays per operation, in stroops (1 XLM = 10,000,000).
  *  A mark paid 0.30 to 0.38 XLM on the test network. */
