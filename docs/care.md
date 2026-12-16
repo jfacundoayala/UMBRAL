@@ -72,7 +72,7 @@ An admin can hide a mark. A public record remains that they did so.
 
 ## About the money
 
-- In this version everything runs on testnet: the coins have no real value.
+- In this version everything runs on testnet: the stamps have no real value.
 - UMBRAL does not hold your money. What is yours is credited to your name in a public contract and you withdraw it yourself with your account. We cannot move it.
 - UMBRAL is not an investment and it does not promise gains. Whoever leaves a mark or supports a work pays to take part and does not receive money. Each person pays for their own mark. What the artist receives is the support of the people who leave them a mark or support them, and it can be zero.
 

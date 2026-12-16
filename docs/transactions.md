@@ -9,8 +9,8 @@ They are the ones the app uses. Both were created on 3 Dec 2026 and on 5 Dec 202
 **UMBRAL contract:** `CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72` · [See on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72)
 Works, marks, exhibitions, splits and balances of artists and institutions.
 
-**"I was there" coin contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
-One unique coin per person and per UMBRAL ABIERTO, which is not transferred.
+**"I was there" stamp contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
+One unique stamp per person and per UMBRAL ABIERTO, which is not transferred.
 
 ### How they were built
 
@@ -19,8 +19,8 @@ One unique coin per person and per UMBRAL ABIERTO, which is not transferred.
 | Install the UMBRAL contract code | UMBRAL | [2e1813f2…](https://stellar.expert/explorer/testnet/tx/2e1813f2b64a305370d2b86cfe7bd7b6d9e065c422166fb7f9eb9cb39ea9674d) |
 | Create the UMBRAL contract | UMBRAL | [d8f0f5c5…](https://stellar.expert/explorer/testnet/tx/d8f0f5c5021a45542e25fe915790f8d754032df226a5469ef9843918bf9dd949) |
 | Set prices (test digital dollars and XLM) | UMBRAL | [a2142a99…](https://stellar.expert/explorer/testnet/tx/a2142a996dfda2d99253efe0c7c34ed4041d3f865be08a705ccdba6e62d31e91) · [3fae79bf…](https://stellar.expert/explorer/testnet/tx/3fae79bf9e13bc74ac7dcaee8f07518ed0aa2e9ce1ad67607acdba2dc926e85b) |
-| Install the coin contract code | UMBRAL | [60a0c930…](https://stellar.expert/explorer/testnet/tx/60a0c9304e9ea457bf959dac03b2a3e5f8ed1ebf04d971fcfbff8d836cfb348c) |
-| Create the coin contract, joined to the UMBRAL contract | UMBRAL | [25c13acd…](https://stellar.expert/explorer/testnet/tx/25c13acd14fcb7f5f631cbebe231b4ad53996d54cc17d0cba0b80c84deb497b5) |
+| Install the stamp contract code | UMBRAL | [60a0c930…](https://stellar.expert/explorer/testnet/tx/60a0c9304e9ea457bf959dac03b2a3e5f8ed1ebf04d971fcfbff8d836cfb348c) |
+| Create the stamp contract, joined to the UMBRAL contract | UMBRAL | [25c13acd…](https://stellar.expert/explorer/testnet/tx/25c13acd14fcb7f5f631cbebe231b4ad53996d54cc17d0cba0b80c84deb497b5) |
 
 ### What happened inside
 
@@ -31,9 +31,9 @@ One unique coin per person and per UMBRAL ABIERTO, which is not transferred.
 | A work exhibited, paid with the room's fund | 23 | [fe7de155…](https://stellar.expert/explorer/testnet/tx/fe7de155970e2d1b7064bf99d01fb802086de374f998a50e4438f020db825b07) |
 | A mark, split in the same payment and credited to the artist | 88 | [0bf30b51…](https://stellar.expert/explorer/testnet/tx/0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf) |
 | An UMBRAL ABIERTO is enabled | 7 | [2771629a…](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
-| The room hands out an "I was there" coin (No. 1) | 29 | [d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
+| The room hands out an "I was there" stamp (No. 1) | 29 | [d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
 
-The coins can be seen with no wallet, one by one, from [No. 1](https://umbralmuseo.vercel.app/sello/1).
+The stamps can be seen with no wallet, one by one, from [No. 1](https://umbralmuseo.vercel.app/sello/1).
 
 ### The full circuit with the 65% split (5 Dec 2026)
 
@@ -97,11 +97,11 @@ Each sensitive change is proposed with one day of public notice and is applied o
 
 | Change | Proposal | Applied on 5 Dec 2026 |
 |---|---|---|
-| Coin contract: verifiable code of the [contrato-5 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) | [f45c5fe4…](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb) | [6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be) |
+| Stamp contract: verifiable code of the [contrato-5 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) | [f45c5fe4…](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb) | [6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be) |
 | UMBRAL contract: verifiable code of the [contrato-6 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6), with contributions split the same as a mark | [a8532728…](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92) | [439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c) |
 | UMBRAL contract: outside an exhibition, 65% for the artist and 35% for UMBRAL | [d8f79a75…](https://stellar.expert/explorer/testnet/tx/d8f79a75baeced0b599df6abc0cf54d052bf8cb03b6453c1c11f4758c8e79d6d) | [30c18e86…](https://stellar.expert/explorer/testnet/tx/30c18e8640e18b21ffed15835d39499504fa26ac0cf55439daf63e4c22efdd9b) |
 
-**Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: coins `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
+**Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: stamps `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
 
 ### Contrato-7 and a separate treasury (6 Dec 2026)
 
@@ -149,12 +149,12 @@ Some examples from that contract.
 | A room opens its fund and registers whoever arrives | [d9856b0d…](https://stellar.expert/explorer/testnet/tx/d9856b0d51ed840e6a799c5d830a2977820f9b6d1a08eff634d57e63ecdde86d) |
 | Work of someone the room registered, with the "I was there" seal | [8eaeda71…](https://stellar.expert/explorer/testnet/tx/8eaeda7130d705391cc0fa7241ae81b427231446d4dae947951a85f5e218a1f8) |
 
-## Previous coin contract (28 Nov to 3 Dec 2026)
+## Previous stamp contract (28 Nov to 3 Dec 2026)
 
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [See the contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
 
-It is the second contract. It issues one unique coin per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
+It is the second contract. It issues one unique stamp per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
 
 - Installed code (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
 
@@ -163,9 +163,9 @@ It is the second contract. It issues one unique coin per person and per UMBRAL A
 | Install the contract code | UMBRAL | Code `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
 | Deploy the contract | UMBRAL | Joined to the main contract `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
 
-There are 7 examples (6 UMBRAL ABIERTO and the Biennial) with 29 coins issued, which can be seen on [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). UMBRAL enables each one with its name and its theme, and the museum of the room issues each coin to someone the room registered.
+There are 7 examples (6 UMBRAL ABIERTO and the Biennial) with 29 stamps issued, which can be seen on [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). UMBRAL enables each one with its name and its theme, and the museum of the room issues each stamp to someone the room registered.
 
-| Example (first name) | Coin theme | Enabling (UMBRAL) | One coin issued (museum) |
+| Example (first name) | Stamp theme | Enabling (UMBRAL) | One stamp issued (museum) |
 |---|---|---|---|
 | Example: open-air sculptures | escultura | [201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | [ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e), the first |
 | Example: a night of cameras and radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
@@ -185,11 +185,11 @@ The first 4 UMBRAL ABIERTO were later renamed to show which museum in Resistenci
 | Example designed for the MUBA: painting from Chaco | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
 | Example designed for the Museo de Ciencias Naturales: the forest and its sounds (second rename) | fosil | [eb63e639…](https://stellar.expert/explorer/testnet/tx/eb63e639ef3de70c99d19a679811cc21ab955a8dbe2df82c6afc1713b431ac88) |
 
-There were two more changes afterwards. On 28 Nov at 22:32, the room of the first example became "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", with theme archivo (tx 60a5370a…), because the Instituto de Cultura del Chaco is not a museum. And the gallery example became the one of the Museo Histórico Ichoalay. Each coin stores the name its UMBRAL ABIERTO had when it was issued. That is why, on Stellar Expert, Nos. 1 to 5 say "pensado para el MUSEUM: esculturas a cielo abierto" and Nos. 26 to 29 say "una galería: grabado", and the web shows them with the current name of their room.
+There were two more changes afterwards. On 28 Nov at 22:32, the room of the first example became "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", with theme archivo (tx 60a5370a…), because the Instituto de Cultura del Chaco is not a museum. And the gallery example became the one of the Museo Histórico Ichoalay. Each stamp stores the name its UMBRAL ABIERTO had when it was issued. That is why, on Stellar Expert, Nos. 1 to 5 say "pensado para el MUSEUM: esculturas a cielo abierto" and Nos. 26 to 29 say "una galería: grabado", and the web shows them with the current name of their room.
 
-The 29 coins were issued again on the current coin contract, and the links below open the coin with that number on it. Each coin has its public page on the web, with the host's name on the edge, its UMBRAL ABIERTO, the room that issued it, the date and the link to the collection of the person who received it. They can be seen with no wallet.
+The 29 stamps were issued again on the current stamp contract, and the links below open the stamp with that number on it. Each stamp has its public page on the web, with the host's name on the edge, its UMBRAL ABIERTO, the room that issued it, the date and the link to the collection of the person who received it. They can be seen with no wallet.
 
-| Example | Coins |
+| Example | Stamps |
 |---|---|
 | Example designed for the MUSEUM: open-air sculptures | [Nº 1](https://umbralmuseo.vercel.app/#/sello/1) · [Nº 2](https://umbralmuseo.vercel.app/#/sello/2) · [Nº 3](https://umbralmuseo.vercel.app/#/sello/3) · [Nº 4](https://umbralmuseo.vercel.app/#/sello/4) · [Nº 5](https://umbralmuseo.vercel.app/#/sello/5) |
 | Example designed for the Museo de Medios: cameras and radio | [Nº 6](https://umbralmuseo.vercel.app/#/sello/6) · [Nº 7](https://umbralmuseo.vercel.app/#/sello/7) · [Nº 8](https://umbralmuseo.vercel.app/#/sello/8) · [Nº 9](https://umbralmuseo.vercel.app/#/sello/9) |

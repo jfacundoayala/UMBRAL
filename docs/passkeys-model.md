@@ -47,10 +47,10 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 
 | Risk (what someone would try) | Brake |
 |---|---|
-| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract, `recibir` of the coin contract and the creation of accounts with the approved code. Everything else is rejected. |
+| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract, `recibir` of the stamp contract and the creation of accounts with the approved code. Everything else is rejected. |
 | Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
 | That the signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
-| That someone who is not the author pays | The signer has to be the author of the mark, or whoever receives the coin. |
+| That someone who is not the author pays | The signer has to be the author of the mark, or whoever receives the stamp. |
 | Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of accounts per connection (IP) and per day, and the proposal to **create the account only with a door code** (a new QR the museum shows and that changes often; it does not exist today: the QR in `codigo-encuentro.ts` is the visitor's) or with an invitation. |
 | Leave many marks to spend our fees | Each mark costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
@@ -70,7 +70,7 @@ Simulated on testnet on 16 Dec 2026 with Smart Account Kit 0.11.1 and the OpenZe
 | What the visitor does | One step: their fingerprint or their face |
 | What the visitor needs beforehand | Nothing: no wallet and no XLM |
 
-The kit creates each account directly from its code, with no factory in between, so the relayer's rules approve the code's hash. To repeat it: [`app/scripts/measure-passkey-account.mjs`](../app/scripts/measure-passkey-account.mjs). The cost of receiving the coin and leaving a mark from one of these accounts is measured in week 2, with real accounts.
+The kit creates each account directly from its code, with no factory in between, so the relayer's rules approve the code's hash. To repeat it: [`app/scripts/measure-passkey-account.mjs`](../app/scripts/measure-passkey-account.mjs). The cost of receiving the stamp and leaving a mark from one of these accounts is measured in week 2, with real accounts.
 
 ### Measuring the fee with large amounts
 
@@ -91,7 +91,7 @@ Today several parts only accept G… accounts:
 
 ## Open questions for the team
 
-1. **Does the visitor sign the door coin?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the coin with theirs (`recibir`). `emitir`, signed by the museum, stays for whoever prefers it.
+1. **Does the visitor sign the door stamp?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the stamp with theirs (`recibir`). `emitir`, signed by the museum, stays for whoever prefers it.
 2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet test USDC can be loaded; for mainnet a way to buy is needed (or the museum's fund pays the first 5).
 3. **Managed service or our own relayer?** (see above).
 4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.

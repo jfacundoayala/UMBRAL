@@ -139,5 +139,5 @@ The account spent 0.53 XLM in fees. The upload was not charged because that code
 - `WASM_ESPERADO` is `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7), the version running on testnet since 6 Dec 2026.
 - The account that pays the fees: on mainnet its key goes in a function secret (not in the database), with a balance for a few days, and it is topped up from an account that is not online. The daily caps are adjusted with `UMBRAL_TOPE_DIA` and `UMBRAL_TOPE_DIA_CUENTA`.
 - `app/vercel.json`: the list of allowed servers (CSP) names the testnet ones. They are changed to the mainnet ones, one by one, and Friendbot is removed.
-- The coin contract: `mainnet.sh` deploys the main contract today. The coin contract's deployment still has to be added and joined to the main one.
+- The stamp contract: `mainnet.sh` deploys the main contract today. The stamp contract's deployment still has to be added and joined to the main one.
 - In an incident: `quitar_moneda` for USDC and XLM cuts off all incoming money at once (marks, comments, supports and funds) without blocking withdrawals of balances or of marks. Then the fix is proposed with its notice period.
