@@ -250,8 +250,8 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   for (const t of ["El arte se mira", "Una exposición abierta, una moneda", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "queda a la vista de todos", "No vendemos obras", "El público entra gratis", "Validación"]) {
     await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
   }
-  // The jury asked that the technology not show: no technical word in sight.
-  await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|usdc(?!a)|billetera/i);
+  // The jury asked that the technology not show: no technical word in sight, except USDC, the currency of the prices.
+  await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|billetera/i);
   await page.getByRole("button", { name: "Ver los UMBRAL ABIERTO" }).first().click();
   await expect(page).toHaveURL(/\/umbral-abierto$/);
   await sinDesborde(page);
