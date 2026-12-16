@@ -64,8 +64,9 @@ const SEGUNDOS_LEDGER: u64 = 5;
 /// Version of the shape of the stored data. If an update
 /// changes it, this number goes up and whatever is needed is migrated when it is applied.
 const VERSION_DATOS: u32 = 2;
-/// How many marks upward are checked to know whether a chain is still
-/// open. Enough for any real conversation, and it bounds the cost.
+/// Most replies there can be between a mark and its root work. Every one of them is
+/// checked to know whether the chain is still open, so this bounds the cost: a
+/// continuation beyond it is rejected instead of being left unchecked.
 const PROFUNDIDAD_MAX: u32 = 64;
 
 #[contracterror]
@@ -116,6 +117,8 @@ pub enum Error {
     NoAutorizado = 20,
     /// The proposal expired without being applied: it has to be proposed again.
     PropuestaVencida = 21,
+    /// That chain of replies is already as long as allowed.
+    CadenaMuyLarga = 22,
 }
 
 /// Prices in the currency's minimum unit (7 decimals in XLM and USDC).
@@ -1587,17 +1590,21 @@ impl Umbral {
 
     /// The mark has to be active, and so does each mark it
     /// descends from, up to the root work. That way withdrawing or moderating a mark cuts
-    /// everything that hangs from it, not only when it is the root. Up to
-    /// `PROFUNDIDAD_MAX` marks upward are checked, and always the root.
-    fn exigir_activa(env: &Env, id: &BytesN<32>, huella: &Huella) -> Result<(), Error> {
+    /// everything that hangs from it, not only when it is the root. Returns how many
+    /// replies there are between the mark and the root. Beyond `PROFUNDIDAD_MAX`
+    /// it fails: no chain is accepted without checking it whole.
+    fn exigir_activa(env: &Env, id: &BytesN<32>, huella: &Huella) -> Result<u32, Error> {
         if !huella.activa {
             return Err(Error::Retirada);
         }
         let mut actual = huella.padre.clone();
         let mut revisadas = 0;
         while let Some(p) = actual {
-            if p == huella.raiz || revisadas >= PROFUNDIDAD_MAX {
+            if p == huella.raiz {
                 break;
+            }
+            if revisadas >= PROFUNDIDAD_MAX {
+                return Err(Error::CadenaMuyLarga);
             }
             let h = Self::obtener(env.clone(), p)?;
             if !h.activa {
@@ -1612,7 +1619,7 @@ impl Umbral {
                 return Err(Error::Retirada);
             }
         }
-        Ok(())
+        Ok(revisadas)
     }
 
     /// If the mark belongs to a room whose show is in progress today and the
@@ -1851,7 +1858,10 @@ impl Umbral {
         Self::exigir_id_libre(&env, &id)?;
 
         let mut original = Self::obtener(env.clone(), padre.clone())?;
-        Self::exigir_activa(&env, &padre, &original)?;
+        // The new mark hangs one step lower: it also has to fit in what is checked.
+        if Self::exigir_activa(&env, &padre, &original)? >= PROFUNDIDAD_MAX {
+            return Err(Error::CadenaMuyLarga);
+        }
         if !original.admite_respuestas {
             return Err(Error::NoAdmiteRespuestas);
         }

@@ -4000,3 +4000,62 @@ fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone()
     assert_eq!(m.c.fondo(&sala, &m.moneda), USDC);
     assert_eq!(m.tk.balance(&m.c.address), USDC);
 }
+
+/// The digest of work number `n`, for tests that need more than 255.
+fn digest_n(env: &Env, n: u32) -> BytesN<32> {
+    let mut b = [7u8; 32];
+    b[..4].copy_from_slice(&n.to_be_bytes());
+    BytesN::from_array(env, &b)
+}
+
+#[test]
+fn una_cadena_no_pasa_del_largo_que_se_puede_revisar() {
+    extern crate std;
+    let m = mundo_spec();
+    m.env.cost_estimate().budget().reset_unlimited();
+    m.c.dejar_huella(&m.ana, &digest_n(&m.env, 0), &true, &m.moneda, &MAX, &None);
+    let mut ids = std::vec![m.c.id_de(&m.ana, &digest_n(&m.env, 0))];
+    // The first reply hangs from the work; from there, PROFUNDIDAD_MAX more below it.
+    for n in 1..=(PROFUNDIDAD_MAX + 1) {
+        let padre = ids.last().unwrap().clone();
+        m.c.comentar(
+            &m.beto,
+            &digest_n(&m.env, n),
+            &padre,
+            &true,
+            &m.moneda,
+            &MAX,
+        );
+        ids.push(m.c.id_de(&m.beto, &digest_n(&m.env, n)));
+    }
+    let ultima = ids.last().unwrap().clone();
+    let antes = m.tk.balance(&m.caro);
+    assert_eq!(
+        m.c.try_comentar(
+            &m.caro,
+            &digest_n(&m.env, 1_000),
+            &ultima,
+            &true,
+            &m.moneda,
+            &MAX
+        ),
+        Err(Ok(Error::CadenaMuyLarga))
+    );
+    assert_eq!(m.tk.balance(&m.caro), antes);
+    // The last one can still be supported, and the work keeps accepting marks.
+    m.c.apoyar(&m.caro, &ultima, &m.moneda, &USDC);
+    m.c.comentar(
+        &m.caro,
+        &digest_n(&m.env, 1_001),
+        &ids[0],
+        &true,
+        &m.moneda,
+        &MAX,
+    );
+    // Moderating the first reply cuts the chain down to the very last one.
+    m.c.moderar(&ids[1]);
+    assert_eq!(
+        m.c.try_apoyar(&m.caro, &ultima, &m.moneda, &USDC),
+        Err(Ok(Error::Retirada))
+    );
+}
