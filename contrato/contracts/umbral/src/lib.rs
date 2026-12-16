@@ -66,8 +66,9 @@ const PLAZO_MAX: u64 = 90 * SEGUNDOS_DIA;
 const VIGENCIA_PROPUESTA: u64 = 14 * SEGUNDOS_DIA;
 /// Seconds per ledger, approximate, to turn dates into lifetime.
 const SEGUNDOS_LEDGER: u64 = 5;
-/// Version of the shape of the stored data. If an update
-/// changes it, this number goes up and whatever is needed is migrated when it is applied.
+/// Version of the shape of the stored data. Only the constructor stores it: updating
+/// the code neither changes the stored number nor migrates anything. If the shape ever
+/// changes, the new code has to read the old one too, or bring its own migration step.
 const VERSION_DATOS: u32 = 2;
 /// Most replies there can be between a mark and its root work. Every one of them is
 /// checked to know whether the chain is still open, so this bounds the cost: a
