@@ -15,7 +15,7 @@
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, xdr::ToXdr, Address,
-    Bytes, BytesN, Env,
+    Bytes, BytesN, Env, TryFromVal, Val,
 };
 
 /// One day in ledgers (one every 5 seconds, approximately).
@@ -124,6 +124,8 @@ pub enum Error {
     PropuestaVencida = 21,
     /// That chain of replies is already as long as allowed.
     CadenaMuyLarga = 22,
+    /// A datum the contract stores when it is created is missing.
+    FaltaDato = 23,
 }
 
 /// Prices in the currency's minimum unit (7 decimals in XLM and USDC).
@@ -614,7 +616,7 @@ impl Umbral {
             let inst = env.storage().instance();
             // Works without their own share keep the one they had.
             if !inst.has(&Clave::ParteBase) {
-                let anterior: u32 = inst.get(&Clave::ParteAutor).unwrap();
+                let anterior: u32 = Self::dato(&env, &Clave::ParteAutor);
                 inst.set(&Clave::ParteBase, &anterior);
             }
             inst.set(&Clave::ParteAutor, &bps);
@@ -1231,7 +1233,7 @@ impl Umbral {
             Self::sumar_saldo(&env, &huella.artista, &moneda, para_artista);
         }
         if para_umbral > 0 {
-            let tesoro: Address = env.storage().instance().get(&Clave::Tesoro).unwrap();
+            let tesoro: Address = Self::dato(&env, &Clave::Tesoro);
             cliente.transfer(&quien, &tesoro, &para_umbral);
         }
 
@@ -1449,7 +1451,7 @@ impl Umbral {
     }
 
     pub fn parte_autor(env: Env) -> u32 {
-        env.storage().instance().get(&Clave::ParteAutor).unwrap()
+        Self::dato(&env, &Clave::ParteAutor)
     }
 
     /// Artist's share that applies to a work (by its root work) outside
@@ -1459,7 +1461,7 @@ impl Umbral {
     }
 
     pub fn tesoro(env: Env) -> Address {
-        env.storage().instance().get(&Clave::Tesoro).unwrap()
+        Self::dato(&env, &Clave::Tesoro)
     }
 
     pub fn administrador(env: Env) -> Address {
@@ -1494,7 +1496,7 @@ impl Umbral {
         if env.ledger().network_id() == BytesN::from_array(&env, &RED_DE_PRUEBA) {
             return 0;
         }
-        env.storage().instance().get(&Clave::PlazoAviso).unwrap()
+        Self::dato(&env, &Clave::PlazoAviso)
     }
 
     /// The pending proposal of a type, if there is one.
@@ -1519,7 +1521,7 @@ struct Nueva {
 
 impl Umbral {
     fn admin(env: &Env) -> Address {
-        env.storage().instance().get(&Clave::Admin).unwrap()
+        Self::dato(env, &Clave::Admin)
     }
 
     fn renovar_instancia(env: &Env) {
@@ -1685,8 +1687,17 @@ impl Umbral {
         Some((museo, m.parte_sala_bps))
     }
 
+    /// Reads a datum the constructor always stores. If it were missing, the operation
+    /// stops with a clear error and nothing changes.
+    fn dato<T: TryFromVal<Env, Val>>(env: &Env, clave: &Clave) -> T {
+        match env.storage().instance().get(clave) {
+            Some(v) => v,
+            None => soroban_sdk::panic_with_error!(env, Error::FaltaDato),
+        }
+    }
+
     fn fijar_parte_obra(env: &Env, raiz: &BytesN<32>) {
-        let bps: u32 = env.storage().instance().get(&Clave::ParteAutor).unwrap();
+        let bps: u32 = Self::dato(env, &Clave::ParteAutor);
         let clave = Clave::ParteObra(raiz.clone());
         env.storage().persistent().set(&clave, &bps);
         env.storage()
@@ -1704,7 +1715,7 @@ impl Umbral {
         }
         let inst = env.storage().instance();
         inst.get(&Clave::ParteBase)
-            .unwrap_or_else(|| inst.get(&Clave::ParteAutor).unwrap())
+            .unwrap_or_else(|| Self::dato(env, &Clave::ParteAutor))
     }
 
     /// `monto * bps / 10000`, with overflow checks. Rounds down:
@@ -2076,7 +2087,7 @@ impl Umbral {
         // Rounding stays on Umbral's side: it never charges more or less.
         let resto = monto.checked_sub(al_contrato).ok_or(Error::Desborde)?;
         if resto > 0 {
-            let tesoro: Address = env.storage().instance().get(&Clave::Tesoro).unwrap();
+            let tesoro: Address = Self::dato(env, &Clave::Tesoro);
             cliente.transfer(pagador.unwrap_or(&yo), &tesoro, &resto);
         }
         Ok(())

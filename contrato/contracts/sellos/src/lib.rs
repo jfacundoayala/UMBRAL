@@ -22,7 +22,7 @@
 #![no_std]
 use soroban_sdk::{
     contract, contractclient, contracterror, contractevent, contractimpl, contractmeta,
-    contracttype, Address, Bytes, BytesN, Env, String, Symbol, Vec,
+    contracttype, Address, Bytes, BytesN, Env, String, Symbol, TryFromVal, Val, Vec,
 };
 
 // Declares the standard it follows (SEP-47): it is an NFT according to SEP-50.
@@ -92,6 +92,8 @@ pub enum Error {
     UriInvalida = 14,
     /// A count went past the maximum.
     Desborde = 15,
+    /// A datum the contract stores when it is created is missing.
+    FaltaDato = 16,
 }
 
 #[contracttype]
@@ -220,12 +222,21 @@ fn renovar_instancia(env: &Env) {
     env.storage().instance().extend_ttl(UMBRAL_VIDA, VIDA);
 }
 
+/// Reads a datum the constructor always stores. If it were missing, the operation
+/// stops with a clear error and nothing changes.
+fn dato<T: TryFromVal<Env, Val>>(env: &Env, clave: &Clave) -> T {
+    match env.storage().instance().get(clave) {
+        Some(v) => v,
+        None => soroban_sdk::panic_with_error!(env, Error::FaltaDato),
+    }
+}
+
 fn admin(env: &Env) -> Address {
-    env.storage().instance().get(&Clave::Admin).unwrap()
+    dato(env, &Clave::Admin)
 }
 
 fn umbral(env: &Env) -> UmbralClient<'_> {
-    UmbralClient::new(env, &env.storage().instance().get(&Clave::Umbral).unwrap())
+    UmbralClient::new(env, &dato(env, &Clave::Umbral))
 }
 
 fn validar_uri(uri: &Bytes) -> Result<(), Error> {
@@ -591,13 +602,9 @@ impl Sellos {
     pub fn encuentros(env: Env, desde: u32, cuantos: u32) -> Vec<BytesN<32>> {
         let total = Self::cantidad_encuentros(env.clone());
         let fin = desde.saturating_add(cuantos.min(PAGINA_MAX)).min(total);
-        let mut lista = Vec::new(&env);
-        for i in desde..fin {
-            if let Some(s) = env.storage().persistent().get(&Clave::EncuentroN(i)) {
-                lista.push_back(s);
-            }
-        }
-        lista
+        let salas =
+            (desde..fin).filter_map(|i| env.storage().persistent().get(&Clave::EncuentroN(i)));
+        Vec::from_iter(&env, salas)
     }
 
     /// An account's coins, in the order they received them.
@@ -629,7 +636,7 @@ impl Sellos {
     }
 
     pub fn umbral(env: Env) -> Address {
-        env.storage().instance().get(&Clave::Umbral).unwrap()
+        dato(&env, &Clave::Umbral)
     }
 
     pub fn admin(env: Env) -> Address {
@@ -637,7 +644,7 @@ impl Sellos {
     }
 
     pub fn uri_base(env: Env) -> Bytes {
-        env.storage().instance().get(&Clave::UriBase).unwrap()
+        dato(&env, &Clave::UriBase)
     }
 
     /// The pending admin proposal, if there is one.
