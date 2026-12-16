@@ -518,3 +518,27 @@ fn cancelar_propuestas_y_cambiar_el_enlace_dejan_aviso() {
         std::vec![UriBaseCambiada { uri_base: nueva }.to_xdr(&m.env, &m.c.address)]
     );
 }
+
+/// H-9: the coins of an account live in a single list. Each event gives at most one per
+/// person and UMBRAL enables every event, so it grows very slowly. With 1,000 coins,
+/// issuing another one still fits comfortably in what the network allows.
+#[test]
+fn una_cuenta_con_mil_monedas_puede_recibir_otra() {
+    let m = mundo();
+    let clave = Clave::DeCuenta(m.ana.clone());
+    m.env.as_contract(&m.c.address, || {
+        let mut lista: Vec<u32> = Vec::new(&m.env);
+        for n in 1..=1_000 {
+            lista.push_back(n);
+        }
+        m.env.storage().persistent().set(&clave, &lista);
+        m.env.storage().instance().set(&Clave::Total, &1_000u32);
+    });
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    assert_eq!(m.c.emitir(&m.sala, &m.ana), 1_001);
+    // The network allows 132,096 bytes written per transaction.
+    let gasto = m.env.cost_estimate().resources();
+    assert!(gasto.write_bytes < 20_000, "{}", gasto.write_bytes);
+    assert_eq!(m.c.balance(&m.ana), 1_001);
+    assert_eq!(m.c.sellos_de_pagina(&m.ana, &1_000, &100).len(), 1);
+}
