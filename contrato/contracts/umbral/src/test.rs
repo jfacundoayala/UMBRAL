@@ -4045,3 +4045,26 @@ fn en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una() {
     m.c.aplicar_parte_autor();
     assert_eq!(m.c.parte_autor(), 6_000);
 }
+
+/// A registration not used yet can be repeated after a day: the arrival date changes and
+/// it is still a single invitation, so the fund pays only one mark.
+#[test]
+fn la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente() {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo();
+    let (_, sala) = sala_con_fondo(&m, 100 * XLM);
+    let ana = Address::generate(&m.env);
+    assert_eq!(m.c.llegada(&sala, &ana), None);
+    let t = m.env.ledger().timestamp();
+    m.c.registrar_llegada(&sala, &ana);
+    assert_eq!(m.c.llegada(&sala, &ana), Some(t));
+    m.env.ledger().with_mut(|l| l.timestamp = t + DIA_S);
+    assert_eq!(
+        m.c.try_registrar_llegada(&sala, &ana),
+        Err(Ok(Error::YaInvitada))
+    );
+    m.env.ledger().with_mut(|l| l.timestamp = t + DIA_S + 1);
+    m.c.registrar_llegada(&sala, &ana);
+    assert_eq!(m.c.llegada(&sala, &ana), Some(t + DIA_S + 1));
+    assert!(m.c.invitada(&sala, &ana));
+}

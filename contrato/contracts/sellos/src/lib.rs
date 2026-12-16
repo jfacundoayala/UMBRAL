@@ -6,9 +6,10 @@
 //! That way any account that opens a room cannot hand out coins.
 //!
 //! When someone arrives, the room registers them in the UMBRAL contract
-//! (`registrar_llegada`) and with another signature issues their coin here. The coin is issued only
-//! if the room is the event's, if its museum signed, if that person was
-//! registered in the room (even if they already used the registration) and if the
+//! (`registrar_llegada`, signed by the museum). Then the coin is issued here in one of two
+//! ways: the visitor receives it with their own signature (`recibir`) or the museum hands it
+//! over with another one (`emitir`). Either way it is issued only if the room is the event's, if
+//! its museum registered that person (even if they already used the registration) and if the
 //! event is on its dates. Each account has at most one coin per
 //! event. The museum attests that the person was there: the contract checks
 //! the signature, the date and the registration, not physical presence.
@@ -49,8 +50,13 @@ const VIGENCIA_PROPUESTA: u64 = 14 * 86_400;
 pub trait Umbral {
     fn museo_de(env: Env, sala: BytesN<32>) -> Address;
     fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool;
+    fn llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Option<u64>;
     fn plazo_aviso(env: Env) -> u64;
 }
+
+/// How long before the event opens an arrival already counts (1 day), for
+/// whoever is registered while the doors are still closed.
+const ANTICIPO_LLEGADA: u64 = 86_400;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -239,6 +245,84 @@ fn exigir_plazo(env: &Env, aplicable_desde: u64) -> Result<(), Error> {
     Ok(())
 }
 
+/// The museum of a room that UMBRAL enabled as an event.
+fn museo_del_encuentro(env: &Env, sala: &BytesN<32>) -> Result<Address, Error> {
+    if !env
+        .storage()
+        .persistent()
+        .has(&Clave::Encuentro(sala.clone()))
+    {
+        return Err(Error::EncuentroNoHabilitado);
+    }
+    match umbral(env).try_museo_de(sala) {
+        Ok(Ok(m)) => Ok(m),
+        _ => Err(Error::SalaNoExiste),
+    }
+}
+
+/// Issues the coin, once whoever has to sign already signed. It checks the dates, that the
+/// account does not have it yet and that the museum registered it.
+fn entregar(env: &Env, sala: BytesN<32>, cuenta: Address, museo: Address) -> Result<u32, Error> {
+    let clave_enc = Clave::Encuentro(sala.clone());
+    let enc: Encuentro = env
+        .storage()
+        .persistent()
+        .get(&clave_enc)
+        .ok_or(Error::EncuentroNoHabilitado)?;
+    let ahora = env.ledger().timestamp();
+    if ahora < enc.desde || ahora > enc.hasta {
+        return Err(Error::FueraDeFecha);
+    }
+    let clave_sala = Clave::DeSala(sala.clone(), cuenta.clone());
+    if env.storage().persistent().has(&clave_sala) {
+        return Err(Error::YaTieneSello);
+    }
+    // It is enough that the room registered them: if they already used the invitation to
+    // leave their mark before the coin arrives, they were there all the same.
+    if !umbral(env).registrada(&sala, &cuenta) {
+        return Err(Error::NoRegistrada);
+    }
+
+    let id: u32 = env.storage().instance().get(&Clave::Total).unwrap_or(0) + 1;
+    env.storage().instance().set(&Clave::Total, &id);
+    renovar_instancia(env);
+
+    let sello = Sello {
+        cuenta: cuenta.clone(),
+        sala: sala.clone(),
+        museo,
+        momento: ahora,
+    };
+    let clave_sello = Clave::Sello(id);
+    env.storage().persistent().set(&clave_sello, &sello);
+    renovar(env, &clave_sello);
+    env.storage().persistent().set(&clave_sala, &id);
+    renovar(env, &clave_sala);
+    renovar(env, &clave_enc);
+    let clave_asis = Clave::Asistentes(sala.clone());
+    let asistentes: u32 = env.storage().persistent().get(&clave_asis).unwrap_or(0) + 1;
+    env.storage().persistent().set(&clave_asis, &asistentes);
+    renovar(env, &clave_asis);
+
+    let clave_cuenta = Clave::DeCuenta(cuenta.clone());
+    let mut lista: Vec<u32> = env
+        .storage()
+        .persistent()
+        .get(&clave_cuenta)
+        .unwrap_or(Vec::new(env));
+    lista.push_back(id);
+    env.storage().persistent().set(&clave_cuenta, &lista);
+    renovar(env, &clave_cuenta);
+
+    Mint {
+        to: cuenta.clone(),
+        token_id: id,
+    }
+    .publish(env);
+    SelloEmitido { cuenta, sala, id }.publish(env);
+    Ok(id)
+}
+
 #[contractimpl]
 impl Sellos {
     /// `uri_base`: address to which each coin's number is appended to
@@ -322,70 +406,25 @@ impl Sellos {
     /// The room's museum issues the coin of whoever arrived and the room registered,
     /// while the event is on its dates. One per account and per event.
     pub fn emitir(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<u32, Error> {
-        let clave_enc = Clave::Encuentro(sala.clone());
-        let enc: Encuentro = env
-            .storage()
-            .persistent()
-            .get(&clave_enc)
-            .ok_or(Error::EncuentroNoHabilitado)?;
-        let u = umbral(&env);
-        let museo = match u.try_museo_de(&sala) {
-            Ok(Ok(m)) => m,
-            _ => return Err(Error::SalaNoExiste),
-        };
+        let museo = museo_del_encuentro(&env, &sala)?;
         museo.require_auth();
-        let ahora = env.ledger().timestamp();
-        if ahora < enc.desde || ahora > enc.hasta {
-            return Err(Error::FueraDeFecha);
-        }
-        let clave_sala = Clave::DeSala(sala.clone(), cuenta.clone());
-        if env.storage().persistent().has(&clave_sala) {
-            return Err(Error::YaTieneSello);
-        }
-        // It is enough that the room registered them: if they already used the invitation to
-        // leave their mark before the coin arrives, they were there all the same.
-        if !u.registrada(&sala, &cuenta) {
-            return Err(Error::NoRegistrada);
-        }
+        entregar(&env, sala, cuenta, museo)
+    }
 
-        let id: u32 = env.storage().instance().get(&Clave::Total).unwrap_or(0) + 1;
-        env.storage().instance().set(&Clave::Total, &id);
-        renovar_instancia(&env);
-
-        let sello = Sello {
-            cuenta: cuenta.clone(),
-            sala: sala.clone(),
-            museo,
-            momento: ahora,
-        };
-        let clave_sello = Clave::Sello(id);
-        env.storage().persistent().set(&clave_sello, &sello);
-        renovar(&env, &clave_sello);
-        env.storage().persistent().set(&clave_sala, &id);
-        renovar(&env, &clave_sala);
-        renovar(&env, &clave_enc);
-        let clave_asis = Clave::Asistentes(sala.clone());
-        let asistentes: u32 = env.storage().persistent().get(&clave_asis).unwrap_or(0) + 1;
-        env.storage().persistent().set(&clave_asis, &asistentes);
-        renovar(&env, &clave_asis);
-
-        let clave_cuenta = Clave::DeCuenta(cuenta.clone());
-        let mut lista: Vec<u32> = env
-            .storage()
-            .persistent()
-            .get(&clave_cuenta)
-            .unwrap_or(Vec::new(&env));
-        lista.push_back(id);
-        env.storage().persistent().set(&clave_cuenta, &lista);
-        renovar(&env, &clave_cuenta);
-
-        Mint {
-            to: cuenta.clone(),
-            token_id: id,
+    /// The visitor receives their own coin, with their signature. The museum already signed
+    /// when it registered their arrival, so it does not sign again: without that registration there
+    /// is no coin. Same rules as `emitir`: on the event's dates and one per account. Besides,
+    /// the registration has to be from this event: an old one in the same room does not count.
+    pub fn recibir(env: Env, cuenta: Address, sala: BytesN<32>) -> Result<u32, Error> {
+        cuenta.require_auth();
+        let museo = museo_del_encuentro(&env, &sala)?;
+        let enc = Self::encuentro(env.clone(), sala.clone()).ok_or(Error::EncuentroNoHabilitado)?;
+        let abre = enc.desde.saturating_sub(ANTICIPO_LLEGADA);
+        match umbral(&env).llegada(&sala, &cuenta) {
+            Some(t) if (abre..=enc.hasta).contains(&t) => {}
+            _ => return Err(Error::NoRegistrada),
         }
-        .publish(&env);
-        SelloEmitido { cuenta, sala, id }.publish(&env);
-        Ok(id)
+        entregar(&env, sala, cuenta, museo)
     }
 
     /// Anyone can extend the lifetime of a coin and of the data that goes with it, so it is not archived.

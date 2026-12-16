@@ -252,6 +252,8 @@ pub enum Clave {
     ParteBase,
     /// How many works were exhibited for free in a show: (room, show number).
     ObrasGratis(BytesN<32>, u32),
+    /// When the museum last registered a person's arrival: (room, account).
+    Llegada(BytesN<32>, Address),
 }
 
 /// The contract was created: who administers it, where Umbral's share goes, what
@@ -914,19 +916,28 @@ impl Umbral {
     /// a mark on a work from the room (that is not their own), once per
     /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
-    /// accounts. A registration already used can be renewed for another event.
+    /// accounts. A registration already used can be renewed for another event, and
+    /// one that is still unused can be registered again after a day: it stays a single
+    /// invitation and only the arrival date changes (see `llegada`).
     pub fn registrar_llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
         let disponible: bool = env.storage().persistent().get(&clave).unwrap_or(false);
-        if disponible {
+        let ahora = env.ledger().timestamp();
+        let anterior = Self::llegada(env.clone(), sala.clone(), cuenta.clone());
+        if disponible && anterior.is_some_and(|t| ahora <= t.saturating_add(SEGUNDOS_DIA)) {
             return Err(Error::YaInvitada);
         }
         env.storage().persistent().set(&clave, &true);
         env.storage()
             .persistent()
             .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        let clave_llegada = Clave::Llegada(sala.clone(), cuenta.clone());
+        env.storage().persistent().set(&clave_llegada, &ahora);
+        env.storage()
+            .persistent()
+            .extend_ttl(&clave_llegada, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         VisitanteInvitado { sala, cuenta }.publish(&env);
         Ok(())
@@ -1466,6 +1477,14 @@ impl Umbral {
         env.storage()
             .persistent()
             .has(&Clave::Invitacion(sala, cuenta))
+    }
+
+    /// When the museum last registered that person's arrival (seconds since 1970).
+    /// Nothing if it never did, or if it did before contrato-10.
+    pub fn llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Option<u64> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Llegada(sala, cuenta))
     }
 
     /// Seconds between proposing a sensitive change and being able to apply it.
