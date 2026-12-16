@@ -36,7 +36,7 @@ docs/              Specification, transactions, care for people, architecture an
   ci.yml                  Lint, tests and build of the app, and contract tests, on every change.
   verify-contract.yml  Compiles the published code and compares it byte for byte with the code on the network (SEP-58).
   build-image.yml  The fixed image the contracts are compiled with.
-  watch-proposals.yml  Every 6 hours it reads the pending proposals of the main contract and warns if one appears that was not announced.
+  watch-proposals.yml  Every 6 hours it reads what is proposed and installed on both contracts and warns if something was not announced.
 ```
 
 ## What happens when someone continues a mark

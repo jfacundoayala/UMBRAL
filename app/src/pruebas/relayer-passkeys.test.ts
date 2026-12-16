@@ -3,7 +3,7 @@
 // and read from the XDR the way the server would receive them.
 import { describe, expect, it } from "vitest";
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { revisarCupo, revisarPedido, type Autorizacion, type Limites, type Llamada, type Pedido, type Uso } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
+import { revisarCupo, revisarPedido, type Autorizacion, type Creacion, type Limites, type Llamada, type Pedido, type Uso } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
 
 const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
@@ -12,9 +12,9 @@ const OTRO = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 // A passkey account is a contract (C...). Any valid C address is enough for the test.
 const VISITANTE = Address.contract(Buffer.alloc(32, 7)).toString();
 const OTRA = Address.contract(Buffer.alloc(32, 9)).toString();
-// Sample account factory (the real one comes from the model chosen in docs/passkeys-model.md).
-const FABRICA = Address.contract(Buffer.alloc(32, 5)).toString();
-const REGLAS = { acciones: { [UMBRAL]: ["comentar", "comentar_con_monto"] }, monedas: [USDC], fabrica: { contrato: FABRICA, funcion: "crear" } };
+// Code of the OpenZeppelin smart account v0.8.0, the model chosen in docs/passkeys-model.md.
+const CODIGO = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1";
+const REGLAS = { acciones: { [UMBRAL]: ["comentar", "comentar_con_monto"], [SELLOS]: ["recibir"] }, monedas: [USDC], codigosDeCuenta: [CODIGO] };
 
 // ---- How the server would read the XDR (reference for the real function) ----
 function leerLlamada(inv: xdr.SorobanAuthorizedInvocation): Llamada {
@@ -29,9 +29,17 @@ function leerLlamada(inv: xdr.SorobanAuthorizedInvocation): Llamada {
     adentro: inv.subInvocations.map(leerLlamada),
   };
 }
+function codigoDe(e: xdr.ContractExecutable): string {
+  return e.type === "contractExecutableWasm" ? Buffer.from(e.wasmHash.toXDR()).toString("hex") : "";
+}
+function leerRaiz(inv: xdr.SorobanAuthorizedInvocation): Llamada | Creacion {
+  const f = inv.function;
+  if (f.type !== "sorobanAuthorizedFunctionTypeCreateContractV2HostFn") return leerLlamada(inv);
+  return { codigo: codigoDe(f.createContractV2HostFn.executable), adentro: inv.subInvocations.map(leerLlamada) };
+}
 function leerAuth(a: xdr.SorobanAuthorizationEntry): Autorizacion {
   const cred = a.credentials;
-  const raiz = leerLlamada(a.rootInvocation);
+  const raiz = leerRaiz(a.rootInvocation);
   // Every variant with an address (including V2 and the one that carries delegated signatures) counts as "from the person".
   if (cred.type === "sorobanCredentialsAddress") return { tipo: "direccion", direccion: Address.fromScAddress(cred.address.address).toString(), raiz };
   if (cred.type === "sorobanCredentialsAddressV2") return { tipo: "direccion", direccion: Address.fromScAddress(cred.addressV2.address).toString(), raiz };
@@ -41,11 +49,11 @@ function leerAuth(a: xdr.SorobanAuthorizationEntry): Autorizacion {
 function leerPedido(funcB64: string, authB64: string[]): Pedido {
   const f = xdr.HostFunction.fromXDR(funcB64, "base64");
   const auth = authB64.map((a) => leerAuth(xdr.SorobanAuthorizationEntry.fromXDR(a, "base64")));
+  if (f.type === "hostFunctionTypeCreateContractV2") return { tipo: "crear_cuenta", codigo: codigoDe(f.createContractV2.executable), auth };
   if (f.type !== "hostFunctionTypeInvokeContract") return { tipo: "otro" };
   const ic = f.invokeContract;
   const contrato = Address.fromScAddress(ic.contractAddress).toString();
   const funcion = String(ic.functionName);
-  if (contrato === REGLAS.fabrica.contrato) return { tipo: "crear_cuenta", fabrica: contrato, funcion, auth };
   return { tipo: "llamar", llamada: { contrato, funcion, args: ic.args.map((a) => scValToNative(a)), adentro: [] }, auth };
 }
 
@@ -100,7 +108,7 @@ describe("qué paga UMBRAL a una cuenta con passkey", () => {
   });
 
   it("no paga si firma alguien que no es el autor", () => {
-    expect(revisarPedido(pedidoHuella({ firma: OTRA }), REGLAS)).toMatch(/quien deja la huella/);
+    expect(revisarPedido(pedidoHuella({ firma: OTRA }), REGLAS)).toMatch(/quien hace la acción/);
   });
 
   it("no paga si la firma autoriza algo más que el pago en USDC", () => {
@@ -108,14 +116,35 @@ describe("qué paga UMBRAL a una cuenta con passkey", () => {
     expect(revisarPedido(pedidoHuella({ adentro: [robo] }), REGLAS)).toMatch(/algo más que el pago/);
   });
 
-  it("solo crea cuentas con la fábrica aprobada", () => {
-    const crear = (fabrica: string) =>
-      leerPedido(
-        xdr.HostFunction.hostFunctionTypeInvokeContract(new xdr.InvokeContractArgs({ contractAddress: new Address(fabrica).toScAddress(), functionName: "crear", args: [] })).toXDR("base64"),
-        [authDe(Keypair.random().publicKey(), invocacion(fabrica, "crear", []))],
-      );
-    expect(revisarPedido(crear(FABRICA), REGLAS)).toBeNull();
-    expect(revisarPedido(crear(UMBRAL), REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
+  it("paga la moneda que recibe el visitante con su firma, y solo la suya", () => {
+    const pedir = (cuenta: string, firma: string) => {
+      const args = [new Address(cuenta).toScVal(), xdr.ScVal.scvBytes(Buffer.alloc(32, 3))];
+      const func = xdr.HostFunction.hostFunctionTypeInvokeContract(new xdr.InvokeContractArgs({ contractAddress: new Address(SELLOS).toScAddress(), functionName: "recibir", args }));
+      return leerPedido(func.toXDR("base64"), [authDe(firma, invocacion(SELLOS, "recibir", args))]);
+    };
+    expect(revisarPedido(pedir(VISITANTE, VISITANTE), REGLAS)).toBeNull();
+    expect(revisarPedido(pedir(VISITANTE, OTRA), REGLAS)).toMatch(/quien hace la acción/);
+  });
+
+  it("solo crea cuentas con el código aprobado, y la firma tiene que ser de esa creación", () => {
+    const creador = Keypair.random().publicKey();
+    const creacion = (codigo: string) =>
+      new xdr.CreateContractArgsV2({
+        contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
+          new xdr.ContractIdPreimageFromAddress({ address: new Address(creador).toScAddress(), salt: Buffer.alloc(32, 4) }),
+        ),
+        executable: xdr.ContractExecutable.contractExecutableWasm(Buffer.from(codigo, "hex")),
+        constructorArgs: [],
+      });
+    const crear = (codigo: string, firmado = codigo, adentro: xdr.SorobanAuthorizedInvocation[] = []) =>
+      leerPedido(xdr.HostFunction.hostFunctionTypeCreateContractV2(creacion(codigo)).toXDR("base64"), [
+        authDe(creador, new xdr.SorobanAuthorizedInvocation({ function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeCreateContractV2HostFn(creacion(firmado)), subInvocations: adentro })),
+      ]);
+    const otro = "ab".repeat(32);
+    expect(revisarPedido(crear(CODIGO), REGLAS)).toBeNull();
+    expect(revisarPedido(crear(otro), REGLAS)).toMatch(/código aprobado/);
+    expect(revisarPedido(crear(CODIGO, otro), REGLAS)).toMatch(/no corresponde a esta cuenta/);
+    expect(revisarPedido(crear(CODIGO, CODIGO, [pagoUsdc(VISITANTE, 1n)]), REGLAS)).toMatch(/no corresponde a esta cuenta/);
   });
 
   it("no paga un pedido sin firma", () => {
@@ -143,7 +172,7 @@ describe("cupos y freno general", () => {
   it("frena por conexión, por cuenta y por cuentas creadas", () => {
     expect(revisarCupo(p, { ...USO, pedidosIpMinuto: 20 }, LIM, 1)).toMatch(/Esperá un minuto/);
     expect(revisarCupo(p, { ...USO, pedidosCuentaDia: 30 }, LIM, 1)).toMatch(/por día/);
-    const crear: Pedido = { tipo: "crear_cuenta", fabrica: FABRICA, funcion: "crear", auth: [] };
+    const crear: Pedido = { tipo: "crear_cuenta", codigo: CODIGO, auth: [] };
     expect(revisarCupo(crear, { ...USO, cuentasCreadasIpDia: 5 }, LIM, 1)).toMatch(/muchas cuentas/);
   });
   it("el tope es sobre la comisión, no sobre el monto de la huella", () => {

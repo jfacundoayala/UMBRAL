@@ -452,6 +452,7 @@
       ]
     ],
     [],
+    [],
     [
       [
         "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM",
@@ -459,13 +460,16 @@
           "function": {
             "contract_fn": {
               "contract_address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
-              "function_name": "dejar_huella",
+              "function_name": "comentar",
               "args": [
                 {
                   "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
                 },
                 {
                   "bytes": "9797979797979797979797979797979797979797979797979797979797979797"
+                },
+                {
+                  "bytes": "8792057b9d169298dd276573d2ac85228528d778ccf2ed97902a5fcf89c7fede"
                 },
                 {
                   "bool": true
@@ -475,9 +479,6 @@
                 },
                 {
                   "i128": "170141183460469231731687303715884105727"
-                },
-                {
-                  "bytes": "fd3c59dbed2d39ebb857eb5e837d6eca541a3753012fc3660233a2dad6785718"
                 }
               ]
             }
@@ -486,6 +487,9 @@
         }
       ]
     ],
+    [],
+    [],
+    [],
     [],
     []
   ],
@@ -865,7 +869,7 @@
               },
               "durability": "persistent",
               "val": {
-                "i128": "10000000"
+                "i128": "20000000"
               }
             }
           },
@@ -976,7 +980,7 @@
                       "symbol": "respuestas"
                     },
                     "val": {
-                      "u32": 0
+                      "u32": 1
                     }
                   },
                   {
@@ -1044,7 +1048,7 @@
                       "symbol": "artista"
                     },
                     "val": {
-                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
+                      "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON"
                     }
                   },
                   {
@@ -1075,7 +1079,9 @@
                     "key": {
                       "symbol": "padre"
                     },
-                    "val": "void"
+                    "val": {
+                      "bytes": "8792057b9d169298dd276573d2ac85228528d778ccf2ed97902a5fcf89c7fede"
+                    }
                   },
                   {
                     "key": {
@@ -1090,7 +1096,7 @@
                       "symbol": "raiz"
                     },
                     "val": {
-                      "bytes": "dc4a0996c857d349fba60ce18f4b02a064c519af84bd3a35640b043f03b84914"
+                      "bytes": "8792057b9d169298dd276573d2ac85228528d778ccf2ed97902a5fcf89c7fede"
                     }
                   },
                   {
@@ -1187,6 +1193,66 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "Llegada"
+                  },
+                  {
+                    "bytes": "fd3c59dbed2d39ebb857eb5e837d6eca541a3753012fc3660233a2dad6785718"
+                  },
+                  {
+                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u64": "1000"
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
+                    "symbol": "Llegada"
+                  },
+                  {
+                    "bytes": "fd3c59dbed2d39ebb857eb5e837d6eca541a3753012fc3660233a2dad6785718"
+                  },
+                  {
+                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u64": "1000"
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "Muestra"
                   },
                   {
@@ -1247,16 +1313,19 @@
               "key": {
                 "vec": [
                   {
-                    "symbol": "ParteObra"
+                    "symbol": "ObrasGratis"
                   },
                   {
-                    "bytes": "8792057b9d169298dd276573d2ac85228528d778ccf2ed97902a5fcf89c7fede"
+                    "bytes": "fd3c59dbed2d39ebb857eb5e837d6eca541a3753012fc3660233a2dad6785718"
+                  },
+                  {
+                    "u32": 1
                   }
                 ]
               },
               "durability": "persistent",
               "val": {
-                "u32": 8000
+                "u32": 1
               }
             }
           },
@@ -1277,7 +1346,7 @@
                     "symbol": "ParteObra"
                   },
                   {
-                    "bytes": "dc4a0996c857d349fba60ce18f4b02a064c519af84bd3a35640b043f03b84914"
+                    "bytes": "8792057b9d169298dd276573d2ac85228528d778ccf2ed97902a5fcf89c7fede"
                   }
                 ]
               },
@@ -1328,6 +1397,36 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "Saldo"
+                  },
+                  {
+                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATYON"
+                  },
+                  {
+                    "address": "CDS3FDGQ4JA2V3F26Y4BMWWJEC5TT26RJBN7KIQKUMVO2MAOCMDTSZ7A"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "i128": "8000000"
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "TopeFondo"
                   },
                   {
@@ -1340,7 +1439,7 @@
               },
               "durability": "persistent",
               "val": {
-                "i128": "20000000"
+                "i128": "10000000"
               }
             }
           },
@@ -1629,7 +1728,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "20000000"
+                      "i128": "2000000"
                     }
                   },
                   {
@@ -1837,7 +1936,7 @@
                       "symbol": "amount"
                     },
                     "val": {
-                      "i128": "10000000"
+                      "i128": "28000000"
                     }
                   },
                   {

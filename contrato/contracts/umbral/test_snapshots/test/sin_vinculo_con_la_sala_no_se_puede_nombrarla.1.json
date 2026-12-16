@@ -540,6 +540,36 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "Llegada"
+                  },
+                  {
+                    "bytes": "56a19d16624db8801f6bdf749a285cb1311425f2e83695e8ee6cd3658ff5391d"
+                  },
+                  {
+                    "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK3IM"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u64": "0"
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "Sala"
                   },
                   {
@@ -606,7 +636,7 @@
               },
               "durability": "persistent",
               "val": {
-                "i128": "50000000"
+                "i128": "20000000"
               }
             }
           },

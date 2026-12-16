@@ -20,24 +20,28 @@
 /** A contract call, with the calls it makes inside (for example, the USDC payment). */
 export type Llamada = { contrato: string; funcion: string; args: unknown[]; adentro: Llamada[] };
 
+/** The creation of a contract: the hash of its code and the calls it makes inside. */
+export type Creacion = { codigo: string; adentro: Llamada[] };
+
 /** A signed authorization (auth entry), already read from the XDR. */
 export type Autorizacion =
-  | { tipo: "direccion"; direccion: string; raiz: Llamada }
-  | { tipo: "cuenta_que_envia"; raiz: Llamada };
+  | { tipo: "direccion"; direccion: string; raiz: Llamada | Creacion }
+  | { tipo: "cuenta_que_envia"; raiz: Llamada | Creacion };
 
 /** What the web sends the relayer: the function to call and the authorizations (func + auth mode). */
 export type Pedido =
   | { tipo: "llamar"; llamada: Llamada; auth: Autorizacion[] }
-  | { tipo: "crear_cuenta"; fabrica: string; funcion: string; auth: Autorizacion[] }
+  | { tipo: "crear_cuenta"; codigo: string; auth: Autorizacion[] }
   | { tipo: "otro" };
 
 export type Reglas = {
-  /** Contract → functions UMBRAL pays. E.g. umbral → ["comentar", "comentar_con_monto"]. */
+  /** Contract → functions UMBRAL pays. E.g. umbral → ["comentar", "comentar_con_monto"], sellos → ["recibir"]. */
   acciones: Record<string, string[]>;
   /** Currencies that may be paid inside an action (USDC and XLM contracts). */
   monedas: string[];
-  /** Approved passkey-account factory and its function (creating the account also costs a fee). */
-  fabrica?: { contrato: string; funcion: string };
+  /** Hashes of the approved account code (creating the account also costs a fee). Smart Account Kit
+   *  creates each account directly from its code, with no factory in between. */
+  codigosDeCuenta?: string[];
 };
 
 const C = /^C[A-Z2-7]{55}$/;
@@ -53,8 +57,9 @@ export function revisarPedido(p: Pedido, reglas: Reglas): string | null {
     if (!CUENTA.test(a.direccion)) return "La cuenta que firma no es válida.";
   }
   if (p.tipo === "crear_cuenta") {
-    if (!reglas.fabrica || p.fabrica !== reglas.fabrica.contrato || p.funcion !== reglas.fabrica.funcion) {
-      return "Solo se crean cuentas con la fábrica de UMBRAL.";
+    if (!(reglas.codigosDeCuenta ?? []).includes(p.codigo)) return "Solo se crean cuentas con el código aprobado por UMBRAL.";
+    for (const { raiz } of p.auth) {
+      if (!("codigo" in raiz) || raiz.codigo !== p.codigo || raiz.adentro.length > 0) return "La firma no corresponde a esta cuenta.";
     }
     return null;
   }
@@ -63,13 +68,13 @@ export function revisarPedido(p: Pedido, reglas: Reglas): string | null {
   if (!C.test(llamada.contrato) || !(reglas.acciones[llamada.contrato] ?? []).includes(llamada.funcion)) {
     return "Solo se pagan acciones de UMBRAL.";
   }
-  // Rule 4: the author (first argument of comentar and comentar_con_monto) has to sign.
+  // Rule 4: the person (first argument of comentar, comentar_con_monto and recibir) has to sign.
   const autor = typeof llamada.args[0] === "string" ? llamada.args[0] : "";
   const firmantes = p.auth.map((a) => (a.tipo === "direccion" ? a.direccion : ""));
-  if (!autor || !firmantes.includes(autor)) return "Quien firma tiene que ser quien deja la huella.";
+  if (!autor || !firmantes.includes(autor)) return "Quien firma tiene que ser quien hace la acción.";
   for (const a of p.auth) {
     // Rule 3: what was authorized is exactly this action…
-    if (a.raiz.contrato !== llamada.contrato || a.raiz.funcion !== llamada.funcion) return "La firma no corresponde a esta acción.";
+    if ("codigo" in a.raiz || a.raiz.contrato !== llamada.contrato || a.raiz.funcion !== llamada.funcion) return "La firma no corresponde a esta acción.";
     // …and inside it, only payments in accepted currencies.
     const motivo = revisarAdentro(a.raiz.adentro, reglas.monedas, 1);
     if (motivo) return motivo;

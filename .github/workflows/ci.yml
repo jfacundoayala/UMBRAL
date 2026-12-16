@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # The rules of the proposal monitoring.
+      - run: node --test ../.github/scripts/watch-proposals.test.mjs
 
   contrato:
     name: Contract (Soroban tests)

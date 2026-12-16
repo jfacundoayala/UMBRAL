@@ -3,8 +3,8 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Ledger as _},
-    vec, Address, Bytes, BytesN, Env, String,
+    testutils::{Address as _, Ledger as _, MockAuth, MockAuthInvoke},
+    vec, Address, Bytes, BytesN, Env, IntoVal, String,
 };
 use umbral::{Umbral as ContratoUmbral, UmbralClient as ClienteUmbral};
 
@@ -126,13 +126,23 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
         },
     );
     m.u.patrocinar(&m.museo, &m.sala, &tk, &100_000_000);
+    // The museum hangs a work in its room and Ana leaves her mark on it.
+    let digest = BytesN::from_array(&m.env, &[5; 32]);
     m.u.dejar_huella(
-        &m.ana,
-        &BytesN::from_array(&m.env, &[5; 32]),
+        &m.museo,
+        &digest,
         &true,
         &tk,
         &i128::MAX,
         &Some(m.sala.clone()),
+    );
+    m.u.comentar(
+        &m.ana,
+        &BytesN::from_array(&m.env, &[6; 32]),
+        &m.u.id_de(&m.museo, &digest),
+        &true,
+        &tk,
+        &i128::MAX,
     );
     assert!(!m.u.invitada(&m.sala, &m.ana));
     assert_eq!(m.c.emitir(&m.sala, &m.ana), 1);
@@ -507,4 +517,231 @@ fn cancelar_propuestas_y_cambiar_el_enlace_dejan_aviso() {
         m.env.events().all().filter_by_contract(&m.c.address),
         std::vec![UriBaseCambiada { uri_base: nueva }.to_xdr(&m.env, &m.c.address)]
     );
+}
+
+/// H-9: the coins of an account live in a single list. Each event gives at most one per
+/// person and UMBRAL enables every event, so it grows very slowly. With 1,000 coins,
+/// issuing another one still fits comfortably in what the network allows.
+#[test]
+fn una_cuenta_con_mil_monedas_puede_recibir_otra() {
+    let m = mundo();
+    let clave = Clave::DeCuenta(m.ana.clone());
+    m.env.as_contract(&m.c.address, || {
+        let mut lista: Vec<u32> = Vec::new(&m.env);
+        for n in 1..=1_000 {
+            lista.push_back(n);
+        }
+        m.env.storage().persistent().set(&clave, &lista);
+        m.env.storage().instance().set(&Clave::Total, &1_000u32);
+    });
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    assert_eq!(m.c.emitir(&m.sala, &m.ana), 1_001);
+    // The network allows 132,096 bytes written per transaction.
+    let gasto = m.env.cost_estimate().resources();
+    assert!(gasto.write_bytes < 20_000, "{}", gasto.write_bytes);
+    assert_eq!(m.c.balance(&m.ana), 1_001);
+    assert_eq!(m.c.sellos_de_pagina(&m.ana, &1_000, &100).len(), 1);
+}
+
+/// The only valid signature from here on is `firma`'s, for that call to the coin contract.
+fn solo_firma(m: &Mundo, firma: &Address, funcion: &str, args: soroban_sdk::Vec<soroban_sdk::Val>) {
+    m.env.mock_auths(&[MockAuth {
+        address: firma,
+        invoke: &MockAuthInvoke {
+            contract: &m.c.address,
+            fn_name: funcion,
+            args,
+            sub_invokes: &[],
+        },
+    }]);
+}
+
+#[test]
+fn el_visitante_recibe_su_moneda_con_su_propia_firma() {
+    let m = mundo();
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    // Only Ana signs: the museum already signed her arrival.
+    let args = (m.ana.clone(), m.sala.clone()).into_val(&m.env);
+    solo_firma(&m, &m.ana, "recibir", args);
+    assert_eq!(m.c.recibir(&m.ana, &m.sala), 1);
+    let s = m.c.sello(&1);
+    assert_eq!((s.cuenta, s.museo), (m.ana.clone(), m.museo.clone()));
+    assert_eq!(m.c.asistentes(&m.sala), 1);
+    assert_eq!(m.c.sellos_de(&m.ana), vec![&m.env, 1]);
+}
+
+#[test]
+fn nadie_recibe_la_moneda_de_otra_persona() {
+    let m = mundo();
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    let otro = Address::generate(&m.env);
+    // Someone else signs, and not even the museum can use `recibir` in Ana's name.
+    for firma in [&otro, &m.museo] {
+        let args = (m.ana.clone(), m.sala.clone()).into_val(&m.env);
+        solo_firma(&m, firma, "recibir", args);
+        assert!(m.c.try_recibir(&m.ana, &m.sala).is_err());
+    }
+    // And whoever was not registered receives nothing, even with their own signature.
+    m.env.mock_all_auths();
+    assert_eq!(
+        m.c.try_recibir(&otro, &m.sala),
+        Err(Ok(Error::NoRegistrada))
+    );
+    assert_eq!(m.c.total(), 0);
+}
+
+#[test]
+fn recibir_y_emitir_dan_una_sola_moneda_entre_las_dos() {
+    let m = mundo();
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    assert_eq!(m.c.recibir(&m.ana, &m.sala), 1);
+    assert_eq!(
+        m.c.try_emitir(&m.sala, &m.ana),
+        Err(Ok(Error::YaTieneSello))
+    );
+    let beto = Address::generate(&m.env);
+    assert_eq!(registrar_y_emitir(&m, &beto), 2);
+    assert_eq!(
+        m.c.try_recibir(&beto, &m.sala),
+        Err(Ok(Error::YaTieneSello))
+    );
+    assert_eq!(m.c.total(), 2);
+}
+
+#[test]
+fn recibir_respeta_las_fechas_y_los_encuentros_habilitados() {
+    let m = mundo();
+    let otra =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
+    m.u.registrar_llegada(&otra, &m.ana);
+    assert_eq!(
+        m.c.try_recibir(&m.ana, &otra),
+        Err(Ok(Error::EncuentroNoHabilitado))
+    );
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    for t in [AHORA - 1, AHORA + SEMANA + 1] {
+        ir_a(&m, t);
+        assert_eq!(
+            m.c.try_recibir(&m.ana, &m.sala),
+            Err(Ok(Error::FueraDeFecha))
+        );
+    }
+    ir_a(&m, AHORA + SEMANA);
+    assert_eq!(m.c.recibir(&m.ana, &m.sala), 1);
+}
+
+#[test]
+fn recibir_tambien_avisa_con_el_mint_de_sep_50() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let m = mundo();
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    let id = m.c.recibir(&m.ana, &m.sala);
+    let esperado = Mint {
+        to: m.ana.clone(),
+        token_id: id,
+    };
+    let eventos = m.env.events().all().filter_by_contract(&m.c.address);
+    assert!(eventos
+        .events()
+        .contains(&esperado.to_xdr(&m.env, &m.c.address)));
+}
+
+/// The coin proves that the person was at this event: an arrival from before, in the same
+/// room, is not enough. At the door the museum registers them again and it works.
+#[test]
+fn una_llegada_vieja_no_alcanza_para_recibir_la_moneda() {
+    let m = mundo();
+    let sala =
+        m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
+    m.u.registrar_llegada(&sala, &m.ana);
+    let abre = AHORA + 90 * 86_400;
+    m.c.habilitar(
+        &sala,
+        &String::from_str(&m.env, "Otra noche"),
+        &symbol_short!("radio"),
+        &abre,
+        &(abre + SEMANA),
+    );
+    ir_a(&m, abre);
+    assert_eq!(m.c.try_recibir(&m.ana, &sala), Err(Ok(Error::NoRegistrada)));
+    m.u.registrar_llegada(&sala, &m.ana);
+    assert_eq!(m.c.recibir(&m.ana, &sala), 1);
+    // Whoever was registered while the doors were still closed receives it too.
+    let beto = Address::generate(&m.env);
+    ir_a(&m, abre - 3_600);
+    m.u.registrar_llegada(&sala, &beto);
+    ir_a(&m, abre);
+    assert_eq!(m.c.recibir(&beto, &sala), 2);
+}
+
+/// The whole visit, as in the closed test: one exhibition, three works by two artists and
+/// eight guests who arrive, receive their coin and leave a mark on every work with their own USDC.
+/// Everyone gets paid and not a single unit is left over.
+#[test]
+fn una_visita_completa_con_varios_invitados_y_varias_obras() {
+    const USDC: i128 = 10_000_000;
+    const INVITADOS: usize = 8;
+    let m = mundo();
+    let emisor = Address::generate(&m.env);
+    let usdc = m.env.register_stellar_asset_contract_v2(emisor).address();
+    let tk = soroban_sdk::token::TokenClient::new(&m.env, &usdc);
+    m.u.fijar_precios(
+        &usdc,
+        &umbral::Precios {
+            huella: 5 * USDC,
+            comentario: 5 * USDC,
+        },
+    );
+    // Same split as a UMBRAL ABIERTO: 35% artist, 35% venue, 30% UMBRAL.
+    let hasta = AHORA + SEMANA;
+    m.u.abrir_muestra(&m.sala, &AHORA, &hasta, &3_500);
+    let beto = Address::generate(&m.env);
+    let mut obras = std::vec::Vec::new();
+    for (n, artista) in [(1u8, &m.ana), (2, &beto), (3, &m.ana)] {
+        m.u.aprobar_artista(&m.sala, artista);
+        m.u.aceptar_muestra(artista, &m.sala, &1, &AHORA, &hasta, &3_500);
+        let digest = BytesN::from_array(&m.env, &[n; 32]);
+        // Exhibiting is free: the artists have no USDC at all.
+        m.u.dejar_huella(artista, &digest, &true, &usdc, &0, &Some(m.sala.clone()));
+        obras.push(m.u.id_de(artista, &digest));
+    }
+
+    let mut pagado = 0;
+    for i in 0..INVITADOS {
+        let visita = Address::generate(&m.env);
+        soroban_sdk::token::StellarAssetClient::new(&m.env, &usdc).mint(&visita, &(100 * USDC));
+        m.u.registrar_llegada(&m.sala, &visita);
+        assert_eq!(m.c.recibir(&visita, &m.sala), i as u32 + 1);
+        for (j, obra) in obras.iter().enumerate() {
+            // 5 USDC, 6 USDC… each guest chooses how much to leave.
+            let monto = (5 + i as i128) * USDC;
+            let digest = BytesN::from_array(&m.env, &[(10 + i * 3 + j) as u8; 32]);
+            m.u.comentar_con_monto(&visita, &digest, obra, &true, &usdc, &monto);
+            assert_eq!(
+                m.u.obtener(&m.u.id_de(&visita, &digest)).sala,
+                Some(m.sala.clone())
+            );
+            pagado += monto;
+        }
+        let dejado = 3 * (5 + i as i128) * USDC;
+        assert_eq!(tk.balance(&visita), 100 * USDC - dejado);
+    }
+    assert_eq!(m.c.asistentes(&m.sala), INVITADOS as u32);
+    for obra in &obras {
+        assert_eq!(m.u.obtener(obra).respuestas, INVITADOS as u32);
+    }
+
+    let ana = m.u.saldo(&m.ana, &usdc);
+    let de_beto = m.u.saldo(&beto, &usdc);
+    let museo = m.u.saldo(&m.museo, &usdc);
+    assert_eq!(ana + de_beto, pagado * 35 / 100);
+    assert_eq!(ana, 2 * de_beto);
+    assert_eq!(museo, pagado * 35 / 100);
+    assert_eq!(tk.balance(&m.u.tesoro()), pagado * 30 / 100);
+    // Everyone withdraws and the contract ends at zero.
+    for (cuenta, saldo) in [(&m.ana, ana), (&beto, de_beto), (&m.museo, museo)] {
+        assert_eq!(m.u.cobrar(cuenta, &usdc), saldo);
+        assert_eq!(tk.balance(cuenta), saldo);
+    }
+    assert_eq!(tk.balance(&m.u.address), 0);
 }

@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-174%20web%20%C2%B7%20128%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-211%20web%20%C2%B7%20158%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -39,13 +39,19 @@
 
 **Built in Resistencia, Chaco, Argentina.** Built for FLAT 2026, the art and technology hackathon by BAF and Stellar. Applying to the Instawards (BAF × Stellar Argentina, December 2026).
 
-**Contents** · [The visit in 30 seconds](#the-visit-in-30-seconds) · [Try the demo](#try-the-demo-in-one-minute) · [Links](#links) · [How it works](#how-it-works) · [Why Stellar](#why-stellar) · [Business model](#business-model) · [Architecture](#architecture) · [Run it](#run-it) · [Contracts](#contracts-on-testnet) · [Quality](#quality-and-security) · [Instawards sprint](#the-30-day-instawards-sprint) · [Roadmap](#what-comes-next) · [AI and prior work](#ai-and-prior-work) · [Team](#team)
+**Contents** · [The visit in 30 seconds](#the-visit-in-30-seconds) · [Try the demo](#try-the-demo-in-one-minute) · [Links](#links) · [How it works](#how-it-works) · [Why Stellar](#why-stellar) · [Business model](#business-model) · [Architecture](#architecture) · [Run it](#run-it) · [Contracts](#contracts-on-testnet) · [Quality](#quality-and-security) · [Instawards sprint](#the-30-day-instawards-sprint) · [Roadmap](#what-comes-next) · [Glossary](docs/glossary.md) · [AI and prior work](#ai-and-prior-work) · [Team](#team)
 
 ## The visit in 30 seconds
 
 <p align="center">
   <img src="docs/screenshots/walkthrough.gif" alt="The visit on a phone in six steps: a museum opens its exhibition, visitors walk in free, a work and the marks it received, a public receipt for every step, the split read live from the contract and the I was there coin" width="320" />
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/label-in-room.jpg" alt="Design of the printed UMBRAL label next to a textile work, with a QR that opens the work on the visitor's phone" width="820" />
+</p>
+
+<p align="center"><em>The label design: the museum prints it, the visitor scans it and leaves their mark.</em></p>
 
 ## Try the demo in one minute
 
@@ -231,13 +237,13 @@ Deployment, database and server functions in [`docs/contract.md`](docs/contract.
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Works, marks, exhibitions, splits and balances of artists and venues |
 | "I was there" coins | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | One coin per person and per exhibition, which cannot be transferred |
 
-Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet the new contracts (contrato-9) have no wait, so changes can be tested right away; the contract running on testnet today keeps its 24-hour notice until it is replaced. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contract.md`](docs/contract.md#build-it-the-same-way-it-was-deployed).
+Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet, from contrato-10 on, there is no wait, so changes can be tested right away; until it is installed, the testnet contracts keep their 24-hour notice. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the coins and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contract.md`](docs/contract.md#build-it-the-same-way-it-was-deployed).
 
 ## Quality and security
 
-- **Contracts.** 110 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 18 for the coin contract.
-- **Web.** 174 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
-- **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus an independent read-only audit by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
+- **Contracts.** 130 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 28 for the coin contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
+- **Web.** 211 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
+- **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
 ## The 30-day Instawards sprint
 
@@ -257,6 +263,7 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 6. **Night of Museums and gallery events** across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city.
 7. **Ideas for a second Instaward** (outside the approved sprint; notes we keep adding as we find them):
    - **Earnings report per work.** *Change:* add a screen, or a report, that shows how much each work generated, instead of only the artist's total balance. It is calculated from the marks recorded on-chain for each work, with no contract change. *Improvement:* the artist and the venue can see which works bring in the most, and the artist can check that every mark reached them. *Effect:* more trust and clearer numbers for museums and artists, and useful data for reporting to funders.
+   - **The life story of every work (provenance).** *Change:* each work's page shows its full history, read from the network: who created it, where and when it was exhibited, who has owned it and what visitors left on it. The creator, the first exhibition and the marks are already on-chain today. What is new is a separate contract, linked to each work, that adds two records: a change of owner, signed by whoever hands the work over and by whoever receives it, and each later exhibition, signed by the venue. A new owner is shown by name only if they choose to; the price is never stored. *Improvement:* a work arrives at a museum or at a buyer with a history anyone can check, and the artist's authorship travels with it. *Effect:* culture as the base of the innovation: museums, collectors and artists get a reason to use UMBRAL that lasts after the exhibition closes. The contract that holds the money is not touched. The network proves who signed each record and when; the people who sign answer for what it says.
    - **UMBRAL collects and sends crypto.** *Change:* instead of each artist and venue withdrawing from the contract with their own wallet, UMBRAL collects the payments and sends each artist and each venue their share in crypto, in XLM or in USDC. *Improvement:* museums and artists who do not want to use a wallet still get paid. *Effect:* more venues can join. It needs a legal review first, because UMBRAL would hold other people's money before sending it.
    - **One wallet per artist.** *Change:* make sure each artist has a single wallet that receives the marks of all their works, instead of a separate wallet for each work. Today the contract already keeps one balance per artist and per payment currency, and the artist withdraws it all at once with `cobrar`. The work is to check the web and the payout flow follow the same rule. *Improvement:* the artist manages one account only. *Effect:* fewer mistakes and less confusion when collecting.
    - **Remove the venue fund that pays visitors' marks.** *Change:* remove the contract and server code where a venue loads a fund (`patrocinar`) that pays the mark of a person the venue registered, and that can pay an artist's exhibiting cost. *Improvement:* museums do not use wallets and do not load funds, so this is unused code that still has to be reviewed and secured. *Effect:* fewer functions, fewer security risks and simpler rules. If it is removed, the old names left from "invitar" (`invitada`, `YaInvitada`, `VisitanteInvitado`, `Invitacion`) should be renamed in the same change.
@@ -276,10 +283,10 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 | Tool | What it did |
 |---|---|
 | [Claude Code](https://claude.com/claude-code) | Our main coding partner. It wrote and refactored the web, the contracts and the tests with us, ran the builds and the browser checks, and drafted the docs |
-| [Devin](https://devin.ai) | An independent, read-only audit of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
+| [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 128 contract tests, the 174 web tests and the 27 browser runs.
+Nothing ships unless it passes the 158 contract tests, the 211 web tests and the 27 browser runs.
 
 ## Team
 
