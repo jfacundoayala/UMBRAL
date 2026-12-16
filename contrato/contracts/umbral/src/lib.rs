@@ -45,6 +45,11 @@ const MUESTRA_MAX: u64 = 180 * SEGUNDOS_DIA;
 const MUESTRA_ATRASO_MAX: u64 = SEGUNDOS_DIA;
 /// How long after today a show that is opened can start (365 days).
 const MUESTRA_ANTICIPO_MAX: u64 = 365 * SEGUNDOS_DIA;
+/// How long before its show starts a room can already hang works for free (30 days).
+const MONTAJE: u64 = 30 * SEGUNDOS_DIA;
+/// Most works that can be exhibited for free in one show. From there on, the
+/// museum and its artists pay the usual price.
+const OBRAS_GRATIS_MAX: u32 = 200;
 /// Minimum period between proposing a sensitive change and applying it (1 hour).
 const PLAZO_MIN: u64 = 3_600;
 /// Test network identifier (testnet). Only there can sensitive changes be applied
@@ -245,6 +250,8 @@ pub enum Clave {
     /// Artist's share of the works from before `ParteObra`: the one in force
     /// before the first change. It is recorded only once.
     ParteBase,
+    /// How many works were exhibited for free in a show: (room, show number).
+    ObrasGratis(BytesN<32>, u32),
 }
 
 /// The contract was created: who administers it, where Umbral's share goes, what
@@ -1061,25 +1068,36 @@ impl Umbral {
         let precios = Self::precios(env.clone(), moneda.clone())?;
         // Exhibiting at an in-person UMBRAL ABIERTO costs nothing. It only counts with
         // a real room and a show that UMBRAL loaded and that is still in force.
-        let gratis = match sala.clone() {
-            Some(s) => Self::exposicion_gratis(&env, &s, &autor),
-            None => false,
+        let gratis = match &sala {
+            Some(s) => Self::exposicion_gratis(&env, s, &autor),
+            None => None,
         };
-        if !gratis && precios.huella > precio_max {
+        if gratis.is_none() && precios.huella > precio_max {
             return Err(Error::PrecioSuperado);
         }
         let id = Self::id_de(env.clone(), autor.clone(), digest.clone());
         Self::exigir_id_libre(&env, &id)?;
 
-        if let (Some(s), false) = (&sala, gratis) {
-            let museo = Self::museo_de(env.clone(), s.clone())?;
-            Self::extender_sala(&env, s);
-            if autor != museo && !Self::acuerdo_vigente(&env, s, &autor) {
-                return Err(Error::NoAutorizado);
+        if let Some(s) = &sala {
+            match gratis {
+                Some(m) => Self::contar_obra_gratis(&env, s, &m),
+                None => {
+                    let museo = Self::museo_de(env.clone(), s.clone())?;
+                    Self::extender_sala(&env, s);
+                    if autor != museo && !Self::acuerdo_vigente(&env, s, &autor) {
+                        return Err(Error::NoAutorizado);
+                    }
+                    Self::cobrar_y_repartir(
+                        &env,
+                        Some(&autor),
+                        &moneda,
+                        precios.huella,
+                        None,
+                        None,
+                    )?;
+                }
             }
-        }
-        // If the exhibition is free nothing is charged and nothing is split.
-        if !gratis {
+        } else {
             Self::cobrar_y_repartir(&env, Some(&autor), &moneda, precios.huella, None, None)?;
         }
         let artista = autor.clone();
@@ -1379,12 +1397,21 @@ impl Umbral {
     }
 
     /// Whether `autor` can exhibit a work in that room for free right now: the room
-    /// exists, UMBRAL loaded a show for it that has not ended yet (in progress or
-    /// about to start) and `autor` is the room's museum or an artist the
-    /// museum approved who signed that same show. Any other case pays the
-    /// price of exhibiting on the web (`precios.huella`).
+    /// exists, UMBRAL loaded a show for it that is in progress or starts within 30
+    /// days, that show has not used up its free works (`obras_gratis`, up to 200) and
+    /// `autor` is the room's museum or an artist the museum approved who signed that
+    /// same show. Any other case pays the price of exhibiting on the web
+    /// (`precios.huella`).
     pub fn expone_gratis(env: Env, sala: BytesN<32>, autor: Address) -> bool {
-        Self::exposicion_gratis(&env, &sala, &autor)
+        Self::exposicion_gratis(&env, &sala, &autor).is_some()
+    }
+
+    /// How many works were exhibited for free in that show of the room.
+    pub fn obras_gratis(env: Env, sala: BytesN<32>, numero: u32) -> u32 {
+        env.storage()
+            .persistent()
+            .get(&Clave::ObrasGratis(sala, numero))
+            .unwrap_or(0)
     }
 
     /// A room's show, if it ever had one.
@@ -1679,29 +1706,33 @@ impl Umbral {
         disponible.unwrap_or(false)
     }
 
-    /// Whether a work by `autor` in `sala` is exhibited at no cost (in-person UMBRAL ABIERTO).
-    /// The room has to exist and have a show, which only
-    /// the admin can load (`abrir_muestra`) and which has not ended. Whoever
+    /// The show under which a work by `autor` in `sala` is exhibited at no cost (in-person
+    /// UMBRAL ABIERTO), if there is one. The room has to exist and have a show, which only
+    /// the admin can load (`abrir_muestra`), which has not ended, starts within `MONTAJE`
+    /// and has free works left (`OBRAS_GRATIS_MAX`). Whoever
     /// exhibits has to be the room's museum or an artist with an agreement
     /// in force (`acuerdo_vigente`: the museum approved them and they signed that show). A
     /// room opened by anyone, with no UMBRAL show, is never free.
-    fn exposicion_gratis(env: &Env, sala: &BytesN<32>, autor: &Address) -> bool {
-        let museo: Address = match env.storage().persistent().get(&Clave::Sala(sala.clone())) {
-            Some(m) => m,
-            None => return false,
-        };
-        let m: Muestra = match env
-            .storage()
-            .persistent()
-            .get(&Clave::Muestra(sala.clone()))
-        {
-            Some(m) => m,
-            None => return false,
-        };
-        if env.ledger().timestamp() > m.hasta {
-            return false;
+    fn exposicion_gratis(env: &Env, sala: &BytesN<32>, autor: &Address) -> Option<Muestra> {
+        let almacen = env.storage().persistent();
+        let museo: Address = almacen.get(&Clave::Sala(sala.clone()))?;
+        let m: Muestra = almacen.get(&Clave::Muestra(sala.clone()))?;
+        let ahora = env.ledger().timestamp();
+        if ahora > m.hasta || ahora.saturating_add(MONTAJE) < m.desde {
+            return None;
         }
-        *autor == museo || Self::acuerdo_vigente(env, sala, autor)
+        if Self::obras_gratis(env.clone(), sala.clone(), m.numero) >= OBRAS_GRATIS_MAX {
+            return None;
+        }
+        (*autor == museo || Self::acuerdo_vigente(env, sala, autor)).then_some(m)
+    }
+
+    /// Adds one to the free works of that show.
+    fn contar_obra_gratis(env: &Env, sala: &BytesN<32>, m: &Muestra) {
+        let clave = Clave::ObrasGratis(sala.clone(), m.numero);
+        let van = Self::obras_gratis(env.clone(), sala.clone(), m.numero);
+        env.storage().persistent().set(&clave, &(van + 1));
+        Self::extender_hasta(env, &clave, m.hasta);
     }
 
     /// Whether the artist accepted the show the room has loaded and that

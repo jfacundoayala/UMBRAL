@@ -3935,6 +3935,99 @@ fn una_cadena_no_pasa_del_largo_que_se_puede_revisar() {
 }
 
 #[test]
+fn una_muestra_tiene_un_tope_de_obras_gratis() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala) = sala_en_muestra();
+    m.env.cost_estimate().budget().reset_unlimited();
+    let colgar = |quien: &Address, n: u32| {
+        m.c.dejar_huella(
+            quien,
+            &digest_n(&m.env, n),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(sala.clone()),
+        )
+    };
+    let museo_antes = m.tk.balance(&museo);
+    let ana_antes = m.tk.balance(&m.ana);
+    for n in 0..OBRAS_GRATIS_MAX {
+        colgar(if n % 2 == 0 { &m.ana } else { &museo }, n);
+    }
+    assert_eq!(m.c.obras_gratis(&sala, &1), OBRAS_GRATIS_MAX);
+    assert_eq!(m.tk.balance(&m.ana), ana_antes);
+    assert_eq!(m.tk.balance(&museo), museo_antes);
+
+    // From there on they can still exhibit, at the usual price and only up to what they accept.
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    assert!(!m.c.expone_gratis(&sala, &museo));
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &m.ana,
+            &digest_n(&m.env, 900),
+            &true,
+            &m.moneda,
+            &0,
+            &Some(sala.clone())
+        ),
+        Err(Ok(Error::PrecioSuperado))
+    );
+    colgar(&m.ana, 901);
+    assert_eq!(m.tk.balance(&m.ana), ana_antes - 2 * USDC);
+    assert_eq!(m.c.obras_gratis(&sala, &1), OBRAS_GRATIS_MAX);
+
+    // The next show starts counting from zero.
+    m.c.cerrar_muestra(&museo, &sala);
+    let ahora = m.env.ledger().timestamp();
+    m.c.abrir_muestra(&sala, &ahora, &(ahora + DIA_S), &2_000);
+    assert_eq!(m.c.obras_gratis(&sala, &2), 0);
+    assert!(m.c.expone_gratis(&sala, &museo));
+    m.env.ledger().with_mut(|l| l.timestamp += 1);
+    colgar(&museo, 902);
+    assert_eq!(m.c.obras_gratis(&sala, &2), 1);
+}
+
+#[test]
+fn las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra() {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo_spec();
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    let desde = 1_000 + 31 * DIA_S;
+    let hasta = desde + 7 * DIA_S;
+    m.c.abrir_muestra(&sala, &desde, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &desde, &hasta, &2_000);
+
+    // 31 days before: they can exhibit, but it costs the usual.
+    assert!(!m.c.expone_gratis(&sala, &m.ana));
+    assert!(!m.c.expone_gratis(&sala, &museo));
+    let antes = m.tk.balance(&m.ana);
+    let colgar = |n: u8| {
+        m.c.dejar_huella(
+            &m.ana,
+            &h(&m.env, n),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(sala.clone()),
+        )
+    };
+    colgar(1);
+    assert_eq!(m.tk.balance(&m.ana), antes - 2 * USDC);
+    assert_eq!(m.c.obras_gratis(&sala, &1), 0);
+
+    // Exactly 30 days before, it is free.
+    m.env
+        .ledger()
+        .with_mut(|l| l.timestamp = desde - 30 * DIA_S);
+    assert!(m.c.expone_gratis(&sala, &m.ana));
+    colgar(2);
+    assert_eq!(m.tk.balance(&m.ana), antes - 2 * USDC);
+    assert_eq!(m.c.obras_gratis(&sala, &1), 1);
+}
+
+#[test]
 fn en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
