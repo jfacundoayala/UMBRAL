@@ -4090,3 +4090,204 @@ fn la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente() {
     assert_eq!(m.c.llegada(&sala, &ana), Some(t + DIA_S + 1));
     assert!(m.c.invitada(&sala, &ana));
 }
+
+// The museum can revoke the approval of an artist.
+
+#[test]
+fn el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras() {
+    extern crate std;
+    use soroban_sdk::{
+        testutils::{Events as _, Ledger as _},
+        Event as _,
+    };
+    let (m, museo, sala, obra) = sala_con_obra();
+    let yo = m.c.address.clone();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
+
+    m.c.revocar_artista(&sala, &m.ana);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&yo),
+        std::vec![ArtistaRevocado {
+            sala: sala.clone(),
+            artista: m.ana.clone(),
+            acuerdo_anulado: true
+        }
+        .to_xdr(&m.env, &yo)]
+    );
+    assert!(!m.c.aprobado(&sala, &m.ana));
+    assert!(!m.c.acepto_muestra(&sala, &m.ana));
+    // The show goes on for the other artists.
+    assert_eq!(m.c.muestra(&sala).unwrap().hasta, hasta);
+
+    // She cannot accept the current show again or name the room on new works.
+    assert_eq!(
+        m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &m.ana,
+            &h(&m.env, 104),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(sala.clone())
+        ),
+        Err(Ok(Error::NoAutorizado))
+    );
+
+    // Her works in the room go back to the usual split: 80 for the artist, nothing for the room.
+    m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10 + USDC * 8 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+
+    // She does not enter the room's next show either.
+    m.c.cerrar_muestra(&museo, &sala);
+    m.env.ledger().with_mut(|l| l.timestamp = 2_000);
+    let hasta = 2_000 + DIA_S;
+    m.c.abrir_muestra(&sala, &2_000, &hasta, &2_000);
+    assert_eq!(
+        m.c.try_aceptar_muestra(&m.ana, &sala, &2, &2_000, &hasta, &2_000),
+        Err(Ok(Error::NoAutorizado))
+    );
+
+    // If the museum approves her again, she signs again and she is in.
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &2_000, &hasta, &2_000);
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+}
+
+#[test]
+fn revocar_a_un_artista_no_toca_lo_ya_acreditado() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala, obra) = sala_con_obra();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
+    let custodia = m.tk.balance(&m.c.address);
+    let tesoro = m.tk.balance(&m.tesoro);
+
+    m.c.revocar_artista(&sala, &m.ana);
+
+    // The balances, the money in the contract and the work stay as they were.
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+    assert_eq!(m.tk.balance(&m.c.address), custodia);
+    assert_eq!(m.tk.balance(&m.tesoro), tesoro);
+    let huella = m.c.obtener(&obra);
+    assert_eq!(huella.sala, Some(sala.clone()));
+    assert!(huella.activa);
+
+    // Both withdraw what is theirs, as before.
+    assert_eq!(m.c.cobrar(&m.ana, &m.moneda), USDC * 5 / 10);
+    assert_eq!(m.c.cobrar(&museo, &m.moneda), USDC * 2 / 10);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+#[test]
+fn solo_el_museo_de_la_sala_revoca_artistas() {
+    use soroban_sdk::{
+        testutils::{MockAuth, MockAuthInvoke},
+        IntoVal,
+    };
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    m.c.aprobar_artista(&sala, &m.caro);
+
+    // Neither another person, nor the artist, nor the admin: the room is the museum's.
+    for firma in [&m.beto, &m.caro, &m.admin] {
+        m.env.mock_auths(&[MockAuth {
+            address: firma,
+            invoke: &MockAuthInvoke {
+                contract: &m.c.address,
+                fn_name: "revocar_artista",
+                args: (sala.clone(), m.caro.clone()).into_val(&m.env),
+                sub_invokes: &[],
+            },
+        }]);
+        assert!(m.c.try_revocar_artista(&sala, &m.caro).is_err());
+    }
+    assert!(m.c.aprobado(&sala, &m.caro));
+
+    // With the museum's signature it works, and it is the only one asked for.
+    m.env.mock_all_auths();
+    m.c.revocar_artista(&sala, &m.caro);
+    assert_eq!(m.env.auths().len(), 1);
+    assert_eq!(m.env.auths()[0].0, museo);
+    assert!(!m.c.aprobado(&sala, &m.caro));
+}
+
+#[test]
+fn revocar_a_quien_no_estaba_aprobado_falla() {
+    extern crate std;
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 0);
+    let yo = m.c.address.clone();
+    // A room that does not exist, and an artist the museum never approved.
+    assert_eq!(
+        m.c.try_revocar_artista(&h(&m.env, 252), &m.caro),
+        Err(Ok(Error::SalaNoExiste))
+    );
+    assert_eq!(
+        m.c.try_revocar_artista(&sala, &m.caro),
+        Err(Ok(Error::NoExiste))
+    );
+
+    // Approved without an agreement: the notice says there was none to cancel.
+    m.c.aprobar_artista(&sala, &m.caro);
+    m.c.revocar_artista(&sala, &m.caro);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&yo),
+        std::vec![ArtistaRevocado {
+            sala: sala.clone(),
+            artista: m.caro.clone(),
+            acuerdo_anulado: false
+        }
+        .to_xdr(&m.env, &yo)]
+    );
+    // The second time there is nothing left to revoke.
+    assert_eq!(
+        m.c.try_revocar_artista(&sala, &m.caro),
+        Err(Ok(Error::NoExiste))
+    );
+}
+
+#[test]
+fn revocar_anula_un_acuerdo_viejo_y_el_fondo_sigue_pagando_huellas_en_sus_obras() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala, obra) = sala_con_obra();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    // An agreement from before contrato-7: the museum never approved it.
+    m.env.as_contract(&m.c.address, || {
+        m.env
+            .storage()
+            .persistent()
+            .remove(&Clave::Aprobado(sala.clone(), m.ana.clone()))
+    });
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+    m.c.revocar_artista(&sala, &m.ana);
+    assert!(!m.c.acepto_muestra(&sala, &m.ana));
+
+    // Her work stays in the room: the fund pays a guest's mark on it, with the usual split.
+    cargar_fondo(&m, &museo, &sala, USDC);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+    custodia_cierra(&m, &[&m.ana], &[&sala]);
+}

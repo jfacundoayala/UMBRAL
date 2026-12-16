@@ -242,6 +242,7 @@ pub enum Clave {
     /// Version of the shape of the data (see `VERSION_DATOS`).
     Version,
     /// The room's museum approved that artist to join its shows: (room, artist).
+    /// It is deleted if the museum revokes it (`revocar_artista`).
     Aprobado(BytesN<32>, Address),
     /// The most a room's fund pays for a mark on a work: (room, currency).
     /// The museum decides it.
@@ -404,6 +405,18 @@ pub struct ArtistaAprobado {
     pub sala: BytesN<32>,
     #[topic]
     pub artista: Address,
+}
+
+/// A room's museum stopped approving an artist. `acuerdo_anulado` is `true` if they
+/// also had an agreement with the room's show and it was cancelled.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistaRevocado {
+    #[topic]
+    pub sala: BytesN<32>,
+    #[topic]
+    pub artista: Address,
+    pub acuerdo_anulado: bool,
 }
 
 /// An artist accepted the split of a room's show for their works.
@@ -816,7 +829,8 @@ impl Umbral {
     }
 
     /// The room's museum approves an artist to join its shows. Without this
-    /// approval, `aceptar_muestra` fails with `NoAutorizado`.
+    /// approval, `aceptar_muestra` fails with `NoAutorizado`. The museum can revoke
+    /// it whenever it wants with `revocar_artista`.
     pub fn aprobar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
@@ -827,6 +841,37 @@ impl Umbral {
             .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         ArtistaAprobado { sala, artista }.publish(&env);
+        Ok(())
+    }
+
+    /// The room's museum stops approving an artist and cancels their agreement with
+    /// the show, if they had one. From that moment they cannot accept the room's shows
+    /// or name it on new works, and marks on their works in the room go back to the
+    /// usual split. What was already credited does not change: the artist's and the
+    /// room's balances are withdrawn as always. Their works stay in the room, so the
+    /// room's fund still pays its guests' marks on them. It fails with `NoExiste` if the artist
+    /// had neither approval nor agreement.
+    pub fn revocar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        museo.require_auth();
+        let almacen = env.storage().persistent();
+        let clave_aprobado = Clave::Aprobado(sala.clone(), artista.clone());
+        let clave_acuerdo = Clave::Acuerdo(sala.clone(), artista.clone());
+        // An agreement without approval is cancelled too: the ones signed before
+        // contrato-7, when the museum did not have to approve.
+        let acuerdo_anulado = almacen.has(&clave_acuerdo);
+        if !acuerdo_anulado && !almacen.has(&clave_aprobado) {
+            return Err(Error::NoExiste);
+        }
+        almacen.remove(&clave_aprobado);
+        almacen.remove(&clave_acuerdo);
+        Self::extender_sala(&env, &sala);
+        ArtistaRevocado {
+            sala,
+            artista,
+            acuerdo_anulado,
+        }
+        .publish(&env);
         Ok(())
     }
 
