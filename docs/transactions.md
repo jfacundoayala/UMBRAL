@@ -118,6 +118,15 @@ Proposed on 5 Dec 2026 and applied the next day, when the notice period had pass
 |---|---|---|
 | UMBRAL contract: a room's fund only pays prices the museum saw ([contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); code uploaded in [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7 Dec 2026, 19:39 UTC |
 
+### Contrato-9 (16 Dec 2026)
+
+Proposed on 15 Dec 2026 and applied the next day, when the notice period had passed.
+
+| Change | Proposal | Applied on 16 Dec 2026 |
+|---|---|---|
+| UMBRAL contract: the artist's share is fixed per work, marks of any amount from the price up and a cap on each room's fund ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [e1a4d9dc…](https://stellar.expert/explorer/testnet/tx/e1a4d9dc6a740ac1428c946b78baa6283ee557363954de0a84710f01da8a1e20) | [e8160b2f…](https://stellar.expert/explorer/testnet/tx/e8160b2fc8d9524297b629427a9ed890d2d91cd341c0308077b9f9dce1cf6240) |
+| Stamp contract: the SEP-50 `mint` event and an account's stamps in pages ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [9c341b99…](https://stellar.expert/explorer/testnet/tx/9c341b99ba4e7f6164da2e1ddb2a4d1a5880bf52caea1bf21bd2d8385295ce57) | [df57f8ba…](https://stellar.expert/explorer/testnet/tx/df57f8bad2e64eafe306cb53aa559fe2dfa206c4b8a5d30ffa156c25625ca7c2) |
+
 ## Previous main contract (28 Nov to 3 Dec 2026)
 
 Contrato: `CBE4RP5RRN7HKZLQKYZKNZFVCGDOFB74JPWGGWSIAUNNLR3R3IUXJ4ZM`

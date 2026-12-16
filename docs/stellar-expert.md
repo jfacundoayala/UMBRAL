@@ -39,7 +39,7 @@ More receipts in [transactions.md](transactions.md).
 
 ## Why it says unverified
 
-Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the stamps, since 5 Dec 2026, and [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) for the UMBRAL contract, since 6 Dec 2026). Both came back "Verified" byte for byte: [stamps, run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and [UMBRAL contract, run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Anyone can repeat it with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
+Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-9](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9) for both, since 16 Dec 2026). The versions before it, contrato-5 for the stamps and contrato-7 for the UMBRAL contract, came back "Verified" byte for byte: [stamps, run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and [UMBRAL contract, run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Anyone can repeat it with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
 
 ## Why the contract is the central piece
 

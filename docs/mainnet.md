@@ -4,7 +4,7 @@ A guide to deploy the contract on the Stellar mainnet, where the funds are real.
 
 ## What `contrato/mainnet.sh` does
 
-1. Checks that the wasm is the verified one, the same one that runs on testnet. Its sha256 is passed in `WASM_ESPERADO` (today `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a`, release contrato-7, see [contract.md](contract.md)). It does not recompile: if the file does not match, it stops.
+1. Checks that the wasm is the verified one, the same one that runs on testnet. Its sha256 is passed in `WASM_ESPERADO` (today `b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833`, release contrato-9, see [contract.md](contract.md)). It does not recompile: if the file does not match, it stops.
 2. Uploads the code and deploys the contract, with admin, treasury, the artist's share (65%) and the notice period for sensitive changes (7 days by default on mainnet, no wait on testnet; the contract running on testnet today was deployed with 24 hours).
 3. Sets prices in XLM and in USDC.
 4. Runs a small test in XLM, with cents: exhibits a work, continues it and the artist withdraws.
@@ -74,7 +74,7 @@ Everything runs on Linux or WSL, from the repo folder.
 
 ```bash
 export ADMIN=G...   # the PUBLIC address of umbral-main (seen with: stellar keys address umbral-main)
-export WASM_ESPERADO=c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a
+export WASM_ESPERADO=b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833
 ```
 
 1. **Simulate** (sends nothing, does not use the key):
@@ -136,7 +136,7 @@ The account spent 0.53 XLM in fees. The upload was not charged because that code
 - The app's "Red de pruebas de Stellar" notice.
 - Before production, the admin account moves to several signatures: a Stellar account that requires 2 of 3 keys, held by different people (for example Facundo, Lucía and someone from the pilot institution), each on their own device. It is done with `proponer_admin` / `aplicar_admin`, which the new account signs. Two keys on the same computer do not add security, so it is set up only when the three people are there.
 - On testnet the treasury has been separate from the admin account since 6 Dec 2026; on mainnet it is deployed that way from day one (`TESORO` different from `ADMIN`). The `watch-proposals` workflow already warns if a proposed change appears that was not announced. With the 7-day notice period that `mainnet.sh` uses on mainnet, there is plenty of time to stop it.
-- `WASM_ESPERADO` is `c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a` (release contrato-7), the version running on testnet since 6 Dec 2026.
+- `WASM_ESPERADO` is `b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833` (release contrato-9), the version running on testnet since 16 Dec 2026.
 - The account that pays the fees: on mainnet its key goes in a function secret (not in the database), with a balance for a few days, and it is topped up from an account that is not online. The daily caps are adjusted with `UMBRAL_TOPE_DIA` and `UMBRAL_TOPE_DIA_CUENTA`.
 - `app/vercel.json`: the list of allowed servers (CSP) names the testnet ones. They are changed to the mainnet ones, one by one, and Friendbot is removed.
 - The stamp contract: `mainnet.sh` deploys the main contract today. The stamp contract's deployment still has to be added and joined to the main one.
