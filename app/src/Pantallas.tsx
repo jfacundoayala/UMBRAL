@@ -295,7 +295,6 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
   const [publicada, setPublicada] = useState<string | null>(null); // "" = published with no link to the receipt
   const [sello, setSello] = useState<{ obra: string; museo: string } | null>(null);
   const salaObra = datos?.obra?.sala ?? null;
-  const txObra = datos?.obra?.tx_hash ?? null;
   const idObra = datos?.obra?.id ?? null;
 
   const autorObra = datos?.obra?.autor ?? null;
@@ -310,18 +309,18 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     };
   }, [firmaPlaca, idObra, autorObra, digestObra]);
 
-  // Presence coin: the work was opened by a room's invitation and its fund paid (read on the network).
+  // Presence seal: the work was opened by a room's invitation and its fund paid (read from the contract).
   useEffect(() => {
-    if (!salaObra || !txObra || !idObra) return;
+    if (!salaObra || !idObra) return;
     let vivo = true;
     redLuego()
-      .then((r) => Promise.all([r.pagadaPorSala(txObra), r.museoDe(salaObra)]))
+      .then((r) => Promise.all([r.pagadaPorSala(idObra), r.museoDe(salaObra)]))
       .then(([pagada, museo]) => vivo && pagada && museo && setSello({ obra: idObra, museo }))
       .catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [salaObra, txObra, idObra]);
+  }, [salaObra, idObra]);
 
   useEffect(() => {
     let vivo = true;

@@ -1,7 +1,7 @@
 // Bridge between the screens and the UMBRAL contract.
 // Each action: it builds the request, simulates it, asks the wallet to sign, sends it and returns the receipt.
 import { Buffer } from "buffer";
-import { Address, Keypair, Networks, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { Address, Keypair, Networks, rpc, scValToNative, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
@@ -371,17 +371,11 @@ export async function exponeGratis(salaHex: string, autor: string): Promise<bool
   }
 }
 
-/** `true` if a room's fund paid that transaction (the contract leaves the "fondo_usado" notice). */
-export async function pagadaPorSala(txHash: string): Promise<boolean> {
-  const t = await new rpc.Server(RED.rpcUrl).getTransaction(txHash);
-  if (t.status !== "SUCCESS") return false;
-  // The "fondo_usado" event emitted by this contract is looked up (not the loose text in the record,
-  // which a room's owner could put in their room's id).
-  return t.events.contractEventsXdr.flat().some((e) => {
-    if (!e.contractId || StrKey.encodeContract(Buffer.from(String(e.contractId), "hex")) !== CONTRATO_ID) return false;
-    const [nombre] = e.body.v0.topics.map((x) => scValToNative(x));
-    return nombre === "fondo_usado";
-  });
+/** `true` if a room's fund paid for that work: whoever made it was registered at the event.
+ *  The contract keeps it with the mark. The transaction is not used: the network deletes its record after a few days. */
+export async function pagadaPorSala(idHex: string): Promise<boolean> {
+  const r = await cliente().obtener({ id: Buffer.from(idHex, "hex") });
+  return r.result.isOk() && r.result.unwrap().presencial;
 }
 
 /** The split the contract applies today: the share of whoever made the work (in %) and the UMBRAL account. It does not ask for a signature. */

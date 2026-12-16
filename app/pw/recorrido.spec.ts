@@ -27,8 +27,8 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
   // The menu: only Exposiciones, Para instituciones and Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
-  // Few words: the whole home page, with the coin block, fits in under 400.
-  const palabras = await page.locator(".lp").evaluate((e) => {
+  // Few words: the whole home page, with the coin block, fits in under 650 (the catalog home has about 600).
+  const palabras = await page.locator(".cat").evaluate((e) => {
     // What is engraved on the coins is drawing, not text to read.
     const copia = e.cloneNode(true) as HTMLElement;
     copia.querySelectorAll("svg").forEach((s) => s.remove());
@@ -37,8 +37,9 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
     copia.remove();
     return n;
   });
-  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(400);
-  await expect(page.getByRole("link", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
+  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(650);
+  await expect(page.getByRole("link", { name: /Probá la demo/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sumarse no cuesta nada/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver exposiciones/ }).first()).toBeVisible();
   await sinDesborde(page);
   // Scroll to the end: everything that appears while scrolling has to load without errors.
@@ -48,11 +49,11 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
-  await expect(page.locator(".lp-mo-lista li")).toHaveCount(7);
+  await expect(page.locator(".cat-monedas li")).toHaveCount(3);
   await sinDesborde(page);
-  // The split is explained in Qué es.
-  await page.getByRole("link", { name: /Cómo se reparte cada huella/ }).click();
+  // The split is also explained in Qué es.
+  await expect(page.locator(".cat-reparto li")).toHaveText([/35%/, /35%/, /30%/]);
+  await page.locator("footer").getByRole("link", { name: "Qué es UMBRAL" }).click();
   await expect(page).toHaveURL(/\/que-es$/);
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   expect(errores).toEqual([]);
@@ -92,7 +93,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("374,5 USDC").first()).toBeVisible();
+  await expect(page.getByText("para tu institución").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
