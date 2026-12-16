@@ -147,7 +147,8 @@ pub struct Huella {
     /// Museum room it belongs to, if it belongs to one.
     pub sala: Option<BytesN<32>>,
     /// `true` only if the room's fund paid it because of an invitation from the
-    /// museum (a mark or a continuation): proof that the person was there.
+    /// museum: proof that the person was there. Since contrato-10 only marks on works
+    /// can have it; before, a work could too.
     pub presencial: bool,
     pub admite_respuestas: bool,
     pub activa: bool,
@@ -235,8 +236,8 @@ pub enum Clave {
     Version,
     /// The room's museum approved that artist to join its shows: (room, artist).
     Aprobado(BytesN<32>, Address),
-    /// The most a room's fund pays for a mark or a
-    /// continuation: (room, currency). The museum decides it.
+    /// The most a room's fund pays for a mark on a work: (room, currency).
+    /// The museum decides it.
     TopeFondo(BytesN<32>, Address),
     /// Artist's share a work was exhibited with, per root work.
     /// It is stored when the work is left and it does not change again.
@@ -903,8 +904,8 @@ impl Umbral {
     /// in-person event: the one who showed their QR at the entrance. That registration
     /// is what later lets them receive the "Estuve ahí" coin (see
     /// `registrada`). While it is unused, the room's fund also pays them
-    /// a mark in the room or a continuation on a work from the room (that
-    /// is not their own), once per registration (see `invitada`). Only the museum
+    /// a mark on a work from the room (that is not their own), once per
+    /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
     /// accounts. A registration already used can be renewed for another event.
     pub fn registrar_llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<(), Error> {
@@ -926,7 +927,7 @@ impl Umbral {
 
     /// Anyone (the museum or whoever supports it) puts money in a room's
     /// fund. That fund pays each visitor the museum invited for a
-    /// mark in the room or a continuation on a work from the room.
+    /// mark on a work from the room. It never pays for exhibiting works.
     pub fn patrocinar(
         env: Env,
         quien: Address,
@@ -940,10 +941,10 @@ impl Umbral {
             return Err(Error::MontoInvalido);
         }
         let museo = Self::museo_de(env.clone(), sala.clone())?;
-        // When the museum loads it, the fund's cap is set to the prices
-        // the museum saw when it signed. If someone else loads it, the cap does not change.
+        // When the museum loads it, the fund's cap is set to the price of a mark on a
+        // work (`comentario`) the museum saw when it signed. If someone else loads it, the cap does not change.
         if quien == museo {
-            Self::guardar_tope(&env, &sala, &moneda, precios.huella.max(precios.comentario));
+            Self::guardar_tope(&env, &sala, &moneda, precios.comentario);
         }
         token::TokenClient::new(&env, &moneda).transfer(
             &quien,
@@ -968,8 +969,8 @@ impl Umbral {
         Ok(())
     }
 
-    /// The room's museum sets the most its fund pays for a mark or
-    /// a continuation in that currency. If the price rises above that
+    /// The room's museum sets the most its fund pays for a mark
+    /// in that currency. If the price rises above that
     /// cap, the fund stops paying until the museum accepts it: nobody else
     /// can make the fund pay a price the museum did not see. With
     /// a cap of 0 the fund is paused.
@@ -1038,12 +1039,11 @@ impl Umbral {
     /// artists who signed their show (see `expone_gratis`): nothing is charged and
     /// the work is recorded in the room. With no room, or with a room with no show
     /// in force (exhibition on the web), it costs `precios.huella`.
-    /// To name a room a real link is required: an unused invitation,
-    /// being the museum or having accepted its show (in progress or about to start);
-    /// otherwise, `NoAutorizado`. With an invitation and a sufficient fund the room's fund pays
-    /// and the mark is in-person; if the fund is not enough and the
-    /// invitation is their only link, it fails with `FondoInsuficiente`.
-    /// Returns `true` if the fund paid it (free, or paying oneself, `false`).
+    /// To name a room a real link is required: being its museum or having accepted
+    /// its show (in progress or about to start); otherwise, `NoAutorizado`. A
+    /// visitor's registration does not count: the room's fund pays marks on works, never
+    /// the works themselves.
+    /// Always returns `false`: until contrato-9 it said whether the fund had paid.
     /// The contract calculates the identifier (see `id_de`).
     /// `precio_max`: the most whoever signs accepts to pay; if the price
     /// rose, it fails instead of charging more. It is not compared if it is free.
@@ -1070,32 +1070,16 @@ impl Umbral {
         let id = Self::id_de(env.clone(), autor.clone(), digest.clone());
         Self::exigir_id_libre(&env, &id)?;
 
-        let mut patrocinada = false;
-        if let (Some(s), false) = (sala.clone(), gratis) {
+        if let (Some(s), false) = (&sala, gratis) {
             let museo = Self::museo_de(env.clone(), s.clone())?;
-            Self::extender_sala(&env, &s);
-            let invitada = Self::invitacion_disponible(&env, &s, &autor);
-            if invitada && Self::fondo_alcanza(&env, &s, &moneda, precios.huella) {
-                Self::usar_patrocinio(&env, &s, &autor, &moneda, precios.huella)?;
-                patrocinada = true;
-            } else if autor != museo && !Self::acuerdo_vigente(&env, &s, &autor) {
-                // If their only link is the invitation and the fund is not enough,
-                // they are not charged out of their own pocket. With no invitation, without being the
-                // museum and without an accepted show, the work cannot say it belongs
-                // to that room.
-                return Err(if invitada {
-                    Error::FondoInsuficiente
-                } else {
-                    Error::NoAutorizado
-                });
+            Self::extender_sala(&env, s);
+            if autor != museo && !Self::acuerdo_vigente(&env, s, &autor) {
+                return Err(Error::NoAutorizado);
             }
-            // The museum or the artist with an accepted show pay as usual.
         }
-        // What the fund paid is already in the contract: it comes out of there.
         // If the exhibition is free nothing is charged and nothing is split.
         if !gratis {
-            let pagador = if patrocinada { None } else { Some(&autor) };
-            Self::cobrar_y_repartir(&env, pagador, &moneda, precios.huella, None, None)?;
+            Self::cobrar_y_repartir(&env, Some(&autor), &moneda, precios.huella, None, None)?;
         }
         let artista = autor.clone();
         let raiz = id.clone();
@@ -1110,11 +1094,11 @@ impl Umbral {
                 padre: None,
                 raiz,
                 sala,
-                presencial: patrocinada,
+                presencial: false,
                 admite_respuestas,
             },
         );
-        Ok(patrocinada)
+        Ok(false)
     }
 
     /// Continues an existing mark. A share of the payment is credited to the
@@ -1415,8 +1399,8 @@ impl Umbral {
             .unwrap_or(0)
     }
 
-    /// The most a room's fund pays for a mark or a
-    /// continuation in that currency. 0 if the museum has not set it yet.
+    /// The most a room's fund pays for a mark on a work
+    /// in that currency. 0 if the museum has not set it yet.
     pub fn tope_fondo(env: Env, sala: BytesN<32>, moneda: Address) -> i128 {
         env.storage()
             .persistent()

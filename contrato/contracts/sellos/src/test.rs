@@ -126,13 +126,23 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
         },
     );
     m.u.patrocinar(&m.museo, &m.sala, &tk, &100_000_000);
+    // The museum hangs a work in its room and Ana leaves her mark on it.
+    let digest = BytesN::from_array(&m.env, &[5; 32]);
     m.u.dejar_huella(
-        &m.ana,
-        &BytesN::from_array(&m.env, &[5; 32]),
+        &m.museo,
+        &digest,
         &true,
         &tk,
         &i128::MAX,
         &Some(m.sala.clone()),
+    );
+    m.u.comentar(
+        &m.ana,
+        &BytesN::from_array(&m.env, &[6; 32]),
+        &m.u.id_de(&m.museo, &digest),
+        &true,
+        &tk,
+        &i128::MAX,
     );
     assert!(!m.u.invitada(&m.sala, &m.ana));
     assert_eq!(m.c.emitir(&m.sala, &m.ana), 1);
