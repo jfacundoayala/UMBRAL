@@ -1030,7 +1030,8 @@ impl Umbral {
         if fondo == monto {
             env.storage().persistent().remove(&clave);
         } else {
-            env.storage().persistent().set(&clave, &(fondo - monto));
+            let queda = fondo.checked_sub(monto).ok_or(Error::Desborde)?;
+            env.storage().persistent().set(&clave, &queda);
             env.storage()
                 .persistent()
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
@@ -1223,7 +1224,7 @@ impl Umbral {
         // as in the rest of the contract.
         let bps_artista = Self::parte_de_obra(&env, &huella.raiz);
         let para_artista = Self::parte_de(monto, bps_artista)?;
-        let para_umbral = monto - para_artista;
+        let para_umbral = monto.checked_sub(para_artista).ok_or(Error::Desborde)?;
         let cliente = token::TokenClient::new(&env, &moneda);
         if para_artista > 0 {
             cliente.transfer(&quien, env.current_contract_address(), &para_artista);
@@ -1750,7 +1751,9 @@ impl Umbral {
     fn contar_obra_gratis(env: &Env, sala: &BytesN<32>, m: &Muestra) {
         let clave = Clave::ObrasGratis(sala.clone(), m.numero);
         let van = Self::obras_gratis(env.clone(), sala.clone(), m.numero);
-        env.storage().persistent().set(&clave, &(van + 1));
+        env.storage()
+            .persistent()
+            .set(&clave, &van.saturating_add(1));
         Self::extender_hasta(env, &clave, m.hasta);
     }
 
@@ -1850,7 +1853,8 @@ impl Umbral {
         if fondo < precio || precio > Self::tope_vigente(env, sala, moneda) {
             return Err(Error::FondoInsuficiente);
         }
-        env.storage().persistent().set(&clave, &(fondo - precio));
+        let queda = fondo.checked_sub(precio).ok_or(Error::Desborde)?;
+        env.storage().persistent().set(&clave, &queda);
         env.storage()
             .persistent()
             .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
@@ -1946,7 +1950,7 @@ impl Umbral {
                 &env,
                 Some(&autor),
                 &moneda,
-                monto - del_fondo,
+                monto.checked_sub(del_fondo).ok_or(Error::Desborde)?,
                 Some(artista),
                 museo,
             )?;
@@ -2070,7 +2074,7 @@ impl Umbral {
             Self::sumar_saldo(env, s, moneda, parte_sala);
         }
         // Rounding stays on Umbral's side: it never charges more or less.
-        let resto = monto - al_contrato;
+        let resto = monto.checked_sub(al_contrato).ok_or(Error::Desborde)?;
         if resto > 0 {
             let tesoro: Address = env.storage().instance().get(&Clave::Tesoro).unwrap();
             cliente.transfer(pagador.unwrap_or(&yo), &tesoro, &resto);

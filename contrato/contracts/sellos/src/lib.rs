@@ -90,6 +90,8 @@ pub enum Error {
     PropuestaVencida = 13,
     /// The base address of the links is empty or too long.
     UriInvalida = 14,
+    /// A count went past the maximum.
+    Desborde = 15,
 }
 
 #[contracttype]
@@ -283,7 +285,8 @@ fn entregar(env: &Env, sala: BytesN<32>, cuenta: Address, museo: Address) -> Res
         return Err(Error::NoRegistrada);
     }
 
-    let id: u32 = env.storage().instance().get(&Clave::Total).unwrap_or(0) + 1;
+    let entregadas: u32 = env.storage().instance().get(&Clave::Total).unwrap_or(0);
+    let id = entregadas.checked_add(1).ok_or(Error::Desborde)?;
     env.storage().instance().set(&Clave::Total, &id);
     renovar_instancia(env);
 
@@ -300,7 +303,8 @@ fn entregar(env: &Env, sala: BytesN<32>, cuenta: Address, museo: Address) -> Res
     renovar(env, &clave_sala);
     renovar(env, &clave_enc);
     let clave_asis = Clave::Asistentes(sala.clone());
-    let asistentes: u32 = env.storage().persistent().get(&clave_asis).unwrap_or(0) + 1;
+    let llegaron: u32 = env.storage().persistent().get(&clave_asis).unwrap_or(0);
+    let asistentes = llegaron.checked_add(1).ok_or(Error::Desborde)?;
     env.storage().persistent().set(&clave_asis, &asistentes);
     renovar(env, &clave_asis);
 
@@ -384,12 +388,13 @@ impl Sellos {
                 .instance()
                 .get(&Clave::CantEncuentros)
                 .unwrap_or(0);
+            let cuantos = n.checked_add(1).ok_or(Error::Desborde)?;
             let clave_n = Clave::EncuentroN(n);
             env.storage().persistent().set(&clave_n, &sala);
             renovar(&env, &clave_n);
             env.storage()
                 .instance()
-                .set(&Clave::CantEncuentros, &(n + 1));
+                .set(&Clave::CantEncuentros, &cuantos);
         }
         renovar_instancia(&env);
         EncuentroHabilitado {
@@ -587,12 +592,10 @@ impl Sellos {
         let total = Self::cantidad_encuentros(env.clone());
         let fin = desde.saturating_add(cuantos.min(PAGINA_MAX)).min(total);
         let mut lista = Vec::new(&env);
-        let mut i = desde;
-        while i < fin {
+        for i in desde..fin {
             if let Some(s) = env.storage().persistent().get(&Clave::EncuentroN(i)) {
                 lista.push_back(s);
             }
-            i += 1;
         }
         lista
     }
@@ -671,16 +674,17 @@ impl Sellos {
         let mut uri = Self::uri_base(env.clone());
         let mut cifras = [0u8; 10];
         let mut n = token_id;
-        let mut i = cifras.len();
-        loop {
-            i -= 1;
-            cifras[i] = b'0' + (n % 10) as u8;
+        let mut inicio = 0;
+        // From the last digit to the first one: ten places hold any u32.
+        for (i, cifra) in cifras.iter_mut().enumerate().rev() {
+            *cifra = b"0123456789"[(n % 10) as usize];
+            inicio = i;
             n /= 10;
             if n == 0 {
                 break;
             }
         }
-        uri.extend_from_slice(&cifras[i..]);
+        uri.extend_from_slice(&cifras[inicio..]);
         let mut buf = [0u8; (URI_MAX + 10) as usize];
         let largo = uri.len() as usize;
         uri.copy_into_slice(&mut buf[..largo]);
