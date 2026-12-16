@@ -2672,6 +2672,37 @@ fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
 }
 
 #[test]
+fn recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo() {
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 2 * P_COMENTARIO);
+    let obra = obra_en_sala(&m, &museo, 100, &sala);
+    // Paused: the museum reloads it and it stays paused.
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &0);
+    m.c.patrocinar(&museo, &sala, &m.moneda, &P_COMENTARIO);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
+    m.c.registrar_llegada(&sala, &m.ana);
+    m.c.comentar(&m.ana, &h(&m.env, 101), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
+    assert!(m.c.invitada(&sala, &m.ana));
+
+    // With a higher cap: reloading does not lower it.
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &(3 * P_COMENTARIO));
+    m.c.patrocinar(&museo, &sala, &m.moneda, &P_COMENTARIO);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
+    // Each currency has its own cap.
+    let otra = nueva_moneda(&m.env, &[&museo]);
+    m.c.fijar_precios(
+        &otra,
+        &Precios {
+            huella: P_HUELLA,
+            comentario: P_COMENTARIO,
+        },
+    );
+    m.c.patrocinar(&museo, &sala, &otra, &P_COMENTARIO);
+    assert_eq!(m.c.tope_fondo(&sala, &otra), P_COMENTARIO);
+}
+
+#[test]
 fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);

@@ -941,9 +941,10 @@ impl Umbral {
             return Err(Error::MontoInvalido);
         }
         let museo = Self::museo_de(env.clone(), sala.clone())?;
-        // When the museum loads it, the fund's cap is set to the price of a mark on a
-        // work (`comentario`) the museum saw when it signed. If someone else loads it, the cap does not change.
-        if quien == museo {
+        // The first time the museum loads it, the fund's cap is set to the price of a
+        // mark on a work (`comentario`) the museum saw when it signed. If it already has a cap (or a pause, which is
+        // a cap of 0), reloading respects it. If someone else loads it, the cap does not change.
+        if quien == museo && !Self::tiene_tope(&env, &sala, &moneda) {
             Self::guardar_tope(&env, &sala, &moneda, precios.comentario);
         }
         token::TokenClient::new(&env, &moneda).transfer(
@@ -1733,6 +1734,19 @@ impl Umbral {
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
+    }
+
+    /// Whether the museum already set a cap for its room's fund, even if it is 0 (paused).
+    /// If it exists, its lifetime is renewed.
+    fn tiene_tope(env: &Env, sala: &BytesN<32>, moneda: &Address) -> bool {
+        let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
+        let hay = env.storage().persistent().has(&clave);
+        if hay {
+            env.storage()
+                .persistent()
+                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
+        }
+        hay
     }
 
     /// The cap the museum set for its room's fund (0 if there is none).
