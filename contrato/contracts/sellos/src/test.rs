@@ -673,3 +673,75 @@ fn una_llegada_vieja_no_alcanza_para_recibir_la_moneda() {
     ir_a(&m, abre);
     assert_eq!(m.c.recibir(&beto, &sala), 2);
 }
+
+/// The whole visit, as in the closed test: one exhibition, three works by two artists and
+/// eight guests who arrive, receive their coin and leave a mark on every work with their own USDC.
+/// Everyone gets paid and not a single unit is left over.
+#[test]
+fn una_visita_completa_con_varios_invitados_y_varias_obras() {
+    const USDC: i128 = 10_000_000;
+    const INVITADOS: usize = 8;
+    let m = mundo();
+    let emisor = Address::generate(&m.env);
+    let usdc = m.env.register_stellar_asset_contract_v2(emisor).address();
+    let tk = soroban_sdk::token::TokenClient::new(&m.env, &usdc);
+    m.u.fijar_precios(
+        &usdc,
+        &umbral::Precios {
+            huella: 5 * USDC,
+            comentario: 5 * USDC,
+        },
+    );
+    // Same split as a UMBRAL ABIERTO: 35% artist, 35% venue, 30% UMBRAL.
+    let hasta = AHORA + SEMANA;
+    m.u.abrir_muestra(&m.sala, &AHORA, &hasta, &3_500);
+    let beto = Address::generate(&m.env);
+    let mut obras = std::vec::Vec::new();
+    for (n, artista) in [(1u8, &m.ana), (2, &beto), (3, &m.ana)] {
+        m.u.aprobar_artista(&m.sala, artista);
+        m.u.aceptar_muestra(artista, &m.sala, &1, &AHORA, &hasta, &3_500);
+        let digest = BytesN::from_array(&m.env, &[n; 32]);
+        // Exhibiting is free: the artists have no USDC at all.
+        m.u.dejar_huella(artista, &digest, &true, &usdc, &0, &Some(m.sala.clone()));
+        obras.push(m.u.id_de(artista, &digest));
+    }
+
+    let mut pagado = 0;
+    for i in 0..INVITADOS {
+        let visita = Address::generate(&m.env);
+        soroban_sdk::token::StellarAssetClient::new(&m.env, &usdc).mint(&visita, &(100 * USDC));
+        m.u.registrar_llegada(&m.sala, &visita);
+        assert_eq!(m.c.recibir(&visita, &m.sala), i as u32 + 1);
+        for (j, obra) in obras.iter().enumerate() {
+            // 5 USDC, 6 USDC… each guest chooses how much to leave.
+            let monto = (5 + i as i128) * USDC;
+            let digest = BytesN::from_array(&m.env, &[(10 + i * 3 + j) as u8; 32]);
+            m.u.comentar_con_monto(&visita, &digest, obra, &true, &usdc, &monto);
+            assert_eq!(
+                m.u.obtener(&m.u.id_de(&visita, &digest)).sala,
+                Some(m.sala.clone())
+            );
+            pagado += monto;
+        }
+        let dejado = 3 * (5 + i as i128) * USDC;
+        assert_eq!(tk.balance(&visita), 100 * USDC - dejado);
+    }
+    assert_eq!(m.c.asistentes(&m.sala), INVITADOS as u32);
+    for obra in &obras {
+        assert_eq!(m.u.obtener(obra).respuestas, INVITADOS as u32);
+    }
+
+    let ana = m.u.saldo(&m.ana, &usdc);
+    let de_beto = m.u.saldo(&beto, &usdc);
+    let museo = m.u.saldo(&m.museo, &usdc);
+    assert_eq!(ana + de_beto, pagado * 35 / 100);
+    assert_eq!(ana, 2 * de_beto);
+    assert_eq!(museo, pagado * 35 / 100);
+    assert_eq!(tk.balance(&m.u.tesoro()), pagado * 30 / 100);
+    // Everyone withdraws and the contract ends at zero.
+    for (cuenta, saldo) in [(&m.ana, ana), (&beto, de_beto), (&m.museo, museo)] {
+        assert_eq!(m.u.cobrar(cuenta, &usdc), saldo);
+        assert_eq!(tk.balance(cuenta), saldo);
+    }
+    assert_eq!(tk.balance(&m.u.address), 0);
+}
