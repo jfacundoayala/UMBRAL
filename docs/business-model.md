@@ -1,6 +1,6 @@
 # Business model and roadmap
 
-The detail that the [README](../README.md) summarizes. The numbered project stages, and the ideas for a second Instaward, are in [ROADMAP.md](ROADMAP.md). What follows here is the business path.
+The detail that the [README](../README.md) summarizes. The numbered project stages, and the ideas for future Instawards, are in [ROADMAP.md](ROADMAP.md). What follows here is the business path.
 
 ## Business model
 

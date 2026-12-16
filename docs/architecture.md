@@ -82,6 +82,19 @@ The `patrocinar` function receives the action already signed by the person and d
 - If the database that keeps those limits does not answer, it does not pay: the person can send the action on their own.
 - The key of the account that pays lives only on the server. `GET /functions/v1/patrocinar` says which account it is and how much balance it has left.
 
+## Stellar standards and tools
+
+| Standard or tool | Where UMBRAL uses it |
+|---|---|
+| SEP-41 token interface and Stellar Asset Contract | Every payment, in USDC and XLM |
+| SEP-50 non-fungible token | The "I was there" coin contract, with its standard `mint` event |
+| SEP-46, SEP-47 and SEP-48 contract metadata and interface | Both contracts declare what they are and how to call them |
+| SEP-58 reproducible builds | A public workflow compares the published code with the code on the network, byte for byte |
+| Fee-bump transactions | UMBRAL pays the network fee of people who sign with a wallet |
+| Multisig accounts | The 2-of-3 admin account ([multisig.md](multisig.md)) |
+| Contract accounts with passkeys | Entering without a wallet, part of the [Instaward plan](instaward-sow.md) ([design](passkeys-model.md)) |
+| SEP-10, SEP-45 and SEP-24 | Sign-in and withdrawal with an anchor, part of the [Instaward plan](instaward-sow.md) |
+
 ## Changes with notice
 
 Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).

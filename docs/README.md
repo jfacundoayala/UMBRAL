@@ -12,7 +12,7 @@ The project presentation is in the [main README](../README.md). The detail is he
 | [contract.md](contract.md) | The Soroban contract: functions, the split, a room's exhibitions and rules not even the admin can skip. |
 | [multisig.md](multisig.md) | How the team signs a change with two of three signatures, and what to do if a key is lost. |
 | [glossary.md](glossary.md) | What each UMBRAL word means: work, mark, room, exhibition and the "I was there" stamp. |
-| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward. |
+| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for future Instawards. |
 
 ## Evidence
 

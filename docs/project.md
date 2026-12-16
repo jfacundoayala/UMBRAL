@@ -207,7 +207,7 @@ The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet i
 | 4 | Cash out to pesos | Through a local anchor, for museums and artists |
 | 5 | The 2028 Biennial | Its 40th anniversary edition, with marks to every sculptor while they carve in the open |
 | 6 | Night of Museums and gallery events | Across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city |
-| 7 | Ideas for a second Instaward | Outside the approved sprint. The full list, with the change, the improvement and the effect of each idea, is in [ROADMAP.md](ROADMAP.md) |
+| 7 | Ideas for future Instawards | Outside the approved sprint. The full list, with the change, the improvement and the effect of each idea, is in [ROADMAP.md](ROADMAP.md) |
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 
@@ -220,7 +220,7 @@ The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet i
 | | |
 |---|---|
 | [README](../README.md) | The project presentation and how to run it |
-| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward |
+| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for future Instawards |
 | [architecture.md](architecture.md) | The pieces and the folders, in detail |
 | [contract.md](contract.md) | Every function of the contract, events and storage |
 | [transactions.md](transactions.md) | Every transaction on testnet, with its receipt |

@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-211%20web%20%C2%B7%20158%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-211%20web%20%C2%B7%20159%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -221,7 +221,7 @@ npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the
 
 ```bash
 cd contrato
-cargo test                     # 128 tests across both contracts
+cargo test                     # 159 tests across both contracts
 stellar contract build --locked
 ```
 
@@ -247,7 +247,7 @@ Every code or split change is proposed on-chain and applied only after the notic
 
 ## Quality and security
 
-- **Contracts.** 130 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 28 for the coin contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
+- **Contracts.** 130 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 29 for the coin contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
 - **Web.** 211 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
@@ -267,16 +267,6 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 4. **Cash out to pesos** through a local anchor, for museums and artists.
 5. **The 2028 Biennial**, its 40th anniversary edition, with marks to every sculptor while they carve in the open.
 6. **Night of Museums and gallery events** across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city.
-7. **Ideas for a second Instaward** (outside the approved sprint; notes we keep adding as we find them):
-   - **Earnings report per work.** *Change:* add a screen, or a report, that shows how much each work generated, instead of only the artist's total balance. It is calculated from the marks recorded on-chain for each work, with no contract change. *Improvement:* the artist and the venue can see which works bring in the most, and the artist can check that every mark reached them. *Effect:* more trust and clearer numbers for museums and artists, and useful data for reporting to funders.
-   - **The life story of every work (provenance).** *Change:* each work's page shows its full history, read from the network: who created it, where and when it was exhibited, who has owned it and what visitors left on it. The creator, the first exhibition and the marks are already on-chain today. What is new is a separate contract, linked to each work, that adds two records: a change of owner, signed by whoever hands the work over and by whoever receives it, and each later exhibition, signed by the venue. A new owner is shown by name only if they choose to; the price is never stored. *Improvement:* a work arrives at a museum or at a buyer with a history anyone can check, and the artist's authorship travels with it. *Effect:* culture as the base of the innovation: museums, collectors and artists get a reason to use UMBRAL that lasts after the exhibition closes. The contract that holds the money is not touched. The network proves who signed each record and when; the people who sign answer for what it says.
-   - **UMBRAL collects and sends crypto.** *Change:* instead of each artist and venue withdrawing from the contract with their own wallet, UMBRAL collects the payments and sends each artist and each venue their share in crypto, in XLM or in USDC. *Improvement:* museums and artists who do not want to use a wallet still get paid. *Effect:* more venues can join. It needs a legal review first, because UMBRAL would hold other people's money before sending it.
-   - **One wallet per artist.** *Change:* make sure each artist has a single wallet that receives the marks of all their works, instead of a separate wallet for each work. Today the contract already keeps one balance per artist and per payment currency, and the artist withdraws it all at once with `cobrar`. The work is to check the web and the payout flow follow the same rule. *Improvement:* the artist manages one account only. *Effect:* fewer mistakes and less confusion when collecting.
-   - **Remove the venue fund that pays visitors' marks.** *Change:* remove the contract and server code where a venue loads a fund (`patrocinar`) that pays the mark of a person the venue registered, and that can pay an artist's exhibiting cost. *Improvement:* museums do not use wallets and do not load funds, so this is unused code that still has to be reviewed and secured. *Effect:* fewer functions, fewer security risks and simpler rules. If it is removed, the old names left from "invitar" (`invitada`, `YaInvitada`, `VisitanteInvitado`, `Invitacion`) should be renamed in the same change.
-   - **Clarify "withdraw my mark".** *Change:* the web shows the same button, "Retirar mi huella", on an artist's work and on a visitor's mark. Show "Retirar mi obra" on a work and "Retirar mi comentario" on a visitor's mark, and explain what is deleted: the content is deleted from the database, while the payment record and the content code stay on-chain. Withdrawing a work also stops new marks and gifts on that work. *Improvement:* people understand what they are withdrawing and what remains. *Effect:* fewer mistakes, and privacy texts that match what really happens.
-   - **The visitor scans the entrance QR, and UMBRAL hands out the coin.** *Change:* today the visitor shows a QR with their account and the venue scans it from the event screen, then signs the registration (`registrar_llegada`) and the coin (`emitir`). Change it so the visitor scans a QR placed at the entrance: if they have no account, the web sends them to create one; if they have one, they receive the coin. The "I was there" coin is UMBRAL's, a special edition in collaboration with each museum, so UMBRAL should be the one handing it out, not the museum. *Improvement:* the venue does not need a person, a screen or a wallet at the door, and the visit is faster. *Effect:* a door that works with nobody attending it. It changes the web and probably the coin contract, which today lets the venue sign the coin.
-   - **Only UMBRAL can open a venue on mainnet.** *Change:* today `abrir_sala` lets any account open a venue in its own name, because it only asks for the signature of whoever opens it. On mainnet, require the admin signature (the 2-of-3 multisig), so only UMBRAL can open venues. On testnet it can stay as it is. *Improvement:* nobody outside UMBRAL can create venues that look official. *Effect:* the list of venues on mainnet is controlled by UMBRAL.
-   - **Move the coin contract admin to the 2-of-3 multisig.** *Change:* the coin contract has its own admin, separate from the main contract. Move it to the same 2-of-3 multisig. *Improvement:* today, if the coin contract stayed on a single key, that one key could change its code or its admin, for example to stop handing out coins or to change how they work. *Effect:* neither contract can be changed by one person alone. The approved deliverable speaks of the multisig admin; moving the coin contract too closes that gap.
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 
@@ -292,7 +282,7 @@ USD 5,000, 30 days, all on testnet. Three deliverables remove the three things t
 | [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 158 contract tests, the 211 web tests and the 27 browser runs.
+Nothing ships unless it passes the 159 contract tests, the 211 web tests and the 27 browser runs.
 
 ## Team
 
