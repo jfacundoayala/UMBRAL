@@ -4059,3 +4059,22 @@ fn una_cadena_no_pasa_del_largo_que_se_puede_revisar() {
         Err(Ok(Error::Retirada))
     );
 }
+
+#[test]
+fn en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una() {
+    use soroban_sdk::testutils::Ledger as _;
+    let m = mundo();
+    // On any other network the stored period counts.
+    assert_eq!(m.c.plazo_aviso(), PLAZO);
+    m.c.proponer_parte_autor(&5_000);
+    assert_eq!(
+        m.c.try_aplicar_parte_autor(),
+        Err(Ok(Error::PlazoNoCumplido))
+    );
+    // On testnet, proposing and applying happen in the same moment.
+    m.env.ledger().with_mut(|l| l.network_id = RED_DE_PRUEBA);
+    assert_eq!(m.c.plazo_aviso(), 0);
+    m.c.proponer_parte_autor(&6_000);
+    m.c.aplicar_parte_autor();
+    assert_eq!(m.c.parte_autor(), 6_000);
+}

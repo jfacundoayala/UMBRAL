@@ -47,8 +47,8 @@ const MUESTRA_ATRASO_MAX: u64 = SEGUNDOS_DIA;
 const MUESTRA_ANTICIPO_MAX: u64 = 365 * SEGUNDOS_DIA;
 /// Minimum period between proposing a sensitive change and applying it (1 hour).
 const PLAZO_MIN: u64 = 3_600;
-/// Test network identifier (testnet). Only there is a period
-/// below the minimum allowed, down to zero, so changes can be tested without waiting.
+/// Test network identifier (testnet). Only there can sensitive changes be applied
+/// without waiting, whatever period the contract was created with.
 const RED_DE_PRUEBA: [u8; 32] = [
     0xce, 0xe0, 0x30, 0x2d, 0x59, 0x84, 0x4d, 0x32, 0xbd, 0xca, 0x91, 0x5c, 0x82, 0x03, 0xdd, 0x44,
     0xb3, 0x3f, 0xbb, 0x7e, 0xdc, 0x19, 0x05, 0x1e, 0xa3, 0x7a, 0xbe, 0xdf, 0x28, 0xec, 0xd4, 0x72,
@@ -1457,7 +1457,11 @@ impl Umbral {
     }
 
     /// Seconds between proposing a sensitive change and being able to apply it.
+    /// On testnet it is always 0. The coin contract uses this same period.
     pub fn plazo_aviso(env: Env) -> u64 {
+        if env.ledger().network_id() == BytesN::from_array(&env, &RED_DE_PRUEBA) {
+            return 0;
+        }
         env.storage().instance().get(&Clave::PlazoAviso).unwrap()
     }
 
@@ -1538,7 +1542,7 @@ impl Umbral {
     /// the period). Only the admin. Returns from when it applies.
     fn proponer(env: &Env, tipo: TipoCambio, cambio: Cambio) -> Result<u64, Error> {
         Self::admin(env).require_auth();
-        let plazo: u64 = env.storage().instance().get(&Clave::PlazoAviso).unwrap();
+        let plazo = Self::plazo_aviso(env.clone());
         let aplicable_desde = env
             .ledger()
             .timestamp()
