@@ -142,8 +142,9 @@ const ERRORES: Record<number, string> = {
   12: "Esa sala no existe.",
   15: "Esa muestra no es válida o ya cerró.",
   16: "El fondo de la sala no alcanza.",
-  20: "Esa sala todavía no registró tu llegada. Podés dejar tu obra sin nombrar la sala.",
+  20: "Para exponer en esa sala, el museo te tiene que sumar a su exposición. Podés dejar tu obra sin nombrar la sala.",
   14: "El precio cambió mientras decidías. Volvé a intentar para ver el precio nuevo.",
+  22: "Esta conversación llegó a su largo máximo. Seguí desde la obra o desde una huella anterior.",
 };
 
 export function enPalabras(e: unknown): Error {
@@ -353,7 +354,7 @@ export async function invitacion(salaHex: string, cuenta: string, moneda: string
 }
 
 /** `true` if that account can exhibit a work for free in that room: in-person UMBRAL ABIERTO (the room has an exhibition
- *  loaded by UMBRAL that has not ended and the account is the museum or an approved artist who signed that exhibition). It does not ask for a signature.
+ *  loaded by UMBRAL that is on or starts within 30 days, with free works left, and the account is the museum or an approved artist who signed that exhibition). It does not ask for a signature.
  *  The contract decides when exhibiting; this only shows it on screen. If the contract does not have this read yet, it is `false`. */
 export async function exponeGratis(salaHex: string, autor: string): Promise<boolean> {
   try {
