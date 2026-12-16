@@ -221,7 +221,7 @@ fn umbral(env: &Env) -> UmbralClient<'_> {
 }
 
 fn validar_uri(uri: &Bytes) -> Result<(), Error> {
-    if uri.len() == 0 || uri.len() > URI_MAX {
+    if uri.is_empty() || uri.len() > URI_MAX {
         return Err(Error::UriInvalida);
     }
     Ok(())
@@ -266,7 +266,7 @@ impl Sellos {
         hasta: u64,
     ) -> Result<(), Error> {
         admin(&env).require_auth();
-        if nombre.len() == 0 || nombre.len() > NOMBRE_MAX {
+        if nombre.is_empty() || nombre.len() > NOMBRE_MAX {
             return Err(Error::NombreInvalido);
         }
         if hasta <= desde || hasta - desde > DURACION_MAX {
@@ -486,7 +486,8 @@ impl Sellos {
             wasm_hash: p.wasm_hash.clone(),
         }
         .publish(&env);
-        env.deployer().update_current_contract_wasm(p.wasm_hash);
+        env.deployer()
+            .update_current_contract(soroban_sdk::ContractExecutable::Wasm(p.wasm_hash));
         Ok(())
     }
 

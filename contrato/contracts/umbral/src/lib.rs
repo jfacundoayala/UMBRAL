@@ -497,7 +497,7 @@ impl Umbral {
         parte_autor_bps: u32,
         plazo_aviso: u64,
     ) {
-        if parte_autor_bps < PISO_AUTOR_BPS || parte_autor_bps > TOTAL_BPS {
+        if !(PISO_AUTOR_BPS..=TOTAL_BPS).contains(&parte_autor_bps) {
             soroban_sdk::panic_with_error!(&env, Error::PorcentajeInvalido);
         }
         let minimo = if env.ledger().network_id().to_array() == RED_DE_PRUEBA {
@@ -594,7 +594,7 @@ impl Umbral {
 
     /// Proposes changing the share the artist receives. Never below the floor.
     pub fn proponer_parte_autor(env: Env, parte_autor_bps: u32) -> Result<u64, Error> {
-        if parte_autor_bps < PISO_AUTOR_BPS || parte_autor_bps > TOTAL_BPS {
+        if !(PISO_AUTOR_BPS..=TOTAL_BPS).contains(&parte_autor_bps) {
             return Err(Error::PorcentajeInvalido);
         }
         Self::proponer(
@@ -956,7 +956,7 @@ impl Umbral {
         }
         token::TokenClient::new(&env, &moneda).transfer(
             &quien,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &monto,
         );
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
@@ -1215,7 +1215,7 @@ impl Umbral {
         let para_umbral = monto - para_artista;
         let cliente = token::TokenClient::new(&env, &moneda);
         if para_artista > 0 {
-            cliente.transfer(&quien, &env.current_contract_address(), &para_artista);
+            cliente.transfer(&quien, env.current_contract_address(), &para_artista);
             Self::sumar_saldo(&env, &huella.artista, &moneda, para_artista);
         }
         if para_umbral > 0 {
