@@ -1,12 +1,14 @@
 # umbral-app
 
-UMBRAL web app: React 19, Vite and TypeScript.
+UMBRAL web app: React 19, Vite and TypeScript. Exhibitions, works, marks, stamps and public accounts, read directly from the contracts and the database.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # builds and checks types
 npm run lint
+npm test         # unit tests (src/pruebas)
+npm run e2e:web  # browser tests that only read (pw)
 ```
 
 | File | What it does |
