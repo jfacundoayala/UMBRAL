@@ -10,16 +10,6 @@ import { cambiosPendientes, encuentros, leerGobierno, preciosVigentes, repartoVi
 import { textoCambio, textoTope, type CambioPendiente } from "./avisos-red";
 import "./Cuentas.css";
 
-const AVISOS: { fecha: string; texto: string }[] = [
-  { fecha: "7 de diciembre de 2026", texto: "El fondo con el que una sala invita a sus visitantes solo paga los precios que el museo vio. Si un precio sube, el fondo espera a que el museo lo acepte. Lo anunciamos el 6 de diciembre, con un día de aviso." },
-  { fecha: "6 de diciembre de 2026", texto: "El museo elige qué artistas entran a su exposición, y la parte de UMBRAL pasa a una cuenta separada de la que administra. Lo anunciamos el 5 de diciembre, con un día de aviso." },
-  { fecha: "5 de diciembre de 2026", texto: "Fuera de una exposición, el artista pasa a llevarse el 65% de cada huella y UMBRAL el 35%. Los aportes se reparten igual. Lo anunciamos el 4 de diciembre, con un día de aviso." },
-  { fecha: "4 de diciembre de 2026", texto: "La huella pasa a 5 dólares y exponer una obra a 10. En la exposición de un museo, el museo y el artista se llevan el 35% cada uno." },
-  { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
-  { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
-  { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el porcentaje de cada obra y pedir la firma de varias personas para cualquier cambio." },
-];
-
 /** Shown as "1 dólar", "1,75 dólares". */
 const dolares = (x: number) =>
   `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
@@ -177,7 +167,7 @@ export function Cuentas() {
           : gobierno.plazo === 0
             ? "En esta demostración, en la red de pruebas, esos cambios se pueden aplicar apenas se anuncian, para probarlos sin esperar. En la red real van a tener 7 días de aviso."
             : `Esos cambios se avisan antes y recién se aplican ${duracion(gobierno.plazo)} después.`}{" "}
-        Los precios se pueden cambiar en el momento y siempre se anuncian acá abajo.{" "}
+        Los precios se pueden cambiar en el momento: los de esta página son siempre los que rigen hoy.{" "}
         {gobierno?.firmas == null
           ? ""
           : gobierno.firmas > 1
@@ -212,13 +202,6 @@ export function Cuentas() {
           </ul>
         </>
       )}
-
-      <h2 className="h3">Avisos</h2>
-      <ul className="cuentas-avisos">
-        {AVISOS.map((a) => (
-          <li key={a.texto}><span>{a.fecha}</span>{a.texto}</li>
-        ))}
-      </ul>
     </section>
   );
 }
