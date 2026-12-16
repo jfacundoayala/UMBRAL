@@ -10,6 +10,8 @@ The project presentation is in the [main README](../README.md). The detail is he
 | [architecture.md](architecture.md) | The pieces (contract, app, database and server), how they talk to each other and what happens when someone leaves a mark. |
 | [business-model.md](business-model.md) | Who pays what, the split, what the museum sees and the roadmap. |
 | [contract.md](contract.md) | The Soroban contract: functions, the split, a room's exhibitions and rules not even the admin can skip. |
+| [multisig.md](multisig.md) | How the team signs a change with two of three signatures, and what to do if a key is lost. |
+| [glossary.md](glossary.md) | What each UMBRAL word means: work, mark, room, exhibition and the "I was there" stamp. |
 | [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward. |
 
 ## Evidence

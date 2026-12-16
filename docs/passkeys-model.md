@@ -74,11 +74,11 @@ Today several parts only accept G… accounts:
 - **Web:** `app/src/base.ts` (lines 77, 89, 98), `app/src/comun.ts` (line 91) and `app/src/codigo-encuentro.ts` (line 3) filter by `^G…`.
 - **Current relayer:** `supabase/functions/patrocinar/revisar.ts` requires the sender to be a G…; passkey accounts go through the new path.
 - **Wallet on the web:** add the passkey as another way to sign next to Stellar Wallets Kit (`billetera.ts`), without touching the flow of people who already use a wallet.
-- **Contracts:** `comentar`, `comentar_con_monto` and `emitir` receive `Address`, which accepts C… accounts with no changes.
+- **Contracts:** `comentar`, `comentar_con_monto` `emitir` and `recibir` receive `Address`, which accepts C… accounts with no changes.
 
 ## Open questions for the team
 
-1. **Does the visitor sign the door coin?** The plan says the visitor signs with the passkey to "receive the coin at the door", but today `emitir` of the coin contract is signed by the **museum**, not the visitor. Does the contract change, or at the door does the visitor only create their account and the museum issues?
+1. **Does the visitor sign the door coin?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the coin with theirs (`recibir`). `emitir`, signed by the museum, stays for whoever prefers it.
 2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet test USDC can be loaded; for mainnet a way to buy is needed (or the museum's fund pays the first 5).
 3. **Managed service or our own relayer?** (see above).
 4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.

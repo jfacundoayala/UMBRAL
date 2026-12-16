@@ -1,4 +1,4 @@
-# Threat model (STRIDE) — week 1 draft
+# Threat model (STRIDE)
 
 **What this is, in plain words:** an ordered list of "what could go wrong" in UMBRAL, who would try it and what stops it. STRIDE is six questions (its initials in English):
 
@@ -11,27 +11,104 @@
 | **D** (Denial of service) | Can someone jam the system? | So that nobody can leave marks or withdraw. |
 | **E** (Elevation of privilege) | Can someone get permissions they do not have? | Become admin, spend someone else's fund. |
 
-**Status:** a draft to start week 2. The data-flow diagram still has to be drawn and the server functions still have to be reviewed in detail.
+**Status:** updated on 16 Dec 2026 with the data-flow diagram and the contrato-10 fixes. Week 2 adds the passkey accounts and the detailed review of the server functions.
 
 ## Who takes part (actors)
 
 - **Visitor:** enters free, receives the "I was there" coin, leaves marks by paying (from 5 USDC up, any amount upward).
 - **Artist:** exhibits works (10 USDC), accepts exhibitions with their signature, withdraws what is theirs.
 - **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues coins at the door.
-- **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`, already tested). Prices, exhibitions, moderation and two-step changes.
+- **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`), with the admin role proposed on both contracts ([procedure](../multisig.md)). Prices, exhibitions, moderation and two-step changes.
 - **UMBRAL — treasury:** the account that receives UMBRAL's share.
 - **UMBRAL — the account that pays fees:** used by the `patrocinar` server function (fee bump) and, with passkeys, by the relayer.
 - **External attacker:** anyone with a Stellar account and technical knowledge.
 
-## Where the data moves (flow summary)
+## Where the data moves
 
-1. The visitor's phone → web (React, Vercel) → simulation on the network (testnet RPC).
-2. The person signs with their wallet (today) or with their passkey (weeks 2-3).
-3. The signed transaction goes to the Supabase `patrocinar` function (UMBRAL pays the fee) or straight to the network.
-4. The `umbral` contract charges and splits; the `sellos` contract issues the coin.
-5. Supabase stores the text, the photo and the audio of the mark (the network stores only its SHA-256 code); `publicar` shows the mark only when it sees the payment on the network.
+Each box with a dashed border is a zone under a different control. Every arrow that crosses a border is a place where the receiving side checks what arrives.
 
-**Trust boundaries:** between the phone and the server; between the server and the network; between UMBRAL (admin) and artists/museums (the contract protects them from UMBRAL with the notice period and the fixed rules).
+```mermaid
+flowchart LR
+  subgraph phone["Phone of the visitor, the artist or the museum"]
+    web["UMBRAL web<br/>(browser)"]
+    wallet["Wallet<br/>(holds the key)"]
+  end
+
+  subgraph vercel["Vercel"]
+    site["Web files, cards of<br/>works and coins"]
+  end
+
+  subgraph supabase["Supabase"]
+    db[("Database and files<br/>texts, photos, audio,<br/>favorites, contacts")]
+    publicar["publicar"]
+    retirar["retirar"]
+    limpiar["limpiar<br/>(every hour)"]
+    favoritos["favoritos"]
+    patrocinar["patrocinar<br/>(holds the key of the<br/>account that pays fees)"]
+  end
+
+  subgraph stellar["Stellar network"]
+    umbral["umbral contract<br/>payments, split, rooms"]
+    sellos["sellos contract<br/>coins"]
+  end
+
+  subgraph team["UMBRAL team"]
+    multisig["2-of-3 multisig<br/>(admin)"]
+    watch["watch-proposals<br/>(GitHub, every 6 hours)"]
+  end
+
+  site -- "1 · web files" --> web
+  web -- "2 · action to sign" --> wallet
+  wallet -- "3 · signed action" --> web
+  web -- "4 · invisible draft, opinions, contacts" --> db
+  db -- "5 · only what is published" --> web
+  db -- "5 · only what is published" --> site
+  web -- "6 · signed action" --> patrocinar
+  patrocinar -- "7 · same action, fee paid" --> umbral
+  patrocinar -- "7 · same action, fee paid" --> sellos
+  web -. "7b · if patrocinar does not answer" .-> umbral
+  umbral -- "8 · prices, balances, rooms" --> web
+  web -- "9 · id and receipt" --> publicar
+  umbral -- "10 · is it paid?" --> publicar
+  publicar -- "11 · makes it visible" --> db
+  web -- "12 · id of a withdrawn mark" --> retirar
+  umbral -- "13 · is it withdrawn?" --> retirar
+  retirar -- "14 · deletes the content" --> db
+  web -- "15 · signed message" --> favoritos
+  favoritos --> db
+  umbral -- "16 · was it paid?" --> limpiar
+  limpiar -- "17 · deletes unpaid drafts" --> db
+  umbral -- "18 · who arrived?" --> sellos
+  multisig -- "19 · propose and apply changes" --> umbral
+  multisig -- "19 · propose and apply changes" --> sellos
+  umbral -- "20 · what is proposed and installed" --> watch
+  sellos -- "20 · what is proposed and installed" --> watch
+
+  classDef zone stroke-dasharray: 5 5
+  class phone,vercel,supabase,stellar,team zone
+```
+
+**What is checked at each border**
+
+| Crossing | What could arrive | What checks it |
+|---|---|---|
+| Phone → `patrocinar` (6) | An action that is not from UMBRAL, or one built to waste the fee | A closed list of contracts and functions, the person's signature, a simulation, a fee cap and limits per IP, per account and per day. If the limits cannot be read, it does not pay |
+| Phone → database (4) | A mark that looks paid, or someone else's data | Database rules: from the browser a mark can only enter as an invisible draft. Nobody can change or delete one |
+| Phone → `publicar` (9) | A mark that was never paid, or changed after signing | It does not trust the browser: it reads the mark in the contract and recalculates the code of the text, the photo and the audio |
+| Phone → `retirar` (12) | Someone withdrawing another person's mark | It only acts if the contract already says the mark is withdrawn, and only its author or moderation can do that |
+| Phone → `favoritos` (15) | Favorites in someone else's name | A signed message that names the action, the mark and the account, valid for a few minutes |
+| Anyone → contracts (7, 7b) | Any call, with any value | `require_auth` of whoever the action affects. The contracts never depend on the web or on the server |
+| `sellos` → `umbral` (18) | A coin for someone who did not arrive | It asks the main contract whether the room registered that account |
+| Team → contracts (19) | A change by a single person | Two signatures out of three, two steps and a public notice. See [multisig.md](../multisig.md) |
+
+**Where the secrets are**
+
+| Secret | Where it lives | What it could do if it leaked |
+|---|---|---|
+| Each person's key | Their wallet. UMBRAL never sees it | Act as that person |
+| The three admin keys | Three devices, one each | One alone, nothing |
+| Key of the account that pays fees | The private part of the database, only for the server | Spend that account's balance. It has no permission in the contracts |
+| Supabase service key | Supabase, only for the functions | Read the contacts and the fee account's key, and change the texts and photos shown. It cannot touch payments or balances, and a changed text would not match the code on the network |
 
 ## Threats, by letter
 
@@ -41,7 +118,7 @@
 |---|---|---|
 | Sign a withdrawal as if they were the artist | `cobrar` requires the artist's signature (`require_auth`). | — |
 | A fake museum opens a room with a real one's name | Anyone can open a room, but its id depends on the museum's account and only the admin opens exhibitions. | The web should show only known rooms (a curated list); document it. |
-| Theft of one of the 3 multisig keys | 2 of 3 are required. | Keep each key on a different device; a procedure to rotate a signature. |
+| Theft of one of the 3 multisig keys | 2 of 3 are required, and a written procedure to change a signer ([multisig.md](../multisig.md)). | Each key on its own device. |
 | Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Define in week 2 how an account is recovered or revoked (see `docs/passkeys-model.md`). |
 
 ### T — Changing data
@@ -50,9 +127,9 @@
 |---|---|---|
 | Change the artist's share of works already exhibited | A share fixed per work (`ParteObra`), it does not change. | Make clear that in an exhibition the 35/35/30 split applies (H-5). |
 | Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount mark, the amount chosen. | — |
-| Change the contract code | Two steps with a period; multisig. On testnet the period is 0. | On mainnet 7 days; monitoring that watches both contracts (H-2). |
+| Change the contract code | Two steps with a period; multisig. From contrato-10 on, testnet has no wait. Monitoring reads both contracts every 6 hours: what is proposed and what is installed (H-2). | 7 days on mainnet. |
 | Change the text of a mark after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
-| Reloading the fund overwrites the museum's pause | — | **H-1**: fix in week 2. |
+| Reloading the fund overwrites the museum's pause | Since contrato-10, the automatic cap is set only the first time (H-1). | — |
 
 ### R — Denying what was done
 
@@ -75,8 +152,8 @@
 |---|---|---|
 | Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-model.md`). |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
-| A coin list of an account that grows without a limit | Reading by pages. | **H-9**: also store by position. |
-| A very long chain of replies | A check up to 64 levels. | **H-4**. |
+| A coin list of an account that grows without a limit | Reading by pages, and at most one coin per event. Tested with 1,000 coins (H-9). | — |
+| A very long chain of replies | Since contrato-10, a chain stops at 64 replies (H-4). | — |
 | Removing USDC by mistake leaves no marks | `quitar_moneda` does not block withdrawals. | — |
 
 ### E — Getting permissions one does not have
@@ -84,13 +161,12 @@
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
-| Use a room's fund without an invitation | A single-use invitation the museum gives, and the museum's cap. | **H-3** (the invitation can be used to open a work). |
+| Use a room's fund without an invitation | A single-use invitation the museum gives, and the museum's cap. Since contrato-10, the fund pays marks and never works (H-3). | — |
 | That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions in `revisar.ts`. | The same in the passkey relayer. |
 | Put a work in an exhibition without the artist accepting | `aceptar_muestra` requires the artist's signature and the museum's approval. | — |
 
 ## Next steps (week 2)
 
-1. Draw the data-flow diagram (phone → web → server → network → database).
-2. Review `supabase/functions/patrocinar` and `publicar` with this same table.
-3. Add the passkey relayer when it exists.
-4. Close each finding with its commit and its test, and publish the final report in this folder.
+1. Review `supabase/functions/patrocinar` and `publicar` with this same table.
+2. Add the passkey relayer when it exists.
+3. Close each finding with its commit and its test, and publish the final report in this folder.

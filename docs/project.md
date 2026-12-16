@@ -132,7 +132,7 @@ More detail in [architecture.md](architecture.md).
 | `cobrar` | The artist | Withdraws their whole balance in one currency |
 | `abrir_sala`, `registrar_llegada` | The museum | Registers its room and whoever arrived at the event |
 | `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, the museum and the artist | Sets the split of an exhibition. The museum chooses its artists (since 6 Dec 2026, with contrato-7) and each one signs: without both, the work does not enter |
-| `habilitar`, `emitir` | UMBRAL and the room | Enables an event and hands out the "I was there" coin |
+| `habilitar`, `emitir`, `recibir` | UMBRAL, the room and the visitor | Enables an event and hands out the "I was there" coin. From contrato-10 on, the visitor can receive it with their own signature |
 
 The full list of functions, events and storage is in [contract.md](contract.md).
 
