@@ -22,10 +22,10 @@ export const CONTRACTS = {
   umbral: {
     id: "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72",
     expected: {
-      // now: contrato-7. next: contrato-9.
+      // now: contrato-9.
       code: {
-        now: ["c3672b04cbc7bde585ca2cc7dcca1161b32ef94e86d54212f1b077c0976d2e4a"],
-        next: ["b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833"],
+        now: ["b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833"],
+        next: [],
       },
       admin: { now: [READER], next: [MULTISIG] },
       treasury: { now: ["GCZZVDILQHSQ5N7SEYPLMQMP27PPQDIECKGZX6OQTYSKKDRY5TK6NQHY"], next: [] },
@@ -35,10 +35,10 @@ export const CONTRACTS = {
   sellos: {
     id: "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB",
     expected: {
-      // now: contrato-5. next: contrato-9.
+      // now: contrato-9.
       code: {
-        now: ["270ea613c0c6cd4a7dd443d20a8d46abbcbde6d9d7c57f8e66b862c53c384668"],
-        next: ["4525fc0f117ee5ae6a7d5ba4ddb87f8e45ac55c34056a7ce728dcdabea99692f"],
+        now: ["4525fc0f117ee5ae6a7d5ba4ddb87f8e45ac55c34056a7ce728dcdabea99692f"],
+        next: [],
       },
       admin: { now: [READER], next: [MULTISIG] },
     },
