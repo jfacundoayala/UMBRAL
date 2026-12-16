@@ -9,6 +9,7 @@ import type { Sesion } from "./Pantallas";
 import type { Firmar } from "./umbral";
 import "./Formularios.css";
 import { Cargando } from "./Cargando";
+import { FondoDeSala } from "./FondoDeSala";
 
 const red = () => import("./umbral");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
@@ -186,6 +187,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       ) : !esLaSala ? (
         <p className="error">Esta pantalla es para la cuenta que abrió la sala ({corta(museo)}). Entraste con {corta(sesion.cuenta)}.</p>
       ) : (
+        <>
         <div className="encuentro-puerta">
           <div className="form-pasos opinion-form">
             {camara ? <Camara alLeer={alLeer} /> : conDetector() && <button className="btn" onClick={() => setCamara(true)}>Escanear con la cámara</button>}
@@ -219,6 +221,8 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
             <div className="encuentro-qr chico" role="img" aria-label="Código QR para que quien llega abra su código" dangerouslySetInnerHTML={{ __html: qrSala }} />
           </aside>
         </div>
+        <FondoDeSala sala={sala} museo={museo} />
+        </>
       )}
     </section>
   );
