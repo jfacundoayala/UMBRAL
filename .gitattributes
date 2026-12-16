@@ -1,2 +1,2 @@
-# Los scripts de shell se corren en WSL o Linux: siempre con fin de línea LF.
+# Shell scripts run on WSL or Linux: always with LF line endings.
 *.sh text eol=lf

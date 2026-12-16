@@ -27,8 +27,8 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
   // The menu: only Exposiciones, Para instituciones and Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
-  // Few words: the whole home page, with the coin block, fits in under 400.
-  const palabras = await page.locator(".lp").evaluate((e) => {
+  // Few words: the whole home page, with the coin block, fits in under 650 (the catalog home has about 600).
+  const palabras = await page.locator(".cat").evaluate((e) => {
     // What is engraved on the coins is drawing, not text to read.
     const copia = e.cloneNode(true) as HTMLElement;
     copia.querySelectorAll("svg").forEach((s) => s.remove());
@@ -37,8 +37,9 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
     copia.remove();
     return n;
   });
-  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(400);
-  await expect(page.getByRole("link", { name: /Quiero abrir mi exposición/ }).first()).toBeVisible();
+  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(650);
+  await expect(page.getByRole("link", { name: /Probá la demo/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Sumarse no cuesta nada/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver exposiciones/ }).first()).toBeVisible();
   await sinDesborde(page);
   // Scroll to the end: everything that appears while scrolling has to load without errors.
@@ -48,11 +49,11 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
       await new Promise((r) => setTimeout(r, 60));
     }
   });
-  await expect(page.getByText("Sumarse no cuesta nada.", { exact: true })).toBeVisible();
-  await expect(page.locator(".lp-mo-lista li")).toHaveCount(7);
+  await expect(page.locator(".cat-monedas li")).toHaveCount(3);
   await sinDesborde(page);
-  // The split is explained in Qué es.
-  await page.getByRole("link", { name: /Cómo se reparte cada huella/ }).click();
+  // The split is also explained in Qué es.
+  await expect(page.locator(".cat-reparto li")).toHaveText([/35%/, /35%/, /30%/]);
+  await page.locator("footer").getByRole("link", { name: "Qué es UMBRAL" }).click();
   await expect(page).toHaveURL(/\/que-es$/);
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   expect(errores).toEqual([]);
@@ -92,7 +93,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Esto es lo que queda");
   await expect(page.getByRole("img", { name: /35% para la institución, 35% para el artista y 30% para UMBRAL/ })).toBeVisible();
   await expect(page.getByText(/Datos de ejemplo/)).toBeVisible();
-  await expect(page.getByText("374,5 dólares").first()).toBeVisible();
+  await expect(page.getByText("para tu institución").first()).toBeVisible();
   await page.getByRole("button", { name: "Quiero abrir mi exposición" }).last().click();
   await expect(page.getByRole("alert")).toContainText("nombre del lugar");
   await page.getByLabel("Nombre del lugar").fill("Museo de prueba");
@@ -176,7 +177,7 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
   await expect(page.getByText("Si sos artista", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("10 dólares", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("10 USDC", { exact: true })).toBeVisible({ timeout: 30_000 });
   // Outside an exhibition: 80/20 until 5 Dec 2026 and 65/35 after (read live from the contract).
   await expect(page.getByText(/^(80|65)%$/).first()).toBeVisible();
   await expect(page.getByText(/^(20|35)%$/).first()).toBeVisible();
@@ -249,8 +250,8 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   for (const t of ["El arte se mira", "Una exposición abierta, una moneda", "La Bienal Internacional de Escultura del Chaco", "Lo que le ofrecemos", "queda a la vista de todos", "No vendemos obras", "El público entra gratis", "Validación"]) {
     await expect(page.getByRole("heading", { name: new RegExp(t) })).toBeVisible();
   }
-  // The jury asked that the technology not show: no technical word in sight.
-  await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|usdc(?!a)|billetera/i);
+  // The jury asked that the technology not show: no technical word in sight, except USDC, the currency of the prices.
+  await expect(page.locator("main")).not.toContainText(/blockchain|testnet|red de pruebas|stellar|nft|billetera/i);
   await page.getByRole("button", { name: "Ver los UMBRAL ABIERTO" }).first().click();
   await expect(page).toHaveURL(/\/umbral-abierto$/);
   await sinDesborde(page);

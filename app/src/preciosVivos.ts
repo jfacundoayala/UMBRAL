@@ -7,7 +7,7 @@ import { MONEDAS, plata } from "./comun";
 export type PreciosVivos = { exponer: string; huella: string; parte: number };
 
 /** Fixed fallback: the values in force (since 5 Dec 2026: exhibiting 10 dollars, the mark 5, and 65% for the artist outside an exhibition). */
-export const DE_HOY: PreciosVivos = { exponer: "10 dólares", huella: "5 dólares", parte: 65 };
+export const DE_HOY: PreciosVivos = { exponer: "10 USDC", huella: "5 USDC", parte: 65 };
 
 let ultimo: PreciosVivos | null = null;
 let pedido: Promise<PreciosVivos> | null = null;

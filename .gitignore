@@ -1,4 +1,4 @@
-# Secretos: nunca al repositorio
+# Secrets: never in the repository
 .env
 .env.*
 !.env.example
@@ -6,16 +6,16 @@
 *.pem
 .stellar/
 
-# Material interno del equipo
+# The team's internal material
 privado/
 
-# Dependencias y compilados
+# Dependencies and builds
 node_modules/
 dist/
 target/
 supabase/.temp/
 
-# Sistema y editores
+# System and editors
 .DS_Store
 Thumbs.db
 .vscode/
@@ -24,7 +24,7 @@ Thumbs.db
 *.antes*
 .vercel/
 
-# Configuración local de herramientas
+# Local tool settings
 
 # Playwright
 pw-informe/

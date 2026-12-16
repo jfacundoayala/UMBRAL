@@ -49,7 +49,6 @@ const VIGENCIA_PROPUESTA: u64 = 14 * 86_400;
 #[contractclient(name = "UmbralClient")]
 pub trait Umbral {
     fn museo_de(env: Env, sala: BytesN<32>) -> Address;
-    fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool;
     fn llegada(env: Env, sala: BytesN<32>, cuenta: Address) -> Option<u64>;
     fn plazo_aviso(env: Env) -> u64;
 }
@@ -290,10 +289,13 @@ fn entregar(env: &Env, sala: BytesN<32>, cuenta: Address, museo: Address) -> Res
     if env.storage().persistent().has(&clave_sala) {
         return Err(Error::YaTieneSello);
     }
-    // It is enough that the room registered them: if they already used the invitation to
-    // leave their mark before the coin arrives, they were there all the same.
-    if !umbral(env).registrada(&sala, &cuenta) {
-        return Err(Error::NoRegistrada);
+    // The museum registered their arrival at this event: an old registration in the same
+    // room does not count. If they already used the invitation to leave their mark before
+    // the coin arrives, they were there all the same.
+    let abre = enc.desde.saturating_sub(ANTICIPO_LLEGADA);
+    match umbral(env).llegada(&sala, &cuenta) {
+        Some(t) if (abre..=enc.hasta).contains(&t) => {}
+        _ => return Err(Error::NoRegistrada),
     }
 
     let entregadas: u32 = env.storage().instance().get(&Clave::Total).unwrap_or(0);
@@ -420,7 +422,8 @@ impl Sellos {
     }
 
     /// The room's museum issues the coin of whoever arrived and the room registered,
-    /// while the event is on its dates. One per account and per event.
+    /// while the event is on its dates. One per account and per event. The registration has to
+    /// be from this event: an old one in the same room does not count.
     pub fn emitir(env: Env, sala: BytesN<32>, cuenta: Address) -> Result<u32, Error> {
         let museo = museo_del_encuentro(&env, &sala)?;
         museo.require_auth();
@@ -429,17 +432,11 @@ impl Sellos {
 
     /// The visitor receives their own coin, with their signature. The museum already signed
     /// when it registered their arrival, so it does not sign again: without that registration there
-    /// is no coin. Same rules as `emitir`: on the event's dates and one per account. Besides,
-    /// the registration has to be from this event: an old one in the same room does not count.
+    /// is no coin. Same rules as `emitir`: on the event's dates, one per account and with a
+    /// registration from this event.
     pub fn recibir(env: Env, cuenta: Address, sala: BytesN<32>) -> Result<u32, Error> {
         cuenta.require_auth();
         let museo = museo_del_encuentro(&env, &sala)?;
-        let enc = Self::encuentro(env.clone(), sala.clone()).ok_or(Error::EncuentroNoHabilitado)?;
-        let abre = enc.desde.saturating_sub(ANTICIPO_LLEGADA);
-        match umbral(&env).llegada(&sala, &cuenta) {
-            Some(t) if (abre..=enc.hasta).contains(&t) => {}
-            _ => return Err(Error::NoRegistrada),
-        }
         entregar(&env, sala, cuenta, museo)
     }
 

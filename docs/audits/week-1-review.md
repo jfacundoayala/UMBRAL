@@ -5,7 +5,7 @@
 **What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, merged on 15 Dec 2026):
 
 - `contrato/contracts/umbral/src/lib.rs` (1,973 lines): the mark record, the payments and splits, the rooms, the funds and the two-step changes.
-- `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" coins (non-transferable NFT, SEP-50).
+- `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" stamps (non-transferable NFT, SEP-50).
 
 **What was NOT touched:** the contract code. This review only notes findings; the fixes come in week 2, each in its own commit and with its test.
 
@@ -13,7 +13,7 @@
 
 1. A reading of each public function, asking: who can call it (what signature it requires), what happens if someone else calls it, what happens with odd amounts (0, negative, huge), what happens if it is called twice and what data it stores or renews.
 2. A reading of the internal functions that move money (`cobrar_y_repartir`, `continuar`, `usar_patrocinio`, `sumar_saldo`) and of the ones that control changes (`proponer`, `tomar_propuesta`).
-3. Tests: `cargo test` (117 for the main contract and 21 for the coin contract, all passing) and `cargo clippy --all-targets -- -W clippy::all` (8 style warnings, none about security; see below).
+3. Tests: `cargo test` (117 for the main contract and 21 for the stamp contract, all passing) and `cargo clippy --all-targets -- -W clippy::all` (8 style warnings, none about security; see below).
 4. To confirm findings 1 and 3, temporary tests were run on a local copy (they did not stay in the repo). The tests suggested below are those same ones, ready to be added in week 2.
 
 ## What is sound (summary)
@@ -25,7 +25,7 @@
 - **Identifiers:** the contract calculates a mark's id and a room's id from the author's or the museum's account, so nobody takes someone else's.
 - **Sensitive changes in two steps:** code, the artist's share, admin and treasury are proposed, wait for the period and expire after 14 days. Changing the admin requires the new admin's signature.
 - **A period of 0 only on testnet:** the constructor compares the network identifier with the testnet one; on any other network it requires at least 1 hour.
-- **Coins:** `transfer`, `transfer_from`, `approve` and `approve_for_all` always fail: the coin cannot be passed to someone else. The `mint` event has the SEP-50 shape (topic `"mint"` + account, data `token_id`), compared with the official SEP-50 text (draft v0.1.0).
+- **Stamps:** `transfer`, `transfer_from`, `approve` and `approve_for_all` always fail: the stamp cannot be passed to someone else. The `mint` event has the SEP-50 shape (topic `"mint"` + account, data `token_id`), compared with the official SEP-50 text (draft v0.1.0).
 
 ## Findings
 
@@ -39,11 +39,11 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 - **Suggested fix:** set the automatic cap only if the room does not have a cap yet (`!has(TopeFondo)`); if it already has one, respect it. Or add a `tope` parameter to `patrocinar`.
 - **Suggested regression test:** the museum sets the cap to 0, reloads the fund, invites an account and the mark fails with `FondoInsuficiente`; `tope_fondo` stays at 0.
 
-### H-2 · Medium (operational) · With a period of 0 on testnet, proposal monitoring no longer gives time to react, and it does not watch the coin contract
+### H-2 · Medium (operational) · With a period of 0 on testnet, proposal monitoring no longer gives time to react, and it does not watch the stamp contract
 
 - **Where:** `.github/workflows/watch-proposals.yml` (every 6 hours, only the main contract) and the period of 0 that the constructor allows on testnet.
-- **What happens:** with a period of 0, a proposal can be applied in the same transaction in which it is proposed. The workflow's warning arrives when the change could already have been applied. In addition, the coin contract (`sellos`) has its own admin and its own proposals (`propuesta_admin`, `propuesta_codigo`) that the workflow does not read.
-- **Suggested fix:** on testnet, treat the workflow as a record and not as a defense (the defense is the 2-of-3 multisig); add the reading of `propuesta_admin` and `propuesta_codigo` of the coin contract; also watch the `CambioAplicado`/`AdminCambiado` events. On mainnet, with 7 days, the workflow works as an alarm again.
+- **What happens:** with a period of 0, a proposal can be applied in the same transaction in which it is proposed. The workflow's warning arrives when the change could already have been applied. In addition, the stamp contract (`sellos`) has its own admin and its own proposals (`propuesta_admin`, `propuesta_codigo`) that the workflow does not read.
+- **Suggested fix:** on testnet, treat the workflow as a record and not as a defense (the defense is the 2-of-3 multisig); add the reading of `propuesta_admin` and `propuesta_codigo` of the stamp contract; also watch the `CambioAplicado`/`AdminCambiado` events. On mainnet, with 7 days, the workflow works as an alarm again.
 - **Suggested test:** run the workflow by hand after proposing a test change on each contract and see that both appear.
 
 ### H-3 · Low · A museum invitation can be spent on opening a work and those 10 USDC from the fund go entirely to UMBRAL
@@ -79,16 +79,16 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 
 - `acuerdo_vigente` checks that the exhibition has not ended (`ahora <= hasta`) but not that it has started. Marks on those works are split outside the exhibition until the start date (`museo_en_muestra` does check `desde`). It seems acceptable; note it as a decision.
 
-### H-9 · Low · An account's coin list grows without a limit in a single datum
+### H-9 · Low · An account's stamp list grows without a limit in a single datum
 
 - **Where:** `sellos/src/lib.rs`, `emitir`, lines 372-380 (`Clave::DeCuenta` is a `Vec<u32>`).
-- **What happens:** each new coin of a person rewrites the whole list. With a great many coins (hundreds or thousands) issuing gets more expensive and could reach the maximum size of a datum. Reading is already by pages (`sellos_de_pagina`), but storage is not.
+- **What happens:** each new stamp of a person rewrites the whole list. With a great many stamps (hundreds or thousands) issuing gets more expensive and could reach the maximum size of a datum. Reading is already by pages (`sellos_de_pagina`), but storage is not.
 - **Suggested fix:** store a counter per account and an entry per position (`DeCuentaN(cuenta, i)`), the same as `EncuentroN`.
-- **Suggested test:** issue N coins to the same account and measure the cost in the simulation.
+- **Suggested test:** issue N stamps to the same account and measure the cost in the simulation.
 
-### H-10 · Informational · The coin contract takes the notice period from the main contract
+### H-10 · Informational · The stamp contract takes the notice period from the main contract
 
-- `proponer_admin` and `proponer_actualizacion` of `sellos` read `plazo_aviso()` from the main contract. With a period of 0 on testnet, the coin contract is also left with no wait. In addition, the coin contract has **its own admin**: moving the admin to the multisig means doing it on both contracts.
+- `proponer_admin` and `proponer_actualizacion` of `sellos` read `plazo_aviso()` from the main contract. With a period of 0 on testnet, the stamp contract is also left with no wait. In addition, the stamp contract has **its own admin**: moving the admin to the multisig means doing it on both contracts.
 
 ### H-11 · Informational · Clippy warnings (style, no effect on security)
 
@@ -102,15 +102,19 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 
 | Finding | Result | Test |
 |---|---|---|
-| H-1 | **Fixed.** The automatic cap is set only the first time the museum loads its fund | `recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo` |
+| H-1 | **Fixed.** Loading the fund never touches the cap: only the museum sets it, with its signature (see H-14) | `recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo` |
 | H-2 | **Fixed.** The workflow reads both contracts: what is proposed and also what is installed, so a change applied between two runs is seen too | `.github/scripts/watch-proposals.test.mjs` |
 | H-3 | **Fixed.** A room's fund pays marks and never works. Exhibiting in a room requires being its museum or an artist who accepted its show | `un_invitado_no_expone_en_la_sala_ni_gasta_su_fondo` |
 | H-4 | **Fixed.** A chain with more than 64 replies between a mark and its work is rejected (`CadenaMuyLarga`). The longest one touches 83 ledger entries; testnet and mainnet allow 400 per transaction | `una_cadena_no_pasa_del_largo_que_se_puede_revisar` |
 | H-5 to H-8 | Documented behavior, no change | |
-| H-9 | **Accepted.** An account gets at most one coin per event and UMBRAL enables every event, so the list grows very slowly. With 1,000 coins, issuing another one writes less than 20 KB, and the network allows 132 KB per transaction. One entry per position would make every read more expensive | `una_cuenta_con_mil_monedas_puede_recibir_otra` |
+| H-9 | **Accepted.** An account gets at most one stamp per event and UMBRAL enables every event, so the list grows very slowly. With 1,000 stamps, issuing another one writes less than 20 KB, and the network allows 132 KB per transaction. One entry per position would make every read more expensive | `una_cuenta_con_mil_monedas_puede_recibir_otra` |
 | H-11 | **Fixed.** Clippy runs on both contracts with no warnings | |
 | H-12 (new) | **Fixed.** Free exhibiting had no maximum and started as soon as the show was loaded, up to a year before. Now it starts 30 days before the show, with up to 200 works per show | `una_muestra_tiene_un_tope_de_obras_gratis`, `las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra` |
-| H-13 (new) | **Fixed.** Found while reviewing `recibir`: a registration has no expiry, so an old one in the same room would have let someone receive the coin of an event they did not attend. The main contract now stores the arrival date (`llegada`) and the coin asks for one from that event | `una_llegada_vieja_no_alcanza_para_recibir_la_moneda`, `la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente` |
+| H-13 (new) | **Fixed.** Found while reviewing `recibir`: a registration has no expiry, so an old one in the same room would have let someone receive the stamp of an event they did not attend. The main contract now stores the arrival date (`llegada`) and the stamp asks for one from that event, both when the visitor receives it (`recibir`) and when the museum issues it (`emitir`) | `una_llegada_vieja_no_alcanza_para_la_moneda`, `la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente` |
+| H-14 (new) | **Fixed.** The first load of a fund set its cap on its own, at the price of that day, so the museum had a limit it had not signed as such. Now the fund pays nothing until the museum signs its cap | `el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope` |
+| H-15 (new) | **Fixed.** The museum could approve an artist but not undo it. Now it can (`revocar_artista`): the artist stops hanging works in the room and what was already credited stays theirs | `el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras`, `revocar_a_un_artista_no_toca_lo_ya_acreditado`, `solo_el_museo_de_la_sala_revoca_artistas`, `revocar_a_quien_no_estaba_aprobado_falla` |
+| H-16 (new) | **Fixed.** The comment on the data version promised a migration when the code is updated, and none runs. The comment now says what really happens | Documentation only |
+| H-17 (new) | **Accepted on testnet.** Every mark sends UMBRAL's share to the treasury in the same payment. If that account could not receive USDC (no trustline, or frozen by the issuer), no mark could be paid until the treasury changes. The current one was checked and receives USDC. Before any change, the new account receives a small test payment first | Operating procedure |
 
 Besides, on testnet a sensitive change no longer waits, whatever period the contract was created with (`en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una`). On any other network the stored period still applies.
 

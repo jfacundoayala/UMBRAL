@@ -3,14 +3,14 @@
 import { MODELO_HUELLAS, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./ModeloHuellas.css";
 
-const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} dólares`;
+const usd = (x: number) => `${x.toLocaleString("es-AR", { maximumFractionDigits: 2 })} USDC`;
 
 /** `corto`: only the institution's share, for the home page, which has to be read quickly. */
 export function ModeloHuellas({ corto = false }: { corto?: boolean }) {
   return (
     <div className="modelo-huellas">
       <table>
-        <caption>{corto ? `Lo que gana tu institución` : `Lo que deja un UMBRAL ABIERTO, con huellas de ${PRECIO_HUELLA_USD} dólares`}</caption>
+        <caption>{corto ? `Lo que gana tu institución` : `Lo que deja un UMBRAL ABIERTO, con huellas de ${PRECIO_HUELLA_USD} USDC`}</caption>
         <thead>
           <tr>
             <th scope="col">Huellas</th>

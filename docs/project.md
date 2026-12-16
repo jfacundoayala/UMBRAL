@@ -7,7 +7,7 @@
 | Live demo | [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app) |
 | 2-minute walkthrough | [umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido) |
 | UMBRAL contract | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) (Soroban, testnet) |
-| "I was there" coin contract | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) (Soroban, testnet) |
+| "I was there" stamp contract | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) (Soroban, testnet) |
 | Code | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral), MIT license |
 | Hackathon | Sin Coordenada · FLAT 2026 (BAF × Stellar) · Axis I, Art, crossed with memory and territory |
 
@@ -27,14 +27,14 @@ UMBRAL is offered to institutions: museums, galleries and the Biennial. The inst
 
 | Who | What they do on UMBRAL | What they gain |
 |---|---|---|
-| **The museum or the gallery** | Opens its room, builds the exhibition and receives the public at the event | 35% of each mark left in its exhibition, and the count of how many people received their coin at the door |
+| **The museum or the gallery** | Opens its room, builds the exhibition and receives the public at the event | 35% of each mark left in its exhibition, and the count of how many people received their stamp at the door |
 | **The artist** | Exhibits their work and withdraws whenever they want | 35% of each mark in an exhibition, or 65% outside one. The contract never leaves them below 30% |
-| **The public** | Enters free, receives their "I was there" coin and leaves a mark in front of the work that moved them | Their name stays next to the work, and the coin is the record that they were there |
+| **The public** | Enters free, receives their "I was there" stamp and leaves a mark in front of the work that moved them | Their name stays next to the work, and the stamp is the record that they were there |
 | **UMBRAL** | Enables each event and maintains the platform | 30% of each mark in an exhibition. No subscriptions and no advertising |
 
 **The mark.** A few words (text, photo or audio) and a payment of 5 USDC. The contract splits the payment in the same transaction and records it in each party's name. The content stays in the database; only its code goes to the network, and that code proves that nobody changed it.
 
-**The "I was there" coin.** A free NFT, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own coin, drawn for that place.
+**The "I was there" stamp.** A free NFT, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own stamp, drawn for that place.
 
 ## 3. How it works, step by step
 
@@ -42,8 +42,8 @@ The full circuit already ran on testnet, and each step has its public receipt:
 
 | Step | What happens | Receipt |
 |---|---|---|
-| 1. An exhibition opens | The museum opens its room and UMBRAL enables the event in the coin contract | [`2771629a…`](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
-| 2. The room hands out the coin | Whoever arrives shows a QR; the room registers them and hands them coin No. 1 | [`d33618b0…`](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
+| 1. An exhibition opens | The museum opens its room and UMBRAL enables the event in the stamp contract | [`2771629a…`](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
+| 2. The room hands out the stamp | Whoever arrives shows a QR; the room registers them and hands them stamp No. 1 | [`d33618b0…`](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
 | 3. A mark paid and split | The person leaves their mark; the contract charges and splits in the same payment | [`c86ca354…`](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
 | 4. The artist withdraws | The artist withdraws their whole balance with one signature | [`eb193725…`](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
@@ -71,7 +71,7 @@ flowchart LR
   W -- "sign-in and signature" --> K["Stellar Wallets Kit<br/>(Albedo, xBull, Lobstr…)"]
   W -- "simulate and send" --> R["Stellar RPC"]
   R --> U["UMBRAL contract<br/>(Soroban)"]
-  R --> S["Coin contract<br/>'I was there' (Soroban)"]
+  R --> S["Stamp contract<br/>'I was there' (Soroban)"]
   U -- "charges and splits" --> T["USDC and XLM<br/>(Stellar asset contract)"]
   S -- "checks who arrived" --> U
   W -- "texts, photos and audio" --> B[("Database<br/>Supabase")]
@@ -83,7 +83,7 @@ flowchart LR
 | Piece | Where it is | What it does |
 |---|---|---|
 | UMBRAL contract | [`contrato/contracts/umbral/`](../contrato/contracts/umbral/) | Charges, splits and records each mark. Stores each museum's rooms, its exhibitions and who arrived at each event |
-| Coin contract | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Issues the "I was there" coin of each event, one per person, non-transferable |
+| Stamp contract | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Issues the "I was there" stamp of each event, one per person, non-transferable |
 | Web | [`app/`](../app/) | Home, exhibitions, works, each work's page with its thread of marks, exhibit, leave a mark, support, withdraw, Mi colección and the event screen |
 | Database | [`supabase/esquema.sql`](../supabase/esquema.sql) | Texts, photos, audio and favorites. The browser cannot publish, change or delete anything on its own |
 | Server functions | [`supabase/functions/`](../supabase/functions/) | `publicar` shows a mark only if its payment is on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of the public's actions with a UMBRAL account; `favoritos` checks the signature; `limpiar` tidies drafts and only answers the database itself |
@@ -114,11 +114,11 @@ Nobody trusts the browser: the `publicar` function reads the contract and compar
 ### What happens at an in-person event
 
 1. The museum opens its room in the main contract (`abrir_sala`).
-2. UMBRAL enables the event in the coin contract (`habilitar`), with its name and its design.
+2. UMBRAL enables the event in the stamp contract (`habilitar`), with its name and its design.
 3. Whoever arrives shows a QR with their account on their phone.
-4. The room scans it from the event screen and signs their registration (`registrar_llegada`) and their coin (`emitir`).
-5. The coin contract checks in the main contract that the room registered that person and that they do not already have a coin for that event.
-6. The coin appears in Mi colección and the person's name stays next to the works in the exhibition.
+4. The room scans it from the event screen and signs their registration (`registrar_llegada`) and their stamp (`emitir`).
+5. The stamp contract checks in the main contract that the room registered that person and that they do not already have a stamp for that event.
+6. The stamp appears in Mi colección and the person's name stays next to the works in the exhibition.
 
 More detail in [architecture.md](architecture.md).
 
@@ -132,16 +132,16 @@ More detail in [architecture.md](architecture.md).
 | `cobrar` | The artist | Withdraws their whole balance in one currency |
 | `abrir_sala`, `registrar_llegada` | The museum | Registers its room and whoever arrived at the event |
 | `abrir_muestra`, `aprobar_artista`, `aceptar_muestra` | UMBRAL, the museum and the artist | Sets the split of an exhibition. The museum chooses its artists (since 6 Dec 2026, with contrato-7) and each one signs: without both, the work does not enter |
-| `habilitar`, `emitir`, `recibir` | UMBRAL, the room and the visitor | Enables an event and hands out the "I was there" coin. From contrato-10 on, the visitor can receive it with their own signature |
+| `habilitar`, `emitir`, `recibir` | UMBRAL, the room and the visitor | Enables an event and hands out the "I was there" stamp. From contrato-10 on, the visitor can receive it with their own signature |
 
 The full list of functions, events and storage is in [contract.md](contract.md).
 
 **Rules the contract itself enforces:**
 
 - **A floor for the artist.** They never receive less than 30% of a mark, even if the split changes.
-- **Changes in the open.** Sensitive changes (the artist's share, the code, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced.
+- **Changes in the open.** Sensitive changes (the artist's share, the code, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away.
 - **No overcharging.** Every action that charges carries `precio_max`: if the price went up, the action is not charged.
-- **Verifiable code.** The code running on the network is compiled from this repository and verified byte for byte in public runs: [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and [coins](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified". Stellar Expert still does not show it because it does not compile on its own ([why](stellar-expert.md#why-it-says-unverified)).
+- **Verifiable code.** The code running on the network is compiled from this repository and verified byte for byte in public runs: [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and [stamps](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified". Stellar Expert still does not show it because it does not compile on its own ([why](stellar-expert.md#why-it-says-unverified)).
 
 ## 6. Why Stellar
 
@@ -166,12 +166,12 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 
 | On testnet, for real | Sample, and labeled on screen |
 |---|---|
-| Both contracts, with each payment, split and coin | The money: it is testnet money |
+| Both contracts, with each payment, split and stamp | The money: it is testnet money |
 | The split in the same transaction and the 30% floor | The 7 sample exhibitions on the web and their works |
-| The "I was there" coin handed out by the room's account | The attendance the exhibitions show |
+| The "I was there" stamp handed out by the room's account | The attendance the exhibitions show |
 | A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Quality.** 128 contract tests and 174 web tests, which run on their own on every change, and 27 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
+**Quality.** 164 contract tests and 211 web tests, which run on their own on every change, and 27 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
 ## 8. Business model
 
@@ -180,7 +180,7 @@ UMBRAL lives off a share of each mark. It does not charge a subscription and it 
 | Action | Price | Split |
 |---|---|---|
 | Look and save favorites | Free | |
-| Enter the UMBRAL ABIERTO and take the coin | Free | |
+| Enter the UMBRAL ABIERTO and take the stamp | Free | |
 | Leave a mark in an exhibition | 5 USDC | 35% institution, 35% artist, 30% UMBRAL |
 | Leave a mark outside an exhibition | 5 USDC | 65% artist, 35% UMBRAL |
 | Exhibit a work on the web | 10 USDC | UMBRAL |
@@ -207,20 +207,19 @@ The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet i
 | 4 | Cash out to pesos | Through a local anchor, for museums and artists |
 | 5 | The 2028 Biennial | Its 40th anniversary edition, with marks to every sculptor while they carve in the open |
 | 6 | Night of Museums and gallery events | Across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city |
-| 7 | Ideas for a second Instaward | Outside the approved sprint. The full list, with the change, the improvement and the effect of each idea, is in [ROADMAP.md](ROADMAP.md) |
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 
 ## 10. Team
 
-**Facundo Ayala** (engineering) and **Lucía Paz** (design and art), from Resistencia, Chaco, Argentina. Lucía drew the identity and each coin.
+**Facundo Ayala** (engineering) and **Lucía Paz** (design and art), from Resistencia, Chaco, Argentina. Lucía drew the identity and each stamp.
 
 ## 11. More material
 
 | | |
 |---|---|
 | [README](../README.md) | The project presentation and how to run it |
-| [ROADMAP.md](ROADMAP.md) | The roadmap: the numbered stages and the ideas for a second Instaward |
+| [ROADMAP.md](ROADMAP.md) | The roadmap, in numbered stages |
 | [architecture.md](architecture.md) | The pieces and the folders, in detail |
 | [contract.md](contract.md) | Every function of the contract, events and storage |
 | [transactions.md](transactions.md) | Every transaction on testnet, with its receipt |

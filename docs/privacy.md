@@ -13,7 +13,7 @@ Facundo Ayala and Lucía Paz, the UMBRAL team.
 | Data | What it is for |
 |---|---|
 | The public account of your Stellar wallet | To know who exhibited each work, who left a mark or a contribution on it, and who is owed a withdrawal |
-| The name you choose to show | To show it next to your mark. It also appears next to your "I was there" coins and in your collection |
+| The name you choose to show | To show it next to your mark. It also appears next to your "I was there" stamps and in your collection |
 | The texts, photos and audio you publish | To show them on UMBRAL |
 | Your favorites | To show them to you when you sign in with your wallet |
 | An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
@@ -25,12 +25,12 @@ We do not ask for email, phone, an identity document or a password. We do not us
 
 Every payment and every mark leaves a public record on the Stellar network: your account, the amount and a code of the content. The content (texts, photos, audio) does not go on the network. That record is public and cannot be deleted, not even by us.
 
-## The "I was there" coin and your collection
+## The "I was there" stamp and your collection
 
-- If you go to an in-person event and the museum gives you the coin, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
-- The coin is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
-- Anyone can see the coins of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a mark on are shown there too.
-- The name shown next to an account comes from how you signed your published marks, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those marks, the name stops appearing, but the coin stays on the network.
+- If you go to an in-person event and the museum gives you the stamp, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
+- The stamp is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
+- Anyone can see the stamps of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a mark on are shown there too.
+- The name shown next to an account comes from how you signed your published marks, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those marks, the name stops appearing, but the stamp stays on the network.
 - For the museum to register you, you show a QR with your public account. It does not ask for or store other data.
 
 ## Where it is stored

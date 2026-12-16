@@ -13,12 +13,12 @@ What each UMBRAL word means. The app speaks Spanish, so each entry gives the wor
 | **Exhibition** | Exposición | `muestra` | A room's show, with its dates and its split. Each artist signs it before their works join. |
 | **UMBRAL ABIERTO** | UMBRAL ABIERTO | `encuentro` | An in-person exhibition held with a museum, free to enter and free to exhibit in. |
 | **Arrival** | Llegada | `registrar_llegada` | The museum's on-chain record that a person was at the door. It is what lets them receive their stamp. |
-| **"I was there" stamp** | "Estuve ahí" | `sellos` | A free digital keepsake that proves a person attended. One per person and per exhibition, numbered, and it can never be sold or transferred. It is not money. |
+| **"I was there" stamp** | Moneda "Estuve ahí" | `sellos` | A free digital keepsake that proves a person attended. One per person and per exhibition, numbered, and it can never be sold or transferred. It is not money. |
 | **Room fund** | Fondo de la sala | `patrocinar`, `fondo` | Money a museum sets aside to pay for its guests' marks, up to a cap it chooses. |
 | **Label** | Cartela | `Cartela` | The printed card next to a work, with its title, its artist and a QR that opens it on the phone. |
 | **Receipt** | Comprobante | Transaction hash | The public proof of a payment on Stellar, which anyone can open. |
 
-**Stamp and coin.** The approved [Instaward plan](instaward-sow.md) and some documents call the "I was there" stamp a "coin". They are the same thing. "Stamp" is also the word event passports use for what people collect by scanning a QR, [Stellar Passport](https://stellarpassport.xyz/docs/stamps) among them.
+**Stamp, coin and mark.** In English the "I was there" keepsake is always a **stamp**: like a passport stamp, it proves a visit and has no price. It is drawn as a coin, so the app calls it "moneda", and the approved [Instaward plan](instaward-sow.md) calls it a "coin". They are the same thing. "Stamp" is also the word event passports use for what people collect by scanning a QR, [Stellar Passport](https://stellarpassport.xyz/docs/stamps) among them. A **mark** is something else: the paid words a visitor leaves on a work.
 
 ## The two contracts
 

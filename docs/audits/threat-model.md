@@ -15,9 +15,9 @@
 
 ## Who takes part (actors)
 
-- **Visitor:** enters free, receives the "I was there" coin, leaves marks by paying (from 5 USDC up, any amount upward).
+- **Visitor:** enters free, receives the "I was there" stamp, leaves marks by paying (from 5 USDC up, any amount upward).
 - **Artist:** exhibits works (10 USDC), accepts exhibitions with their signature, withdraws what is theirs.
-- **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues coins at the door.
+- **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues stamps at the door.
 - **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`), with the admin role proposed on both contracts ([procedure](../multisig.md)). Prices, exhibitions, moderation and two-step changes.
 - **UMBRAL — treasury:** the account that receives UMBRAL's share.
 - **UMBRAL — the account that pays fees:** used by the `patrocinar` server function (fee bump) and, with passkeys, by the relayer.
@@ -35,7 +35,7 @@ flowchart LR
   end
 
   subgraph vercel["Vercel"]
-    site["Web files, cards of<br/>works and coins"]
+    site["Web files, cards of<br/>works and stamps"]
   end
 
   subgraph supabase["Supabase"]
@@ -49,7 +49,7 @@ flowchart LR
 
   subgraph stellar["Stellar network"]
     umbral["umbral contract<br/>payments, split, rooms"]
-    sellos["sellos contract<br/>coins"]
+    sellos["sellos contract<br/>stamps"]
   end
 
   subgraph team["UMBRAL team"]
@@ -98,7 +98,7 @@ flowchart LR
 | Phone → `retirar` (12) | Someone withdrawing another person's mark | It only acts if the contract already says the mark is withdrawn, and only its author or moderation can do that |
 | Phone → `favoritos` (15) | Favorites in someone else's name | A signed message that names the action, the mark and the account, valid for a few minutes |
 | Anyone → contracts (7, 7b) | Any call, with any value | `require_auth` of whoever the action affects. The contracts never depend on the web or on the server |
-| `sellos` → `umbral` (18) | A coin for someone who did not arrive | It asks the main contract whether the room registered that account |
+| `sellos` → `umbral` (18) | A stamp for someone who did not arrive | It asks the main contract whether the room registered that account |
 | Team → contracts (19) | A change by a single person | Two signatures out of three, two steps and a public notice. See [multisig.md](../multisig.md) |
 
 **Where the secrets are**
@@ -129,7 +129,7 @@ flowchart LR
 | Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount mark, the amount chosen. | — |
 | Change the contract code | Two steps with a period; multisig. From contrato-10 on, testnet has no wait. Monitoring reads both contracts every 6 hours: what is proposed and what is installed (H-2). | 7 days on mainnet. |
 | Change the text of a mark after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
-| Reloading the fund overwrites the museum's pause | Since contrato-10, the automatic cap is set only the first time (H-1). | — |
+| Reloading the fund overwrites the museum's pause | Since contrato-10, only the museum's signature on `fijar_tope_fondo` sets the cap; loading the fund never does (H-1). | — |
 
 ### R — Denying what was done
 
@@ -152,7 +152,7 @@ flowchart LR
 |---|---|---|
 | Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-model.md`). |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
-| A coin list of an account that grows without a limit | Reading by pages, and at most one coin per event. Tested with 1,000 coins (H-9). | — |
+| A stamp list of an account that grows without a limit | Reading by pages, and at most one stamp per event. Tested with 1,000 stamps (H-9). | — |
 | A very long chain of replies | Since contrato-10, a chain stops at 64 replies (H-4). | — |
 | Removing USDC by mistake leaves no marks | `quitar_moneda` does not block withdrawals. | — |
 
@@ -161,8 +161,10 @@ flowchart LR
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
-| Use a room's fund without an invitation | A single-use invitation the museum gives, and the museum's cap. Since contrato-10, the fund pays marks and never works (H-3). | — |
+| Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays marks and never works (H-3). | — |
 | That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions in `revisar.ts`. | The same in the passkey relayer. |
+| An artist the museum no longer wants keeps hanging works in its room | Since contrato-10, the museum revokes the approval (`revocar_artista`), without touching what was already credited (H-15). | — |
+| Get the stamp of an event with an arrival from another one | Both ways of giving the stamp ask for an arrival from that event (H-13). | — |
 | Put a work in an exhibition without the artist accepting | `aceptar_muestra` requires the artist's signature and the museum's approval. | — |
 
 ## Next steps (week 2)

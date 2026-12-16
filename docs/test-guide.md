@@ -13,8 +13,8 @@ Five people who are not on the team test the web. We want to know what they unde
 
 All of this is free to see and needs no account.
 
-1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the coin at the top is. Try tapping it.
-2. **A coin.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
+1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the stamp at the top is. Try tapping it.
+2. **A stamp.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
 3. **Their collection.** Right there, tap **"Ver su colección"**. Their collection opens, with where they were and which works they stood by (the address is `#/coleccion/G…`). Tell us what you see.
 4. **A work.** Go back to **"Exposiciones"**, tap a work and tell us what it is about and what the dots around it are.
 
@@ -55,13 +55,13 @@ At the end, one question only: "What would you use this for?"
 - **Does not explain and does not help**, only watches and takes notes. If the person gets stuck for more than a minute, only then they give a hint, and they write it down.
 - They ask the person to think out loud: "tell me what you are thinking as you go".
 
-## Receiving a coin in person (the team sets this up)
+## Receiving a stamp in person (the team sets this up)
 
-A coin is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
+A stamp is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
 
 1. The person testing signs in with their wallet and opens **"Mi código para el UMBRAL ABIERTO"** (`#/codigo`). It shows the QR with their account.
-2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the coin.
-3. The person testing opens **"Mi colección"** and sees their new coin.
+2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the stamp.
+3. The person testing opens **"Mi colección"** and sees their new stamp.
 
 ## Results
 

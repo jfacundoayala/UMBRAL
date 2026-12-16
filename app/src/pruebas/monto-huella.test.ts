@@ -15,23 +15,23 @@ describe("monto de una huella", () => {
   });
 
   it("rechaza lo que no es un número simple", () => {
-    for (const malo of ["", "abc", "-5", "5,00000001", "1.000,50", "5e3", "5 dólares", "+6"]) {
+    for (const malo of ["", "abc", "-5", "5,00000001", "1.000,50", "5e3", "5 USDC", "+6"]) {
       expect(aMinimas(malo)).toBeNull();
     }
   });
 
   it("acepta el mínimo y cualquier monto mayor, sin tope", () => {
-    expect(leerMonto("5", CINCO, "5 dólares")).toEqual({ ok: true, minimas: CINCO });
-    expect(leerMonto("5,01", CINCO, "5 dólares")).toEqual({ ok: true, minimas: 50_100_000n });
-    expect(leerMonto("1000000", CINCO, "5 dólares").ok).toBe(true);
+    expect(leerMonto("5", CINCO, "5 USDC")).toEqual({ ok: true, minimas: CINCO });
+    expect(leerMonto("5,01", CINCO, "5 USDC")).toEqual({ ok: true, minimas: 50_100_000n });
+    expect(leerMonto("1000000", CINCO, "5 USDC").ok).toBe(true);
   });
 
   it("no deja menos que el mínimo", () => {
-    const r = leerMonto("4,99", CINCO, "5 dólares");
+    const r = leerMonto("4,99", CINCO, "5 USDC");
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.motivo).toMatch(/mínimo es 5 dólares/);
-    expect(leerMonto("0", CINCO, "5 dólares").ok).toBe(false);
-    expect(leerMonto("", CINCO, "5 dólares").ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toMatch(/mínimo es 5 USDC/);
+    expect(leerMonto("0", CINCO, "5 USDC").ok).toBe(false);
+    expect(leerMonto("", CINCO, "5 USDC").ok).toBe(false);
   });
 
   it("muestra el monto en el campo sin ceros de más", () => {

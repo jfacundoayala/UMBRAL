@@ -171,7 +171,7 @@ export function Encuentros() {
   const [dichos, setDichos] = useState<Record<string, Huella[]>>({});
   const precios = usePreciosVivos();
   const porHuella = Number.parseFloat(precios.huella) || 0;
-  const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "dólares";
+  const unidad = precios.huella.replace(/^[0-9.,\s]+/, "") || "USDC";
 
   useEffect(() => {
     let vivo = true;

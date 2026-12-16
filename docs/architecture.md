@@ -5,17 +5,17 @@
 | Piece | Where it is | What it does | Status |
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each mark. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
-| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the coin of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 124 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 170 tests and 27 browser walkthroughs, published |
+| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the stamp of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 164 tests |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 211 tests and 27 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee with a UMBRAL account (sponsored transaction); `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |
 
 ## Who uses each part
 
-- **The museum, the Biennial or the gallery is the host.** It opens its room, builds the exhibition and holds the in-person, open event. At the event it registers who arrived and gives them the coin.
-- **Artists and the public use the interface.** The artist exhibits their work and withdraws their share of each mark: 35% in a museum exhibition and 65% outside one. The public looks for free, leaves their mark, goes to the event and keeps their coins in Mi colección.
-- **UMBRAL** enables each event in the NFT contract, so nobody issues coins on their own.
+- **The museum, the Biennial or the gallery is the host.** It opens its room, builds the exhibition and holds the in-person, open event. At the event it registers who arrived and gives them the stamp.
+- **Artists and the public use the interface.** The artist exhibits their work and withdraws their share of each mark: 35% in a museum exhibition and 65% outside one. The public looks for free, leaves their mark, goes to the event and keeps their stamps in Mi colección.
+- **UMBRAL** enables each event in the NFT contract, so nobody issues stamps on their own.
 
 ## Folders
 
@@ -27,7 +27,7 @@ contrato/          Contracts in Rust (Soroban) and their tests.
 app/               App in React + Vite + TypeScript.
   src/config.ts      Network, contracts and currency. Nothing secret.
   src/billetera.ts   Sign-in with Stellar Wallets Kit.
-  src/umbral.ts      Actions: leave, continue, support, withdraw, balance, register at the event and issue the coin.
+  src/umbral.ts      Actions: leave, continue, support, withdraw, balance, register at the event and issue the stamp.
   src/contrato/      Clients generated from the contracts. Not edited by hand.
 supabase/          Database schema and server functions.
 docs/              Specification, transactions, care for people, architecture and identity.
@@ -54,27 +54,27 @@ docs/              Specification, transactions, care for people, architecture an
 ## What happens at an in-person event
 
 1. The museum opens its room in the main contract (`abrir_sala`).
-2. UMBRAL enables that room's event in the NFT contract (`habilitar`), with its name and the coin's theme.
+2. UMBRAL enables that room's event in the NFT contract (`habilitar`), with its name and the stamp's theme.
 3. At the event, whoever arrives shows the QR with their account on their phone.
-4. The museum scans it from the event screen and signs two things: that person's registration (`registrar_llegada`) and their coin (`emitir`).
-5. The NFT contract checks in the main contract that the room registered that person, and that they do not already have a coin for that event.
-6. The coin appears in Mi colección and their name stays next to the works in the exhibition.
+4. The museum scans it from the event screen and signs two things: that person's registration (`registrar_llegada`) and their stamp (`emitir`).
+5. The NFT contract checks in the main contract that the room registered that person, and that they do not already have a stamp for that event.
+6. The stamp appears in Mi colección and their name stays next to the works in the exhibition.
 
 ## What goes on the network and what goes in the database
 
 | Where | What it stores | Who can change it |
 |---|---|---|
-| Contracts on Stellar | The payments, the split, each artist's and each museum's balance, the "I was there" coins and the code (hash) of each mark | Only the contract's rules. Each one withdraws their balance with their signature; no function lets the admin move it |
+| Contracts on Stellar | The payments, the split, each artist's and each museum's balance, the "I was there" stamps and the code (hash) of each mark | Only the contract's rules. Each one withdraws their balance with their signature; no function lets the admin move it |
 | Database (Supabase) | Texts, photos, audio, drafts and favorites | Only the server functions. The browser reads, but it cannot publish without a payment, and it cannot change or delete |
 | Browser | Nothing that has to be protected | Each person's key stays in their wallet |
 
-A mark is shown only if its payment is on the network and its content yields the same code that was recorded. If the database went down, the payments, the balances and the coins stay on the network.
+A mark is shown only if its payment is on the network and its content yields the same code that was recorded. If the database went down, the payments, the balances and the stamps stay on the network.
 
 ## How UMBRAL pays the network fee
 
 The `patrocinar` function receives the action already signed by the person and decides whether to pay for it:
 
-- It only accepts actions of the two UMBRAL contracts and from a short list: leave a mark, comment, support, withdraw a balance, withdraw a mark, register who arrived and hand out the coin. Admin actions are not included.
+- It only accepts actions of the two UMBRAL contracts and from a short list: leave a mark, comment, support, withdraw a balance, withdraw a mark, register who arrived and hand out the stamp. Admin actions are not included.
 - It simulates before paying: if the network is going to reject it, it does not spend and it returns the reason to the person.
 - It checks that the signature belongs to the account that claims to sign.
 - It compares what the action declares it will use of the network with what the simulation returned: if data is missing or it brings inflated resources, it does not pay. That way it does not spend on actions built to fail.
@@ -82,9 +82,22 @@ The `patrocinar` function receives the action already signed by the person and d
 - If the database that keeps those limits does not answer, it does not pay: the person can send the action on their own.
 - The key of the account that pays lives only on the server. `GET /functions/v1/patrocinar` says which account it is and how much balance it has left.
 
+## Stellar standards and tools
+
+| Standard or tool | Where UMBRAL uses it |
+|---|---|
+| SEP-41 token interface and Stellar Asset Contract | Every payment, in USDC and XLM |
+| SEP-50 non-fungible token | The "I was there" stamp contract, with its standard `mint` event |
+| SEP-46, SEP-47 and SEP-48 contract metadata and interface | Both contracts declare what they are and how to call them |
+| SEP-58 reproducible builds | A public workflow compares the published code with the code on the network, byte for byte |
+| Fee-bump transactions | UMBRAL pays the network fee of people who sign with a wallet |
+| Multisig accounts | The 2-of-3 admin account ([multisig.md](multisig.md)) |
+| Contract accounts with passkeys | Entering without a wallet, part of the [Instaward plan](instaward-sow.md) ([design](passkeys-model.md)) |
+| SEP-10, SEP-45 and SEP-24 | Sign-in and withdrawal with an anchor, part of the [Instaward plan](instaward-sow.md) |
+
 ## Changes with notice
 
-Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, the new contracts (contrato-9) are deployed with no wait, so changes can be tested right away; the contract running on testnet today keeps its 24 hours until it is replaced. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
+Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
 
 ## Design rules
 

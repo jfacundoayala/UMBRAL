@@ -126,6 +126,7 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
         },
     );
     m.u.patrocinar(&m.museo, &m.sala, &tk, &100_000_000);
+    m.u.fijar_tope_fondo(&m.sala, &tk, &10_000_000);
     // The museum hangs a work in its room and Ana leaves her mark on it.
     let digest = BytesN::from_array(&m.env, &[5; 32]);
     m.u.dejar_huella(
@@ -649,7 +650,7 @@ fn recibir_tambien_avisa_con_el_mint_de_sep_50() {
 /// The coin proves that the person was at this event: an arrival from before, in the same
 /// room, is not enough. At the door the museum registers them again and it works.
 #[test]
-fn una_llegada_vieja_no_alcanza_para_recibir_la_moneda() {
+fn una_llegada_vieja_no_alcanza_para_la_moneda() {
     let m = mundo();
     let sala =
         m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
@@ -663,7 +664,10 @@ fn una_llegada_vieja_no_alcanza_para_recibir_la_moneda() {
         &(abre + SEMANA),
     );
     ir_a(&m, abre);
+    // Neither with her signature nor with the museum's.
     assert_eq!(m.c.try_recibir(&m.ana, &sala), Err(Ok(Error::NoRegistrada)));
+    assert_eq!(m.c.try_emitir(&sala, &m.ana), Err(Ok(Error::NoRegistrada)));
+    assert_eq!(m.c.total(), 0);
     m.u.registrar_llegada(&sala, &m.ana);
     assert_eq!(m.c.recibir(&m.ana, &sala), 1);
     // Whoever was registered while the doors were still closed receives it too.
@@ -672,6 +676,15 @@ fn una_llegada_vieja_no_alcanza_para_recibir_la_moneda() {
     m.u.registrar_llegada(&sala, &beto);
     ir_a(&m, abre);
     assert_eq!(m.c.recibir(&beto, &sala), 2);
+    // The exact limit is one day before: a second earlier no longer counts.
+    for (llego, vale) in [(abre - 86_401, false), (abre - 86_400, true)] {
+        let visita = Address::generate(&m.env);
+        ir_a(&m, llego);
+        m.u.registrar_llegada(&sala, &visita);
+        ir_a(&m, abre);
+        assert_eq!(m.c.try_emitir(&sala, &visita).is_ok(), vale);
+    }
+    assert_eq!(m.c.total(), 3);
 }
 
 /// The whole visit, as in the closed test: one exhibition, three works by two artists and

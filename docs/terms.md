@@ -10,7 +10,7 @@ UMBRAL is a project by Facundo Ayala and Lucía Paz.
 
 ## 2. What UMBRAL is
 
-UMBRAL helps museums and galleries bring in new people and support local artists. Each institution builds its UMBRAL ABIERTO, a short in-person exhibition, of one day or a few days, with works by one artist or by several. Entry is free. At the door the visitor shows their code and takes the "I was there" coin of that place. In front of each work they can leave their mark, a few words about what they felt. Each person pays for their own mark and the payment is split between the artist, the institution and UMBRAL. People who cannot attend also support the artists from their phone. Looking is free and needs no account. Taking the coin or leaving a mark needs an account, and the account is free.
+UMBRAL helps museums and galleries bring in new people and support local artists. Each institution builds its UMBRAL ABIERTO, a short in-person exhibition, of one day or a few days, with works by one artist or by several. Entry is free. At the door the visitor shows their code and takes the "I was there" stamp of that place. In front of each work they can leave their mark, a few words about what they felt. Each person pays for their own mark and the payment is split between the artist, the institution and UMBRAL. People who cannot attend also support the artists from their phone. Looking is free and needs no account. Taking the stamp or leaving a mark needs an account, and the account is free.
 
 ## 3. Who can use it
 
@@ -19,19 +19,19 @@ Only people 18 or older.
 ## 4. Payments and splits
 
 - Exhibiting a work, leaving a mark on it and giving it a contribution each has a price in dollars. It is paid in digital dollars (USDC) or, while UMBRAL runs on testnet, with test balance (XLM). Before signing, the price and the split are shown.
-- Each person pays for their own mark. Entering and taking the "I was there" coin is free.
+- Each person pays for their own mark. Entering and taking the "I was there" stamp is free.
 - The payment is split at that moment. If the work is in an institution's exhibition and the artist accepted it with their signature, UMBRAL receives 30%, the institution receives the agreed share and the artist receives the rest. Outside an exhibition, 65% is credited to the artist who exhibited the work and 35% goes to UMBRAL. The artist never receives less than 30%.
 - Whoever leaves a mark pays to take part and does not get paid.
 - Payments on the network cannot be undone. UMBRAL does not hold anyone's money: the artist and the institution withdraw their share whenever they want.
 
-## 5. The "I was there" coin
+## 5. The "I was there" stamp
 
 - It is a unique, numbered digital record, on testnet. It proves that someone went in person to an UMBRAL ABIERTO.
 - The museum of the room issues it, after registering that person on arrival. There is one per person and per UMBRAL ABIERTO.
 - It is handed out only on the dates of the UMBRAL ABIERTO. The museum attests that the person was there: it signs the handout.
 - It stores the account of the person who received it, the room, the museum that issued it and the time.
 - It is not sold and it is not transferred. It is not an investment and it has no exchange value.
-- It is public. Anyone can see the coins of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account.
+- It is public. Anyone can see the stamps of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account.
 - Nobody can delete it, neither UMBRAL nor the museum.
 
 ## 6. Rights over the works

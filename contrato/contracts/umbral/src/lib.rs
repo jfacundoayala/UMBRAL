@@ -66,8 +66,9 @@ const PLAZO_MAX: u64 = 90 * SEGUNDOS_DIA;
 const VIGENCIA_PROPUESTA: u64 = 14 * SEGUNDOS_DIA;
 /// Seconds per ledger, approximate, to turn dates into lifetime.
 const SEGUNDOS_LEDGER: u64 = 5;
-/// Version of the shape of the stored data. If an update
-/// changes it, this number goes up and whatever is needed is migrated when it is applied.
+/// Version of the shape of the stored data. Only the constructor stores it: updating
+/// the code neither changes the stored number nor migrates anything. If the shape ever
+/// changes, the new code has to read the old one too, or bring its own migration step.
 const VERSION_DATOS: u32 = 2;
 /// Most replies there can be between a mark and its root work. Every one of them is
 /// checked to know whether the chain is still open, so this bounds the cost: a
@@ -242,6 +243,7 @@ pub enum Clave {
     /// Version of the shape of the data (see `VERSION_DATOS`).
     Version,
     /// The room's museum approved that artist to join its shows: (room, artist).
+    /// It is deleted if the museum revokes it (`revocar_artista`).
     Aprobado(BytesN<32>, Address),
     /// The most a room's fund pays for a mark on a work: (room, currency).
     /// The museum decides it.
@@ -404,6 +406,18 @@ pub struct ArtistaAprobado {
     pub sala: BytesN<32>,
     #[topic]
     pub artista: Address,
+}
+
+/// A room's museum stopped approving an artist. `acuerdo_anulado` is `true` if they
+/// also had an agreement with the room's show and it was cancelled.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ArtistaRevocado {
+    #[topic]
+    pub sala: BytesN<32>,
+    #[topic]
+    pub artista: Address,
+    pub acuerdo_anulado: bool,
 }
 
 /// An artist accepted the split of a room's show for their works.
@@ -816,7 +830,8 @@ impl Umbral {
     }
 
     /// The room's museum approves an artist to join its shows. Without this
-    /// approval, `aceptar_muestra` fails with `NoAutorizado`.
+    /// approval, `aceptar_muestra` fails with `NoAutorizado`. The museum can revoke
+    /// it whenever it wants with `revocar_artista`.
     pub fn aprobar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
         let museo = Self::museo_de(env.clone(), sala.clone())?;
         museo.require_auth();
@@ -827,6 +842,37 @@ impl Umbral {
             .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         Self::extender_sala(&env, &sala);
         ArtistaAprobado { sala, artista }.publish(&env);
+        Ok(())
+    }
+
+    /// The room's museum stops approving an artist and cancels their agreement with
+    /// the show, if they had one. From that moment they cannot accept the room's shows
+    /// or name it on new works, and marks on their works in the room go back to the
+    /// usual split. What was already credited does not change: the artist's and the
+    /// room's balances are withdrawn as always. Their works stay in the room, so the
+    /// room's fund still pays its guests' marks on them. It fails with `NoExiste` if the artist
+    /// had neither approval nor agreement.
+    pub fn revocar_artista(env: Env, sala: BytesN<32>, artista: Address) -> Result<(), Error> {
+        let museo = Self::museo_de(env.clone(), sala.clone())?;
+        museo.require_auth();
+        let almacen = env.storage().persistent();
+        let clave_aprobado = Clave::Aprobado(sala.clone(), artista.clone());
+        let clave_acuerdo = Clave::Acuerdo(sala.clone(), artista.clone());
+        // An agreement without approval is cancelled too: the ones signed before
+        // contrato-7, when the museum did not have to approve.
+        let acuerdo_anulado = almacen.has(&clave_acuerdo);
+        if !acuerdo_anulado && !almacen.has(&clave_aprobado) {
+            return Err(Error::NoExiste);
+        }
+        almacen.remove(&clave_aprobado);
+        almacen.remove(&clave_acuerdo);
+        Self::extender_sala(&env, &sala);
+        ArtistaRevocado {
+            sala,
+            artista,
+            acuerdo_anulado,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -914,7 +960,7 @@ impl Umbral {
     /// The museum that opened the room registers a person's arrival at the
     /// in-person event: the one who showed their QR at the entrance. That registration
     /// is what later lets them receive the "Estuve ahí" coin (see
-    /// `registrada`). While it is unused, the room's fund also pays them
+    /// `llegada`). While it is unused, the room's fund also pays them
     /// a mark on a work from the room (that is not their own), once per
     /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
@@ -947,7 +993,9 @@ impl Umbral {
 
     /// Anyone (the museum or whoever supports it) puts money in a room's
     /// fund. That fund pays each visitor the museum invited for a
-    /// mark on a work from the room. It never pays for exhibiting works.
+    /// mark on a work from the room. It never pays for exhibiting works. Loading it does
+    /// not set how much it can pay: until the museum signs its cap (`fijar_tope_fondo`),
+    /// the fund pays nothing.
     pub fn patrocinar(
         env: Env,
         quien: Address,
@@ -956,17 +1004,12 @@ impl Umbral {
         monto: i128,
     ) -> Result<(), Error> {
         quien.require_auth();
-        let precios = Self::precios(env.clone(), moneda.clone())?;
+        // Only currencies with prices are accepted.
+        Self::precios(env.clone(), moneda.clone())?;
         if monto <= 0 {
             return Err(Error::MontoInvalido);
         }
-        let museo = Self::museo_de(env.clone(), sala.clone())?;
-        // The first time the museum loads it, the fund's cap is set to the price of a
-        // mark on a work (`comentario`) the museum saw when it signed. If it already has a cap (or a pause, which is
-        // a cap of 0), reloading respects it. If someone else loads it, the cap does not change.
-        if quien == museo && !Self::tiene_tope(&env, &sala, &moneda) {
-            Self::guardar_tope(&env, &sala, &moneda, precios.comentario);
-        }
+        Self::museo_de(env.clone(), sala.clone())?;
         token::TokenClient::new(&env, &moneda).transfer(
             &quien,
             env.current_contract_address(),
@@ -1475,7 +1518,7 @@ impl Umbral {
     }
 
     /// Whether the room ever invited that account, whether or not they used the
-    /// invitation. It is used to attest that they were there (the coin contract).
+    /// invitation. It does not say when: the coin contract asks for `llegada`.
     pub fn registrada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
         env.storage()
             .persistent()
@@ -1798,19 +1841,6 @@ impl Umbral {
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
         fondo.unwrap_or(0) >= precio && precio <= Self::tope_vigente(env, sala, moneda)
-    }
-
-    /// Whether the museum already set a cap for its room's fund, even if it is 0 (paused).
-    /// If it exists, its lifetime is renewed.
-    fn tiene_tope(env: &Env, sala: &BytesN<32>, moneda: &Address) -> bool {
-        let clave = Clave::TopeFondo(sala.clone(), moneda.clone());
-        let hay = env.storage().persistent().has(&clave);
-        if hay {
-            env.storage()
-                .persistent()
-                .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
-        }
-        hay
     }
 
     /// The cap the museum set for its room's fund (0 if there is none).

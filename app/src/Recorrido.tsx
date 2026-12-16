@@ -23,7 +23,7 @@ const PASOS: { titulo: string; texto: string; ver: [string, string]; prueba: [st
   },
   {
     titulo: "Frente a la obra, deja su huella",
-    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} dólares, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición: 65% al artista y 35% a UMBRAL.`,
+    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} USDC, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición: 65% al artista y 35% a UMBRAL.`,
     ver: ["Ver una obra y su hilo de huellas", OBRA],
     prueba: ["Una huella en la exposición de un museo, repartida 35/35/30", TX("a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833")],
   },

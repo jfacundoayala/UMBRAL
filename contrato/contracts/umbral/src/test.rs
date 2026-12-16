@@ -422,12 +422,19 @@ fn la_firma_que_se_pide_es_la_de_quien_paga() {
     assert_eq!(m.env.auths()[0].0, m.caro);
 }
 
+/// The museum loads its room's fund and signs the cap: the price of a mark today.
+fn cargar_fondo(m: &Mundo, museo: &Address, sala: &BytesN<32>, monto: i128) {
+    m.c.patrocinar(museo, sala, &m.moneda, &monto);
+    let precio = m.c.precios(&m.moneda).comentario;
+    m.c.fijar_tope_fondo(sala, &m.moneda, &precio);
+}
+
 fn sala_con_fondo(m: &Mundo, monto: i128) -> (Address, BytesN<32>) {
     let museo = Address::generate(&m.env);
     token::StellarAssetClient::new(&m.env, &m.moneda).mint(&museo, &(1_000 * XLM));
     let sala = m.c.abrir_sala(&museo, &h(&m.env, 200));
     if monto > 0 {
-        m.c.patrocinar(&museo, &sala, &m.moneda, &monto);
+        cargar_fondo(m, &museo, &sala, monto);
     }
     (museo, sala)
 }
@@ -2152,7 +2159,7 @@ fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
 #[test]
 fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(4 * USDC));
+    cargar_fondo(&m, &museo, &sala, 4 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
@@ -2173,7 +2180,7 @@ fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
 #[test]
 fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(2 * USDC));
+    cargar_fondo(&m, &museo, &sala, 2 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
     assert!(!m.c.invitada(&sala, &m.beto));
@@ -2600,7 +2607,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 100 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
-    // The automatic cap is the price of a mark, not the price of exhibiting.
+    // The museum signed the price of a mark it saw that day.
     assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_COMENTARIO);
     m.c.registrar_llegada(&sala, &m.ana);
 
@@ -2699,25 +2706,40 @@ fn recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo() {
         },
     );
     m.c.patrocinar(&museo, &sala, &otra, &P_COMENTARIO);
-    assert_eq!(m.c.tope_fondo(&sala, &otra), P_COMENTARIO);
+    assert_eq!(m.c.tope_fondo(&sala, &otra), 0);
+    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
 }
 
 #[test]
-fn quien_carga_el_fondo_sin_ser_el_museo_no_cambia_el_tope() {
+fn el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
-    // Caro puts money into the fund: the cap stays unset and the fund does not pay.
-    m.c.patrocinar(&m.caro, &sala, &m.moneda, &(3 * P_COMENTARIO));
-    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.ana);
-    m.c.comentar(&m.ana, &h(&m.env, 101), &obra, &true, &m.moneda, &MAX);
-    assert_eq!(m.c.fondo(&sala, &m.moneda), 3 * P_COMENTARIO);
-    // The museum loads it for the first time: now there is a cap and the fund pays.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &1);
-    assert_eq!(m.c.tope_fondo(&sala, &m.moneda), P_COMENTARIO);
-    m.c.comentar(&m.ana, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
-    assert_eq!(m.c.fondo(&sala, &m.moneda), 2 * P_COMENTARIO + 1);
+    // Neither Caro nor the museum itself sets the cap by putting money in: the fund
+    // does not pay, Ana pays for her mark and her invitation stays.
+    let mut pagado = 0;
+    for (n, quien) in [(101, &m.caro), (102, &museo)] {
+        m.c.patrocinar(quien, &sala, &m.moneda, &(3 * P_COMENTARIO));
+        assert_eq!(m.c.tope_fondo(&sala, &m.moneda), 0);
+        m.c.comentar(&m.ana, &h(&m.env, n), &obra, &true, &m.moneda, &MAX);
+        pagado += P_COMENTARIO;
+        assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM - pagado);
+        assert!(m.c.invitada(&sala, &m.ana));
+    }
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 6 * P_COMENTARIO);
+
+    // The museum signs its cap: now the fund pays. One unit less would not be enough.
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &(P_COMENTARIO - 1));
+    m.c.comentar(&m.ana, &h(&m.env, 103), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 6 * P_COMENTARIO);
+    m.c.fijar_tope_fondo(&sala, &m.moneda, &P_COMENTARIO);
+    assert_eq!(m.env.auths()[0].0, museo);
+    let antes = m.tk.balance(&m.ana);
+    m.c.comentar(&m.ana, &h(&m.env, 104), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.tk.balance(&m.ana), antes);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 5 * P_COMENTARIO);
+    assert!(!m.c.invitada(&sala, &m.ana));
 }
 
 #[test]
@@ -3129,7 +3151,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
             comentario: precio,
         },
     );
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
     let tesoro_antes = m.tk.balance(&m.tesoro);
     let contrato_antes = m.tk.balance(&m.c.address);
@@ -3170,7 +3192,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
     let (m, museo, sala, obra) = sala_con_obra();
     assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.beto);
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(USDC - 1));
+    cargar_fondo(&m, &museo, &sala, USDC - 1);
     let tesoro_antes = m.tk.balance(&m.tesoro);
 
     // The fund is one unit short: Beto is not stuck, he pays as
@@ -3199,7 +3221,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
 fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
     let (m, museo, sala, obra) = sala_con_obra();
     // There is fund to spare and the museum registers Ana's arrival.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &m.ana);
     let ana_antes = m.tk.balance(&m.ana);
     let tesoro_antes = m.tk.balance(&m.tesoro);
@@ -3304,7 +3326,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
 #[test]
 fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
     let (m, museo, sala, obra) = sala_con_obra();
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
 
     // Caro was not invited: she pays, and the fund is not touched.
     m.c.comentar(&m.caro, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
@@ -3845,7 +3867,7 @@ fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
 fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone() {
     let (m, museo, sala) = sala_en_muestra();
     // The museum registers itself (as it used to, so the fund would pay) and there is fund to spare.
-    m.c.patrocinar(&museo, &sala, &m.moneda, &(3 * USDC));
+    cargar_fondo(&m, &museo, &sala, 3 * USDC);
     m.c.registrar_llegada(&sala, &museo);
     let antes = m.tk.balance(&museo);
     let paga_el_fondo = m.c.dejar_huella(
@@ -4067,4 +4089,205 @@ fn la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente() {
     m.c.registrar_llegada(&sala, &ana);
     assert_eq!(m.c.llegada(&sala, &ana), Some(t + DIA_S + 1));
     assert!(m.c.invitada(&sala, &ana));
+}
+
+// The museum can revoke the approval of an artist.
+
+#[test]
+fn el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras() {
+    extern crate std;
+    use soroban_sdk::{
+        testutils::{Events as _, Ledger as _},
+        Event as _,
+    };
+    let (m, museo, sala, obra) = sala_con_obra();
+    let yo = m.c.address.clone();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
+
+    m.c.revocar_artista(&sala, &m.ana);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&yo),
+        std::vec![ArtistaRevocado {
+            sala: sala.clone(),
+            artista: m.ana.clone(),
+            acuerdo_anulado: true
+        }
+        .to_xdr(&m.env, &yo)]
+    );
+    assert!(!m.c.aprobado(&sala, &m.ana));
+    assert!(!m.c.acepto_muestra(&sala, &m.ana));
+    // The show goes on for the other artists.
+    assert_eq!(m.c.muestra(&sala).unwrap().hasta, hasta);
+
+    // She cannot accept the current show again or name the room on new works.
+    assert_eq!(
+        m.c.try_aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert_eq!(
+        m.c.try_dejar_huella(
+            &m.ana,
+            &h(&m.env, 104),
+            &true,
+            &m.moneda,
+            &MAX,
+            &Some(sala.clone())
+        ),
+        Err(Ok(Error::NoAutorizado))
+    );
+
+    // Her works in the room go back to the usual split: 80 for the artist, nothing for the room.
+    m.c.comentar(&m.caro, &h(&m.env, 103), &obra, &true, &m.moneda, &USDC);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10 + USDC * 8 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+
+    // She does not enter the room's next show either.
+    m.c.cerrar_muestra(&museo, &sala);
+    m.env.ledger().with_mut(|l| l.timestamp = 2_000);
+    let hasta = 2_000 + DIA_S;
+    m.c.abrir_muestra(&sala, &2_000, &hasta, &2_000);
+    assert_eq!(
+        m.c.try_aceptar_muestra(&m.ana, &sala, &2, &2_000, &hasta, &2_000),
+        Err(Ok(Error::NoAutorizado))
+    );
+
+    // If the museum approves her again, she signs again and she is in.
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &2_000, &hasta, &2_000);
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+}
+
+#[test]
+fn revocar_a_un_artista_no_toca_lo_ya_acreditado() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala, obra) = sala_con_obra();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &USDC);
+    let custodia = m.tk.balance(&m.c.address);
+    let tesoro = m.tk.balance(&m.tesoro);
+
+    m.c.revocar_artista(&sala, &m.ana);
+
+    // The balances, the money in the contract and the work stay as they were.
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 5 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), USDC * 2 / 10);
+    assert_eq!(m.tk.balance(&m.c.address), custodia);
+    assert_eq!(m.tk.balance(&m.tesoro), tesoro);
+    let huella = m.c.obtener(&obra);
+    assert_eq!(huella.sala, Some(sala.clone()));
+    assert!(huella.activa);
+
+    // Both withdraw what is theirs, as before.
+    assert_eq!(m.c.cobrar(&m.ana, &m.moneda), USDC * 5 / 10);
+    assert_eq!(m.c.cobrar(&museo, &m.moneda), USDC * 2 / 10);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+#[test]
+fn solo_el_museo_de_la_sala_revoca_artistas() {
+    use soroban_sdk::{
+        testutils::{MockAuth, MockAuthInvoke},
+        IntoVal,
+    };
+    let m = mundo();
+    let (museo, sala) = sala_con_fondo(&m, 0);
+    m.c.aprobar_artista(&sala, &m.caro);
+
+    // Neither another person, nor the artist, nor the admin: the room is the museum's.
+    for firma in [&m.beto, &m.caro, &m.admin] {
+        m.env.mock_auths(&[MockAuth {
+            address: firma,
+            invoke: &MockAuthInvoke {
+                contract: &m.c.address,
+                fn_name: "revocar_artista",
+                args: (sala.clone(), m.caro.clone()).into_val(&m.env),
+                sub_invokes: &[],
+            },
+        }]);
+        assert!(m.c.try_revocar_artista(&sala, &m.caro).is_err());
+    }
+    assert!(m.c.aprobado(&sala, &m.caro));
+
+    // With the museum's signature it works, and it is the only one asked for.
+    m.env.mock_all_auths();
+    m.c.revocar_artista(&sala, &m.caro);
+    assert_eq!(m.env.auths().len(), 1);
+    assert_eq!(m.env.auths()[0].0, museo);
+    assert!(!m.c.aprobado(&sala, &m.caro));
+}
+
+#[test]
+fn revocar_a_quien_no_estaba_aprobado_falla() {
+    extern crate std;
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let m = mundo();
+    let (_museo, sala) = sala_con_fondo(&m, 0);
+    let yo = m.c.address.clone();
+    // A room that does not exist, and an artist the museum never approved.
+    assert_eq!(
+        m.c.try_revocar_artista(&h(&m.env, 252), &m.caro),
+        Err(Ok(Error::SalaNoExiste))
+    );
+    assert_eq!(
+        m.c.try_revocar_artista(&sala, &m.caro),
+        Err(Ok(Error::NoExiste))
+    );
+
+    // Approved without an agreement: the notice says there was none to cancel.
+    m.c.aprobar_artista(&sala, &m.caro);
+    m.c.revocar_artista(&sala, &m.caro);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&yo),
+        std::vec![ArtistaRevocado {
+            sala: sala.clone(),
+            artista: m.caro.clone(),
+            acuerdo_anulado: false
+        }
+        .to_xdr(&m.env, &yo)]
+    );
+    // The second time there is nothing left to revoke.
+    assert_eq!(
+        m.c.try_revocar_artista(&sala, &m.caro),
+        Err(Ok(Error::NoExiste))
+    );
+}
+
+#[test]
+fn revocar_anula_un_acuerdo_viejo_y_el_fondo_sigue_pagando_huellas_en_sus_obras() {
+    use soroban_sdk::testutils::Ledger as _;
+    let (m, museo, sala, obra) = sala_con_obra();
+    let hasta = 1_000 + 7 * DIA_S;
+    m.env.ledger().with_mut(|l| l.timestamp = 1_000);
+    m.c.abrir_muestra(&sala, &1_000, &hasta, &2_000);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000, &hasta, &2_000);
+    // An agreement from before contrato-7: the museum never approved it.
+    m.env.as_contract(&m.c.address, || {
+        m.env
+            .storage()
+            .persistent()
+            .remove(&Clave::Aprobado(sala.clone(), m.ana.clone()))
+    });
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+    m.c.revocar_artista(&sala, &m.ana);
+    assert!(!m.c.acepto_muestra(&sala, &m.ana));
+
+    // Her work stays in the room: the fund pays a guest's mark on it, with the usual split.
+    cargar_fondo(&m, &museo, &sala, USDC);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 102), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), USDC * 8 / 10);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+    custodia_cierra(&m, &[&m.ana], &[&sala]);
 }

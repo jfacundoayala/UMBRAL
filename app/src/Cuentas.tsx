@@ -6,31 +6,14 @@ import { obras } from "./base";
 import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
 import { plata } from "./comun";
 import { PRECIO_EXPONER_USD, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
-import { cambiosPendientes, encuentros, leerGobierno, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
+import { cambiosPendientes, encuentros, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
 import { textoCambio, textoTope, type CambioPendiente } from "./avisos-red";
 import "./Cuentas.css";
 
-const AVISOS: { fecha: string; texto: string }[] = [
-  { fecha: "7 de diciembre de 2026", texto: "El fondo con el que una sala invita a sus visitantes solo paga los precios que el museo vio. Si un precio sube, el fondo espera a que el museo lo acepte. Lo anunciamos el 6 de diciembre, con un día de aviso." },
-  { fecha: "6 de diciembre de 2026", texto: "El museo elige qué artistas entran a su exposición, y la parte de UMBRAL pasa a una cuenta separada de la que administra. Lo anunciamos el 5 de diciembre, con un día de aviso." },
-  { fecha: "5 de diciembre de 2026", texto: "Fuera de una exposición, el artista pasa a llevarse el 65% de cada huella y UMBRAL el 35%. Los aportes se reparten igual. Lo anunciamos el 4 de diciembre, con un día de aviso." },
-  { fecha: "4 de diciembre de 2026", texto: "La huella pasa a 5 dólares y exponer una obra a 10. En la exposición de un museo, el museo y el artista se llevan el 35% cada uno." },
-  { fecha: "28 de noviembre de 2026", texto: "Abrimos la Colección 001, con objetos, cartas y memorias que suenan, de Resistencia y alrededores." },
-  { fecha: "27 de noviembre de 2026", texto: "Nueva identidad del museo, nueva placa con QR y nuevo sello UMBRAL ABIERTO." },
-  { fecha: "Pendiente", texto: "Pasar de la demostración al uso real. Antes vamos a fijar el porcentaje de cada obra y pedir la firma de varias personas para cualquier cambio." },
-];
-
-/** Shown as "1 dólar", "1,75 dólares". */
-const dolares = (x: number) =>
-  `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} ${x === 1 ? "dólar" : "dólares"}`;
+/** Shown as "5 USDC", "1,75 USDC". */
+const usdc = (x: number) =>
+  `${x.toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })} USDC`;
 const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
-
-/** Shown as "1 día", "7 días", "3 horas". */
-const duracion = (segundos: number) => {
-  if (segundos % 86_400 === 0) return `${segundos / 86_400} ${segundos === 86_400 ? "día" : "días"}`;
-  const horas = Math.round(segundos / 3_600);
-  return `${horas} ${horas === 1 ? "hora" : "horas"}`;
-};
 
 export function Cuentas() {
   const [autor, setAutor] = useState(80);
@@ -39,7 +22,6 @@ export function Cuentas() {
   const [prueba, setPrueba] = useState<{ huella: bigint; exponer: bigint } | null>(null);
   const [numeros, setNumeros] = useState<{ obras: number; huellas: number } | null>(null);
   const [error, setError] = useState(false);
-  const [gobierno, setGobierno] = useState<{ plazo: number; firmas: number | null } | null>(null);
   const [cambios, setCambios] = useState<CambioPendiente[] | null>(null);
   const [topes, setTopes] = useState<{ nombre: string; texto: string }[] | null>(null);
 
@@ -55,9 +37,6 @@ export function Cuentas() {
       .catch(() => setError(true));
     preciosVigentes(XLM_ID)
       .then((p) => setPrueba({ huella: p.continuar, exponer: p.huella }))
-      .catch(() => undefined);
-    leerGobierno()
-      .then(setGobierno)
       .catch(() => undefined);
     cambiosPendientes()
       .then(setCambios)
@@ -89,7 +68,8 @@ export function Cuentas() {
       <p className="rotulo">Cuentas claras</p>
       <h1 className="titulo">Cuánto cuesta y a dónde va</h1>
       <p className="sub">
-        En UMBRAL se paga con dólares digitales: cada uno vale un dólar. Cada pago queda en un registro público que
+        En UMBRAL se paga en USDC, el dólar digital que emite la empresa Circle: 1 USDC equivale a 1 dólar. Lo elegimos
+        porque es el más usado en Stellar, la red donde funciona UMBRAL. Cada pago queda en un registro público que
         cualquiera puede revisar, y los precios de esta página se leen en vivo de ese registro.
       </p>
       {error && <p className="aviso-error" role="alert">No pudimos leer todo del registro. Te mostramos los valores de hoy; probá de nuevo en un rato.</p>}
@@ -98,7 +78,7 @@ export function Cuentas() {
       <ul className="cuentas-roles">
         <li>
           <p className="cuentas-rol">Si sos artista</p>
-          <b className="cuentas-cifra">{dolares(precio.exponer)}</b>
+          <b className="cuentas-cifra">{usdc(precio.exponer)}</b>
           <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público y su placa con QR.</p>
           <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
         </li>
@@ -106,24 +86,24 @@ export function Cuentas() {
           <p className="cuentas-rol">Si vas a mirar</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Entrar, mirar y llevarte la moneda Estuve ahí.</p>
-          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {dolares(h)}.</p>
+          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {usdc(h)}.</p>
         </li>
         <li>
           <p className="cuentas-rol">Si sos un museo</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Sumarte no cuesta nada.</p>
-          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {dolares(PRECIO_EXPONER_USD)} para exponer.</p>
+          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {usdc(PRECIO_EXPONER_USD)} para exponer.</p>
         </li>
       </ul>
 
-      <h2 className="h3">A dónde van los {dolares(h)} de cada huella</h2>
+      <h2 className="h3">A dónde van los {usdc(h)} de cada huella</h2>
       <div className="cuentas-caso">
         <h3>En la exposición de un museo</h3>
         <div className="cuentas-barra" role="img" aria-label={enMuestra.map((p) => `${p.pct}% para ${p.quien}`).join(", ")}>
           {enMuestra.map((p) => (
             <span key={p.quien} style={{ flexGrow: p.pct }}>
               <b>{p.pct}%</b>
-              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+              <span>{usdc((h * p.pct) / 100)} para {p.quien}</span>
             </span>
           ))}
         </div>
@@ -135,14 +115,14 @@ export function Cuentas() {
           {enColeccion.map((p) => (
             <span key={p.quien} style={{ flexGrow: p.pct }}>
               <b>{p.pct}%</b>
-              <span>{dolares((h * p.pct) / 100)} para {p.quien}</span>
+              <span>{usdc((h * p.pct) / 100)} para {p.quien}</span>
             </span>
           ))}
         </div>
         <p className="cuentas-chico">Cuando alguien deja su huella en tu obra desde la web, sin exposición de por medio.</p>
       </div>
       <p className="cuentas-chico">
-        Los {dolares(precio.exponer)} de exponer una obra van completos a UMBRAL: sostienen la web, el registro y la moneda que se regala a cada visitante.
+        Los {usdc(precio.exponer)} de exponer una obra van completos a UMBRAL: sostienen la web, el registro y la moneda que se regala a cada visitante.
       </p>
 
       {prueba && (
@@ -169,35 +149,6 @@ export function Cuentas() {
         <li>La parte del artista nunca baja del 30%.</li>
       </ul>
 
-      <h2 className="h3">Lo que todavía puede cambiar</h2>
-      <p>
-        Hoy UMBRAL puede cambiar la parte del artista fuera de una exposición, siempre entre 30% y 100%, y mejorar el sistema.{" "}
-        {gobierno === null
-          ? "Esos cambios se avisan antes de aplicarse."
-          : gobierno.plazo === 0
-            ? "En esta demostración, en la red de pruebas, esos cambios se pueden aplicar apenas se anuncian, para probarlos sin esperar. En la red real van a tener 7 días de aviso."
-            : `Esos cambios se avisan antes y recién se aplican ${duracion(gobierno.plazo)} después.`}{" "}
-        Los precios se pueden cambiar en el momento y siempre se anuncian acá abajo.{" "}
-        {gobierno?.firmas == null
-          ? ""
-          : gobierno.firmas > 1
-            ? `Cualquier cambio necesita la firma de ${gobierno.firmas} personas del equipo.`
-            : "Por ahora los cambios los firma una sola persona. Antes del uso real van a hacer falta varias firmas."}
-      </p>
-
-      <h2 className="h3">Cambios anunciados</h2>
-      {cambios === null ? (
-        <p className="cuentas-chico">Leyendo el registro…</p>
-      ) : cambios.length === 0 ? (
-        <p className="cuentas-chico">Hoy no hay ningún cambio anunciado.</p>
-      ) : (
-        <ul className="cuentas-avisos">
-          {cambios.map((c) => (
-            <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
-          ))}
-        </ul>
-      )}
-
       {topes && topes.length > 0 && (
         <>
           <h2 className="h3">El fondo de cada sala</h2>
@@ -213,12 +164,17 @@ export function Cuentas() {
         </>
       )}
 
-      <h2 className="h3">Avisos</h2>
-      <ul className="cuentas-avisos">
-        {AVISOS.map((a) => (
-          <li key={a.texto}><span>{a.fecha}</span>{a.texto}</li>
-        ))}
-      </ul>
+      {/* For whoever reviews the project: closed, and only there if a change was proposed on the contract. */}
+      {cambios && cambios.length > 0 && (
+        <details className="cuentas-chico">
+          <summary>Información técnica</summary>
+          <ul>
+            {cambios.map((c) => (
+              <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

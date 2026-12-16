@@ -30,7 +30,7 @@ const CLIENTES = [
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
   ["La moneda en la puerta", "Quien llega muestra su código en el celular, la sala lo escanea y se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
-  ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 dólares. Puede dejar una en cada obra."],
+  ["Un QR en la cartela de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 USDC. Puede dejar una en cada obra."],
   ["Cada uno tiene su parte al instante", "El pago se reparte solo entre el artista, la institución y UMBRAL. Cada uno retira lo suyo cuando quiere y queda un comprobante público."],
 ] as const;
 
@@ -159,7 +159,7 @@ export function Instituciones() {
 
       <section className="inst-bloque" aria-labelledby="inst-reparto">
         <p className="rotulo">El reparto de cada huella</p>
-        <h2 id="inst-reparto">Un ejemplo con una huella de {PRECIO_HUELLA_USD} dólares.</h2>
+        <h2 id="inst-reparto">Un ejemplo con una huella de {PRECIO_HUELLA_USD} USDC.</h2>
         <div className="inst-barra" role="img" aria-label={`${R.institucion}% para la institución, ${R.artista}% para el artista y ${R.umbral}% para UMBRAL`}>
           <span style={{ flexGrow: R.institucion }}><b>{R.institucion}%</b> tu institución</span>
           <span style={{ flexGrow: R.artista }}><b>{R.artista}%</b> el artista</span>
