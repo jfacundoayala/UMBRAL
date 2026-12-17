@@ -197,16 +197,14 @@ Detail, customers and scale in [business-model.md](business-model.md).
 
 ## 9. Where we are going
 
-The stages below are the same as [ROADMAP.md](ROADMAP.md). The move to mainnet is already prepared: [mainnet.md](mainnet.md).
+The stages below are the same as [ROADMAP.md](ROADMAP.md). Stage 1 is the only one with committed deliverables. The others are our long-term direction, and each will have its own plan and funding. The move to mainnet is already prepared: [mainnet.md](mainnet.md).
 
 | Stage | What | Goal |
 |---|---|---|
 | 1 | The Instawards sprint on testnet | The three deliverables described in the [README](../README.md#the-30-day-instawards-sprint) |
-| 2 | The Soroban Audit Bank | The security report and the threat model from Deliverable 1 |
-| 3 | A pilot with a museum in Resistencia | On mainnet with real USDC, after the audit |
-| 4 | Cash out to pesos | Through a local anchor, for museums and artists |
-| 5 | The 2028 Biennial | Its 40th anniversary edition, with marks to every sculptor while they carve in the open |
-| 6 | Night of Museums and gallery events | Across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city |
+| 2 | An external security audit | Then the first exhibition with a museum |
+| 3 | The 2028 Biennial | Its 40th anniversary edition, with marks to every sculptor while they carve in the open |
+| 4 | Night of Museums and gallery events | Across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city |
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.
 

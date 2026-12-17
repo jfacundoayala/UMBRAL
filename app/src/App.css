@@ -3,6 +3,7 @@
 /* Lucía's identity (manual of 27 Nov): do not invent new colors or type.
    Manrope for everything functional; Instrument Serif only in titles, work names and highlighted phrases (italics for the words that stand out). */
 :root {
+  color-scheme: only light; /* phones with forced dark mode must not repaint the palette */
   /* Lucía's identity (28 Nov, night): antique ivory and deep olive. Petroleum is dropped.
      The variables keep their long-standing names: --petroleo is now the deep olive. */
   --marfil: #F2EDE1;   /* antique ivory: main background */
