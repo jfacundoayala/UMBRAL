@@ -39,11 +39,11 @@ function conDatos(base, { titulo, descripcion, url }) {
   let html = base;
   html = reemplazar(html, /<title>[^<]*<\/title>/, `<title>${escapar(titulo)}</title>`);
   html = reemplazar(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapar(descripcion)}" />`);
-  html = reemplazar(html, /<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapar(titulo)}" />`);
   html = reemplazar(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapar(url)}" />`);
-  html = reemplazar(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${escapar(titulo)}" />`);
   if (url !== `${t.SITIO}/`) {
     // The home page keeps its texts for social sites; the rest use their own description.
+    html = reemplazar(html, /<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapar(titulo)}" />`);
+    html = reemplazar(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${escapar(titulo)}" />`);
     html = reemplazar(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapar(descripcion)}" />`);
     html = reemplazar(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${escapar(descripcion)}" />`);
   }
