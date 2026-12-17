@@ -161,3 +161,9 @@
 .cat-cierre .lp-stellar { margin-top: 32px; }
 
 .cat h1 em, .cat h2 em { font-style: italic; } /* the site leaves heading italics upright; here they stay italic */
+
+/* Some mobile browsers repaint every page when the phone is in dark mode and ignore color-scheme.
+   There the embossed title turns into a dark smudge: a flat bronze title is lightened and stays readable. */
+@media (prefers-color-scheme: dark) {
+  .cat-marca { background: none; color: #6B4428; opacity: 1; filter: none; }
+}
