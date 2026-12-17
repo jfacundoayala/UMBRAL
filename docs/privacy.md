@@ -17,7 +17,7 @@ Facundo Ayala and Lucía Paz, the UMBRAL team.
 | The texts, photos and audio you publish | To show them on UMBRAL |
 | Your favorites | To show them to you when you sign in with your wallet |
 | An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
-| Your opinion, if you fill in "Contanos qué te pareció" (what you are, how it went, what you would change and, if you want, a nickname) | To improve UMBRAL. Only if you tick the box, to quote you in the hackathon submission. Your account is not stored |
+| Your opinion, if you fill in "Contanos qué te pareció" (what you are, how it went, what you would change and, if you want, a nickname) | To improve UMBRAL. Only if you tick the box, to quote you in the Instaward submission. Your account is not stored |
 
 We do not ask for email, phone, an identity document or a password. We do not use your data for advertising and we do not sell it.
 
