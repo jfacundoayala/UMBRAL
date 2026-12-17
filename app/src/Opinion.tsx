@@ -45,7 +45,7 @@ export function Opinion({ desde }: { desde: Desde }) {
       <div className="form-cabeza">
         <h1 className="titulo">Contanos qué te pareció</h1>
         <p className="sub">
-          Es opcional y toma un minuto. No pide que entres ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcás la casilla del final, para citarte en la entrega del hackatón. No escribas tu correo, teléfono ni documento.
+          Es opcional y toma un minuto. No pide que entres ni tu cuenta. Lo usamos solo para mejorar UMBRAL y, si marcás la casilla del final, para citarte en la entrega del Instaward. No escribas tu correo, teléfono ni documento.
         </p>
       </div>
       <form className="form-pasos opinion-form" onSubmit={enviar}>
@@ -81,7 +81,7 @@ export function Opinion({ desde }: { desde: Desde }) {
         </label>
         <label className="check permiso">
           <input type="checkbox" checked={citar} onChange={(e) => setCitar(e.target.checked)} />
-          <span>Pueden citar lo que escribí en la entrega del hackatón, con el nombre o apodo de arriba (o sin nombre si lo dejé vacío).</span>
+          <span>Pueden citar lo que escribí en la entrega del Instaward, con el nombre o apodo de arriba (o sin nombre si lo dejé vacío).</span>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <p>
