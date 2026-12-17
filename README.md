@@ -180,14 +180,15 @@ We chose it because it is the stablecoin people on Stellar already know. It is t
 
 **Only UMBRAL brings it all together.** A free attendance stamp that only the venue hands out in person, a paid message that names who stood by the work, an automatic public split with a floor for the artist, and nothing to install to look around.
 
-## We listened before we built
+## The people we listened to
 
 | Who | What happened | What we changed or confirmed |
 |---|---|---|
-| A cultural manager who works with Resistencia's public museums and the Night of Museums | Told us visitors want a unique piece to keep from every visit, and pointed us to the Museo del Hombre Chaqueño and the Museo Chelaalapi as natural first venues | Every visitor gets a numbered stamp, and each deal is with one museum, with its own identity and stamp |
+| **Ariel Coronel González**, Centro Cultural Leopoldo Marechal, works with Resistencia's public museums and the Night of Museums | Told us visitors want a unique piece to keep from every visit, and pointed us to the Museo del Hombre Chaqueño and the Museo Chelaalapi as natural first venues | Every visitor gets a numbered stamp, and each deal is with one museum, with its own identity and stamp |
 | An award-winning sculptor from Resistencia | Told us most prize-winning sculptors cannot live from their art | Confirms the problem and shapes the marks to each sculptor at the Biennial |
+| **[Daniela Oviedo](https://www.linkedin.com/in/danioviedo/)**, head of communications at Fundación arteba from 2017 to 2024, now general coordinator at MH Live (FUTCON) | Loved the idea at a time when artists need new income. Told us independent art fairs are growing, and that she can connect us with fairs in Buenos Aires and Chaco | Fairs join museums as venues for UMBRAL. A well-made artwork label with its QR and online support are enough, with no one from our team on site |
 | Friends who tested the app | Found the first version hard to follow | The whole visit on a phone is Deliverable 3 of the Instawards sprint |
-| Art and technology mentors from the chapter | Audited the project in two coaching sessions and told us to sell to museums and the Biennial, and to keep the technology out of sight | The venue became the customer and the web uses no technical words |
+| **Daniela Henao** and **Darío Sánchez**, art and technology mentors from the chapter | Audited the project in two coaching sessions and told us to sell to museums and the Biennial, and to keep the technology out of sight | The venue became the customer and the web uses no technical words |
 
 ## Architecture
 
@@ -236,7 +237,7 @@ Deployment, database and server functions in [`docs/contract.md`](docs/contract.
 | Both Soroban contracts, with every payment, split and stamp on testnet | The money is test money. Nothing is charged in real dollars |
 | The split in one transaction, all 7 exhibitions open with 35/35/30 on the current contract and the 30% floor for the artist | The 7 exhibitions, their works and their 29 stamps |
 | The "I was there" stamp minted by the venue's account | The museums and the Biennial. The exhibitions are designed for those places and ready for a pilot |
-| Interviews with a cultural manager and a sculptor | The attendance shown in the exhibitions |
+| Interviews with a cultural manager, an art fair professional and a sculptor | The attendance shown in the exhibitions |
 
 ## Contracts on testnet
 
