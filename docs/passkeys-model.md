@@ -1,6 +1,6 @@
 # Passkey accounts: which model to use (Instaward week 1)
 
-**Status:** model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). The version that works comes in week 2.
+**Status:** model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). What was built with it is [further down](#what-was-built).
 
 ## The problem, in plain words
 
@@ -43,15 +43,15 @@ The team decided that **UMBRAL pays them**. With OpenZeppelin Relayer there are 
 
 ## The relayer UMBRAL pays: how not to lose money
 
-The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The prototype of those rules is already written and tested on this branch: `supabase/functions/relayer-passkeys/reglas.ts`, with 13 tests in `app/src/pruebas/relayer-passkeys.test.ts`.
+The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The rules are in `supabase/functions/relayer-passkeys/reglas.ts`, with their tests in `app/src/pruebas/relayer-passkeys.test.ts`.
 
 | Risk (what someone would try) | Brake |
 |---|---|
-| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar` and `comentar_con_monto` of the UMBRAL contract, `recibir` of the stamp contract and the creation of accounts with the approved code. Everything else is rejected. |
+| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar`, `comentar_con_monto` and `retirar` of the UMBRAL contract, `recibir` of the stamp contract and the creation of accounts with the approved code. Everything else is rejected. |
 | Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
 | That the signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
 | That someone who is not the author pays | The signer has to be the author of the mark, or whoever receives the stamp. |
-| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of accounts per connection (IP) and per day, and the proposal to **create the account only with a door code** (a new QR the museum shows and that changes often; it does not exist today: the QR in `codigo-encuentro.ts` is the visitor's) or with an invitation. |
+| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of 150 accounts per connection (IP) and day, generous because a whole venue shares one Wi-Fi, under the daily ceiling in XLM. |
 | Leave many marks to spend our fees | Each mark costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
 | Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
@@ -70,32 +70,39 @@ Simulated on testnet on 16 Dec 2026 with Smart Account Kit 0.11.1 and the OpenZe
 | What the visitor does | One step: their fingerprint or their face |
 | What the visitor needs beforehand | Nothing: no wallet and no XLM |
 
-The kit creates each account directly from its code, with no factory in between, so the relayer's rules approve the code's hash. To repeat it: [`app/scripts/measure-passkey-account.mjs`](../app/scripts/measure-passkey-account.mjs). The cost of receiving the stamp and leaving a mark from one of these accounts is measured in week 2, with real accounts.
+The kit creates each account directly from its code, with no factory in between, so the relayer's rules approve the code's hash. To repeat it: [`app/scripts/measure-passkey-account.mjs`](../app/scripts/measure-passkey-account.mjs). On 17 Dec 2026 a real one was charged 0.0488 XLM ([46cbcef9…](https://stellar.expert/explorer/testnet/tx/46cbcef993f4ee7bd5c897d45d3fa908fb8e3069f318f7111d05290cca2db9ee)).
 
 ### Measuring the fee with large amounts
 
 To see whether a large mark costs more in fees, `apoyar` was simulated (read only, nothing sent) on the published testnet contract with 5, 100 and 10,000 USDC. **The resource fee came out exactly the same in all three cases: 81,085,373 stroops.** It confirms what was expected: the fee depends on the network's work, not on how much money moves.
 
-Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real marks paid (0.30 to 0.38 XLM according to `docs/contract.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. It has to be measured in week 2 with a passkey account, with `comentar_con_monto` on the new contracts, before setting the maximum fee. The script used is in `/workspace/umbral-semana1/medir-comision.mjs` (outside the repo).
+Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real marks paid (0.30 to 0.38 XLM according to `docs/contract.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. On 17 Dec 2026 a real mark of 5 USDC from a passkey account was charged 1.0408 XLM ([df5eb14d…](https://stellar.expert/explorer/testnet/tx/df5eb14d6cadaed789be6f65d138dcb09c0e0d8a63ba3d0e0b1a30b77e8386d3)), almost all of it storage rent. The relayer's maximum is 2 XLM per action.
 
-## What has to change in UMBRAL to accept C… accounts
+## What was built
 
-Today several parts only accept G… accounts:
+| Piece | Where | What it does |
+|---|---|---|
+| Account on the web | `app/src/passkey.ts` | "Create my account" and "I already have an account", with the phone's fingerprint or face. Switched on with `VITE_PASSKEYS=si` |
+| Relayer | `supabase/functions/relayer-passkeys` | Reads the request, applies the rules, simulates, pays the fee and sends. Five sending accounts, so that people do not wait for each other |
+| What it pays for | `relayer-passkeys/reglas.ts` | Creating an account, `comentar`, `comentar_con_monto`, `retirar` and `recibir`. Nothing else |
+| Daily ceiling | `supabase/esquema.sql` | 300 XLM and 1,000 requests a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
+| Test balance | `supabase/functions/dolares-prueba` | 10 test USDC per account and day, on testnet only, so a reviewer can leave a mark without looking for a faucet |
+| The demo's door | `supabase/functions/puerta-demo` | At [/demo](https://umbralmuseo.vercel.app/demo) a reviewer walks alone: this function registers their arrival in the demo room, on testnet only, with limits per connection and per account |
+| The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its stamp, loads a balance, leaves a mark and withdraws it. What would be sent is answered by the test itself |
 
-- **Database:** `supabase/esquema.sql` lines 39, 40 and 82 (`autor`, `artista` and `cuenta` require `^G…`).
-- **Favorites:** `supabase/functions/favoritos/index.ts` line 41 and the message signature in `acciones.ts` (a contract account does not sign messages like a G…; another way has to be thought of).
-- **Web:** `app/src/base.ts` (lines 77, 89, 98), `app/src/comun.ts` (line 91) and `app/src/codigo-encuentro.ts` (line 3) filter by `^G…`.
-- **Current relayer:** `supabase/functions/patrocinar/revisar.ts` requires the sender to be a G…; passkey accounts go through the new path.
-- **Wallet on the web:** add the passkey as another way to sign next to Stellar Wallets Kit (`billetera.ts`), without touching the flow of people who already use a wallet.
-- **Contracts:** `comentar`, `comentar_con_monto` `emitir` and `recibir` receive `Address`, which accepts C… accounts with no changes.
+**Withdrawing a mark.** Whoever left it signs `retirar` with the same fingerprint or face. If the connection drops after the action went out, the web checks the network and deletes the content anyway.
+
+**Saved works** still ask for a wallet: a contract account does not sign loose messages the way a `G…` account does.
+
+**The limit on what the passkey can sign** lives in the relayer, which only sends UMBRAL's actions. The account keeps the kit's default rule.
 
 ## Open questions for the team
 
 1. **Does the visitor sign the door stamp?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the stamp with theirs (`recibir`). `emitir`, signed by the museum, stays for whoever prefers it.
-2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet test USDC can be loaded; for mainnet a way to buy is needed (or the museum's fund pays the first 5).
+2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet the visitor loads it with one tap (`dolares-prueba`); for mainnet a way to buy is needed (or the museum's fund pays the first 5).
 3. **Managed service or our own relayer?** (see above).
 4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.
-5. **Account creation:** only with the museum's door code, or open with limits?
+5. **Account creation:** settled for testnet: open, with limits.
 
 ## What could NOT be verified
 
@@ -117,3 +124,9 @@ Today several parts only accept G… accounts:
 - Passkey Kit (Stellar): https://github.com/stellar/passkey-kit
 - Circle — Supported blockchains: https://developers.circle.com/wallets/supported-blockchains
 - Launchtube (archived): https://github.com/stellar/launchtube
+
+## Coming back in from another device
+
+A synced passkey can open the same account on a new phone, or after the browser's data is cleared. The kit then needs to know which transaction created the account. The relayer keeps that note for every account it creates (`cuentas.ts`) and answers in the format of the kit's indexer. The note does not have to be trusted: the kit reads the transaction on the network and checks the account's code, its address and that the key is the one it was created with.
+
+Tested on testnet on 17 Dec 2026 with a real account: everything stored in the browser was erased and the same account opened again with its passkey.

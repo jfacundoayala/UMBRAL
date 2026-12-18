@@ -158,7 +158,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 | Stellar Wallets Kit | Sign-in and signing |
 | Stellar JavaScript SDK | Build, simulate and send each action |
 | Stellar CLI | Compile, generate the clients and deploy |
-| SEP-53 | Sign messages at no cost: favorites and each work's plaque |
+| SEP-53 | Sign messages at no cost: favorites and each work's label |
 | SEP-58 | Verifiable compilation of the contracts |
 | Stellar Expert | The public receipt of each action |
 
@@ -171,7 +171,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 | The "I was there" stamp handed out by the room's account | The attendance the exhibitions show |
 | A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Quality.** 164 contract tests and 211 web tests, which run on their own on every change, and 27 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
+**Quality.** 164 contract tests and 269 web tests, which run on their own on every change, and 35 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
 ## 8. Business model
 

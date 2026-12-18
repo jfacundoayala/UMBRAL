@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each mark. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
 | "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the stamp of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 164 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 211 tests and 27 browser walkthroughs, published |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 269 tests and 35 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee with a UMBRAL account (sponsored transaction); `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |

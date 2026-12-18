@@ -15,7 +15,8 @@ What each UMBRAL word means. The app speaks Spanish, so each entry gives the wor
 | **Arrival** | Llegada | `registrar_llegada` | The museum's on-chain record that a person was at the door. It is what lets them receive their stamp. |
 | **"I was there" stamp** | Moneda "Estuve ahí" | `sellos` | A free digital keepsake that proves a person attended. One per person and per exhibition, numbered, and it can never be sold or transferred. It is not money. |
 | **Room fund** | Fondo de la sala | `patrocinar`, `fondo` | Money a museum sets aside to pay for its guests' marks, up to a cap it chooses. |
-| **Label** | Cartela | `Cartela` | The printed card next to a work, with its title, its artist and a QR that opens it on the phone. |
+| **Label** | Etiqueta de obra | `Cartela` | The printed card next to a work, with its title, its artist and a QR that opens its work page on the phone. |
+| **Work page** | Ficha de obra | `Ficha` | The page of a work in UMBRAL: its photo, its artist, its marks and its split. The label's QR leads here. |
 | **Receipt** | Comprobante | Transaction hash | The public proof of a payment on Stellar, which anyone can open. |
 
 **Stamp, coin and mark.** In English the "I was there" keepsake is always a **stamp**: like a passport stamp, it proves a visit and has no price. It is drawn as a coin, so the app calls it "moneda", and the approved [Instaward plan](instaward-sow.md) calls it a "coin". They are the same thing. "Stamp" is also the word event passports use for what people collect by scanning a QR, [Stellar Passport](https://stellarpassport.xyz/docs/stamps) among them. A **mark** is something else: the paid words a visitor leaves on a work.
