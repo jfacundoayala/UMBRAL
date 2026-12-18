@@ -21,6 +21,10 @@ export const XLM_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
  *  Whoever pays, whoever collects and the UMBRAL account must have accepted this asset first (trustline). */
 export const USDC = { codigo: "USDC", emisor: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" };
 
+/** The room of the public demo (the sample exhibition for the Bienal). There, supabase/functions/puerta-demo registers
+ *  whoever arrives: a reviewer walks through it alone, with nobody at the door to scan them. */
+export const SALA_DEMO = "24be9746171ca37d67c27bb3d1cecc3c04b8cc9c90cb5492e4c4256e358798e0";
+
 /** 7 decimals, like USDC and XLM on Stellar. */
 export const UNIDAD = 10_000_000n;
 

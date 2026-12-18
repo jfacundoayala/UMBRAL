@@ -59,12 +59,12 @@ The public does not get paid. They take part to be part of it, and that has to b
 
 **"Estuve ahí", for whoever goes.** It is the stamp of each UMBRAL ABIERTO. It is free, unique per person and per UMBRAL ABIERTO, and it is not sold and not transferred. Its value is not in a price, it is in what it gives. Today it is the record that you were there. What it can still give is not built yet and is in the [roadmap below](#what-follows), for example:
 
-- the person's name on the work's plaque,
+- the person's name on the work's label,
 - priority for the next UMBRAL ABIERTO,
 - benefits in nearby shops,
 - a vote on which new work gets funded.
 
-**"Acompañé", for whoever is far away** (a proposal, not built yet). Most of the possible public cannot go to Resistencia. Whoever is far away contributes so that together they fund a new work, and their name stays on the plaque. It is patronage, not an investment. It does not promise gains.
+**"Acompañé", for whoever is far away** (a proposal, not built yet). Most of the possible public cannot go to Resistencia. Whoever is far away contributes so that together they fund a new work, and their name stays on the label. It is patronage, not an investment. It does not promise gains.
 
 **Why not an NFT to resell.** We looked at it and it does not pay off.
 
@@ -87,8 +87,8 @@ UMBRAL is not a marketplace or a virtual museum to look at. **It does not sell w
 | What the artist receives | A sale | Nothing | Tips | **65% of each mark and of each support, on the spot** (35% if it is in a museum exhibition; never under 30%) |
 | What remains of whoever takes part | An owner | A visit | A payment | **Their words, signed and joined to the work** |
 
-1. **Street art starts to get paid.** A sculpture in a square has no buyer. With the **QR plaque** stuck beside it, whoever stands in front of it scans, leaves their mark from their phone and 65% goes to the person who made it.
-2. **The plaque cannot be faked.** The person who exhibited the work creates it and signs it with their wallet. When it is scanned, UMBRAL checks the signature and shows a code that has to match the one on the plaque. If someone sticks up a fake plaque, the page warns that it is not signed. And even if they copy the code, the contract always pays the work's registered account.
+1. **Street art starts to get paid.** A sculpture in a square has no buyer. With the **QR label** stuck beside it, whoever stands in front of it scans, leaves their mark from their phone and 65% goes to the person who made it.
+2. **The label cannot be faked.** The person who exhibited the work creates it and signs it with their wallet. When it is scanned, UMBRAL checks the signature and shows a code that has to match the one on the label. If someone sticks up a fake label, the page warns that it is not signed. And even if they copy the code, the contract always pays the work's registered account.
 3. **The work shows what it makes people feel.** Each mark comes out of the one it continues and a thread of marks forms around the work. The artist sees what their work generated, not a count of likes.
 4. **Real presence.** Each UMBRAL ABIERTO is open, whoever wants to goes. For the seal, the room scans the code of whoever is there on arrival: whoever arrives opens "Mi código para el UMBRAL ABIERTO" (a QR with their account) and the room, from "Registrar a quien llega", scans it and signs. With that registration, the person receives their "I was there" NFT, checkable on the network. If they leave a mark, they pay for it. Each UMBRAL ABIERTO is a room that UMBRAL enables with its name, and the NFT is issued only if the room registered that person, one per person and per UMBRAL ABIERTO. Because the registration is done face to face, neither the seal nor the NFT can be got from home. The "Exposiciones" page shows the history of each one: how many people went, which stamps were issued and which works remained.
 5. **Open books.** The "Cuentas claras" page and each work's page show the split read live from the contract, not written by hand: what % goes to the person who made the work, how much stays for UMBRAL, the prices, the links to the contract and to the UMBRAL account, and what can still change. We say it before someone finds it in the code.
@@ -102,7 +102,7 @@ UMBRAL ABIERTO is a collaboration of UMBRAL with a museum. A short in-person exh
 
 The Biennial is the dream: a collaboration of UMBRAL with the Biennial, where on the days of the Biennial people leave donations for the sculptors.
 
-Each physical work carries its QR plaque, and whoever scans it sees its thread of marks with no account and can leave their mark. When the show is taken down, the collection and its marks stay in the digital museum.
+Each physical work carries its QR label, and whoever scans it sees its thread of marks with no account and can leave their mark. When the show is taken down, the collection and its marks stay in the digital museum.
 
 ## Roadmap
 
@@ -118,7 +118,7 @@ Each stage opens the next. These business stages sit next to the project stages 
 | 2. UMBRAL pays the fee (done) | Since 5 Dec 2026 UMBRAL pays the network fee of the public's actions and of the withdrawal (mark, support, stamp, withdraw) with a sponsored transaction (fee bump), so nobody has to buy XLM for fees. A mark pays about 4 cents of a dollar in fees. Each person still pays for the mark. The other half is still missing: signing in with passkeys, with no wallet. |
 | 3. Benefits of the stamp | That the "I was there" stamp gives something concrete, such as priority at the next UMBRAL ABIERTO, benefits in nearby shops or a vote on which work gets funded. It stays free and without a price. |
 | 4. Collector's edition | A piece separate from the stamp of whoever went, which can be sold and which leaves the artist a royalty on each resale. First, a legal review, because in Argentina the CNV regulates those who provide services with virtual assets. |
-| 5. Fund a work together | "Acompañé". Whoever is far away contributes to a new work and their name stays on the plaque. It is patronage, not an investment. |
+| 5. Fund a work together | "Acompañé". Whoever is far away contributes to a new work and their name stays on the label. It is patronage, not an investment. |
 | 6. The dream, the Biennial | Offer UMBRAL to Fundación Urunday for the MUSEUM and the next Bienal Internacional de Escultura del Chaco. On the days of the Biennial, people leave donations for the sculptors. |
 | 7. Real money | Stellar mainnet with a bounded pilot in two museums (a 30-day plan), with the admin key in several signatures and our own security review. The external Audit Bank audit comes before opening without caps. See [mainnet.md](mainnet.md). |
 | More cities, the country and the world | More museums and galleries in Resistencia. Then Corrientes, across the bridge, and Mendoza, where the hackathon in which UMBRAL was born takes place. Later other provinces and all of Argentina, each UMBRAL ABIERTO with the identity of its place. And why not, later, museums, galleries and biennials all over the world. |

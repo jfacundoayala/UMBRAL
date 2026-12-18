@@ -119,7 +119,7 @@ flowchart LR
 | Sign a withdrawal as if they were the artist | `cobrar` requires the artist's signature (`require_auth`). | — |
 | A fake museum opens a room with a real one's name | Anyone can open a room, but its id depends on the museum's account and only the admin opens exhibitions. | The web should show only known rooms (a curated list); document it. |
 | Theft of one of the 3 multisig keys | 2 of 3 are required, and a written procedure to change a signer ([multisig.md](../multisig.md)). | Each key on its own device. |
-| Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Define in week 2 how an account is recovered or revoked (see `docs/passkeys-model.md`). |
+| Theft of the passkey (a stolen phone) | The passkey is protected by the phone's unlock. | Recovery with a second key on another device (see [below](#accounts-opened-with-a-fingerprint-or-face)). |
 
 ### T — Changing data
 
@@ -144,13 +144,13 @@ flowchart LR
 |---|---|---|
 | Secret keys in the repo | Review of 15 Dec: there are no keys in the repo; the web uses only the Supabase public key. | Keep the rule; review the function secrets. |
 | The visitor's account stays public on the network | It is inherent to the network: the account (G… or C…) and its marks are public. | Say so in the privacy policy (it already says the mark is public). |
-| The passkey reveals biometric data | No: the finger or the face never leaves the phone; the network only sees a signature. | Explain it on the registration screen. |
+| The passkey reveals biometric data | No: the finger or the face never leaves the phone; the network only sees a signature. | — |
 
 ### D — Jamming the system
 
 | Threat | What stops it today | What is missing |
 |---|---|---|
-| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | Repeat it in the passkey relayer and add a general brake (see `docs/passkeys-model.md`). |
+| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | — |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
 | A stamp list of an account that grows without a limit | Reading by pages, and at most one stamp per event. Tested with 1,000 stamps (H-9). | — |
 | A very long chain of replies | Since contrato-10, a chain stops at 64 replies (H-4). | — |
@@ -162,13 +162,50 @@ flowchart LR
 |---|---|---|
 | Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
 | Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays marks and never works (H-3). | — |
-| That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions in `revisar.ts`. | The same in the passkey relayer. |
+| That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions, in `patrocinar/revisar.ts` and in `relayer-passkeys/reglas.ts`. | — |
 | An artist the museum no longer wants keeps hanging works in its room | Since contrato-10, the museum revokes the approval (`revocar_artista`), without touching what was already credited (H-15). | — |
 | Get the stamp of an event with an arrival from another one | Both ways of giving the stamp ask for an arrival from that event (H-13). | — |
 | Put a work in an exhibition without the artist accepting | `aceptar_muestra` requires the artist's signature and the museum's approval. | — |
 
+## Accounts opened with a fingerprint or face
+
+**New pieces:** the visitor's account (an OpenZeppelin smart account, a contract `C…`), `relayer-passkeys` (sends their actions and pays the network fee) and, on testnet only, `dolares-prueba` (test USDC) and `puerta-demo` (registers whoever walks through the demo alone).
+
+### What is checked at each new border
+
+| Crossing | What could arrive | What checks it |
+|---|---|---|
+| Phone → `relayer-passkeys` | An action that is not from UMBRAL, or one built to waste the fee | A closed list of contracts, functions and account code. What was signed has to be exactly the action sent, with only accepted currencies inside. Then a simulation, a fee cap, and limits per connection, per account, per day and on the XLM spent in a day. If the database does not answer, it does not pay |
+| `relayer-passkeys` → network | An action sent twice because the answer was lost | An unclear answer is never retried. The person is told to check, not to pay again |
+| Phone → `dolares-prueba` | Someone emptying the test money | Testnet only, only accounts with the approved code, 10 USDC per account and day, and a daily total |
+| Phone → `puerta-demo` | Arrivals in bulk to collect stamps of the demo | Testnet only, only that room, only accounts with the approved code, two per account and day, and a daily total. One stamp per account, as in any event |
+
+### The new secret
+
+| Secret | Where it lives | What it could do if it leaked |
+|---|---|---|
+| The visitor's passkey | Their phone, or the password manager that syncs it. UMBRAL never sees it | Act as that visitor |
+| Key of the demo room's museum | A secret of the `puerta-demo` function | Act as that sample room on testnet: register arrivals, set its cap and collect its test balance. It has no power over other rooms or the contracts |
+| Keys of the sending accounts | Derived from the key of the account that pays fees; none is stored apart | Use up those accounts' transaction numbers. They hold nothing of value and authorize nothing |
+
+### Threats, by letter
+
+| Letter | Threat | What stops it today | What is missing |
+|---|---|---|---|
+| S | Sign as another visitor | The account itself checks the signature on the network; the server also requires the author of the action to be the signer | — |
+| S | A copy of the site asks for the fingerprint | The browser ties the passkey to UMBRAL's domain: on another address it does not appear | Choose the final domain before mainnet: the accounts do not move to a new one on their own |
+| S | A stolen phone | The phone's lock | Recovery: a second key on another device. On testnet the accounts hold only test money |
+| T | Change the action between the signature and the sending | The signature covers the action and its amount. The server compares both and the network checks it again | — |
+| T | An account created with altered code | Only the exact code of the OpenZeppelin account v0.8.0 is accepted | Compare the code of the published signature verifier with the audited one |
+| R | "I did not leave that mark" | The account's signature and the event stay on the network | — |
+| I | The fingerprint or the face leaks | They never leave the phone: UMBRAL and the network only see a signature. The sign-in screen says so | — |
+| D | Empty the account that pays fees | The limits above, up to 300 XLM a day, and a pause switch that needs no deploy | — |
+| D | Many visitors behind one Wi-Fi are blocked | Generous limits per connection and five sending accounts | Measure it in the closed test |
+| D | A very expensive renewal falls on one visitor | UMBRAL extends both contracts to the maximum when it installs them, and every two months | — |
+| E | Make the server authorize something as itself | No authorization from the sending account is ever accepted | — |
+| E | Use the signature for something more than the mark | Inside it there can only be transfers of accepted currencies | — |
+
 ## Next steps (week 2)
 
 1. Review `supabase/functions/patrocinar` and `publicar` with this same table.
-2. Add the passkey relayer when it exists.
-3. Close each finding with its commit and its test, and publish the final report in this folder.
+2. Close each finding with its commit and its test, and publish the final report in this folder.

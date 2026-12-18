@@ -18,6 +18,12 @@ describe("cuentaDeCodigo", () => {
     expect(cuentaDeCodigo("")).toBeNull();
     expect(cuentaDeCodigo("hola")).toBeNull();
     expect(cuentaDeCodigo(G.slice(0, 40))).toBeNull();
-    expect(cuentaDeCodigo("CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP")).toBeNull();
+    expect(cuentaDeCodigo("SBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP")).toBeNull();
+  });
+
+  it("también lee la cuenta de quien entró con el celular, que empieza con C", () => {
+    const C = "CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP";
+    expect(cuentaDeCodigo(C)).toBe(C);
+    expect(cuentaDeCodigo(`https://umbralmuseo.vercel.app/coleccion/${C}`)).toBe(C);
   });
 });

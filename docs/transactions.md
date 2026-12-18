@@ -118,6 +118,17 @@ Proposed on 5 Dec 2026 and applied the next day, when the notice period had pass
 |---|---|---|
 | UMBRAL contract: a room's fund only pays prices the museum saw ([contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); code uploaded in [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7 Dec 2026, 19:39 UTC |
 
+### Contrato-10 (18 Dec 2026)
+
+Proposed on 17 Dec 2026 and installed on 18 Dec 2026. Every step carries two of the three signatures of the admin account.
+
+| Change | Proposal | Installed on 18 Dec 2026 |
+|---|---|---|
+| UMBRAL contract: the fixes of the security review and no waiting period on testnet ([contrato-10 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10)) | [262d93c3…](https://stellar.expert/explorer/testnet/tx/262d93c3afabc46c9a6f508764b521d777c996991cbd91c0ca9a05c55108912f) | [3536fc06…](https://stellar.expert/explorer/testnet/tx/3536fc06833f6e1f832405182827216310399fd03074cf9a2f408b16e713ea2b) |
+| Stamp contract: the visitor receives the stamp with their own signature once the venue registered the arrival (`recibir`) | [ba286d71…](https://stellar.expert/explorer/testnet/tx/ba286d71a176fa2f04a21c3ed087bb36cba7bc17e45b8c43280fe711e7fe21ae) | [6ca17f13…](https://stellar.expert/explorer/testnet/tx/6ca17f1382362807c8e788c00ceba6361b199e04923964e9e8844c8b6c211437) |
+
+**Verified code.** The public verify-contract workflow rebuilt both contracts from the published source: [main contract](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965275665), hash `a7a4b36f…d39a`, and [stamps](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965292148), hash `e95768b7…1ec2`. Read back from the network after the installation, both contracts carry exactly those hashes.
+
 ### Contrato-9 (16 Dec 2026)
 
 Proposed on 15 Dec 2026 and applied the next day, when the notice period had passed.
@@ -126,6 +137,15 @@ Proposed on 15 Dec 2026 and applied the next day, when the notice period had pas
 |---|---|---|
 | UMBRAL contract: the artist's share is fixed per work, marks of any amount from the price up and a cap on each room's fund ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [e1a4d9dc…](https://stellar.expert/explorer/testnet/tx/e1a4d9dc6a740ac1428c946b78baa6283ee557363954de0a84710f01da8a1e20) | [e8160b2f…](https://stellar.expert/explorer/testnet/tx/e8160b2fc8d9524297b629427a9ed890d2d91cd341c0308077b9f9dce1cf6240) |
 | Stamp contract: the SEP-50 `mint` event and an account's stamps in pages ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [9c341b99…](https://stellar.expert/explorer/testnet/tx/9c341b99ba4e7f6164da2e1ddb2a4d1a5880bf52caea1bf21bd2d8385295ce57) | [df57f8ba…](https://stellar.expert/explorer/testnet/tx/df57f8bad2e64eafe306cb53aa559fe2dfa206c4b8a5d30ffa156c25625ca7c2) |
+
+**Verified code.** On 16 Dec 2026 the public [verify-contract](../.github/workflows/verify-contract.yml) workflow rebuilt both contracts from the published source and compared them byte for byte with the ones installed: [main contract, 49,225 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931806467) and [stamp contract, 18,577 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931823174).
+
+**One visitor at the door, with contrato-9.** A sample event on testnet, 16 Dec 2026. The venue signs and UMBRAL pays the network fee.
+
+| Action | Who signs | Detail | Receipt |
+|---|---|---|---|
+| Register the arrival (`registrar_llegada`) | The venue | The visitor's account is registered for the event | [0bb4c717…](https://stellar.expert/explorer/testnet/tx/0bb4c717cbc3b49e3c23419f716d4a92a94641c7d4f4dc4e7efb5105e0bc2257) |
+| Hand out the stamp (`emitir`) | The venue | Stamp no. 30, with the standard SEP-50 `mint` event: the visitor's account and the stamp number | [9acb315f…](https://stellar.expert/explorer/testnet/tx/9acb315fa67d30a078bed65f756f790c1b7949ca3533645484b58c4e02c42efb) |
 
 ## Previous main contract (28 Nov to 3 Dec 2026)
 

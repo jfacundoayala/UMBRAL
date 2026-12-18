@@ -87,8 +87,8 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
         </h1>
         <p className="sub">
           {ajena
-            ? "Cada moneda es un UMBRAL ABIERTO al que fue esta cuenta, con el diseño de ese museo o galería. No se vende ni se pasa a otro. Y cada obra a la que le dejó su huella la nombra en su ficha y en su placa."
-            : "Cada UMBRAL ABIERTO al que vas te deja una moneda única a tu nombre, con el diseño de ese museo o galería. No se vende ni se pasa a otro, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha y en su placa."}
+            ? "Cada moneda es un UMBRAL ABIERTO al que fue esta cuenta, con el diseño de ese museo o galería. No se vende ni se pasa a otro. Y cada obra a la que le dejó su huella la nombra en su ficha de obra."
+            : "Cada UMBRAL ABIERTO al que vas te deja una moneda única a tu nombre, con el diseño de ese museo o galería. No se vende ni se pasa a otro, prueba que estuviste ahí. Y cada obra a la que le dejaste tu huella te nombra en su ficha de obra."}
         </p>
       </div>
 

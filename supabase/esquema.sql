@@ -36,8 +36,8 @@ create table if not exists public.huellas (
   constraint huellas_id_hex check (id ~ '^[0-9a-f]{64}$'),
   constraint huellas_digest_hex check (digest ~ '^[0-9a-f]{64}$'),
   constraint huellas_tx_hash_hex check (tx_hash is null or tx_hash ~ '^[0-9a-f]{64}$'),
-  constraint huellas_autor_stellar check (autor ~ '^G[A-Z2-7]{55}$'),
-  constraint huellas_artista_stellar check (artista ~ '^G[A-Z2-7]{55}$'),
+  constraint huellas_autor_stellar check (autor ~ '^[GC][A-Z2-7]{55}$'),
+  constraint huellas_artista_stellar check (artista ~ '^[GC][A-Z2-7]{55}$'),
   constraint huellas_moneda_sac check (moneda ~ '^C[A-Z2-7]{55}$'),
   constraint huellas_sala_hex check (sala is null or sala ~ '^[0-9a-f]{64}$'),
   constraint huellas_nombre_largo check (char_length(nombre) between 1 and 80),
@@ -1257,3 +1257,70 @@ drop trigger if exists contactos_limitar_altas on public.contactos;
 create trigger contactos_limitar_altas
 before insert on public.contactos
 for each row execute function public.limitar_altas();
+
+-- Money spent on network fees per day (UTC), in stroops (1 XLM = 10,000,000).
+create table if not exists privado.gasto_dia (
+  clave text not null,
+  dia date not null,
+  gastado bigint not null,
+  primary key (clave, dia)
+);
+revoke all on privado.gasto_dia from public, anon, authenticated;
+
+-- Sets an amount aside only if it fits under the day's ceiling. In a single statement, so two
+-- requests at the same time cannot go over it together.
+create or replace function public.gastar_por_dia(p_clave text, p_monto bigint, p_tope bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_monto is null or p_tope is null or p_monto <= 0 or p_monto > p_tope then
+    return false;
+  end if;
+  insert into privado.gasto_dia as g (clave, dia, gastado)
+  values (p_clave, (pg_catalog.now() at time zone 'utc')::date, p_monto)
+  on conflict (clave, dia) do update set gastado = g.gastado + excluded.gastado
+  where g.gastado + excluded.gastado <= p_tope;
+  return found;
+end;
+$$;
+revoke execute on function public.gastar_por_dia(text, bigint, bigint) from public, anon, authenticated;
+grant execute on function public.gastar_por_dia(text, bigint, bigint) to service_role;
+
+-- Which transaction created each account opened with the phone, so its owner can come back in from another device.
+-- The key is a hash and everything else is already public on the network.
+create table if not exists privado.cuentas_celular (
+  sal text primary key check (sal ~ '^[0-9a-f]{64}$'),
+  contrato text not null check (contrato ~ '^C[A-Z2-7]{55}$'),
+  codigo text not null check (codigo ~ '^[0-9a-f]{64}$'),
+  tx text not null check (tx ~ '^[0-9a-f]{64}$'),
+  creada timestamptz not null default now()
+);
+revoke all on privado.cuentas_celular from public, anon, authenticated;
+
+create or replace function public.anotar_cuenta_celular(p_sal text, p_contrato text, p_codigo text, p_tx text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into privado.cuentas_celular (sal, contrato, codigo, tx) values (p_sal, p_contrato, p_codigo, p_tx)
+  on conflict (sal) do update set contrato = excluded.contrato, codigo = excluded.codigo, tx = excluded.tx;
+$$;
+revoke execute on function public.anotar_cuenta_celular(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.anotar_cuenta_celular(text, text, text, text) to service_role;
+
+create or replace function public.buscar_cuenta_celular(p_sal text)
+returns json
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pg_catalog.json_build_object('sal', c.sal, 'contrato', c.contrato, 'codigo', c.codigo, 'tx', c.tx)
+  from privado.cuentas_celular c where c.sal = p_sal;
+$$;
+revoke execute on function public.buscar_cuenta_celular(text) from public, anon, authenticated;
+grant execute on function public.buscar_cuenta_celular(text) to service_role;

@@ -1,6 +1,8 @@
 // Help for someone trying it for the first time: free test funds, and a notice if they chose USDC without having it.
 import { useEffect, useState } from "react";
+import { pedirAyuda } from "./ayuda-demo";
 import { RED, USDC, XLM_ID } from "./config";
+import { esDelCelular } from "./passkey-disponible";
 import { monedaDe, type Moneda } from "./comun";
 
 type Estado = { existe: boolean; xlm: number; usdc: number | null } | null;
@@ -16,7 +18,60 @@ async function leerCuenta(cuenta: string): Promise<Estado> {
   return { existe: true, xlm: Number(xlm?.balance ?? 0), usdc: usdc ? Number(usdc.balance) : null };
 }
 
-export default function Fondos({ cuenta, moneda, cambiarMoneda }: { cuenta: string; moneda: Moneda; cambiarMoneda: (m: Moneda) => void }) {
+type Props = { cuenta: string; moneda: Moneda; cambiarMoneda: (m: Moneda) => void };
+
+export default function Fondos(p: Props) {
+  return esDelCelular(p.cuenta) ? <FondosCelular cuenta={p.cuenta} /> : <FondosBilletera {...p} />;
+}
+
+/** Test dollars for an account opened with the phone (supabase/functions/dolares-prueba). Shown only if it
+ *  does not have enough for a mark. */
+function FondosCelular({ cuenta }: { cuenta: string }) {
+  const [falta, setFalta] = useState(false);
+  const [vuelta, setVuelta] = useState(0);
+  const [cargando, setCargando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+
+  useEffect(() => {
+    let vivo = true;
+    import("./umbral")
+      .then((u) => Promise.all([u.dolaresDe(cuenta), u.preciosVigentes()]))
+      .then(([hay, precios]) => vivo && setFalta(hay < precios.continuar))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [cuenta, vuelta]);
+
+  async function cargar() {
+    setCargando(true);
+    setMensaje("");
+    try {
+      const r = await pedirAyuda("dolares-prueba", cuenta);
+      const c = (await r.json().catch(() => ({}))) as { error?: string };
+      setMensaje(r.ok ? "Listo, ya tenés saldo para dejar tu huella." : (c.error ?? "No pudimos cargar el saldo ahora. Probá de nuevo en un rato."));
+    } catch {
+      setMensaje("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.");
+    } finally {
+      setCargando(false);
+      setVuelta((v) => v + 1);
+    }
+  }
+
+  if (!falta && !mensaje) return null;
+  return (
+    <div className="ayuda-fondos" role="status">
+      {mensaje ? <p>{mensaje}</p> : <p>Tu cuenta es nueva. Te cargamos saldo gratis para probar UMBRAL. No es dinero real.</p>}
+      {falta && (
+        <button className="btn lleno" onClick={cargar} disabled={cargando}>
+          {cargando ? "Cargando…" : "Cargar saldo gratis"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function FondosBilletera({ cuenta, moneda, cambiarMoneda }: Props) {
   const [estado, setEstado] = useState<Estado>(null);
   const [vuelta, setVuelta] = useState(0);
   const [cargando, setCargando] = useState(false);

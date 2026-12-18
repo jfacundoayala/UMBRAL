@@ -2,6 +2,7 @@
 // Each action: it builds the request, simulates it, asks the wallet to sign, sends it and returns the receipt.
 import { Buffer } from "buffer";
 import { Address, Keypair, Networks, rpc, scValToNative, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { AssembledTransaction } from "@stellar/stellar-sdk/contract";
 import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
@@ -9,6 +10,7 @@ import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } fr
 import { mandarPatrocinada, PATROCINIO } from "./patrocinio";
 import { funcionParaMonto } from "./monto-huella";
 import type { CambioPendiente } from "./avisos-red";
+import { esDelCelular } from "./passkey-disponible";
 export { nuevaSal, PagoSinConfirmar, RechazadaPorLaRed };
 
 /** Function that signs a request with the person's wallet. `cuenta` is the account that has to sign. */
@@ -105,13 +107,20 @@ export async function codigoDe(doc: Documento): Promise<Buffer> {
   return Buffer.from(await crypto.subtle.digest("SHA-256", bytes));
 }
 
-function cliente(cuenta?: string, firmar?: Firmar) {
+/** Who signs, for the contract client. An account opened with the phone cannot send a transaction, so it is not
+ *  named as the sender: it signs only its authorization (passkey.ts) and UMBRAL sends. */
+const quienFirma = (cuenta?: string, firmar?: Firmar) =>
+  !cuenta || esDelCelular(cuenta) ? {} : { publicKey: cuenta, signTransaction: firmar ? firmarComo(cuenta, firmar) : undefined };
+
+/** `visitante`: the actions an account opened with the phone can do. They are the same ones the server
+ *  pays for (supabase/functions/relayer-passkeys): leave a mark, withdraw it and receive a coin. */
+function cliente(cuenta?: string, firmar?: Firmar, visitante = false) {
+  if (firmar && esDelCelular(cuenta) && !visitante) throw new Error("Esto por ahora se hace con una billetera de Stellar. Entrá con la tuya y probá de nuevo.");
   return new Client({
     contractId: CONTRATO_ID,
     rpcUrl: RED.rpcUrl,
     networkPassphrase: RED.frase,
-    publicKey: cuenta,
-    signTransaction: cuenta && firmar ? firmarComo(cuenta, firmar) : undefined,
+    ...quienFirma(cuenta, firmar),
   });
 }
 
@@ -200,6 +209,7 @@ type Armada = {
   signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado>;
   sign?: () => Promise<void>;
   signed?: { toXDR: () => string };
+  simulation?: rpc.Api.SimulateTransactionResponse;
 };
 
 /** Signs (once) and asks UMBRAL to pay the fee. If UMBRAL sent it, it waits for the network.
@@ -220,7 +230,19 @@ export async function mandarConPatrocinio(
   return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
 }
 
-async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras): Promise<Comprobante> {
+/** Signs with the phone, lets UMBRAL send it and waits for the network. */
+async function mandarConCelular(tx: Armada, cuenta: string, alSalir: (hash: string) => void): Promise<Enviado> {
+  // The contract client keeps a rejection without throwing it. It is checked before asking for the fingerprint:
+  // that is how a mark already paid in an attempt that was cut off is recognized.
+  if (tx.simulation && rpc.Api.isSimulationError(tx.simulation)) throw new Error(tx.simulation.error);
+  const hash = await (await import("./passkey")).mandarConPasskey(tx as object, cuenta);
+  alSalir(hash);
+  const r = await new rpc.Server(RED.rpcUrl).pollTransaction(hash, { attempts: 30 });
+  return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
+}
+
+/** `cuenta`: whoever signs, if they can be an account opened with the phone. */
+async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras, cuenta?: string): Promise<Comprobante> {
   let enviado: Enviado;
   // The receipt is known as soon as the action goes out, before knowing whether it succeeded.
   let mandada = "";
@@ -232,7 +254,7 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
     const tx = await armar(); // simulated here: if the contract is going to reject it, it fails before signing
     // UMBRAL pays the network fee; if it cannot, the person sends it.
     // If the network is busy it is resent: signAndSend does not ask for the signature again if it is already signed.
-    enviado = await mandarConEspera(
+    enviado = cuenta && esDelCelular(cuenta) ? await mandarConCelular(tx, cuenta, salio) : await mandarConEspera(
       async () =>
         (await mandarConPatrocinio(tx, salio)) ??
         tx.signAndSend({
@@ -249,6 +271,7 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
     // If it was already sent, any error while waiting (connection dropped, "Load failed" in Safari, 503…)
     // is not a rejection: it may have been charged. It is recorded so the mark is not lost.
     if (mandada) throw new PagoSinConfirmar(mandada);
+    if (e instanceof PagoSinConfirmar) throw e;
     throw traducir(e);
   }
   const hash = enviado.sendTransactionResponse?.hash;
@@ -286,7 +309,7 @@ export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento
  *  `comentar_con_monto` is used (since contrato-9), which splits the whole amount the same way as the price and
  *  rejects any amount below the price. With the exact amount, `comentar` is still used. */
 export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar, monto?: bigint) {
-  const c = cliente(cuenta, firmar);
+  const c = cliente(cuenta, firmar, true);
   const digest = await codigoDe(doc);
   const id = await idDe(cuenta, digest);
   const padre = Buffer.from(padreHex, "hex");
@@ -296,6 +319,8 @@ export async function continuar(cuenta: string, firmar: Firmar, padreHex: string
       ? c.comentar_con_monto({ autor: cuenta, digest, padre, admite_respuestas: true, moneda, monto: monto as bigint })
       : c.comentar({ autor: cuenta, digest, padre, admite_respuestas: true, moneda, precio_max: precioMax }),
     alEnviar,
+    enPalabras,
+    cuenta,
   );
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
@@ -326,10 +351,24 @@ export async function saldoDe(cuenta: string, moneda: string = MONEDA_ID): Promi
   return Number(r) / Number(UNIDAD);
 }
 
+/** USDC in an account opened with the phone, in the currency's minimum unit. Horizon does not know those
+ *  accounts, so the currency's contract is asked. It does not ask for a signature. */
+export async function dolaresDe(cuenta: string): Promise<bigint> {
+  const tx = await AssembledTransaction.build<bigint>({
+    method: "balance",
+    args: [new Address(cuenta).toScVal()],
+    contractId: MONEDA_ID,
+    rpcUrl: RED.rpcUrl,
+    networkPassphrase: RED.frase,
+    parseResultXdr: (r) => BigInt(scValToNative(r)),
+  });
+  return tx.result;
+}
+
 /** The author withdraws their mark. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
 export async function retirar(cuenta: string, firmar: Firmar, idHex: string) {
-  const c = cliente(cuenta, firmar);
-  return enviar(() => c.retirar({ autor: cuenta, id: Buffer.from(idHex, "hex") }));
+  const c = cliente(cuenta, firmar, true);
+  return enviar(() => c.retirar({ autor: cuenta, id: Buffer.from(idHex, "hex") }), undefined, enPalabras, cuenta);
 }
 
 // ---------- Rooms ----------
@@ -494,8 +533,7 @@ function sellos(cuenta?: string, firmar?: Firmar) {
     contractId: SELLOS_ID,
     rpcUrl: RED.rpcUrl,
     networkPassphrase: RED.frase,
-    publicKey: cuenta,
-    signTransaction: cuenta && firmar ? firmarComo(cuenta, firmar) : undefined,
+    ...quienFirma(cuenta, firmar),
   });
 }
 
@@ -521,20 +559,51 @@ export async function emitirSello(museo: string, firmar: Firmar, salaHex: string
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 
+/** `true` if the network would hand that account its coin now: the room registered it, the event is on its dates and
+ *  it does not have it yet. The contract answers; nothing is signed. */
+export async function puedeRecibir(salaHex: string, cuenta: string): Promise<boolean> {
+  try {
+    return (await sellos(cuenta).recibir({ cuenta, sala: Buffer.from(salaHex, "hex") })).result.isOk();
+  } catch {
+    return false;
+  }
+}
+
+/** The visitor receives their coin. If they already had it, it returns the one they have. */
+export async function recibirSello(cuenta: string, firmar: Firmar, salaHex: string): Promise<{ id: number; enlace: string | null }> {
+  const ya = await selloEn(salaHex, cuenta);
+  if (ya !== null) return { id: ya, enlace: null };
+  const c = sellos(cuenta, firmar);
+  const recibo = await enviarSello(() => c.recibir({ cuenta, sala: Buffer.from(salaHex, "hex") }), cuenta, ERRORES_RECIBIR);
+  const id = await selloEn(salaHex, cuenta);
+  if (id === null) throw new Error("La moneda todavía no aparece. Revisá en un minuto.");
+  return { id, enlace: recibo.enlace };
+}
+
 /** The coin contract's errors, in words. They have their own numbers, different from the main contract's. */
 const ERRORES_SELLOS: Record<number, string> = {
   1: "Esa persona ya tiene la moneda de este encuentro.",
   4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no entrega moneda. El registro sí quedó hecho.",
   5: "Esa sala no existe.",
   6: "La sala todavía no registró a esa persona.",
+  9: "La moneda se entrega solo durante las fechas del encuentro.",
 };
 
-async function enviarSello(armar: Parameters<typeof enviar>[0]) {
+/** The same errors, said to whoever is receiving their own coin. */
+const ERRORES_RECIBIR: Record<number, string> = {
+  1: "Ya tenés la moneda de este encuentro.",
+  4: "Este encuentro no entrega moneda.",
+  5: "Esa sala no existe.",
+  6: "La sala todavía no te registró. Mostrá tu código en la puerta.",
+  9: "La moneda se entrega solo durante el encuentro.",
+};
+
+async function enviarSello(armar: Parameters<typeof enviar>[0], cuenta?: string, errores = ERRORES_SELLOS) {
   // This contract's error numbers are not the main one's: they are translated with their own list.
   return enviar(armar, undefined, (e) => {
     const m = (e instanceof Error ? e.message : String(e)).match(/Error\(Contract, #(\d+)\)/);
-    return m && ERRORES_SELLOS[Number(m[1])] ? new Error(ERRORES_SELLOS[Number(m[1])]) : enPalabras(e);
-  });
+    return m && errores[Number(m[1])] ? new Error(errores[Number(m[1])]) : enPalabras(e);
+  }, cuenta);
 }
 
 export type DatosEncuentro = { sala: string; nombre: string; tema: string; asistentes: number };

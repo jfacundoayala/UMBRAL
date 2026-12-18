@@ -33,7 +33,7 @@ export function Cartela({ titulo, autor, detalle, enlace, codigo, pie, className
   }, [enlace]);
 
   return (
-    <article className={`cartela${className ? ` ${className}` : ""}`} aria-label={`Cartela de ${titulo}`}>
+    <article className={`cartela${className ? ` ${className}` : ""}`} aria-label={`Etiqueta de obra: ${titulo}`}>
       <div className="cartela-hoja">
       <div className="cartela-marca">
         <Isotipo className="cartela-iso" grosor={1.8} />
@@ -81,7 +81,7 @@ export function CartelaEnSala({ foto, ...cartela }: Props & { foto?: string | nu
         <Cartela {...cartela} />
       </div>
       <figcaption>
-        Así va la cartela al lado de la obra. El museo la imprime en cartulina y la pega en la pared: sin placas ni chips.
+        Así va la etiqueta de obra en la sala: una tarjeta con un QR que abre la ficha de obra en el celular. El museo la imprime en cartulina y la pega en la pared.
       </figcaption>
     </figure>
   );

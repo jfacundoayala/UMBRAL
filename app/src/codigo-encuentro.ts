@@ -1,6 +1,9 @@
 // The in-person event: whoever goes shows a QR with their account and the room scans it when they arrive.
 
-const CUENTA = /G[A-Z2-7]{55}/;
+import { esDelCelular } from "./passkey-disponible";
+
+/** G… for a wallet account, C… for one opened with the phone. The text around it must not start the match in the middle of a word. */
+const CUENTA = /\b[GC][A-Z2-7]{55}/;
 
 /** The account a scanned or pasted code carries, or null if it does not carry one.
  *  It accepts the account alone or inside a text (for example, "web+stellar:pay?destination=G…"). */
@@ -21,8 +24,9 @@ export type RedEncuentro = {
   emitirSello: (sala: string, cuenta: string) => Promise<{ id: number; yaLoTenia: boolean }>;
 };
 
-/** `repetida`: they already had the coin, so they were not registered again. */
-export type Llegada = { cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean; repetida?: boolean };
+/** `repetida`: they already had the coin, so they were not registered again.
+ *  `laRecibe`: they receive the coin on their own phone, with their signature; the room does not sign again. */
+export type Llegada = { cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean; repetida?: boolean; laRecibe?: boolean };
 
 /** The room registers whoever arrived and issues their event coin.
  *  If they already have this event's coin, they are not registered again: registering them again
@@ -39,6 +43,7 @@ export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: st
   const registrada: Llegada = { cuenta, enlace, nft: null };
   alRegistrar?.(registrada);
   if (!conMoneda) return registrada;
+  if (esDelCelular(cuenta)) return { ...registrada, laRecibe: true };
   // Second signature: this UMBRAL ABIERTO's unique coin, in the name of whoever arrived.
   const n = await r.emitirSello(sala, cuenta);
   return { cuenta, enlace, nft: n.id, yaLoTenia: n.yaLoTenia };

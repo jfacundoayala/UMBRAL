@@ -74,7 +74,7 @@ export async function obras(orden: Orden): Promise<Huella[]> {
 
 /** The name each account signed with at some point (if it signed with a name). To show who went to an event. */
 export async function nombresDe(cuentas: string[]): Promise<Record<string, string>> {
-  const validas = [...new Set(cuentas)].filter((c) => /^G[A-Z2-7]{55}$/.test(c)).slice(0, 100);
+  const validas = [...new Set(cuentas)].filter((c) => /^[GC][A-Z2-7]{55}$/.test(c)).slice(0, 100);
   if (validas.length === 0) return {};
   const filas = await leer<{ autor: string; nombre: string | null }[]>(
     `huellas_publicas?select=autor,nombre&autor=in.(${validas.join(",")})&nombre=not.is.null&order=recibido.desc&limit=500`,
@@ -86,7 +86,7 @@ export async function nombresDe(cuentas: string[]): Promise<Record<string, strin
 
 /** The marks an account left on other people's works, from newest to oldest, with the title of their work. */
 export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; obra: Huella | null }[]> {
-  if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
+  if (!/^[GC][A-Z2-7]{55}$/.test(cuenta)) return [];
   const mias = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&autor=eq.${cuenta}&padre=not.is.null&order=recibido.desc&limit=100`);
   const raices = [...new Set(mias.map((h) => h.raiz).filter((r): r is string => !!r))];
   const obras = raices.length ? await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&id=in.(${raices.join(",")})`) : [];
@@ -95,7 +95,7 @@ export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; 
 
 /** The works an account exhibited, from newest to oldest. To know whether whoever signs in is an artist. */
 export async function obrasDe(cuenta: string): Promise<Huella[]> {
-  if (!/^G[A-Z2-7]{55}$/.test(cuenta)) return [];
+  if (!/^[GC][A-Z2-7]{55}$/.test(cuenta)) return [];
   const lista = await leer<Huella[]>(`obras_con_conteo?select=${CAMPOS}&autor=eq.${cuenta}&order=recibido.desc&limit=50`);
   return sinRepetidas(lista.filter(enElCielo));
 }

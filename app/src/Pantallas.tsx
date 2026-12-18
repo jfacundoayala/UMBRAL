@@ -15,6 +15,7 @@ import { aTexto, leerMonto, repartirMonto } from "./monto-huella";
 import "./Formularios.css";
 import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
+import { esDelCelular } from "./passkey-disponible";
 import type { Derechos, Documento, Firmar } from "./umbral";
 import { Movible } from "./Movible";
 import { SelloVivo } from "./SelloVivo";
@@ -187,6 +188,7 @@ function useRepartoDeObra(obra: Huella, aporte = false) {
 
 /** What is used to pay. It goes in each payment form, not in the menu. */
 function ElegirMoneda({ sesion }: { sesion: Sesion }) {
+  if (esDelCelular(sesion.cuenta)) return null;
   return (
     <label className="campo moneda-pago">
       <span>Pagar con</span>
@@ -286,7 +288,7 @@ export function Cielo() {
 // ---------------------------------------------------------------- A work's page
 
 export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: Sesion; desdePlaca?: { firma: string }; dejar?: boolean }) {
-  // Arrival from the plaque: it is checked that whoever exhibited the work signed it.
+  // Arrival from the label: it is checked that whoever exhibited the work signed it.
   const [placaOk, setPlacaOk] = useState<boolean | null>(null);
   const [datos, setDatos] = useState<{ obra: Huella | null; huellas: Huella[] } | null>(null);
   const [error, setError] = useState("");
@@ -341,9 +343,19 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     campo?.focus({ preventScroll: true });
   }, [dejar, cargada]);
 
+  // After paying, the confirmation has to be what is on screen: otherwise a phone is left showing an empty form.
+  const confirmacion = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (publicada === null) return;
+    confirmacion.current?.scrollIntoView({ block: "center" });
+    confirmacion.current?.focus({ preventScroll: true });
+  }, [publicada, elegida]);
+
   if (error) return <section className="hoja"><p className="error">{error}</p></section>;
   if (!datos) return <Cargando hoja texto="Buscando la obra…" />;
   const { obra, huellas } = datos;
+  // Whoever scans the label is visiting: printing it is only for the account that exhibited the work.
+  const puedeImprimir = !desdePlaca || sesion.cuenta === obra?.autor;
   if (!obra) {
     return (
       <section className="hoja">
@@ -353,7 +365,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     );
   }
   const actual = [obra, ...huellas].find((h) => h.id === elegida) ?? obra;
-  // The QR plaque goes beside a work that can be visited: a sculpture, a mural, a painting.
+  // The QR label goes beside a work that can be visited: a sculpture, a mural, a painting.
   const conPlaca = obra.estado !== "retirada" && esObraFisica(obra);
 
   // With a photo, the work opens full width with its title on top (and the heading below is hidden).
@@ -388,7 +400,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
     <section className={`ficha-obra${conPortada ? " con-portada" : ""}`}>
       <div className="cielo-obra">
         {!conPortada && <button className="volver" onClick={() => ir("/obras")}>← Las obras</button>}
-        {/* On a phone, the title and a thumbnail go on top: whoever scans the plaque sees right away that they reached the work. */}
+        {/* On a phone, the title and a thumbnail go on top: whoever scans the label sees right away that they reached the work. */}
         {!conPortada && <div className="obra-cabeza">
           {obra.foto_ruta && obra.estado !== "retirada" && (
             <button
@@ -452,35 +464,36 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           </figcaption>
         </figure>
         {obra.estado !== "retirada" && <Acompanaron obra={obra} huellas={huellas} />}
-        {obra.estado !== "retirada" && enElCielo(obra) && (
+        {obra.estado !== "retirada" && enElCielo(obra) && puedeImprimir && (
           <section className="ficha-cartela" aria-labelledby="ficha-cartela-titulo">
             <p className="rotulo">En la sala</p>
-            <h2 id="ficha-cartela-titulo" className="h3">La cartela de esta obra</h2>
+            <h2 id="ficha-cartela-titulo" className="h3">Etiqueta de obra</h2>
             <CartelaEnSala
               foto={obra.foto_ruta ? urlTarjeta(obra.id, obra.foto_ruta) : null}
               titulo={obra.titulo ?? ""}
               autor={obra.nombre}
               detalle={abierto?.lugar}
-              enlace={`${SITIO}/obra/${obra.id}?dejar`}
+              // The QR opens the same site it is shown on: from the private one it must not jump to the public one.
+              enlace={`${location.origin}/obra/${obra.id}?dejar`}
               codigo={codigoCorto(obra.id)}
               pie={SITIO.replace(/^https?:\/\//, "")}
             />
-            <p className="ficha-cartela-imprimir"><a href={`/placa/${obra.id}`}>Imprimir la cartela →</a> <span>Solo la cuenta que expuso la obra la firma e imprime.</span></p>
+            <p className="ficha-cartela-imprimir"><a href={`/placa/${obra.id}`}>Imprimir la etiqueta de obra →</a> <span>Solo la cuenta que expuso la obra la firma e imprime.</span></p>
           </section>
         )}
       </div>
       <aside>
         {publicada !== null && (
-          <p className="estado publicada" role="status">
+          <p ref={confirmacion} tabIndex={-1} className="estado publicada" role="status">
             Listo, tu huella ya está en el hilo de esta obra.{" "}
             {publicada && <a href={publicada} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>} · {OPINAR}
           </p>
         )}
-        <Lectura key={`l${actual.id}`} h={actual} esObra={actual.id === obra.id} sesion={sesion} alRetirar={() => setVuelta((v) => v + 1)} museo={sello?.obra === actual.id ? sello.museo : null} placa={conPlaca && actual.id === obra.id} />
+        <Lectura key={`l${actual.id}`} h={actual} esObra={actual.id === obra.id} sesion={sesion} alRetirar={() => setVuelta((v) => v + 1)} museo={sello?.obra === actual.id ? sello.museo : null} placa={conPlaca && puedeImprimir && actual.id === obra.id} />
         {enElCielo(obra) ? (
           <>
             <Continuar key={actual.id} obra={obra} padre={actual} sesion={sesion} alPublicar={(nueva, enlace) => { setElegida(nueva); setVuelta((v) => v + 1); setPublicada(enlace); }} />
-            <Apoyar obra={obra} sesion={sesion} />
+            {!esDelCelular(sesion.cuenta) && <Apoyar obra={obra} sesion={sesion} />}
           </>
         ) : (
           // A work from an earlier contract. It stays on the network and can be looked at, but today's contract does not know it.
@@ -502,7 +515,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
     <div className="lectura">
       <div className="fila-arriba">
         <p className="rotulo">{esObra ? "La obra" : "Una huella"}</p>
-        <Favorito huella={h.id} sesion={sesion} />
+        {!esDelCelular(sesion.cuenta) && <Favorito huella={h.id} sesion={sesion} />}
       </div>
       {museo && (
         <div className="sello" title="La sala registró a quien la hizo y su fondo pagó la obra. Se puede ver en el comprobante.">
@@ -570,7 +583,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
       {esObra && h.estado === "publicada" && <Compartir id={h.id} titulo={h.titulo} />}
       {placa && (
         <p className="placa-oferta">
-          ¿La hiciste vos? <a href={`/placa/${h.id}`}>Imprimí una placa con QR para ponerla al lado de la obra</a>.
+          ¿La hiciste vos? <a href={`/placa/${h.id}`}>Imprimí su etiqueta con QR para ponerla al lado de la obra</a>.
         </p>
       )}
       {esObra && h.estado !== "retirada" && <RepartoFicha obra={h} />}
@@ -1225,7 +1238,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
               </fieldset>
             </Paso>
             <Paso n={4} titulo="Firmar y publicar">
-              <div className="previa previa-angosta" role="group" aria-label="Vista previa de la ficha">
+              <div className="previa previa-angosta" role="group" aria-label="Vista previa de la ficha de obra">
                 {previa}
               </div>
               <label className="check permiso">
@@ -1265,7 +1278,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
             </Paso>
           </ol>
         </form>
-        <aside className="previa" aria-label="Vista previa de la ficha">
+        <aside className="previa" aria-label="Vista previa de la ficha de obra">
           {previa}
         </aside>
       </div>

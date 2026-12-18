@@ -256,7 +256,7 @@ export function QueEs() {
         <h2 id="qe-nuevo">No vendemos obras. Vendemos participación.</h2>
         <ul className="qe-lista">
           <li>
-            <b>El arte de la calle empieza a cobrar.</b> Una escultura en la plaza lleva una placa con QR de su autor. Si alguien pega una falsa, la ficha avisa.
+            <b>El arte de la calle empieza a cobrar.</b> Una escultura en la plaza lleva una etiqueta con el QR de su autor. Si alguien pega una falsa, la ficha de obra avisa.
           </li>
           <li>
             <b>Cada moneda tiene la identidad de su anfitrión.</b> Su nombre en el borde y el tema de la exposición al centro.
