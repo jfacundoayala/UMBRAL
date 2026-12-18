@@ -187,9 +187,9 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
   expect(errores).toEqual([]);
 });
 
-test("la placa con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
+test("la etiqueta con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
   const errores = vigilar(page);
-  const placa = page.getByRole("link", { name: /Imprimí una placa con QR/ });
+  const placa = page.getByRole("link", { name: /Imprimí su etiqueta con QR/ });
   // Entre raíces is a carving in carob wood: it gets a plaque.
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();

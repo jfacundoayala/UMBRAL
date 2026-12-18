@@ -13,11 +13,16 @@ import { Isotipo } from "./Isotipo";
 import { StellarMarca } from "./StellarMarca";
 import { aplicarTitulo } from "./titulos";
 import { Cargando } from "./Cargando";
+import { anotarEnCamino } from "./cuenta-en-camino";
+import { CLAVE_PASSKEY, esDelCelular, estadoPasskey, PASSKEYS_ACTIVAS } from "./passkey-disponible";
 
 const CLAVE_MONEDA = "umbral-moneda";
 
 // The home page is drawn without waiting for the wallet or Stellar: those parts download only when they are needed.
 const billetera = () => import("./billetera");
+const passkey = () => import("./passkey");
+/** How to sign in: with the wallet list, with Albedo, or with the phone's fingerprint or face (new or existing account). */
+type Modo = "albedo" | "crear" | "celular";
 const pantalla = <K extends "Cielo" | "Ficha" | "Abrir" | "Cobrar">(k: K) => lazy(() => import("./Pantallas").then((m) => ({ default: m[k] })));
 const Cielo = pantalla("Cielo");
 const Ficha = pantalla("Ficha");
@@ -41,24 +46,54 @@ const Entrar = lazy(() => import("./Entrar").then((m) => ({ default: m.Entrar })
 // With ?prueba (development only) the test signer is used: there is no wallet to choose.
 const EN_PRUEBA = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
 
-/** Before the wallet list: what a wallet is and which one suits someone who has never used one. */
-function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: "albedo") => void; alCerrar: () => void }) {
+/** Before signing in: with the phone if it can, and with a wallet for whoever already uses one. */
+function PasoBilletera({ alElegir, alCerrar }: { alElegir: (cual?: Modo) => void; alCerrar: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [celular, setCelular] = useState<Awaited<ReturnType<typeof estadoPasskey>> | null>(null);
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
+  }, []);
+  useEffect(() => {
+    if (PASSKEYS_ACTIVAS) void estadoPasskey().then(setCelular);
   }, []);
   return (
     <dialog ref={ref} className="paso-billetera" aria-labelledby="pb-titulo" onClose={alCerrar} onClick={(e) => e.target === ref.current && ref.current?.close()}>
       <h2 id="pb-titulo" className="h3">Entrar a UMBRAL</h2>
-      <p>Entrás con tu billetera de Stellar. Elegí la que ya usás.</p>
-      <div className="pb-botones">
-        <button className="btn lleno" onClick={() => alElegir()}>Elegir mi billetera</button>
-      </div>
-      <p className="pb-nota">
-        ¿No tenés ninguna?{" "}
-        <button className="pb-enlace" onClick={() => alElegir("albedo")}>Creá una con Albedo</button>. Es gratis, toma un minuto y no hay que instalar nada.
-      </p>
-      <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entrás aparece el botón arriba.</p>
+      {celular === "lista" ? (
+        <>
+          <p>Entrás como desbloqueás tu celular: con el dedo o con la cara. Es gratis y no hay que instalar nada.</p>
+          <div className="pb-botones">
+            <button className="btn lleno" onClick={() => alElegir("crear")}>Crear mi cuenta</button>
+            <button className="btn" onClick={() => alElegir("celular")}>Ya tengo cuenta</button>
+          </div>
+          <p className="pb-nota">UMBRAL nunca ve tu huella ni tu cara: quedan en tu celular.</p>
+          <p className="pb-nota">
+            ¿Usás una billetera de Stellar? <button className="pb-enlace" onClick={() => alElegir()}>Entrá con ella</button>.
+          </p>
+        </>
+      ) : (
+        <>
+          {celular === "bloqueo" && (
+            <>
+              <p>Para entrar con el dedo o la cara, tu celular tiene que tener activado el bloqueo de pantalla: huella, cara o código.</p>
+              <div className="pb-botones">
+                <button className="btn lleno" onClick={() => alElegir("crear")}>Crear mi cuenta</button>
+                <button className="btn" onClick={() => alElegir("celular")}>Ya tengo cuenta</button>
+              </div>
+            </>
+          )}
+          {celular === "navegador" && <p>Para entrar con el dedo o la cara, abrí esta página en Chrome o en Safari. Desde WhatsApp o Instagram no se puede.</p>}
+          <p>{celular ? "También podés entrar con una billetera de Stellar." : "Entrás con tu billetera de Stellar. Elegí la que ya usás."}</p>
+          <div className="pb-botones">
+            <button className={celular === "bloqueo" ? "btn" : "btn lleno"} onClick={() => alElegir()}>Elegir mi billetera</button>
+          </div>
+          <p className="pb-nota">
+            ¿No tenés ninguna?{" "}
+            <button className="pb-enlace" onClick={() => alElegir("albedo")}>Creá una con Albedo</button>. Es gratis, toma un minuto y no hay que instalar nada.
+          </p>
+          <p className="pb-nota">Si tu cuenta es nueva, te cargamos saldo de prueba gratis. Apenas entrás aparece el botón arriba.</p>
+        </>
+      )}
       <button className="pb-cerrar" aria-label="Cerrar" onClick={() => ref.current?.close()}>×</button>
     </dialog>
   );
@@ -70,13 +105,21 @@ export default function App() {
   const [cuenta, setCuenta] = useState<string | null>(null);
   const [moneda, setMoneda] = useState<Moneda>(() => monedaDe(localStorage.getItem(CLAVE_MONEDA) ?? MONEDA_ID));
   const [aviso, setAviso] = useState("");
+  /** Something in progress: it is not an error and does not look like one. */
+  const [progreso, setProgreso] = useState("");
   // The wallet's own step, open: whoever asked to sign in waits for the account (or null if it is closed).
   const [paso, setPaso] = useState<{ resolver: (c: string | null) => void } | null>(null);
 
   useEffect(() => {
+// Same for the account opened with the phone: its kit downloads only if there was a session.
+    if (PASSKEYS_ACTIVAS && localStorage.getItem(CLAVE_PASSKEY))
+      passkey()
+        .then((p) => p.cuentaDePasskey())
+        .then(setCuenta)
+        .catch(() => setCuenta(null));
 // The wallet (and stellar-sdk) downloads only if someone had already signed in; otherwise, when "Entrar" is tapped.
 // In development, with ?prueba, it loads anyway: the test signer lives there.
-    if (localStorage.getItem("@StellarWalletsKit/activeAddress") || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba")))
+    else if (localStorage.getItem("@StellarWalletsKit/activeAddress") || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba")))
       billetera()
         .then((b) => b.cuentaGuardada())
         .then(setCuenta)
@@ -90,7 +133,34 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  async function conectar(cual?: "albedo") {
+  async function conectarConCelular(cual: "crear" | "celular") {
+    setAviso("");
+    const p = await passkey();
+    const fallo = (e: unknown) => {
+      setCuenta(null);
+      setAviso(e instanceof p.Cancelada ? "" : p.enPalabrasPasskey(e).message);
+      return null;
+    };
+    if (cual === "celular") return p.entrarConPasskey().then((c) => (setCuenta(c), c), fallo);
+    // The visit goes on right after the fingerprint. The network finishes creating the account meanwhile.
+    return new Promise<string | null>((seguir) => {
+      let avisada = false;
+      const creacion = p.crearCuenta(undefined, (c) => {
+        avisada = true;
+        setCuenta(c);
+        setProgreso("Ya podés seguir. Estamos terminando de crear tu cuenta.");
+        seguir(c);
+      });
+      anotarEnCamino(creacion);
+      creacion
+        // Whoever signed out during the wait stays out.
+        .then((c) => (avisada || setCuenta(c), seguir(c)), (e) => seguir(fallo(e)))
+        .finally(() => setProgreso(""));
+    });
+  }
+
+  async function conectar(cual?: Modo) {
+    if (cual === "crear" || cual === "celular") return conectarConCelular(cual).catch(() => (setAviso("No se pudo entrar. Revisá tu conexión y probá de nuevo."), null));
     try {
       const c = await (await billetera()).entrar(cual);
       setCuenta(c);
@@ -110,15 +180,22 @@ export default function App() {
     if (EN_PRUEBA) return conectar();
     // It downloads now, so choosing does not wait (Albedo opens a window and the browser blocks it if there is a delay).
     billetera().catch(() => undefined);
+    if (PASSKEYS_ACTIVAS) passkey().then((p) => p.despertarServidor()).catch(() => undefined);
     return new Promise((resolver) => {
       paso?.resolver(null);
       setPaso({ resolver });
     });
   }
-  function elegirBilletera(cual?: "albedo") {
+  function elegirBilletera(cual?: Modo) {
     const p = paso;
     setPaso(null);
     conectar(cual).then((c) => p?.resolver(c));
+  }
+  /** The kit that opened the session is the one that closes it. */
+  async function salir() {
+    if (localStorage.getItem(CLAVE_PASSKEY)) await (await passkey()).salirDePasskey();
+    else await (await billetera()).salir();
+    setCuenta(null);
   }
   function cerrarPaso() {
     paso?.resolver(null);
@@ -130,7 +207,8 @@ export default function App() {
     localStorage.setItem(CLAVE_MONEDA, m.id);
   }
 
-  const sesion: Sesion = { cuenta, moneda, cambiarMoneda, entrar: alEntrar };
+  // With the phone it is always paid in dollars: the account holds nothing else, and the server only accepts that.
+  const sesion: Sesion = { cuenta, moneda: esDelCelular(cuenta) ? monedaDe(MONEDA_ID) : moneda, cambiarMoneda, entrar: alEntrar };
   const activa = (p: string) => (ruta.pantalla === p ? "page" : undefined);
 
   return (
@@ -151,7 +229,7 @@ export default function App() {
         {cuenta ? (
           <span className="cuenta">
             <code title={cuenta}>{corta(cuenta)}</code>
-            <button className="btn" onClick={() => billetera().then((b) => b.salir()).then(() => setCuenta(null))}>Salir</button>
+            <button className="btn" onClick={() => void salir()}>Salir</button>
           </span>
         ) : (
           <a className="btn lleno" href="/instituciones">Abrí tu exposición</a>
@@ -159,7 +237,9 @@ export default function App() {
       </header>
       {paso && <PasoBilletera alElegir={elegirBilletera} alCerrar={cerrarPaso} />}
       {aviso && <p className="aviso-error" role="alert">{aviso}</p>}
-      {cuenta && <Fondos key={cuenta} cuenta={cuenta} moneda={moneda} cambiarMoneda={cambiarMoneda} />}
+      {progreso && <p className="aviso-progreso" role="status">{progreso}</p>}
+      {/* At the door it would only push the code down: the balance is needed later, in front of a work. */}
+      {cuenta && !(ruta.pantalla === "codigo" && esDelCelular(cuenta)) && <Fondos key={cuenta} cuenta={cuenta} moneda={moneda} cambiarMoneda={cambiarMoneda} />}
       <main id="contenido" tabIndex={-1}>
         <Suspense fallback={<Cargando hoja />}>
         {ruta.pantalla === "portada" && <Portada />}

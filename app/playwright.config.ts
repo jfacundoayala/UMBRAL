@@ -18,5 +18,5 @@ export default defineConfig({
   ],
   webServer: process.env.UMBRAL_URL
     ? undefined
-    : { command: "npm run build && npx vite preview --port 4180 --strictPort", url: URL_BASE, reuseExistingServer: true, timeout: 180_000 },
+    : { command: "npm run build && npx vite preview --port 4180 --strictPort", url: URL_BASE, reuseExistingServer: !process.env.CI, timeout: 180_000 },
 });

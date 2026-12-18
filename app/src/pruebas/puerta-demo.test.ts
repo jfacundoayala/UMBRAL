@@ -1,0 +1,75 @@
+// The demo's door (supabase/functions/puerta-demo): who gets registered without anyone from the room.
+import { describe, expect, it, vi } from "vitest";
+import { AJUSTES, registrar, type Ajustes, type Contador, type Red } from "../../../supabase/functions/puerta-demo/registrar.ts";
+import { rutaDe } from "../comun";
+import { SALA_DEMO } from "../config";
+
+const CUENTA = `C${"A".repeat(55)}`;
+const CODIGO = "c5".repeat(32);
+const A: Ajustes = { ...AJUSTES, pruebas: true, lista: true, codigos: [CODIGO] };
+function red(o: Partial<Red> = {}): Red & { registrar: ReturnType<typeof vi.fn> } {
+  const cuentas = new Map<string, number>();
+  return {
+    codigoDe: async () => CODIGO,
+    registrada: async () => false,
+    permitir: async (c: Contador) => {
+      const n = (cuentas.get(c.funcion + c.clave) ?? 0) + 1;
+      cuentas.set(c.funcion + c.clave, n);
+      return n <= c.tope;
+    },
+    registrar: vi.fn(async () => ({ ok: true as const, hash: "ab" })),
+    ...o,
+  } as never;
+}
+
+describe("puerta de demostración", () => {
+  it("registra a quien llega", async () => {
+    const r = red();
+    expect(await registrar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { registrada: true, hash: "ab" } });
+    expect(r.registrar).toHaveBeenCalledWith(CUENTA);
+  });
+
+  it("si ya estaba registrada, no manda otra transacción", async () => {
+    const r = red({ registrada: async () => true });
+    expect(await registrar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { registrada: true, hash: null } });
+    expect(r.registrar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["en la red principal", { cuenta: CUENTA }, {}, { pruebas: false }, 403],
+    ["sin la llave de la sala", { cuenta: CUENTA }, {}, { lista: false }, 503],
+    ["a una cuenta de billetera", { cuenta: `G${"A".repeat(55)}` }, {}, {}, 400],
+    ["sin cuenta", null, {}, {}, 400],
+    ["a otro contrato", { cuenta: CUENTA }, { codigoDe: async () => "00".repeat(32) }, {}, 400],
+    ["si la base no contesta", { cuenta: CUENTA }, { permitir: async () => null }, {}, 503],
+  ] as [string, unknown, Partial<Red>, Partial<Ajustes>, number][])("no registra %s", async (_n, cuerpo, o, a, estado) => {
+    const r = red(o);
+    expect((await registrar(cuerpo, "1", r, { ...A, ...a })).estado).toBe(estado);
+    expect(r.registrar).not.toHaveBeenCalled();
+  });
+
+  it("tiene tope por cuenta y para todos", async () => {
+    const r = red();
+    const estados = [];
+    for (let i = 0; i < 3; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
+    expect(estados).toEqual([200, 200, 429]);
+    const otra = red();
+    const letras = "ABCDEFGHIJ";
+    const todos = [];
+    for (let i = 0; i < 101; i++) todos.push((await registrar({ cuenta: `C${"A".repeat(53)}${letras[Math.floor(i / 10) % 10]}${letras[i % 10]}` }, String(i), otra, A)).estado);
+    expect(todos.filter((e) => e === 200)).toHaveLength(100);
+    expect(todos.at(-1)).toBe(429);
+  });
+
+  it("si se perdió la respuesta, mira la red antes de dar un error", async () => {
+    let salio = false;
+    const perdida = red({ registrada: async () => salio, registrar: async () => ((salio = true), { ok: false as const, duda: true }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", perdida, A)).estado).toBe(200);
+    expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false, duda: true }) }), A)).estado).toBe(504);
+    expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false }) }), A)).estado).toBe(502);
+  });
+
+  it("la dirección corta lleva a esa sala", () => {
+    expect(rutaDe("/demo")).toEqual({ pantalla: "codigo", sala: SALA_DEMO });
+  });
+});

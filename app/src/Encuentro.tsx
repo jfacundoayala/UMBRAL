@@ -2,9 +2,14 @@
 // 1. Whoever goes shows "Mi código para el UMBRAL ABIERTO" (a QR with their public account).
 // 2. The room scans it on arrival and registers them (the account that opened the room signs). With a second signature it issues their UMBRAL ABIERTO NFT.
 // 3. Whoever the room registered exhibits their work with #/abrir?sala=…: the fund pays and the coin comes out.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { corta, mensajeError } from "./comun";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { pedirAyuda } from "./ayuda-demo";
+import { esperarCuenta } from "./cuenta-en-camino";
+import { corta, mensajeError, OBRA_PORTADA } from "./comun";
+import { SALA_DEMO } from "./config";
 import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
+import { crearLector, hayCamara } from "./leer-qr";
+import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
 import type { Sesion } from "./Pantallas";
 import type { Firmar } from "./umbral";
 import "./Formularios.css";
@@ -40,26 +45,64 @@ function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
   );
 }
 
+/** The way out when the room's camera cannot read the code: it is sent from phone to phone. Nobody dictates or types an account. */
+function MandarCodigo({ cuenta }: { cuenta: string }) {
+  const [aviso, setAviso] = useState("");
+  async function mandar() {
+    setAviso("");
+    const text = `Mi código de UMBRAL: ${cuenta}`;
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text);
+      setAviso("Código copiado. Mandáselo a quien está en la puerta.");
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setAviso("No se pudo mandar. Pedile a la sala que pruebe de nuevo con la cámara.");
+    }
+  }
+  return (
+    <p className="encuentro-mandar">
+      ¿La cámara no lo lee? <button type="button" onClick={() => void mandar()}>Mandá tu código por mensaje</button>
+      {aviso && <span role="status">{aviso}</span>}
+    </p>
+  );
+}
+
 /** #/codigo?sala=…: the QR with the account of whoever is going to the UMBRAL ABIERTO. */
 export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
   const svg = useQr(sesion.cuenta);
+  const codigo = sesion.cuenta && (
+    <>
+      <p className="encuentro-quien">Mostrale esta pantalla a quien está en la puerta. Te la escanea con su celular.</p>
+      <div className="encuentro-qr" role="img" aria-label={`Código QR de tu cuenta ${corta(sesion.cuenta)}`} dangerouslySetInnerHTML={{ __html: svg }} />
+      <p className="sub">Es tu código público. Con él nadie puede mover nada de tu cuenta.</p>
+      <MandarCodigo cuenta={sesion.cuenta} />
+    </>
+  );
+  const demo = sala === SALA_DEMO && PASSKEYS_ACTIVAS;
   return (
     <section className="hoja encuentro">
       <div className="form-cabeza">
-        <h1 className="titulo">Mi código para el UMBRAL ABIERTO</h1>
-        <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean y recibís la moneda de este UMBRAL ABIERTO, que prueba que estuviste.</p>
+        {demo ? (
+          <>
+            <h1 className="titulo">Hacé la visita de demostración</h1>
+            <p className="sub">Recibís tu moneda, mirás una obra y le dejás tu huella. Todo desde tu celular y con saldo de prueba.</p>
+          </>
+        ) : (
+          <>
+            <h1 className="titulo">Mi código para el UMBRAL ABIERTO</h1>
+            <p className="sub">Mostráselo a la sala cuando llegues. Lo escanean y recibís la moneda de este UMBRAL ABIERTO, que prueba que estuviste.</p>
+          </>
+        )}
       </div>
       {!sesion.cuenta ? (
         <div className="entrar-para">
-          <p className="sub">Tu código identifica tu cuenta. Entrá para mostrarlo al llegar.</p>
+          <p className="sub">{demo ? "Primero creá tu cuenta, con tu dedo o tu cara." : "Tu código identifica tu cuenta. Entrá para mostrarlo al llegar."}</p>
           <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
         </div>
       ) : (
         <>
-          <div className="encuentro-qr" role="img" aria-label={`Código QR de tu cuenta ${corta(sesion.cuenta)}`} dangerouslySetInnerHTML={{ __html: svg }} />
-          <p className="encuentro-cuenta">Tu cuenta: <code>{sesion.cuenta}</code></p>
-          <p className="sub">Es tu código público. Con él nadie puede mover nada de tu cuenta.</p>
-          {sala && (
+          {sala && esDelCelular(sesion.cuenta) ? <RecibirMoneda key={sesion.cuenta} cuenta={sesion.cuenta} sala={sala}>{!demo && codigo}</RecibirMoneda> : codigo}
+          {sala && !esDelCelular(sesion.cuenta) && (
             <p>
               <a className="btn lleno" href={`/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
             </p>
@@ -70,10 +113,107 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
   );
 }
 
-type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
-const conDetector = () => "BarcodeDetector" in window;
+/** The demo has nobody at the door: whoever walks through it alone asks to be registered. */
+function PuertaDemo({ cuenta }: { cuenta: string }) {
+  const [estado, setEstado] = useState<"" | "pidiendo" | "pedida">("");
+  const [error, setError] = useState("");
+  async function pedir() {
+    setEstado("pidiendo");
+    setError("");
+    try {
+      const r = await pedirAyuda("puerta-demo", cuenta);
+      if (r.ok) return setEstado("pedida");
+      setError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No pudimos registrarte ahora. Probá de nuevo en un rato.");
+    } catch {
+      setError("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.");
+    }
+    setEstado("");
+  }
+  return (
+    <div className="encuentro-demo" role="status">
+      <p className="encuentro-espera">En una exposición real, alguien de la sala te escanea al llegar. En esta demostración no hay nadie en la puerta: tocá el botón y listo.</p>
+      <p>
+        <button className="btn lleno encuentro-paso" disabled={estado !== ""} onClick={pedir}>{estado === "" ? "Llegué a la sala" : estado === "pidiendo" ? "Registrando tu llegada…" : "Listo, ya viene tu moneda…"}</button>
+      </p>
+      {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
 
-/** Reads QR codes with the camera while it is open. If the browser cannot, it is not shown. */
+/** While the visitor shows their code, it asks the network whether the room already registered them; when it did,
+ *  they receive their coin with the fingerprint or face. It is asked every 4 seconds and only with the screen in view.
+ *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
+function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
+  const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (estado !== "espera") return;
+    let vivo = true;
+    let vuelta = 0;
+    const mirar = async () => {
+      if (!document.hidden) {
+        const u = await red().catch(() => null);
+        const tiene = u ? await u.selloEn(sala, cuenta).catch(() => null) : null;
+        if (!vivo) return;
+        if (tiene !== null) return setEstado(tiene);
+        if (u && (await u.puedeRecibir(sala, cuenta))) return void (vivo && setEstado("lista"));
+      }
+      if (vivo) vuelta = window.setTimeout(mirar, 4000);
+    };
+    void mirar();
+    return () => {
+      vivo = false;
+      clearTimeout(vuelta);
+    };
+  }, [estado, cuenta, sala]);
+
+  async function recibir() {
+    setOcupado(true);
+    setError("");
+    try {
+      await esperarCuenta();
+      setEstado((await (await red()).recibirSello(cuenta, firmar, sala)).id);
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  return (
+    <>
+    <div role="status" aria-live="polite">
+      {estado === "espera" ? (
+        sala === SALA_DEMO ? <PuertaDemo cuenta={cuenta} /> : <p className="encuentro-espera">Cuando la sala te escanee, acá aparece tu moneda.</p>
+      ) : estado === "lista" ? (
+        <>
+          <p className="estado publicada">La sala ya te registró. Solo falta que recibas tu moneda.</p>
+          <p>
+            <button className="btn lleno encuentro-paso" disabled={ocupado} onClick={recibir}>{ocupado ? "Confirmá con tu dedo o tu cara…" : "Recibir mi moneda"}</button>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="estado publicada">Ya tenés tu moneda: <a href={`/sello/${estado}`}>Estuve ahí #{estado}</a>.</p>
+          {sala === SALA_DEMO ? (
+            <>
+              <p className="sub">Ahora mirá una obra de la muestra y dejale tu huella.</p>
+              <p><a className="btn lleno encuentro-paso" href={`/obra/${OBRA_PORTADA}`}>Ver la obra</a></p>
+            </>
+          ) : (
+            <p className="sub">Ahora recorré la muestra. Escaneá el código que está al lado de una obra para dejar tu huella.</p>
+          )}
+        </>
+      )}
+      {error && <p className="error">{error}</p>}
+    </div>
+    {estado === "espera" && children}
+    </>
+  );
+}
+
+/** Reads QR codes with the camera while it is open, on Android and on iPhone. */
 function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
@@ -87,12 +227,12 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
         if (!vivo || !video.current) return;
         video.current.srcObject = flujo;
         await video.current.play();
-        const Clase = (window as unknown as { BarcodeDetector: new (o: { formats: string[] }) => Detector }).BarcodeDetector;
-        const detector = new Clase({ formats: ["qr_code"] });
+        const leer = await crearLector();
         const mirar = async () => {
           if (!vivo || !video.current) return;
-          const r = await detector.detect(video.current).catch(() => []);
-          if (r[0]?.rawValue) alLeer(r[0].rawValue);
+          const texto = await leer(video.current).catch(() => null);
+          if (!vivo) return;
+          if (texto) alLeer(texto);
           vuelta = window.setTimeout(mirar, 300);
         };
         mirar();
@@ -190,10 +330,10 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
         <>
         <div className="encuentro-puerta">
           <div className="form-pasos opinion-form">
-            {camara ? <Camara alLeer={alLeer} /> : conDetector() && <button className="btn" onClick={() => setCamara(true)}>Escanear con la cámara</button>}
+            {camara ? <Camara alLeer={alLeer} /> : hayCamara() && <button className="btn" onClick={() => setCamara(true)}>Escanear con la cámara</button>}
             <label className="campo">
               <span>Cuenta de quien llegó</span>
-              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pegala acá (empieza con G)" autoComplete="off" spellCheck={false} />
+              <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="O pegala acá" autoComplete="off" spellCheck={false} />
             </label>
             {texto && !leido && <p className="error">Eso no parece un código de UMBRAL.</p>}
             <p>
@@ -210,6 +350,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
+                  {hecho.laRecibe && <>Su moneda la está esperando en su celular. </>}
                   {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}

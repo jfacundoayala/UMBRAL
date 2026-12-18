@@ -4,12 +4,15 @@ import { RED } from "./config";
 export const nuevaSal = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 /** The action was sent, but the network has not yet said whether it succeeded. It may have been charged:
- *  it must not be paid again. It carries the receipt so publishing can keep being tried. */
+ *  it must not be paid again. It carries the receipt so publishing can keep being tried;
+ *  the receipt is empty if the connection dropped before knowing it. */
 export class PagoSinConfirmar extends Error {
   hash: string;
   constructor(hash: string) {
     super(
-      `La acción se mandó, pero no pudimos confirmar si salió. No la repitas todavía: revisá en un minuto en ${RED.explorador}/tx/${hash}. Si era una huella y salió, se publica sola.`,
+      hash
+        ? `La acción se mandó, pero no pudimos confirmar si salió. No la repitas todavía: revisá en un minuto en ${RED.explorador}/tx/${hash}. Si era una huella y salió, se publica sola.`
+        : "Se cortó la conexión y no pudimos confirmar si salió. Esperá un minuto antes de repetirla. Si era una huella y salió, se publica sola cuando vuelvas a abrir UMBRAL.",
     );
     this.hash = hash;
   }

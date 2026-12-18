@@ -1,6 +1,6 @@
 // Pieces several screens use: currencies, routes and formatting.
 import { useEffect, useState } from "react";
-import { MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
+import { MONEDA_ID, RED, SALA_DEMO, UNIDAD, XLM_ID } from "./config";
 
 export type Moneda = { id: string; codigo: "USDC" | "XLM" };
 export const MONEDAS: Moneda[] = [
@@ -83,12 +83,13 @@ export function rutaDe(direccion: string): Ruta {
   if (partes[0] === "cobrar") return { pantalla: "cobrar" };
   if (partes[0] === "cuentas") return { pantalla: "cuentas" };
   if (partes[0] === "que-es") return { pantalla: "que-es" };
+  if (partes[0] === "demo") return { pantalla: "codigo", sala: SALA_DEMO };
   if (partes[0] === "codigo") {
     const sala = new URLSearchParams(consulta).get("sala")?.toLowerCase();
     return { pantalla: "codigo", sala: sala && /^[0-9a-f]{64}$/.test(sala) ? sala : undefined };
   }
   if (partes[0] === "puerta" && /^[0-9a-f]{64}$/i.test(partes[1] ?? "")) return { pantalla: "puerta", sala: partes[1].toLowerCase() };
-  if (partes[0] === "coleccion") return { pantalla: "coleccion", cuenta: /^G[A-Z2-7]{55}$/.test(partes[1] ?? "") ? partes[1] : undefined };
+  if (partes[0] === "coleccion") return { pantalla: "coleccion", cuenta: /^[GC][A-Z2-7]{55}$/.test(partes[1] ?? "") ? partes[1] : undefined };
   if (partes[0] === "encuentros" || partes[0] === "umbral-abierto") return { pantalla: "encuentros" };
   if (partes[0] === "exposiciones") {
     const ver = new URLSearchParams(consulta).get("ver") ?? "";

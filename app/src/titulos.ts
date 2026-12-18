@@ -27,7 +27,7 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
   recorrido: "Recorrido en 2 minutos",
   cobrar: "Cobrar",
   codigo: "Mi código",
-  placa: "La placa de una obra",
+  placa: "La etiqueta de una obra",
   puerta: "Registrar a quien llega",
 };
 

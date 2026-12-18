@@ -79,7 +79,7 @@ export function Cuentas() {
         <li>
           <p className="cuentas-rol">Si sos artista</p>
           <b className="cuentas-cifra">{usdc(precio.exponer)}</b>
-          <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público y su placa con QR.</p>
+          <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público, su ficha de obra y su etiqueta de obra, la tarjeta con el QR.</p>
           <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
         </li>
         <li>

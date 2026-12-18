@@ -5,6 +5,7 @@ import { firmar, firmarMensaje } from "./billetera";
 import { codigoDe, codigoDeArchivo, continuar, dejarHuella, idDe, PagoSinConfirmar, RechazadaPorLaRed, type AlEnviar, type Comprobante, type Documento } from "./umbral";
 import { anotar, anotarSiFalta, estaAnotada, quitar } from "./pendientes";
 import { enlaceTx } from "./comun";
+import { esDelCelular } from "./passkey-disponible";
 import { achicarFoto } from "./achicar";
 import { EXTENSION, EXTENSION_AUDIO, PESO_MAX, tipoAudio } from "./archivos";
 export { audioValido, fotoValida, tipoAudio } from "./archivos";
@@ -68,7 +69,7 @@ export async function continuarHuella(cuenta: string, obra: Huella, padre: strin
   avance("Guardando tu texto…");
   // The mark inherits the work's room (if the work arrived invited by a room, the database requires it).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
-  avance("Firmá en tu billetera…");
+  avance(esDelCelular(cuenta) ? "Confirmá con tu dedo o tu cara…" : "Firmá en tu billetera…");
   const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar, monto), avance);
   return { ...recibo, id };
 }

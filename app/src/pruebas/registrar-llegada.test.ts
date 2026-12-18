@@ -33,6 +33,13 @@ describe("registrarLlegada", () => {
     expect(l).toEqual({ cuenta: G, enlace: "https://comprobante", nft: 7, yaLoTenia: false });
   });
 
+  it("a una cuenta del celular la registra y le deja la moneda para que la reciba ella", async () => {
+    const r = red();
+    const C = `C${"A".repeat(55)}`;
+    expect(await registrarLlegada(r, SALA, C)).toEqual({ cuenta: C, enlace: "https://comprobante", nft: null, laRecibe: true });
+    expect(r.emitirSello).not.toHaveBeenCalled();
+  });
+
   it("si ya estaba registrada y sin usar, solo falta la moneda", async () => {
     const r = red({ invitada: true });
     const l = await registrarLlegada(r, SALA, G);

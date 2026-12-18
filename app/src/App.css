@@ -38,6 +38,7 @@ a { color: inherit; }
 .error { color: var(--error); }
 
 .aviso { background: var(--tinta); color: var(--marfil); font-size: 15.5px; letter-spacing: .04em; padding: 8px var(--margen); }
+.aviso-progreso { margin: 0; padding: 10px var(--margen); color: var(--petroleo); border-bottom: 1px solid var(--mineral); }
 .aviso-error { margin: 0; padding: 10px var(--margen); color: var(--error); border-bottom: 1px solid var(--mineral); }
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 16px var(--margen); border-bottom: 1px solid var(--mineral); }
