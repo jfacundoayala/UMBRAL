@@ -1,5 +1,5 @@
-// PROTOTYPE (Instaward week 1): rules for the relayer that pays fees for passkey accounts.
-// There is no deployed function yet: these are only the rules, with no network and no secrets, so they can be tested first.
+// Rules for the relayer that pays fees for passkey accounts. Only the rules: no network and no secrets.
+// leer.ts reads the request, atender.ts applies these rules in order, and index.ts is the server function.
 //
 // Why it is needed: a passkey account is a contract (a C... address). A contract cannot sign
 // a transaction or pay its fee, so a relayer builds the transaction with its own account and pays.
@@ -14,8 +14,8 @@
 //    only be payments in the accepted currencies (the mark's USDC).
 // 4. The signer has to be the author of the action.
 // 5. The mark AMOUNT is never capped (100 USDC or more is valid). The caps are on the network
-//    fee, the number of requests and the day's total spend.
-// 6. There is a general brake: if it is paused or the day's spend is reached, nothing else is paid.
+//    fee, on the number of requests and on the XLM spent in a day.
+// 6. There is a general brake: if it is paused, or the day's requests or money run out, nothing else is paid.
 
 /** A contract call, with the calls it makes inside (for example, the USDC payment). */
 export type Llamada = { contrato: string; funcion: string; args: unknown[]; adentro: Llamada[] };
@@ -92,36 +92,65 @@ function revisarAdentro(llamadas: Llamada[], monedas: string[], nivel: number): 
   return null;
 }
 
-/** How much has been used: the database keeps it (like `permitir_pedido` and `permitir_por_dia` in the patrocinar function). */
-export type Uso = {
-  pedidosIpMinuto: number;
-  pedidosCuentaDia: number;
-  cuentasCreadasIpDia: number;
-  /** Fees UMBRAL has already paid today, in stroops (1 XLM = 10,000,000). */
-  gastadoHoy: number;
-};
-
 export type Limites = {
   /** General brake: with `true` nothing is paid (environment variable, changed without deploying). */
   pausado: boolean;
   porIpMinuto: number;
+  porCuentaMinuto: number;
   porCuentaDia: number;
+  /** Generous on purpose: everyone in a venue goes out through the same Wi-Fi, so they share one IP. */
   cuentasPorIpDia: number;
-  /** The most UMBRAL spends on fees per day, in stroops. When it is reached, everything stops. */
-  presupuestoDia: number;
-  /** Maximum fee for one transaction, in stroops. Set AFTER measuring (see docs/passkeys-model.md);
-   *  it is about the network fee, never about the mark amount. */
+  /** Requests per day, for everyone together. */
+  porDia: number;
+  /** The most UMBRAL spends on fees in a day, in stroops. */
+  gastoPorDia: number;
+  /** Maximum fee for one transaction, in stroops (1 XLM = 10,000,000). It is about the network fee, never about the mark amount. */
   comisionMax: number;
 };
 
-/** `null` if there is quota left; otherwise, the reason. `comision` is what the simulation returned for this request. */
-export function revisarCupo(p: Pedido, uso: Uso, l: Limites, comision: number): string | null {
-  if (l.pausado) return "Por ahora UMBRAL no está pagando comisiones. Probá más tarde.";
+/** Measured costs: creating an account, 0.05 XLM; the stamp, 0.67; a mark, 0.65. */
+export const LIMITES_POR_DEFECTO: Limites = {
+  pausado: false,
+  porIpMinuto: 60,
+  porCuentaMinuto: 8,
+  porCuentaDia: 30,
+  cuentasPorIpDia: 150,
+  porDia: 1000,
+  // 300 XLM: some 300 whole visits (0.98 XLM each, without the arrival, which the venue signs).
+  gastoPorDia: 3_000_000_000,
+  comisionMax: 20_000_000,
+};
+
+/** `null` if UMBRAL pays this fee; otherwise, the reason. `comision` is what the simulation returned. */
+export function revisarComision(comision: number, l: Limites): string | null {
   if (!Number.isFinite(comision) || comision <= 0) return "No se pudo calcular la comisión.";
   if (comision > l.comisionMax) return "La comisión es más alta de lo que paga UMBRAL.";
-  if (uso.gastadoHoy + comision > l.presupuestoDia) return "Por hoy se terminó lo que UMBRAL paga en comisiones.";
-  if (uso.pedidosIpMinuto >= l.porIpMinuto) return "Demasiados pedidos seguidos. Esperá un minuto.";
-  if (p.tipo === "crear_cuenta" && uso.cuentasCreadasIpDia >= l.cuentasPorIpDia) return "Desde esta conexión ya se crearon muchas cuentas hoy.";
-  if (p.tipo === "llamar" && uso.pedidosCuentaDia >= l.porCuentaDia) return "Esta cuenta ya usó lo que UMBRAL paga por día.";
   return null;
+}
+
+/** One counter in the database. `funcion` is the one that counts it: by minute or by day (supabase/esquema.sql). */
+export type Cupo = { funcion: "permitir_pedido" | "permitir_por_dia"; clave: string; tope: number; motivo: string };
+
+/** The first limit: it is counted before touching the network. */
+export const cupoDeConexion = (ip: string, l: Limites): Cupo => ({
+  funcion: "permitir_pedido",
+  clave: `passkeys:${ip}`,
+  tope: l.porIpMinuto,
+  motivo: "Demasiados pedidos seguidos. Esperá un minuto.",
+});
+
+/** The limits that only count once UMBRAL is going to pay, from the narrowest to the widest:
+ *  that way one person who runs out of theirs does not use up everyone's. */
+export function cuposDe(p: Pedido, ip: string, l: Limites): Cupo[] {
+  const total: Cupo = { funcion: "permitir_por_dia", clave: "passkeys-total", tope: l.porDia, motivo: "Por hoy se terminó lo que UMBRAL paga en comisiones." };
+  if (p.tipo === "crear_cuenta") {
+    return [{ funcion: "permitir_por_dia", clave: `passkeys-crear:${ip}`, tope: l.cuentasPorIpDia, motivo: "Desde esta conexión ya se crearon muchas cuentas hoy." }, total];
+  }
+  if (p.tipo === "otro") return [total];
+  const cuenta = String(p.llamada.args[0]);
+  return [
+    { funcion: "permitir_pedido", clave: `passkeys-cuenta:${cuenta}`, tope: l.porCuentaMinuto, motivo: "Demasiados pedidos seguidos. Esperá un minuto." },
+    { funcion: "permitir_por_dia", clave: `passkeys-cuenta:${cuenta}`, tope: l.porCuentaDia, motivo: "Esta cuenta ya usó lo que UMBRAL paga por día." },
+    total,
+  ];
 }
