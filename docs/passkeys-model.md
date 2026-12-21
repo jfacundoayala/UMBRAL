@@ -93,7 +93,7 @@ Note: that number (about 8.1 XLM) is the maximum the simulation asks for with th
 | Daily ceiling | `supabase/esquema.sql` | 300 XLM and 1,000 requests a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
 | Test balance | `supabase/functions/dolares-prueba` | 10 test USDC per account and day, on testnet only, so a reviewer can leave a stamp without looking for a faucet |
 | The demo entrance | `supabase/functions/puerta-demo` | At [/demo](https://umbralmuseo.vercel.app/demo) a reviewer goes through the visit on their own: this function registers their arrival in the demo room, on testnet only, with limits per connection and per account |
-| The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its seal, loads a balance, leaves a stamp and removes it. What would be sent is answered by the test itself |
+| The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its seal, loads a balance, leaves a stamp and removes it. The door is walked with two phones, and the room's camera reads the visitor's code. What would be sent is answered by the test itself |
 
 **Removing a stamp.** Whoever left it signs `retirar` with the same fingerprint or face. If the connection drops after the action went out, the web checks the network and deletes the content anyway.
 
