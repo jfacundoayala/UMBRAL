@@ -6,7 +6,7 @@ The stages below are the roadmap. Stage 1 is the [30-day Instawards sprint](../R
 
 1. **The Instawards sprint on testnet**, described above.
 2. **An external security audit**, and then the first exhibition with a museum.
-3. **The 2028 Biennial**, its 40th anniversary edition, with marks to every sculptor while they carve in the open.
+3. **The 2028 Biennial**, its 40th anniversary edition, with stamps to every sculptor while they carve in the open.
 4. **Night of Museums and gallery events** across Chaco and northeast Argentina, then Argentina's main art hubs and Latin America, city by city.
 
 **What we do not do.** We do not launch a tradable token and we do not sell fractions of works.

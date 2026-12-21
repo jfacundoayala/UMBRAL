@@ -25,7 +25,7 @@ export const enlaceTx = (hash: string) => `${RED.explorador}/tx/${hash}`;
 export const mensajeError = (e: unknown) => (e instanceof Error ? e.message : "Algo salió mal. Probá de nuevo.");
 
 /** Routes as ordinary addresses (/exposiciones), so search engines read each page.
- *  Old links with "#/" (printed QR codes, the coins' token_uri) still work: they are moved to the new one. */
+ *  Old links with "#/" (printed QR codes, the seals' token_uri) still work: they are moved to the new one. */
 export type Ruta =
   | { pantalla: "portada" }
   | { pantalla: "cielo" }
@@ -48,7 +48,7 @@ export type Ruta =
   | { pantalla: "sello"; id: number }
   | { pantalla: "recorrido" };
 
-/** Arrival from a work's plaque: #/obra/<id>?desde=placa&f=<firma>. */
+/** Arrival from a work's label: #/obra/<id>?desde=placa&f=<firma>. */
 function placaDe(consulta: string) {
   const q = new URLSearchParams(consulta);
   return q.get("desde") === "placa" ? { firma: (q.get("f") ?? "").toLowerCase() } : undefined;
@@ -70,7 +70,7 @@ export function rutaDe(direccion: string): Ruta {
   const partes = camino.split("/");
   if (partes[0] === "obras" || partes[0] === "cielo") return { pantalla: "cielo" };
   if (partes[0] === "obra" && partes[1]) {
-    // #/obra/<id>?dejar: it goes straight to the form for leaving a mark.
+    // #/obra/<id>?dejar: it goes straight to the form for leaving a stamp.
     const dejar = new URLSearchParams(consulta).has("dejar") ? true : undefined;
     return { pantalla: "obra", id: partes[1], placa: placaDe(consulta), dejar };
   }
@@ -159,5 +159,5 @@ export const ir = (destino: string) => {
 /** Counts words the way the database does (separated by spaces). */
 export const palabras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
-/** "Entre raíces": the home-page work and the QR plaque example (a carving in carob wood, it exists in the world). */
+/** "Entre raíces": the home-page work and the QR label example (a carving in carob wood, it exists in the world). */
 export const OBRA_PORTADA = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";

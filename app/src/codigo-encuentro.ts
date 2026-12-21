@@ -24,12 +24,12 @@ export type RedEncuentro = {
   emitirSello: (sala: string, cuenta: string) => Promise<{ id: number; yaLoTenia: boolean }>;
 };
 
-/** `repetida`: they already had the coin, so they were not registered again.
- *  `laRecibe`: they receive the coin on their own phone, with their signature; the room does not sign again. */
+/** `repetida`: they already had the seal, so they were not registered again.
+ *  `laRecibe`: they receive the seal on their own phone, with their signature; the room does not sign again. */
 export type Llegada = { cuenta: string; enlace: string | null; nft: number | null; yaLoTenia?: boolean; repetida?: boolean; laRecibe?: boolean };
 
-/** The room registers whoever arrived and issues their event coin.
- *  If they already have this event's coin, they are not registered again: registering them again
+/** The room registers whoever arrived and issues their event seal.
+ *  If they already have this event's seal, they are not registered again: registering them again
  *  would gift them another work paid by the room's fund. `alRegistrar` reports as soon as they are registered. */
 export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: string, alRegistrar?: (l: Llegada) => void): Promise<Llegada> {
   const conMoneda = r.haySellos() && !!(await r.encuentro(sala));
@@ -37,14 +37,14 @@ export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: st
     const tiene = await r.selloEn(sala, cuenta);
     if (tiene !== null) return { cuenta, enlace: null, nft: tiene, yaLoTenia: true, repetida: true };
   }
-  // If they were already registered (and did not use the registration), they are not registered again: only their coin is missing.
+  // If they were already registered (and did not use the registration), they are not registered again: only their seal is missing.
   const ya = (await r.invitacion(sala, cuenta)).invitada;
   const enlace = ya ? null : (await r.registrarLlegada(sala, cuenta)).enlace;
   const registrada: Llegada = { cuenta, enlace, nft: null };
   alRegistrar?.(registrada);
   if (!conMoneda) return registrada;
   if (esDelCelular(cuenta)) return { ...registrada, laRecibe: true };
-  // Second signature: this UMBRAL ABIERTO's unique coin, in the name of whoever arrived.
+  // Second signature: this UMBRAL ABIERTO's unique seal, in the name of whoever arrived.
   const n = await r.emitirSello(sala, cuenta);
   return { cuenta, enlace, nft: n.id, yaLoTenia: n.yaLoTenia };
 }

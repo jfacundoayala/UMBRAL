@@ -1,4 +1,4 @@
-/* Exposiciones: a grid of cards, each with its photo, its date, its museum and the coin resting in the corner. */
+/* Exposiciones: a grid of cards, each with its photo, its date, its museum and the seal resting in the corner. */
 .expo-grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) clamp(16px, 2vw, 28px); }
 .expo-grilla li { display: flex; min-width: 0; }
 .expo-tarjeta { flex: 1; display: flex; flex-direction: column; color: var(--tinta); text-decoration: none; }
@@ -6,7 +6,7 @@
 .expo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .expo-tarjeta:hover .expo-foto { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(33, 30, 25, .1), 0 18px 34px rgba(33, 30, 25, .2); }
 .expo-estado { z-index: 1; position: absolute; left: 10px; top: 10px; padding: 5px 10px; background: var(--marfil); color: var(--tinta); font-size: 14px; font-weight: 700; line-height: 1.2; }
-/* The coin large and on a dark background, so it can be read even if the photo is light. */
+/* The seal large and on a dark background, so it can be read even if the photo is light. */
 .expo-moneda { z-index: 1; position: absolute; right: 12px; bottom: 0; width: clamp(76px, 7vw, 96px); padding: 4px; border-radius: 50%; background: conic-gradient(from 210deg, #7a5a2a, #e8cd8a, #fff2c9, #b38b4c, #6e5124, #d9b873, #fff0c2, #9c7738, #7a5a2a); transform: translateY(42%); box-shadow: 0 0 0 3px var(--tinta), 0 10px 22px rgba(33, 30, 25, .4); transition: transform .3s ease; }
 .expo-tarjeta:hover .expo-moneda { transform: translateY(42%) scale(1.08) rotate(-6deg); }
 .expo-lugar { display: block; margin: 14px 0 0; padding-right: clamp(84px, 7.6vw, 104px); font-size: 15.5px; font-weight: 600; color: var(--petroleo); line-height: 1.3; }

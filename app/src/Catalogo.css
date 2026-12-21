@@ -110,7 +110,7 @@ main section[aria-labelledby="qe-modelo"] .lp-barra span b { color: inherit; }
 main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(1) { background: var(--k-oliva); }
 main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(2) { background: #C9A27A; color: var(--tinta); }
 main section[aria-labelledby="qe-modelo"] .lp-barra span:nth-child(3) { background: var(--k-claro); color: var(--tinta); }
-/* The marks table sits on light paper: inside a dark room it keeps its ink. */
+/* The stamps table sits on light paper: inside a dark room it keeps its ink. */
 main section[aria-labelledby] .modelo-huellas table, main section[aria-labelledby] .modelo-huellas table :is(td, th, span, b) { color: var(--tinta); }
 main section[aria-labelledby] .modelo-huellas thead th { color: var(--tenue); }
 main section[aria-labelledby] .modelo-huellas .mh-fuerte { color: var(--acento); }
@@ -145,12 +145,12 @@ main .coleccion h2.h3, main .mis-obras h2 {
   font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; color: var(--tinta);
   font-size: clamp(32px, 3.6vw, 48px); line-height: 1; margin: clamp(40px, 6vw, 72px) 0 18px; padding-top: 16px; border-top: 1px solid var(--tinta);
 }
-/* The album's coins: a medal on paper, with a terracotta band. */
+/* The album's seals: a medal on paper, with a terracotta band. */
 main .coleccion .figurita a { background: var(--superficie); border: 1px solid var(--k-linea); border-top: 3px solid var(--acento); padding: 22px 14px 18px; box-shadow: 0 24px 44px -32px rgba(33, 30, 25, .55); }
 main .coleccion .figurita a:hover, main .coleccion .figurita a:focus-visible { border-color: var(--k-linea); border-top-color: var(--acento); }
 main .coleccion .figurita-num { color: var(--acento); font-size: 11.5px; letter-spacing: .18em; }
 main .coleccion .figurita-titulo { font-size: 26px; }
-/* Works they accompanied: an order number, a large title and the mark in italic with a terracotta rule. */
+/* Works they accompanied: an order number, a large title and the stamp in italic with a terracotta rule. */
 main .coleccion .acompane { counter-reset: kobra; gap: 0; }
 main .coleccion .acompane li { counter-increment: kobra; position: relative; padding: 18px 0 18px 46px; border-top: 1px solid var(--k-linea); }
 main .coleccion .acompane li:last-child { border-bottom: 1px solid var(--k-linea); }
@@ -198,7 +198,7 @@ main .cuentas-barra > span:nth-child(2) { background: #C9A27A; color: var(--tint
 main .cuentas-barra > span:nth-child(3), main .cuentas-caso:nth-of-type(2) .cuentas-barra > span:nth-child(2) { background: var(--k-claro); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--k-linea); }
 main .cuentas-prueba { border-left-color: var(--acento); }
 main .cuentas-enlaces a { color: var(--acento); text-underline-offset: 4px; }
-/* Rules that enforce themselves: a dark plaque. */
+/* Rules that enforce themselves: a dark panel. */
 main .cuentas-reglas { background: var(--k-oliva); color: var(--k-claro); padding: clamp(22px, 3vw, 36px); gap: 18px 36px; }
 main .cuentas-reglas li { font-family: var(--serif); font-size: clamp(20px, 1.9vw, 25px); line-height: 1.25; padding-left: 30px; }
 main .cuentas-reglas li::before { color: #E8B79C; font-family: var(--sans); font-size: 17px; top: .2em; }

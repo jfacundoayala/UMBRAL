@@ -11,7 +11,7 @@ export const RED = {
 };
 
 export const CONTRATO_ID: string = import.meta.env.VITE_CONTRATO_ID ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
-/** Contract of the "Estuve ahí" NFT coins (test network, 3 Dec 2026): one unique coin per person and per event, which is not transferred. */
+/** Contract of the "Estuve ahí" NFT seals (test network, 3 Dec 2026): one unique seal per person and per event, which is not transferred. */
 export const SELLOS_ID: string = import.meta.env.VITE_SELLOS_ID ?? "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 export const MONEDA_ID: string = import.meta.env.VITE_MONEDA_ID ?? "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 /** XLM as a contract currency. */

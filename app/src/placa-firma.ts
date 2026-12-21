@@ -1,5 +1,5 @@
-// A work's plaque is signed by the account that exhibited it (SEP-53 message signature, free, no transaction).
-// What is signed carries the version, site, id and content code of the work: a plaque is valid only for
+// A work's label is signed by the account that exhibited it (SEP-53 message signature, free, no transaction).
+// What is signed carries the version, site, id and content code of the work: a label is valid only for
 // that work on this site. The signature proves which account signed; it does not verify the artist's civil identity.
 import { Buffer } from "buffer";
 
@@ -8,7 +8,7 @@ export type ObraFirmable = { id: string; digest: string; autor: string };
 export const mensajePlaca = (o: ObraFirmable, sitio = location.host) =>
   `UMBRAL placa v1\nsitio: ${sitio}\nobra: ${o.id}\ncontenido: ${o.digest}`;
 
-/** Short code of the work, to compare the plaque with the screen. */
+/** Short code of the work, to compare the label with the screen. */
 export const codigoCorto = (idObra: string) => `${idObra.slice(0, 4)}-${idObra.slice(4, 8)}`.toUpperCase();
 
 /** Wallets return the signature in hexadecimal or in base64: in the link it always goes in hexadecimal. */

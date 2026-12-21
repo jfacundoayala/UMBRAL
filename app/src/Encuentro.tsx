@@ -1,7 +1,7 @@
-// In-person UMBRAL ABIERTO: the "Estuve ahí" coin proves the person was in the room.
+// In-person UMBRAL ABIERTO: the "Estuve ahí" seal proves the person was in the room.
 // 1. Whoever goes shows "Mi código para el UMBRAL ABIERTO" (a QR with their public account).
 // 2. The room scans it on arrival and registers them (the account that opened the room signs). With a second signature it issues their UMBRAL ABIERTO NFT.
-// 3. Whoever the room registered exhibits their work with #/abrir?sala=…: the fund pays and the coin comes out.
+// 3. Whoever the room registered exhibits their work with #/abrir?sala=…: the fund pays and the seal comes out.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
@@ -141,7 +141,7 @@ function PuertaDemo({ cuenta }: { cuenta: string }) {
 }
 
 /** While the visitor shows their code, it asks the network whether the room already registered them; when it did,
- *  they receive their coin with the fingerprint or face. It is asked every 4 seconds and only with the screen in view.
+ *  they receive their seal with the fingerprint or face. It is asked every 4 seconds and only with the screen in view.
  *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
@@ -289,7 +289,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
     try {
       const umbral = await red();
       const yo = sesion.cuenta;
-      // If they already have this event's coin they are not registered again (that would be another free work).
+      // If they already have this event's seal they are not registered again (that would be another free work).
       const final = await registrarLlegada(
         {
           haySellos: umbral.haySellos,

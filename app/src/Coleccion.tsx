@@ -1,5 +1,5 @@
 // My collection, Exposiciones and each NFT's page.
-// Each in-person event has its coin, with a design of the place (sculpture, camera, fossil, painting...).
+// Each in-person event has its seal, with a design of the place (sculpture, camera, fossil, painting...).
 // Everything comes from the network and the database. Nothing is written here.
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
@@ -162,7 +162,7 @@ const DE_QUE_TRATO: Record<string, string> = {
   historia: "La historia del Chaco en grabados, del quebracho a las postales. Se imprime a mano frente al público y cada estampa lleva la firma de su autor.",
 };
 
-/** #/encuentros (and #/exposiciones): each exhibition with its coin, how many people went to the event, its works and the NFTs issued. */
+/** #/encuentros (and #/exposiciones): each exhibition with its seal, how many people went to the event, its works and the NFTs issued. */
 export function Encuentros() {
   const lista = useEncuentros();
   const [sellos, setSellos] = useState<(SelloNft & { cuenta: string })[] | null>(null);

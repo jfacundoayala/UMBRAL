@@ -2,7 +2,7 @@
 // arrival. A reviewer walks through the demo alone, so this helper signs that arrival for them, only in the demo room
 // and only on the test network. It is the same contract call, with the key of that room's museum.
 //
-// What it can give away: a coin. UMBRAL puts no money in the demo room's fund, so an arrival pays for nothing else.
+// What it can give away: a seal. UMBRAL puts no money in the demo room's fund, so an arrival pays for nothing else.
 
 export type Contador = { funcion: "permitir_pedido" | "permitir_por_dia"; clave: string; tope: number };
 export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; motivo?: string };

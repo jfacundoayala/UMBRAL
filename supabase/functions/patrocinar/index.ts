@@ -3,7 +3,7 @@
 // instead of to the network. This function checks that it is a UMBRAL action (revisar.ts),
 // simulates it so it does not pay for something the network is going to reject, wraps it in another
 // transaction signed by the UMBRAL account and sends it. The network charges the fee
-// to UMBRAL and the person only pays what the action costs (for example, the mark).
+// to UMBRAL and the person only pays what the action costs (for example, the stamp).
 //
 // The paying account's key is created by this function the first time and stored in the
 // database (privado.ajustes; only the server sees it). On the test network it is funded on its own.

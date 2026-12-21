@@ -1,7 +1,7 @@
-// Does the work exist in the world, enough to stick a QR plaque beside it?
+// Does the work exist in the world, enough to stick a QR label beside it?
 // The database does not store the discipline, so it is decided from what the person who exhibited it says:
 // if they name a technique or a material (carved, acrylic, loom, oxidized sheet…), it is physical.
-// Works with audio are sound works: they are heard on the web and do not get a plaque.
+// Works with audio are sound works: they are heard on the web and do not get a label.
 import type { Huella } from "./base";
 
 const TECNICAS = [

@@ -64,7 +64,7 @@ const ENCUENTROS_MUSEOS: { tema: string; numero?: number; lugar: string; idea: s
 ];
 
 export function QueEs() {
-  // A sample count with the Biennial 2026's real public: if 1% leaves a single mark.
+  // A sample count with the Biennial 2026's real public: if 1% leaves a single stamp.
   const unidad = "USDC";
   const huellas = 16_000;
   const juntado = huellas * PRECIO_HUELLA_USD;

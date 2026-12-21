@@ -27,7 +27,7 @@ function pedido(contrato: string, accion: string, { fee = "3800000", firmar = tr
 describe("qué paga UMBRAL", () => {
   it("paga dejar una huella, cobrar y emitir un sello", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella") as never, contratoDe, REGLAS)).toBeNull();
-    // The mark with a higher amount: the fee does not depend on the amount, so it is paid the same.
+    // The stamp with a higher amount: the fee does not depend on the amount, so it is paid the same.
     expect(revisar(pedido(UMBRAL, "comentar_con_monto") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(UMBRAL, "cobrar") as never, contratoDe, REGLAS)).toBeNull();
     expect(revisar(pedido(SELLOS, "emitir") as never, contratoDe, REGLAS)).toBeNull();

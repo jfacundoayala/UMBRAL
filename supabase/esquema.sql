@@ -188,7 +188,7 @@ for each row execute function public.huellas_actualizar_conteo_respuestas();
 
 
 -- ---------------------------------------------------------------------------
--- Automatic filter before charging. The app saves the mark as pending
+-- Automatic filter before charging. The app saves the stamp as pending
 -- BEFORE asking for the signature: if the text fails, payment never starts.
 -- The word list is loaded from the server; the browser never sees it.
 -- ---------------------------------------------------------------------------
@@ -214,7 +214,7 @@ revoke execute on function privado.texto_permitido(text) from public;
 grant execute on function privado.texto_permitido(text) to anon, authenticated;
 
 -- How many drafts waiting for payment an account has in the last hour. A
--- draft is not a mark: nobody sees it and it is not published without payment.
+-- draft is not a stamp: nobody sees it and it is not published without payment.
 -- At 5 it stops, so nobody can fill the database with drafts.
 -- NOTE: this per-account limit let a third party stall someone (the account is
 -- written by the browser without a signature). It is replaced by the section
@@ -443,7 +443,7 @@ revoke execute on function public.rls_auto_enable() from public, anon, authentic
 
 -- ---------------------------------------------------------------------------
 -- Withdrawal and cleanup (applied 27 Nov 2026).
--- A withdrawn mark stores no content: title and text may be empty.
+-- A withdrawn stamp stores no content: title and text may be empty.
 -- ---------------------------------------------------------------------------
 alter table public.huellas drop constraint huellas_titulo_obra;
 alter table public.huellas add constraint huellas_titulo_obra check (
@@ -582,7 +582,7 @@ create policy opiniones_insertar
 --    (security_invoker). For that, withdrawal clears the row in the database.
 -- C. Paid drafts: before the 7-day cleanup deletes them, the database
 --    asks the `publicar` function to publish them. `publicar` reads the
---    contract: if the mark is paid, it stays published and is no longer deleted.
+--    contract: if the stamp is paid, it stays published and is no longer deleted.
 --    It also covers whoever paid, closed the tab and did not come back.
 --
 -- Before applying C, two settings have to be loaded (see the end of the file).
@@ -794,7 +794,7 @@ grant all on table privado.ajustes to service_role;
 -- Asks to publish drafts that may be paid:
 --   · recent ones (between 10 minutes and 3 hours): they paid and closed the tab;
 --   · ones about to be deleted (more than 5 days): last chance.
--- `publicar` trusts nobody: it reads the contract and publishes only if the mark
+-- `publicar` trusts nobody: it reads the contract and publishes only if the stamp
 -- is paid. If it is not, it answers no and the draft continues on its course.
 -- Returns how many requests it sent. Without the settings loaded, it does nothing.
 create or replace function privado.reintentar_borradores()
@@ -997,7 +997,7 @@ create policy audios_subir_a_obra_pendiente
     and privado.es_archivo_de_obra_pendiente(bucket_id, name)
   );
 
--- Files no mark uses, uploaded more than a day ago. For the server only.
+-- Files no stamp uses, uploaded more than a day ago. For the server only.
 create or replace function public.archivos_sin_uso(p_limite integer default 200)
 returns table (deposito text, nombre text)
 language sql

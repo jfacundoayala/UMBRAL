@@ -1,4 +1,4 @@
-// Publishes a mark ONLY if the payment is on the Stellar network.
+// Publishes a stamp ONLY if the payment is on the Stellar network.
 // The browser leaves an invisible draft and, after signing, calls here with the
 // receipt. This function does not trust the browser: it reads the contract and compares.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -7,8 +7,8 @@ import { Buffer } from "node:buffer";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
-// Only the current contract: a mark is published if it was paid with today's prices and split.
-// (retirar and limpiar keep looking at the previous one too, for marks already published there.)
+// Only the current contract: a stamp is published if it was paid with today's prices and split.
+// (retirar and limpiar keep looking at the previous one too, for stamps already published there.)
 const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS_PUBLICAR") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72").split(",");
 // Any account that exists on the network: it is only used to query, it signs nothing.
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
@@ -68,7 +68,7 @@ async function atender(req: Request): Promise<Response> {
   } catch {
     return responder(400, { error: "Pedido mal armado." });
   }
-  // The receipt is optional: the mark stored in the contract already proves payment (the contract
+  // The receipt is optional: the stamp stored in the contract already proves payment (the contract
   // records it only after charging). Without a receipt, it is looked up in recent events.
   if (!HEX64.test(id) || (tx_hash !== "" && !HEX64.test(tx_hash))) return responder(400, { error: "Falta el id o el comprobante está mal." });
 
@@ -96,7 +96,7 @@ async function atender(req: Request): Promise<Response> {
 
   // The network first: if it is not paid, no file is downloaded (an unpaid call costs
   // a single query).
-  // 1. The contract has to have that mark, with that author, artist, code, parent and room.
+  // 1. The contract has to have that stamp, with that author, artist, code, parent and room.
   const red = new rpc.Server(RPC);
   let enRed: Record<string, unknown> | undefined;
   let CONTRATO = "";
@@ -167,7 +167,7 @@ async function atender(req: Request): Promise<Response> {
   }
 
   let monedaRed = "";
-  // 4. If there is a receipt, it has to be a successful transaction that recorded this mark.
+  // 4. If there is a receipt, it has to be a successful transaction that recorded this stamp.
   if (tx_hash) try {
     const t = await red.getTransaction(tx_hash);
     if (t.status !== "SUCCESS") return responder(402, { error: "Ese comprobante no figura como exitoso en la red." });
@@ -196,7 +196,7 @@ async function atender(req: Request): Promise<Response> {
   const cambios: Record<string, string | null> = { estado: "publicada", tx_hash: tx_hash || null };
   if (monedaRed && monedaRed !== h.moneda) cambios.moneda = monedaRed;
   const { error: e2 } = await base.from("huellas").update(cambios).eq("id", id).eq("estado", "pendiente");
-  // 23505: the receipt is already on another mark. Any other error is transient: it can be retried.
+  // 23505: the receipt is already on another stamp. Any other error is transient: it can be retried.
   if (e2?.code === "23505") return responder(409, { error: "Ese comprobante ya se usó para otra huella." });
   if (e2) return responder(500, { error: "No se pudo publicar. Probá de nuevo." });
   return responder(200, { ok: true, tx_hash: tx_hash || null });

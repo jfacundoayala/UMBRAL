@@ -1,4 +1,4 @@
-// Paid marks that have not been published yet.
+// Paid stamps that have not been published yet.
 // If publishing fails after paying (the connection drops, the tab is closed),
 // the id and the receipt stay saved in this browser and it is tried again
 // every time UMBRAL is opened, without signing or paying again. The server still
@@ -28,19 +28,19 @@ function guardar(lista: Pendiente[]) {
   }
 }
 
-/** Records a paid mark before trying to publish it. It is called as soon as the payment goes out to the network:
- *  if the tab closes during the wait, the mark publishes itself when the person comes back. */
+/** Records a paid stamp before trying to publish it. It is called as soon as the payment goes out to the network:
+ *  if the tab closes during the wait, the stamp publishes itself when the person comes back. */
 export function anotar(id: string, hash: string) {
   guardar([...leer().filter((p) => p.id !== id), { id, hash, desde: Date.now() }]);
 }
 
-/** Records a mark that is already paid on the network even if there is no receipt here (for example, an earlier
+/** Records a stamp that is already paid on the network even if there is no receipt here (for example, an earlier
  *  attempt paid it). If it was already recorded, it does not touch its receipt. */
 export function anotarSiFalta(id: string) {
   if (!leer().some((p) => p.id === id)) anotar(id, "");
 }
 
-/** `true` if that mark was already recorded (by an earlier attempt). */
+/** `true` if that stamp was already recorded (by an earlier attempt). */
 export function estaAnotada(id: string): boolean {
   return leer().some((p) => p.id === id);
 }
@@ -49,7 +49,7 @@ export function quitar(id: string) {
   guardar(leer().filter((p) => p.id !== id));
 }
 
-/** Retries publishing what is pending. Returns how many marks were published. */
+/** Retries publishing what is pending. Returns how many stamps were published. */
 export async function reintentarPendientes(): Promise<number> {
   let publicadas = 0;
   for (const p of leer()) {
@@ -62,7 +62,7 @@ export async function reintentarPendientes(): Promise<number> {
         await publicar(p.id, p.hash);
       } catch (e) {
 // The saved receipt may be from a second attempt the network rejected (the first one did pay).
-// Without a receipt, the server still checks on the contract that the mark is paid.
+// Without a receipt, the server still checks on the contract that the stamp is paid.
         if (!p.hash || !(e instanceof Error) || !/comprobante/i.test(e.message)) throw e;
         await publicar(p.id);
       }

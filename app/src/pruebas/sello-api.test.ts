@@ -1,4 +1,4 @@
-// Each coin's data for wallets and explorers (api/sello.ts).
+// Each seal's data for wallets and explorers (api/sello.ts).
 import { describe, expect, it } from "vitest";
 import { responder } from "../../api/sello.ts";
 

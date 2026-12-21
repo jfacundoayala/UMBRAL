@@ -47,7 +47,7 @@ export type Orden = "huellas" | "nuevas";
 const DESDE_COLECCION = "2026-12-03T16:38:00Z";
 export const enElCielo = (h: Pick<Huella, "id" | "recibido">) => new Date(h.recibido) >= new Date(DESDE_COLECCION);
 
-/** The test work that shows the "Estuve ahí" coin (in-person event on the test network). */
+/** The test work that shows the "Estuve ahí" seal (in-person event on the test network). */
 export const OBRA_CON_SELLO = "1f71fdb6e3be05d64670894d3a817ff4009f6379d72a30cc66d25ccdd51344ae";
 
 /** Removes duplicates: if two works have the same title and the same signature, only one remains, the newest.
@@ -84,7 +84,7 @@ export async function nombresDe(cuentas: string[]): Promise<Record<string, strin
   return r;
 }
 
-/** The marks an account left on other people's works, from newest to oldest, with the title of their work. */
+/** The stamps an account left on other people's works, from newest to oldest, with the title of their work. */
 export async function acompanadasPor(cuenta: string): Promise<{ huella: Huella; obra: Huella | null }[]> {
   if (!/^[GC][A-Z2-7]{55}$/.test(cuenta)) return [];
   const mias = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&autor=eq.${cuenta}&padre=not.is.null&order=recibido.desc&limit=100`);
@@ -107,14 +107,14 @@ export async function obrasDeSala(sala: string): Promise<Huella[]> {
   return lista.filter((h) => !deLasPruebas(h));
 }
 
-/** The marks with text that people left on these works, from newest to oldest. */
+/** The stamps with text that people left on these works, from newest to oldest. */
 export async function comentariosDe(obras: string[], limite = 4): Promise<Huella[]> {
   const ids = obras.filter((id) => /^[0-9a-f]{64}$/.test(id));
   if (!ids.length) return [];
   return leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&padre=in.(${ids.join(",")})&texto=not.is.null&order=recibido.desc&limit=${limite}`);
 }
 
-/** A work and every mark that grew from it (the whole chain, by `raiz`). */
+/** A work and every stamp that grew from it (the whole chain, by `raiz`). */
 export async function constelacion(idObra: string): Promise<{ obra: Huella | null; huellas: Huella[] }> {
   if (!/^[0-9a-f]{64}$/.test(idObra)) return { obra: null, huellas: [] };
   const filas = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&or=(id.eq.${idObra},raiz.eq.${idObra})&order=recibido.asc`);
@@ -262,7 +262,7 @@ export async function publicar(id: string, tx_hash = ""): Promise<string | null>
   throw new Error(`El pago quedó hecho, pero no se pudo publicar: ${ultimo}`);
 }
 
-/** Ids of the marks an account saved as favorites. */
+/** Ids of the stamps an account saved as favorites. */
 export async function favoritosDe(cuenta: string): Promise<Set<string>> {
   const filas = await leer<{ huella_id: string }[]>(`favoritos?select=huella_id&cuenta=eq.${cuenta}`);
   return new Set(filas.map((f) => f.huella_id));

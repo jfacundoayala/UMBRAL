@@ -1,4 +1,4 @@
-// The room's fund, on the museum's door screen: how much it pays per mark and the museum's signature to
+// The room's fund, on the museum's door screen: how much it pays per stamp and the museum's signature to
 // accept today's price or pause it.
 import { useCallback, useEffect, useState } from "react";
 import { mensajeError, MONEDAS, plata, type Moneda } from "./comun";

@@ -38,7 +38,7 @@ const enCalma = () =>
     if (document.readyState === "complete") esperar();
     else addEventListener("load", esperar, { once: true });
   });
-/** For what is read from the network when a screen opens (prices, split, coin): the contract client
+/** For what is read from the network when a screen opens (prices, split, seal): the contract client
  *  downloads after the work is shown, so it does not compete with the photo. What the person triggers uses `red()`. */
 const redLuego = () => enCalma().then(red);
 const acciones = () => import("./acciones");
@@ -68,7 +68,7 @@ function useAccion() {
   return { paso, error, hecho, ocupado, correr, setError };
 }
 
-/** After leaving a mark: a small invitation to say how it went. */
+/** After leaving a stamp: a small invitation to say how it went. */
 const OPINAR = <a className="opinar" href="/opinion?desde=huella">Contanos qué te pareció</a>;
 
 function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: string; opinar?: boolean }) {
@@ -163,7 +163,7 @@ const recorte = (t: string, n: number) => {
 };
 
 /** How the payment to this work is split today, in %, read from the network. `null` while it loads or if it fails. */
-/** `aporte`: a contribution does not go through the exhibition; it is always split like a mark outside it. */
+/** `aporte`: a contribution does not go through the exhibition; it is always split like a stamp outside it. */
 function useRepartoNumeros(obra: Huella, aporte = false) {
   const [r, setR] = useState<RepartoObra | null>(null);
   const sala = aporte ? null : obra.sala;
@@ -215,7 +215,7 @@ function BotonEntrar({ sesion, texto, boton = "Entrar" }: { sesion: Sesion; text
 // ---------------------------------------------------------------- Cielo
 
 export function Cielo() {
-  // No ordering by number of marks: the number does not measure a work's value.
+  // No ordering by number of stamps: the number does not measure a work's value.
   const orden: Orden = ORDEN_INICIAL;
   const [lista, setLista] = useState<Huella[] | null>(null);
   const [error, setError] = useState("");
@@ -445,7 +445,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           className={`hilo-lamina${obra.foto_ruta && obra.estado !== "retirada" ? " con-foto" : ""}`}
           style={obra.foto_ruta && obra.estado !== "retirada" ? ({ "--foto": `url("${urlTarjeta(obra.id, obra.foto_ruta)}")` } as CSSProperties) : undefined}
         >
-          {/* Margin notes: phrases from the marks, like pencil notes on the edge of the plate. */}
+          {/* Margin notes: phrases from the stamps, like pencil notes on the edge of the plate. */}
           <ul className="hilo-notas" aria-hidden="true">
             {huellas
               .filter((x) => x.estado !== "retirada" && x.texto)
@@ -625,7 +625,7 @@ function Compartir({ id, titulo }: { id: string; titulo: string | null }) {
   );
 }
 
-/** Where your mark goes: the % the contract applies to this work today, read live. If the work is in an
+/** Where your stamp goes: the % the contract applies to this work today, read live. If the work is in an
  *  open exhibition its artist accepted, the split is between the artist, the institution and UMBRAL. */
 function RepartoFicha({ obra }: { obra: Huella }) {
   const r = useRepartoNumeros(obra);

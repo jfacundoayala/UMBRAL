@@ -2,7 +2,7 @@
 // and it returns to its place on its own with a spring, like a picture settling on the wall. With `zoom`, a double click (or double tap)
 // zooms the image at that point; zoomed in, it is dragged to look around and the wheel changes the zoom.
 // With `vuelta`, it turns fully like an object: dragged, it goes all the way around and shows its edge and its back;
-// when released it stays front or back, whichever face is closer. `forma` draws the edge: a picture or a coin.
+// when released it stays front or back, whichever face is closer. `forma` draws the edge: a picture or a seal.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 const MAX_GIRO_Y = 55;
@@ -20,11 +20,11 @@ type Props = {
   forma?: "cuadro" | "moneda";
   /** Thickness of the edge, in pixels. */
   grosor?: number;
-  /** How many discs form a coin's edge. More discs, a more solid edge from the side. */
+  /** How many discs form a seal's edge. More discs, a more solid edge from the side. */
   capas?: number;
 };
 
-/** Layers of a coin's edge: stacked discs that, from the side, look like a cylinder. */
+/** Layers of a seal's edge: stacked discs that, from the side, look like a cylinder. */
 const CAPAS = 12;
 
 export function Movible({ children, className = "", zoom = false, dorso, forma = "cuadro", grosor = 14, capas = CAPAS }: Props) {

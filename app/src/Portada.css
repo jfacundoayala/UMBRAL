@@ -1,5 +1,5 @@
 /* Home page (7 Dec): museum-catalogue style. UMBRAL huge in bronze, works like stamps,
-   numbered rows, a dark room for the coin, the split in earth tones and Chaco weaving borders.
+   numbered rows, a dark room for the seal, the split in earth tones and Chaco weaving borders.
    Palette A: ivory, ink, deep olive and terracotta; earth only for the split block. */
 .cat {
   --cat-oliva: #2B2C1E; --cat-tierra: #5A2A1A; --cat-linea: #CFC6B4; --cat-gris: #6F6960; --cat-papel: var(--superficie);
@@ -96,7 +96,7 @@
 .cat-guarda.oliva { background-color: var(--cat-oliva); }
 .cat-guarda.tierra { background-color: var(--cat-tierra); }
 
-/* ---------- the coin, in the dark room ---------- */
+/* ---------- the seal, in the dark room ---------- */
 .cat-sala { background: var(--cat-oliva); color: #EFE9DC; }
 .cat-sala .cat-seccion { display: grid; grid-template-columns: 1fr minmax(260px, 420px) 1fr; align-items: center; gap: clamp(20px, 4vw, 60px); }
 .cat-sala h2 { grid-column: 1 / -1; text-align: center; font-style: italic; font-size: clamp(30px, 3.6vw, 48px); margin: 0 0 10px; color: #EFE9DC; }
@@ -115,7 +115,7 @@
   .cat-datos.izq { text-align: left; } .cat-datos.izq span { margin-left: 0; }
 }
 
-/* ---------- three coins ---------- */
+/* ---------- three seals ---------- */
 .cat-monedas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 3vw, 40px); text-align: center; }
 .cat-monedas img { width: min(100%, 210px); height: auto; margin: 0 auto 18px; filter: drop-shadow(0 18px 22px rgba(60,40,25,.35)); }
 .cat-monedas .num { display: inline-block; border: 1px solid var(--acento); color: var(--acento); font-size: 10px; letter-spacing: .12em; padding: 2px 6px; margin-bottom: 8px; }
@@ -123,7 +123,7 @@
 .cat-monedas li > span:last-child { display: block; font-size: 13px; color: var(--tenue); }
 @media (max-width: 640px) { .cat-monedas { grid-template-columns: 1fr 1fr; } .cat-monedas li:nth-child(3) { display: none; } }
 
-/* ---------- the mark, in earth tones ---------- */
+/* ---------- the stamp, in earth tones ---------- */
 .cat-tierra { background: var(--cat-tierra); color: #F3E9DE; }
 .cat-tierra .cat-seccion { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .cat-tierra h2 { font-size: clamp(36px, 4.6vw, 64px); line-height: 1; margin: 0 0 16px; color: #F3E9DE; }

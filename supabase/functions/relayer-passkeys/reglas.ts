@@ -11,9 +11,9 @@
 // 2. Every authorization has to come from an address (the person's account), never from the account
 //    that sends the transaction: otherwise someone could make the relayer account authorize things.
 // 3. What the person authorizes has to be exactly the action being sent, and inside it there can
-//    only be payments in the accepted currencies (the mark's USDC).
+//    only be payments in the accepted currencies (the stamp's USDC).
 // 4. The signer has to be the author of the action.
-// 5. The mark AMOUNT is never capped (100 USDC or more is valid). The caps are on the network
+// 5. The stamp AMOUNT is never capped (100 USDC or more is valid). The caps are on the network
 //    fee, on the number of requests and on the XLM spent in a day.
 // 6. There is a general brake: if it is paused, or the day's requests or money run out, nothing else is paid.
 
@@ -104,11 +104,11 @@ export type Limites = {
   porDia: number;
   /** The most UMBRAL spends on fees in a day, in stroops. */
   gastoPorDia: number;
-  /** Maximum fee for one transaction, in stroops (1 XLM = 10,000,000). It is about the network fee, never about the mark amount. */
+  /** Maximum fee for one transaction, in stroops (1 XLM = 10,000,000). It is about the network fee, never about the stamp amount. */
   comisionMax: number;
 };
 
-/** Measured costs: creating an account, 0.05 XLM; the stamp, 0.67; a mark, 0.65. */
+/** Measured costs: creating an account, 0.05 XLM; the seal, 0.67; a stamp, 0.65. */
 export const LIMITES_POR_DEFECTO: Limites = {
   pausado: false,
   porIpMinuto: 60,

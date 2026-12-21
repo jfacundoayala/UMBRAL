@@ -27,7 +27,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).toContain(`<meta property="og:url" content="${ORIGEN}/o/${ID}">`);
     expect(html).toContain(`content="0;url=/#/obra/${ID}"`);
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
-    // Only what is published, with the public key, and only works (not marks).
+    // Only what is published, with the public key, and only works (not stamps).
     expect(pedidos[0].url).toContain(`huellas_publicas?select=id,titulo,nombre,descripcion,foto_ruta&id=eq.${ID}&padre=is.null`);
     expect(String((pedidos[0].init?.headers as Record<string, string>).apikey)).toMatch(/^sb_publishable_/);
   });

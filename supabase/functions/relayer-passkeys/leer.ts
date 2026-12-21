@@ -14,7 +14,7 @@ export type Sdk = {
 
 /** The most authorizations a visit action needs is one; the margin is for accounts with more than one signer. */
 const AUTORIZACIONES_MAX = 3;
-/** Deepest chain of calls that is read: a mark calls the currency and nothing else. */
+/** Deepest chain of calls that is read: a stamp calls the currency and nothing else. */
 const NIVELES_MAX = 4;
 
 const aHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");

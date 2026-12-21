@@ -12,8 +12,8 @@ Facundo Ayala and Lucía Paz, the UMBRAL team.
 
 | Data | What it is for |
 |---|---|
-| The public account of your Stellar wallet | To know who exhibited each work, who left a mark or a contribution on it, and who is owed a withdrawal |
-| The name you choose to show | To show it next to your mark. It also appears next to your "I was there" stamps and in your collection |
+| The public account of your Stellar wallet | To know who exhibited each work, who left a stamp or a contribution on it, and who is owed a withdrawal |
+| The name you choose to show | To show it next to your stamp. It also appears next to your "I was there" seals and in your collection |
 | The texts, photos and audio you publish | To show them on UMBRAL |
 | Your favorites | To show them to you when you sign in with your wallet |
 | An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
@@ -23,14 +23,14 @@ We do not ask for email, phone, an identity document or a password. We do not us
 
 ## What stays on the Stellar network
 
-Every payment and every mark leaves a public record on the Stellar network: your account, the amount and a code of the content. The content (texts, photos, audio) does not go on the network. That record is public and cannot be deleted, not even by us.
+Every payment and every stamp leaves a public record on the Stellar network: your account, the amount and a code of the content. The content (texts, photos, audio) does not go on the network. That record is public and cannot be deleted, not even by us.
 
-## The "I was there" stamp and your collection
+## The "I was there" seal and your collection
 
-- If you go to an in-person event and the museum gives you the stamp, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
-- The stamp is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
-- Anyone can see the stamps of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a mark on are shown there too.
-- The name shown next to an account comes from how you signed your published marks, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those marks, the name stops appearing, but the stamp stays on the network.
+- If you go to an in-person event and the museum gives you the seal, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
+- The seal is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
+- Anyone can see the seals of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a stamp on are shown there too.
+- The name shown next to an account comes from how you signed your published stamps, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those stamps, the name stops appearing, but the seal stays on the network.
 - For the museum to register you, you show a QR with your public account. It does not ask for or store other data.
 
 ## Where it is stored
@@ -39,11 +39,11 @@ On Supabase servers, in São Paulo, Brazil. By using UMBRAL you accept that your
 
 ## How long
 
-While your mark stays published. If you withdraw it, we delete the content and the files. Unpaid drafts are deleted on their own after 24 hours.
+While your stamp stays published. If you withdraw it, we delete the content and the files. Unpaid drafts are deleted on their own after 24 hours.
 
 ## Your rights
 
-You can ask to see, correct or delete your data by writing to us. To delete a mark you can also withdraw it yourself from the app.
+You can ask to see, correct or delete your data by writing to us. To delete a stamp you can also withdraw it yourself from the app.
 
 The data subject may exercise the right of access to their personal data free of charge at intervals of no less than six months, unless a legitimate interest to that effect is shown, as set out in article 14, paragraph 3 of Law No. 25,326.
 

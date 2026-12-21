@@ -1,20 +1,20 @@
 // Two examples of what UMBRAL leaves, with simulated numbers: an exhibition in a museum and the Biennial.
-// They go on the home page (after the coins) and on /instituciones. The styles are those of .inst-portada (Renovada.css).
+// They go on the home page (after the seals) and on /instituciones. The styles are those of .inst-portada (Renovada.css).
 import type { ReactNode } from "react";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 
 /** The sample exhibition: one month in a museum (simulated). */
 export const PERSONAS_MUSEO = 200;
-/** Marks per work in the sample exhibition, from the one that moved people most to the one that moved them least (simulated). */
+/** Stamps per work in the sample exhibition, from the one that moved people most to the one that moved them least (simulated). */
 export const POR_OBRA = [105, 85, 65, 45];
 export const HUELLAS_MUSEO = POR_OBRA.reduce((s, n) => s + n, 0);
 
-/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single mark. */
+/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single stamp. */
 const PUBLICO_BIENAL = 1_600_000;
 const HUELLAS_BIENAL = PUBLICO_BIENAL / 100;
 const PRENSA_BIENAL = "https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/";
 
-/** What n marks add up to for one share of the split (in %). */
+/** What n stamps add up to for one share of the split (in %). */
 export const parte = (n: number, porciento: number) => (n * PRECIO_HUELLA_USD * porciento) / 100;
 const num = (x: number) => x.toLocaleString("es-AR", { maximumFractionDigits: 0 });
 export const usd = (x: number) => `${num(x)} USDC`;
@@ -80,7 +80,7 @@ export function EjemploMuseo({ principal, children }: { principal?: boolean; chi
   );
 }
 
-/** The Bienal de las Esculturas with its real 2026 public, if 1 in 100 leaves a mark. */
+/** The Bienal de las Esculturas with its real 2026 public, if 1 in 100 leaves a stamp. */
 export function EjemploBienal({ children }: { children?: ReactNode }) {
   return (
     <Ejemplo

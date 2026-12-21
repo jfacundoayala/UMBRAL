@@ -25,7 +25,7 @@ export default function Fondos(p: Props) {
 }
 
 /** Test dollars for an account opened with the phone (supabase/functions/dolares-prueba). Shown only if it
- *  does not have enough for a mark. */
+ *  does not have enough for a stamp. */
 function FondosCelular({ cuenta }: { cuenta: string }) {
   const [falta, setFalta] = useState(false);
   const [vuelta, setVuelta] = useState(0);

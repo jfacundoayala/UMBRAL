@@ -113,7 +113,7 @@ const quienFirma = (cuenta?: string, firmar?: Firmar) =>
   !cuenta || esDelCelular(cuenta) ? {} : { publicKey: cuenta, signTransaction: firmar ? firmarComo(cuenta, firmar) : undefined };
 
 /** `visitante`: the actions an account opened with the phone can do. They are the same ones the server
- *  pays for (supabase/functions/relayer-passkeys): leave a mark, withdraw it and receive a coin. */
+ *  pays for (supabase/functions/relayer-passkeys): leave a stamp, withdraw it and receive a seal. */
 function cliente(cuenta?: string, firmar?: Firmar, visitante = false) {
   if (firmar && esDelCelular(cuenta) && !visitante) throw new Error("Esto por ahora se hace con una billetera de Stellar. Entrá con la tuya y probá de nuevo.");
   return new Client({
@@ -126,7 +126,7 @@ function cliente(cuenta?: string, firmar?: Firmar, visitante = false) {
 
 const comprobante = (hash: string): Comprobante => ({ hash, enlace: `${RED.explorador}/tx/${hash}` });
 
-/** Identifier of a mark, the same one the contract computes (`id_de`):
+/** Identifier of a stamp, the same one the contract computes (`id_de`):
  *  SHA-256 of the author's account (in XDR) followed by the content code.
  *  It is computed here so it is known before paying, with no extra query to the network. */
 export async function idDe(cuenta: string, digest: Buffer): Promise<Buffer> {
@@ -233,7 +233,7 @@ export async function mandarConPatrocinio(
 /** Signs with the phone, lets UMBRAL send it and waits for the network. */
 async function mandarConCelular(tx: Armada, cuenta: string, alSalir: (hash: string) => void): Promise<Enviado> {
   // The contract client keeps a rejection without throwing it. It is checked before asking for the fingerprint:
-  // that is how a mark already paid in an attempt that was cut off is recognized.
+  // that is how a stamp already paid in an attempt that was cut off is recognized.
   if (tx.simulation && rpc.Api.isSimulationError(tx.simulation)) throw new Error(tx.simulation.error);
   const hash = await (await import("./passkey")).mandarConPasskey(tx as object, cuenta);
   alSalir(hash);
@@ -269,7 +269,7 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
     );
   } catch (e) {
     // If it was already sent, any error while waiting (connection dropped, "Load failed" in Safari, 503…)
-    // is not a rejection: it may have been charged. It is recorded so the mark is not lost.
+    // is not a rejection: it may have been charged. It is recorded so the stamp is not lost.
     if (mandada) throw new PagoSinConfirmar(mandada);
     if (e instanceof PagoSinConfirmar) throw e;
     throw traducir(e);
@@ -305,7 +305,7 @@ export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continues a mark that already exists. With `monto` above the price, the person chose to leave more:
+/** Continues a stamp that already exists. With `monto` above the price, the person chose to leave more:
  *  `comentar_con_monto` is used (since contrato-9), which splits the whole amount the same way as the price and
  *  rejects any amount below the price. With the exact amount, `comentar` is still used. */
 export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar, monto?: bigint) {
@@ -325,7 +325,7 @@ export async function continuar(cuenta: string, firmar: Firmar, padreHex: string
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Voluntary support, in whole units of the currency (for example 2 = 2 USDC). It is split like a mark outside an exhibition (the artist's share is read from the contract). */
+/** Voluntary support, in whole units of the currency (for example 2 = 2 USDC). It is split like a stamp outside an exhibition (the artist's share is read from the contract). */
 export async function apoyar(cuenta: string, firmar: Firmar, idHex: string, monto: number, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
   const enMinimas = BigInt(Math.round(monto * 100)) * (UNIDAD / 100n);
@@ -365,7 +365,7 @@ export async function dolaresDe(cuenta: string): Promise<bigint> {
   return tx.result;
 }
 
-/** The author withdraws their mark. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
+/** The author withdraws their stamp. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
 export async function retirar(cuenta: string, firmar: Firmar, idHex: string) {
   const c = cliente(cuenta, firmar, true);
   return enviar(() => c.retirar({ autor: cuenta, id: Buffer.from(idHex, "hex") }), undefined, enPalabras, cuenta);
@@ -385,7 +385,7 @@ export async function registrarLlegada(museo: string, firmar: Firmar, salaHex: s
   return enviar(() => c.registrar_llegada({ sala: Buffer.from(salaHex, "hex"), cuenta: llegada }));
 }
 
-/** The museum sets the most its room's fund pays per mark, in the currency's minimum unit. 0 pauses it.
+/** The museum sets the most its room's fund pays per stamp, in the currency's minimum unit. 0 pauses it.
  *  The museum signs (since contrato-9). */
 export async function fijarTopeFondo(museo: string, firmar: Firmar, salaHex: string, tope: bigint, moneda: string = MONEDA_ID) {
   const c = cliente(museo, firmar);
@@ -411,7 +411,7 @@ export async function exponeGratis(salaHex: string, autor: string): Promise<bool
 }
 
 /** `true` if a room's fund paid for that work: whoever made it was registered at the event.
- *  The contract keeps it with the mark. The transaction is not used: the network deletes its record after a few days. */
+ *  The contract keeps it with the stamp. The transaction is not used: the network deletes its record after a few days. */
 export async function pagadaPorSala(idHex: string): Promise<boolean> {
   const r = await cliente().obtener({ id: Buffer.from(idHex, "hex") });
   return r.result.isOk() && r.result.unwrap().presencial;
@@ -438,7 +438,7 @@ async function parteDeObra(raizHex: string, general: number): Promise<number> {
   }
 }
 
-/** How a mark on this work is split today, in %. If the work is in a current exhibition that its
+/** How a stamp on this work is split today, in %. If the work is in a current exhibition that its
  *  artist accepted, the institution is included: UMBRAL 30%, the institution its share and the artist the rest
  *  (never less than 30%). Otherwise, the general split (65% the artist since 5 Dec 2026). It does not ask for a signature. */
 export async function repartoDeObra(salaHex: string | null, artista: string, raizHex?: string): Promise<RepartoObra> {
@@ -514,7 +514,7 @@ export function firmasNecesarias(umbral: number, pesos: number[]): number | null
   return null;
 }
 
-/** Each room's fund and cap in a currency: the most its fund pays per mark. It does not ask for a signature. */
+/** Each room's fund and cap in a currency: the most its fund pays per stamp. It does not ask for a signature. */
 export async function topesDeSalas(salasHex: string[], moneda: string = MONEDA_ID): Promise<{ sala: string; tope: bigint; fondo: bigint }[]> {
   const c = cliente();
   return Promise.all(
@@ -526,7 +526,7 @@ export async function topesDeSalas(salasHex: string[], moneda: string = MONEDA_I
   );
 }
 
-// ---------- "Estuve ahí" NFT coins ----------
+// ---------- "Estuve ahí" NFT seals ----------
 
 function sellos(cuenta?: string, firmar?: Firmar) {
   return new ClienteSellos({
@@ -559,7 +559,7 @@ export async function emitirSello(museo: string, firmar: Firmar, salaHex: string
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 
-/** `true` if the network would hand that account its coin now: the room registered it, the event is on its dates and
+/** `true` if the network would hand that account its seal now: the room registered it, the event is on its dates and
  *  it does not have it yet. The contract answers; nothing is signed. */
 export async function puedeRecibir(salaHex: string, cuenta: string): Promise<boolean> {
   try {
@@ -569,7 +569,7 @@ export async function puedeRecibir(salaHex: string, cuenta: string): Promise<boo
   }
 }
 
-/** The visitor receives their coin. If they already had it, it returns the one they have. */
+/** The visitor receives their seal. If they already had it, it returns the one they have. */
 export async function recibirSello(cuenta: string, firmar: Firmar, salaHex: string): Promise<{ id: number; enlace: string | null }> {
   const ya = await selloEn(salaHex, cuenta);
   if (ya !== null) return { id: ya, enlace: null };
@@ -580,7 +580,7 @@ export async function recibirSello(cuenta: string, firmar: Firmar, salaHex: stri
   return { id, enlace: recibo.enlace };
 }
 
-/** The coin contract's errors, in words. They have their own numbers, different from the main contract's. */
+/** The seal contract's errors, in words. They have their own numbers, different from the main contract's. */
 const ERRORES_SELLOS: Record<number, string> = {
   1: "Esa persona ya tiene la moneda de este encuentro.",
   4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no entrega moneda. El registro sí quedó hecho.",
@@ -589,7 +589,7 @@ const ERRORES_SELLOS: Record<number, string> = {
   9: "La moneda se entrega solo durante las fechas del encuentro.",
 };
 
-/** The same errors, said to whoever is receiving their own coin. */
+/** The same errors, said to whoever is receiving their own seal. */
 const ERRORES_RECIBIR: Record<number, string> = {
   1: "Ya tenés la moneda de este encuentro.",
   4: "Este encuentro no entrega moneda.",
@@ -612,7 +612,7 @@ export type DatosEncuentro = { sala: string; nombre: string; tema: string; asist
 // Each piece of contract data can be read directly, without simulating a call. A single query
 // brings up to 200 entries, so the collection does not make hundreds of requests (audit W-4).
 
-/** Key of a piece of coin-contract data: the variant name and its values. */
+/** Key of a piece of seal-contract data: the variant name and its values. */
 export const claveSellos = (variante: string, ...valores: xdr.ScVal[]) =>
   xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(variante), ...valores]);
 
@@ -659,7 +659,7 @@ export async function sellosPorNumero(ids: number[]): Promise<(SelloNft & { cuen
   return ids.flatMap((id, i) => (valores[i] ? [aSello(id, valores[i] as SelloGuardado)] : []));
 }
 
-/** Name, coin theme and attendees of several events, in one query. */
+/** Name, seal theme and attendees of several events, in one query. */
 async function datosDeEncuentros(salasHex: string[]): Promise<(DatosEncuentro | null)[]> {
   const claves = salasHex.flatMap((s) => {
     const sala = xdr.ScVal.scvBytes(Buffer.from(s, "hex"));
@@ -672,7 +672,7 @@ async function datosDeEncuentros(salasHex: string[]): Promise<(DatosEncuentro | 
   });
 }
 
-/** Name, coin theme and attendees of an event, if UMBRAL enabled the room. It does not ask for a signature. */
+/** Name, seal theme and attendees of an event, if UMBRAL enabled the room. It does not ask for a signature. */
 export async function encuentro(salaHex: string): Promise<DatosEncuentro | null> {
   return (await datosDeEncuentros([salaHex]))[0];
 }

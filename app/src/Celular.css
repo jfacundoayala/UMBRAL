@@ -57,7 +57,7 @@
   /* Who it is for: a taller photo and the full text. */
   .para-quien .para-foto { aspect-ratio: 1; }
 
-  /* A work's page: the photo on top, large, before the thread of marks. Tap it and it opens the enlarged work as before. */
+  /* A work's page: the photo on top, large, before the thread of stamps. Tap it and it opens the enlarged work as before. */
   .ficha-obra .obra-cabeza { flex-direction: column; align-items: stretch; gap: 12px; }
   .ficha-obra .obra-mini { width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; }
   .ficha-obra .obra-mini img { width: 100%; height: 100%; object-fit: cover; }

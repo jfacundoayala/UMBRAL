@@ -1,11 +1,11 @@
-// The coin of each UMBRAL ABIERTO: a round medal in relief, in its host's material,
+// The seal of each UMBRAL ABIERTO: a round medal in relief, in its host's material,
 // with its motif in the center in a fine line. Each theme has its drawing, and one that is not
 // known carries the UMBRAL isotype. It pulses when tapped. The ones Lucía already drew use her image (IMAGENES).
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 import "./Moneda.css";
 
-/** The ridges of the edge. They are long and are clipped by the coin's circle. */
+/** The ridges of the edge. They are long and are clipped by the seal's circle. */
 const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   const a = (i / 96) * Math.PI * 2;
   const c = Math.cos(a);
@@ -191,7 +191,7 @@ const MOTIVOS: Record<string, { trazo: ReactNode; acento: ReactNode; nombre: str
   },
 };
 
-// ---------------------------------------------------------------- Identity of each coin
+// ---------------------------------------------------------------- Identity of each seal
 
 /**
  * The whole collection is round (Lucía's identity, 28 Nov). Each institution is distinguished by its material:
@@ -312,7 +312,7 @@ const MATERIALES: Record<string, Material> = {
     segundo: "#5B5546",
     claro: true,
   },
-  // The MUSEUM and the gallery stay outside the initial collection, but their sample coins can still be seen.
+  // The MUSEUM and the gallery stay outside the initial collection, but their sample seals can still be seen.
   escultura: {
     nombre: "bronce",
     canto: ["#B88A68", "#87603F", "#634530", "#463122"],
@@ -338,7 +338,7 @@ const MATERIALES: Record<string, Material> = {
 };
 
 /**
- * The coins Lucía drew (plate of 28 Nov), cropped round in public/monedas.
+ * The seals Lucía drew (plate of 28 Nov), cropped round in public/monedas.
  * If the theme has its own, the face is that image. If not, it is drawn as before.
  */
 const IMAGENES: Record<string, string> = {
@@ -351,7 +351,7 @@ const IMAGENES: Record<string, string> = {
   bienal: "arcos de piedra que se cruzan",
 };
 
-/** With no known theme: graphite, like the usual coin. */
+/** With no known theme: graphite, like the usual seal. */
 const GRAFITO: Material = MATERIALES.grabado;
 
 /** A circle as a closed path (for clips and strokes). */
@@ -379,8 +379,8 @@ function azar(semilla: number) {
 }
 
 /**
- * Each coin's mark: a guilloche, interwoven waves like those of a banknote or a medal.
- * How many waves it has, how high they are and how they cross comes from the coin's number and the host. No two are alike.
+ * Each seal's own pattern: a guilloche, interwoven waves like those of a banknote or a medal.
+ * How many waves it has, how high they are and how they cross comes from the seal's number and the host. No two are alike.
  */
 export function tramaDe(numero: number, anfitrion = "", base = 94, escala = 1) {
   let semilla = Math.imul(numero, 2654435761);
@@ -396,12 +396,12 @@ export function tramaDe(numero: number, anfitrion = "", base = 94, escala = 1) {
   );
 }
 
-/** What distinguishes each place's coin, in words: what it is made of and what it has drawn on it. */
+/** What distinguishes each place's seal, in words: what it is made of and what it has drawn on it. */
 export function rasgosDe(tema: string) {
   return { material: (MATERIALES[tema] ?? GRAFITO).nombre, dibujo: IMAGENES[tema] ?? MOTIVOS[tema]?.nombre ?? "el isotipo de UMBRAL" };
 }
 
-/** What the rim says, with the host's name and the coin's number if there are any. A short name is repeated so the letters are not left apart. */
+/** What the rim says, with the host's name and the seal's number if there are any. A short name is repeated so the letters are not left apart. */
 function textoDelBorde(anfitrion?: string, numero?: number) {
   const quien = anfitrion?.trim() || "UMBRAL ABIERTO";
   const vuelta = `${quien} · ESTUVE AHÍ · `;
@@ -472,8 +472,8 @@ function hex(c: string, canal: number) {
  * `chico`: without the rim text, for the collection's small figure.
  * `anfitrion`: the institution's short name in capitals. It goes on the rim instead of UMBRAL ABIERTO.
  * `tono`: the host's accent color. It paints the motif's dot and the waves.
- * `numero`: the coin's number. It goes on the rim, quietly, and builds that coin's own mark.
- * The material comes from the theme, so each institution has its coin inside the same family.
+ * `numero`: the seal's number. It goes on the rim, quietly, and builds that seal's own pattern.
+ * The material comes from the theme, so each institution has its seal inside the same family.
  */
 export function Moneda({ tema, className = "", chico = false, anfitrion, tono, numero }: { tema: string; className?: string; chico?: boolean; anfitrion?: string; tono?: string; numero?: number }) {
   const id = useId().replace(/:/g, "");
@@ -517,7 +517,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
             <circle r="40" className="mo-latido mo-latido-2" />
           </g>
         )}
-        {/* This coin's number, small, at the bottom, between the name and the edge. */}
+        {/* This seal's number, small, at the bottom, between the name and the edge. */}
         {!chico && numero !== undefined && (
           <g>
             <rect x="-21" y="135" width="42" height="14" rx="7" fill="#1E1B18" fillOpacity=".6" />
@@ -608,7 +608,7 @@ export function Moneda({ tema, className = "", chico = false, anfitrion, tono, n
         </g>
       )}
       {m.bordeTrabajado !== "perlas" && <circle r="129" fill="none" stroke={m.grafila} strokeWidth={chico ? 5 : 3.5} filter={u("relieve")} />}
-      {/* This coin's mark, which comes from its number. With no number, a dotted ring. */}
+      {/* This seal's own pattern, which comes from its number. With no number, a dotted ring. */}
       {!chico &&
         (numero !== undefined ? (
           <g fill="none" stroke={m.huella} strokeWidth="1.1" opacity=".7">

@@ -5,13 +5,13 @@
 // The base agreement with each institution: 35% for it, 35% for the artist and 30% for UMBRAL.
 export const REPARTO_EJEMPLO = { artista: 35, institucion: 35, umbral: 30 } as const;
 
-/** What it costs to leave a mark, in dollars. */
+/** What it costs to leave a stamp, in dollars. */
 export const PRECIO_HUELLA_USD = 5;
 
 /** What it costs to exhibit a work, in dollars. */
 export const PRECIO_EXPONER_USD = 10;
 
-/** How many marks are shown in the model of what a UMBRAL ABIERTO leaves. */
+/** How many stamps are shown in the model of what a UMBRAL ABIERTO leaves. */
 export const MODELO_HUELLAS = [50, 100, 200, 500] as const;
 
 export type RepartoObra = { artista: number; institucion: number; umbral: number };

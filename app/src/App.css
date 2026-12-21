@@ -115,7 +115,7 @@ h3, h2.h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 
 .tarjeta .huellas { font-size: 14.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--petroleo); }
 
 /* ---------- Work page ---------- */
-/* The work (right) is the main thing: it takes more space than the marks (left). */
+/* The work (right) is the main thing: it takes more space than the stamps (left). */
 .ficha-obra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1.35fr); min-height: calc(100vh - 110px); }
 .cielo-obra { padding: var(--margen); border-right: 1px solid var(--mineral); overflow: hidden; }
 .mapa { width: 100%; height: min(66vh, 620px); display: block; overflow: visible; }
@@ -213,7 +213,7 @@ textarea { min-height: 90px; resize: vertical; }
 }
 .estado.publicada { margin: 0; padding: 10px 12px; border: 1px solid var(--petroleo); }
 
-/* ---------- Audio, invitation and presence coin ---------- */
+/* ---------- Audio, invitation and in-person badge ---------- */
 .reproductor { display: flex; align-items: center; gap: 16px; margin: 6px 0 14px; }
 .reproductor .tocar { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--petroleo); background: transparent; display: grid; place-items: center; cursor: pointer; padding: 0; transition: background .15s; }
 .reproductor .tocar svg { width: 15px; height: 15px; fill: var(--petroleo); }
@@ -296,14 +296,14 @@ textarea { min-height: 90px; resize: vertical; }
 /* The footer starts at the bottom: it does not jump when the content arrives. */
 main { min-height: calc(100svh - 160px); }
 
-/* Notice on the work page when someone arrives by scanning the work's plaque. */
+/* Notice on the work page when someone arrives by scanning the work's label. */
 .aviso-placa { border-left: 3px solid var(--petroleo); padding: 10px 14px; background: var(--superficie); margin: 8px 0 14px; font-size: 18px; }
 .aviso-placa.falsa { border-left-color: #A3341F; }
 
 /* A link inside small text, with a finger area at least 44 px tall. */
 .enlace-tocable { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; margin: 0 -6px; }
 
-/* Work page on a phone: title and thumbnail on top; the QR plaque (for whoever exhibits) goes under the constellation.
+/* Work page on a phone: title and thumbnail on top; the QR label (for whoever exhibits) goes under the constellation.
    On a computer nothing changes. */
 .obra-mini, .obra-autoria, .solo-celular { display: none; }
 @media (max-width: 560px) {
@@ -393,7 +393,7 @@ main { min-height: calc(100svh - 160px); }
 .movible-zoom.acercada { cursor: move; -webkit-mask-image: none; mask-image: none; }
 .pista-zoom { font-size: 15px; color: var(--tenue); margin: -6px 0 12px; }
 
-/* Living coin */
+/* Living seal */
 .sello-vivo { color: var(--petroleo); border-radius: 50%; box-shadow: none; }
 .sello-vivo::after { border-radius: 50%; }
 .sello-vivo svg { display: block; width: 100%; height: auto; overflow: visible; cursor: pointer; outline: none; }
@@ -466,7 +466,7 @@ main { min-height: calc(100svh - 160px); }
 }
 @media (max-width: 760px) { .pv-ilus { max-width: 180px; } }
 
-/* ---------- Living home page: works, who it is for, close and coin ---------- */
+/* ---------- Living home page: works, who it is for, close and seal ---------- */
 .pmas-obras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
 @media (max-width: 760px) { .pmas-obras { grid-template-columns: 1fr 1fr; gap: 22px 14px; } }
 
@@ -537,7 +537,7 @@ p, li, dd, label { max-width: 62ch; }
   .elegir-titulo { font-size: 16px; letter-spacing: .1em; }
 }
 
-/* ---------- Works and coin that turn 360°: front, edge and back ---------- */
+/* ---------- Works and seal that turn 360°: front, edge and back ---------- */
 .movible-vuelta { transform-style: preserve-3d; overflow: visible !important; box-shadow: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
 .movible-vuelta::after { display: none; }
 .movible-vuelta .cara { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(calc(var(--grosor) / 2)); }
@@ -554,7 +554,7 @@ p, li, dd, label { max-width: 62ch; }
 .vuelta-cuadro .canto-arr, .vuelta-cuadro .canto-aba { left: 0; right: 0; height: var(--grosor); background: linear-gradient(#8A6B4A, #5A4430); }
 .vuelta-cuadro .canto-arr { top: calc(var(--grosor) / -2); transform: rotateX(90deg); }
 .vuelta-cuadro .canto-aba { bottom: calc(var(--grosor) / -2); transform: rotateX(-90deg); }
-/* Coin: stacked discs form the edge. */
+/* Seal: stacked discs form the edge. */
 .vuelta-moneda .capa { position: absolute; inset: 3.4%; border-radius: 50%; background: #2E4744; }
 .vuelta-moneda .capa:nth-child(odd) { background: var(--grafito); }
 .vuelta-moneda .cara-dorso svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -573,7 +573,7 @@ p, li, dd, label { max-width: 62ch; }
 .sello-moneda .cara-dorso .sv-texto, .sello-moneda .cara-dorso .sv-modo { fill: var(--grafito); }
 @media (max-width: 560px) { .portada-centrada { padding-top: 16px; } .portada-pregunta { margin: 14px 0 8px; } .elegir-sub { font-size: 15px; } .portada-centrada .bajada { margin-top: 10px; } }
 
-/* Work page on a computer: the constellation stays alongside while you read and scroll through the marks,
+/* Work page on a computer: the constellation stays alongside while you read and scroll through the stamps,
    so the left column is not left empty. The rule between columns moves to the right side so it reaches the bottom. */
 @media (min-width: 861px) {
   .cielo-obra { position: sticky; top: 0; align-self: start; border-right: 0; }
@@ -635,7 +635,7 @@ p, li, dd, label { max-width: 62ch; }
 .portada-c .portada-elegir { width: min(100%, 740px); }
 @media (min-width: 761px) { .portada-c .elegir-titulo { letter-spacing: .08em; font-size: 18px; white-space: nowrap; } }
 /* Home page (28 Nov, night): the invitation and the UMBRAL ABIERTO vitrine, side by side, on the first screen.
-   On a phone the vitrine goes between the title and the subtitle, so the first thing seen also has works and coins. */
+   On a phone the vitrine goes between the title and the subtitle, so the first thing seen also has works and seals. */
 .portada-abierta { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: 1fr auto auto auto auto 1fr; grid-template-areas: ". v" "r v" "t v" "b v" "e v" ". v"; column-gap: clamp(32px, 4.5vw, 72px); padding: clamp(24px, 4vh, 44px) var(--margen) clamp(28px, 4vh, 44px); max-width: 1440px; margin: 0 auto; }
 .portada-abierta .pa-rotulo { grid-area: r; margin: 0 0 12px; }
 .pa-titulo { grid-area: t; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 4.7vw, 72px); line-height: 1; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
@@ -723,7 +723,7 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .sello-pagina { text-align: center; display: grid; justify-items: center; gap: 10px; }
 .moneda.sello-pagina-medalla { width: min(300px, 72vw); height: auto; }
 
-/* Events: each one with its coin. */
+/* Events: each one with its seal. */
 .lista-encuentros { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
 .lista-encuentros { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
 .moneda.encuentro-moneda { width: 120px; height: 120px; }

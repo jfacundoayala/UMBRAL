@@ -1,6 +1,6 @@
 # The Chaco Biennial in numbers
 
-The Bienal Internacional de Escultura del Chaco, organized by Fundación Urunday in Resistencia, is one of the largest live-art gatherings in Latin America. These are its numbers, each one with its source. This is the audience and the economy UMBRAL wants to add marks to, so that each sculptor gets paid.
+The Bienal Internacional de Escultura del Chaco, organized by Fundación Urunday in Resistencia, is one of the largest live-art gatherings in Latin America. These are its numbers, each one with its source. This is the audience and the economy UMBRAL wants to add stamps to, so that each sculptor gets paid.
 
 Every figure has its source.
 
@@ -21,7 +21,7 @@ Every figure has its source.
 
 Each contest sculptor is paid a **USD 6,000** fee in 2026 (USD 5,000 in 2024), according to the [official rules](https://bienaldelchaco.org/2026/wp-content/uploads/2025/05/B26-Reglamento-Bienal-Internacional-Escultura-ES-ok.pdf). The prizes are medals, plaques and certificates, not money. After that, the work stays in the city forever and its author is not paid for it again.
 
-**That is where UMBRAL comes in.** If 1% of the audience left a 5 dollar mark, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Split among the 10 contest sculptors, that would be 2,800 dollars more for each one: almost half of their fee.
+**That is where UMBRAL comes in.** If 1% of the audience left a 5 dollar stamp, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Split among the 10 contest sculptors, that would be 2,800 dollars more for each one: almost half of their fee.
 
 ## The economy it moves (official 2024 balance)
 
@@ -47,4 +47,4 @@ A study by the Universidad Nacional del Nordeste measured that turnover in the s
 
 ## Why UMBRAL fits the Biennial
 
-More than a million and a half people in front of sculptors from all over the world carving live, full hotels, a whole city that lives off art for ten days and a reach that gets to 147 countries. The only thing missing is a way for each person who is moved to give something back to the sculptor in the moment. That is UMBRAL: a 5 dollar mark, split on its own between the sculptor, the Biennial and UMBRAL, with a public receipt on Stellar. In 2028 the Biennial turns 40, and we want to arrive with UMBRAL running.
+More than a million and a half people in front of sculptors from all over the world carving live, full hotels, a whole city that lives off art for ten days and a reach that gets to 147 countries. The only thing missing is a way for each person who is moved to give something back to the sculptor in the moment. That is UMBRAL: a 5 dollar stamp, split on its own between the sculptor, the Biennial and UMBRAL, with a public receipt on Stellar. In 2028 the Biennial turns 40, and we want to arrive with UMBRAL running.

@@ -1,4 +1,4 @@
-/* The coin of each UMBRAL ABIERTO (Moneda.tsx). Matte, with soft light, as in a museum catalogue. */
+/* The seal of each UMBRAL ABIERTO (Moneda.tsx). Matte, with soft light, as in a museum catalogue. */
 .moneda { display: block; width: 100%; height: auto; cursor: pointer; overflow: visible; filter: drop-shadow(0 8px 16px rgba(33, 30, 25, .22)); }
 .moneda:focus-visible { outline: 2px solid var(--petroleo, #3B3D28); outline-offset: 4px; border-radius: 50%; }
 /* Touching it or dragging it with the mouse does not show the browser's focus outline. With the keyboard it does, round. */

@@ -1,4 +1,4 @@
-// Reflects in the database a mark withdrawn on the network (by its author or by moderation).
+// Reflects in the database a stamp withdrawn on the network (by its author or by moderation).
 // It does not trust the browser: it queries the contract and acts only if it is inactive there.
 // On withdrawal the content and the files are deleted; the code stays on the network.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -78,7 +78,7 @@ async function atender(req: Request): Promise<Response> {
     .eq("id", id);
   if (error) return responder(500, { error: "No se pudo actualizar la base." });
 
-  // Then the files. If deleting fails, the mark is already marked withdrawn: it is logged and the function continues.
+  // Then the files. If deleting fails, the stamp is already marked withdrawn: it is logged and the function continues.
   const borrar = async (balde: string, ruta: string | null) => {
     if (!ruta) return;
     try {

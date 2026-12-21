@@ -1,4 +1,4 @@
-/* A fresh coat (30 Nov). It keeps Lucía's identity: ivory, olive, bronze, the serif, the coins and
+/* A fresh coat (30 Nov). It keeps Lucía's identity: ivory, olive, bronze, the serif, the seals and
    the square corners. It changes the air: large type, fewer spaced capitals, large photos, a header
    that stays with you and blocks with a single idea. It loads last so it overrides what came before. */
 
@@ -301,13 +301,13 @@ main .mis-obras-lista b { font-size: 24px; }
 /* Page headings are not the site header: they do not stay fixed and they have no background. */
 main .inst-portada, main .qe-portada { position: static; z-index: auto; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-left: 0; padding-right: 0; padding-top: 0; }
 main .qe-portada { display: block; }
-/* The museum and Biennial examples (Ejemplos.tsx): on /instituciones one under the other, on the home page after the coins. */
+/* The museum and Biennial examples (Ejemplos.tsx): on /instituciones one under the other, on the home page after the seals. */
 main .inst .ej-bloque + .ej-bloque { padding-top: clamp(48px, 7vw, 96px); }
 main .lp2 .ej-bloque { max-width: 1280px; margin: 0 auto; padding: clamp(48px, 8vh, 96px) var(--margen); border-top: 1px solid var(--mineral); border-bottom: 0; }
 main .lp2 .ej-bloque + .ej-bloque { border-top: 0; padding-top: 0; }
 main .lp2 .ej-bloque .lp-btn { margin-top: 28px; }
 
-/* ---------- Home page: each exhibition with its coin (LasMonedas.tsx) ---------- */
+/* ---------- Home page: each exhibition with its seal (LasMonedas.tsx) ---------- */
 .lp-mo-bajada { margin: 0 0 clamp(24px, 3vw, 40px); font-size: clamp(18px, 1.4vw, 21px); color: var(--tenue); max-width: 34em; }
 .lp-monedas .lp-cabeza { margin-bottom: 16px; }
 .lp-mo { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 2px; background: var(--mineral); border: 1px solid var(--mineral); }

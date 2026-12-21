@@ -17,7 +17,7 @@ async function firmar(kp: Keypair, mensaje: string) {
   return Buffer.from(kp.sign(hash)).toString("hex");
 }
 
-/** What the person who scans sees: the plaque's signature is checked and the notice is drawn, as on the work page. */
+/** What the person who scans sees: the label's signature is checked and the notice is drawn, as on the work page. */
 async function avisoAlEscanear(obra: ObraFirmable, firma: string) {
   const firmada = await placaFirmada(obra, firma, SITIO);
   return renderToStaticMarkup(createElement(AvisoPlaca, { firmada, obra }));

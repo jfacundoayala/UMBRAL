@@ -1,6 +1,6 @@
 name: Watch contract proposals
 
-# Every 6 hours it reads both contracts on the network (the main one and the coin one): what is
+# Every 6 hours it reads both contracts on the network (the main one and the seal one): what is
 # proposed and what is installed (code, administrator, treasury and the artist's share). If something
 # is not on the list of announced changes, it opens an alert (issue) in the repo.
 # On testnet a change can be applied with no wait, so there it leaves a record and what protects is the

@@ -1,6 +1,6 @@
-// Data for an "Estuve ahí" coin in the format wallets and explorers read (SEP-50):
-// name, description, image and traits, as JSON. The coin contract builds each
-// coin's link as <base><number>, and /api/sello/<number> lands here (rule in vercel.json).
+// Data for an "Estuve ahí" seal in the format wallets and explorers read (SEP-50):
+// name, description, image and traits, as JSON. The seal contract builds each
+// seal's link as <base><number>, and /api/sello/<number> lands here (rule in vercel.json).
 // It reads the contract directly on the network: it does not trust anyone else.
 import { Address, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 
@@ -16,7 +16,7 @@ export type Leer = (claves: xdr.ScVal[]) => Promise<unknown[]>;
 
 const clave = (variante: string, ...valores: xdr.ScVal[]) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(variante), ...valores]);
 
-/** Reads persistent data from the coin contract, in one query. */
+/** Reads persistent data from the seal contract, in one query. */
 const leerDeLaRed: Leer = async (claves) => {
   const contrato = Address.fromString(SELLOS_ID).toScAddress();
   const llaves = claves.map((key) =>
@@ -29,7 +29,7 @@ const leerDeLaRed: Leer = async (claves) => {
 
 const fecha = (segundos: number) => new Date(segundos * 1000).toISOString().slice(0, 10);
 
-/** The coin's data. `origen` is https://<domain>, with no trailing slash. */
+/** The seal's data. `origen` is https://<domain>, with no trailing slash. */
 export function datos(origen: string, id: number, s: Sello, e: Encuentro | null) {
   const encuentro = e?.nombre ? String(e.nombre) : "un encuentro de UMBRAL";
   const tema = e?.tema ? String(e.tema) : "";
@@ -63,7 +63,7 @@ export async function responder(url: string, leer: Leer = leerDeLaRed): Promise<
     const [e] = (await leer([clave("Encuentro", xdr.ScVal.scvBytes(Buffer.from(s.sala)))])) as (Encuentro | undefined)[];
     return new Response(JSON.stringify(datos(pedido.origin, id, s, e ?? null)), {
       status: 200,
-      // A coin does not change: it can be cached for a good while.
+      // A seal does not change: it can be cached for a good while.
       headers: { ...json, "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
     });
   } catch {

@@ -4,14 +4,14 @@
 // and with a cap: so nobody uses the UMBRAL account to pay for something else.
 
 /** The actions the web signs, per contract. */
-// `comentar_con_monto`: the higher-amount mark (since contrato-9). The amount the person leaves does not
+// `comentar_con_monto`: the higher-amount stamp (since contrato-9). The amount the person leaves does not
 // change the fee UMBRAL pays in any relevant way: the fee depends on the network's work,
 // not on how much money moves. That is why the cap below is on the fee, never on the amount.
 export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "comentar_con_monto", "apoyar", "cobrar", "retirar", "registrar_llegada"];
 export const ACCIONES_SELLOS = ["emitir", "recibir"];
 
 /** Maximum fee UMBRAL pays per operation, in stroops (1 XLM = 10,000,000).
- *  A mark paid 0.30 to 0.38 XLM on the test network. */
+ *  A stamp paid 0.30 to 0.38 XLM on the test network. */
 export const TOPE_POR_DEFECTO = 20_000_000;
 
 /** The minimum of a transaction that has to be inspected (the SDK's Transaction satisfies it). */

@@ -33,7 +33,7 @@ test("announced changes still raise no alert once applied", () => {
   assert.deepEqual(findUnannounced(state), []);
 });
 
-test("an unannounced admin proposed on the coin contract raises an alert", () => {
+test("an unannounced admin proposed on the seal contract raises an alert", () => {
   const state = calm();
   state.sellos.proposed.admin = { value: STRANGER, from: 1797459543 };
   const lines = findUnannounced(state);

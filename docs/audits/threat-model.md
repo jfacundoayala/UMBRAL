@@ -5,19 +5,19 @@
 | Letter | Question | In plain words |
 |---|---|---|
 | **S** (Spoofing) | Can someone pretend to be someone else? | Sign as if they were the artist, the museum or UMBRAL. |
-| **T** (Tampering) | Can someone change data they should not? | Touch a split, a price, someone else's mark. |
+| **T** (Tampering) | Can someone change data they should not? | Touch a split, a price, someone else's stamp. |
 | **R** (Repudiation) | Can someone deny that they did something? | "I did not propose that change", "I did not pay". |
 | **I** (Information disclosure) | Does something private leak? | Visitor data, keys. |
-| **D** (Denial of service) | Can someone jam the system? | So that nobody can leave marks or withdraw. |
+| **D** (Denial of service) | Can someone jam the system? | So that nobody can leave stamps or withdraw. |
 | **E** (Elevation of privilege) | Can someone get permissions they do not have? | Become admin, spend someone else's fund. |
 
 **Status:** updated on 16 Dec 2026 with the data-flow diagram and the contrato-10 fixes. Week 2 adds the passkey accounts and the detailed review of the server functions.
 
 ## Who takes part (actors)
 
-- **Visitor:** enters free, receives the "I was there" stamp, leaves marks by paying (from 5 USDC up, any amount upward).
+- **Visitor:** enters free, receives the "I was there" seal, leaves stamps by paying (from 5 USDC up, any amount upward).
 - **Artist:** exhibits works (10 USDC), accepts exhibitions with their signature, withdraws what is theirs.
-- **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues stamps at the door.
+- **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues seals at the door.
 - **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`), with the admin role proposed on both contracts ([procedure](../multisig.md)). Prices, exhibitions, moderation and two-step changes.
 - **UMBRAL — treasury:** the account that receives UMBRAL's share.
 - **UMBRAL — the account that pays fees:** used by the `patrocinar` server function (fee bump) and, with passkeys, by the relayer.
@@ -35,7 +35,7 @@ flowchart LR
   end
 
   subgraph vercel["Vercel"]
-    site["Web files, cards of<br/>works and stamps"]
+    site["Web files, cards of<br/>works and seals"]
   end
 
   subgraph supabase["Supabase"]
@@ -49,7 +49,7 @@ flowchart LR
 
   subgraph stellar["Stellar network"]
     umbral["umbral contract<br/>payments, split, rooms"]
-    sellos["sellos contract<br/>stamps"]
+    sellos["sellos contract<br/>seals"]
   end
 
   subgraph team["UMBRAL team"]
@@ -71,7 +71,7 @@ flowchart LR
   web -- "9 · id and receipt" --> publicar
   umbral -- "10 · is it paid?" --> publicar
   publicar -- "11 · makes it visible" --> db
-  web -- "12 · id of a withdrawn mark" --> retirar
+  web -- "12 · id of a withdrawn stamp" --> retirar
   umbral -- "13 · is it withdrawn?" --> retirar
   retirar -- "14 · deletes the content" --> db
   web -- "15 · signed message" --> favoritos
@@ -93,12 +93,12 @@ flowchart LR
 | Crossing | What could arrive | What checks it |
 |---|---|---|
 | Phone → `patrocinar` (6) | An action that is not from UMBRAL, or one built to waste the fee | A closed list of contracts and functions, the person's signature, a simulation, a fee cap and limits per IP, per account and per day. If the limits cannot be read, it does not pay |
-| Phone → database (4) | A mark that looks paid, or someone else's data | Database rules: from the browser a mark can only enter as an invisible draft. Nobody can change or delete one |
-| Phone → `publicar` (9) | A mark that was never paid, or changed after signing | It does not trust the browser: it reads the mark in the contract and recalculates the code of the text, the photo and the audio |
-| Phone → `retirar` (12) | Someone withdrawing another person's mark | It only acts if the contract already says the mark is withdrawn, and only its author or moderation can do that |
-| Phone → `favoritos` (15) | Favorites in someone else's name | A signed message that names the action, the mark and the account, valid for a few minutes |
+| Phone → database (4) | A stamp that looks paid, or someone else's data | Database rules: from the browser a stamp can only enter as an invisible draft. Nobody can change or delete one |
+| Phone → `publicar` (9) | A stamp that was never paid, or changed after signing | It does not trust the browser: it reads the stamp in the contract and recalculates the code of the text, the photo and the audio |
+| Phone → `retirar` (12) | Someone withdrawing another person's stamp | It only acts if the contract already says the stamp is withdrawn, and only its author or moderation can do that |
+| Phone → `favoritos` (15) | Favorites in someone else's name | A signed message that names the action, the stamp and the account, valid for a few minutes |
 | Anyone → contracts (7, 7b) | Any call, with any value | `require_auth` of whoever the action affects. The contracts never depend on the web or on the server |
-| `sellos` → `umbral` (18) | A stamp for someone who did not arrive | It asks the main contract whether the room registered that account |
+| `sellos` → `umbral` (18) | A seal for someone who did not arrive | It asks the main contract whether the room registered that account |
 | Team → contracts (19) | A change by a single person | Two signatures out of three, two steps and a public notice. See [multisig.md](../multisig.md) |
 
 **Where the secrets are**
@@ -126,9 +126,9 @@ flowchart LR
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Change the artist's share of works already exhibited | A share fixed per work (`ParteObra`), it does not change. | Make clear that in an exhibition the 35/35/30 split applies (H-5). |
-| Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount mark, the amount chosen. | — |
+| Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount stamp, the amount chosen. | — |
 | Change the contract code | Two steps with a period; multisig. From contrato-10 on, testnet has no wait. Monitoring reads both contracts every 6 hours: what is proposed and what is installed (H-2). | 7 days on mainnet. |
-| Change the text of a mark after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
+| Change the text of a stamp after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
 | Reloading the fund overwrites the museum's pause | Since contrato-10, only the museum's signature on `fijar_tope_fondo` sets the cap; loading the fund never does (H-1). | — |
 
 ### R — Denying what was done
@@ -136,14 +136,14 @@ flowchart LR
 | Threat | What stops it today |
 |---|---|
 | "I did not propose that change" | Each proposal and each application leaves a public event (`CambioPropuesto`, `CambioAplicado`) signed by the multisig. |
-| "I did not pay that mark" | Each payment leaves events (`HuellaDejada`, `MarcaDejada`, `SaldoAcreditado`, `FondoUsado`) and the signed transaction. |
+| "I did not pay that stamp" | Each payment leaves events (`HuellaDejada`, `MarcaDejada`, `SaldoAcreditado`, `FondoUsado`) and the signed transaction. |
 
 ### I — Leaking information
 
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Secret keys in the repo | Review of 15 Dec: there are no keys in the repo; the web uses only the Supabase public key. | Keep the rule; review the function secrets. |
-| The visitor's account stays public on the network | It is inherent to the network: the account (G… or C…) and its marks are public. | Say so in the privacy policy (it already says the mark is public). |
+| The visitor's account stays public on the network | It is inherent to the network: the account (G… or C…) and its stamps are public. | Say so in the privacy policy (it already says the stamp is public). |
 | The passkey reveals biometric data | No: the finger or the face never leaves the phone; the network only sees a signature. | — |
 
 ### D — Jamming the system
@@ -152,19 +152,19 @@ flowchart LR
 |---|---|---|
 | Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | — |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
-| A stamp list of an account that grows without a limit | Reading by pages, and at most one stamp per event. Tested with 1,000 stamps (H-9). | — |
+| A seal list of an account that grows without a limit | Reading by pages, and at most one seal per event. Tested with 1,000 seals (H-9). | — |
 | A very long chain of replies | Since contrato-10, a chain stops at 64 replies (H-4). | — |
-| Removing USDC by mistake leaves no marks | `quitar_moneda` does not block withdrawals. | — |
+| Removing USDC by mistake leaves no stamps | `quitar_moneda` does not block withdrawals. | — |
 
 ### E — Getting permissions one does not have
 
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
-| Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays marks and never works (H-3). | — |
+| Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays stamps and never works (H-3). | — |
 | That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions, in `patrocinar/revisar.ts` and in `relayer-passkeys/reglas.ts`. | — |
 | An artist the museum no longer wants keeps hanging works in its room | Since contrato-10, the museum revokes the approval (`revocar_artista`), without touching what was already credited (H-15). | — |
-| Get the stamp of an event with an arrival from another one | Both ways of giving the stamp ask for an arrival from that event (H-13). | — |
+| Get the seal of an event with an arrival from another one | Both ways of giving the seal ask for an arrival from that event (H-13). | — |
 | Put a work in an exhibition without the artist accepting | `aceptar_muestra` requires the artist's signature and the museum's approval. | — |
 
 ## Accounts opened with a fingerprint or face
@@ -178,7 +178,7 @@ flowchart LR
 | Phone → `relayer-passkeys` | An action that is not from UMBRAL, or one built to waste the fee | A closed list of contracts, functions and account code. What was signed has to be exactly the action sent, with only accepted currencies inside. Then a simulation, a fee cap, and limits per connection, per account, per day and on the XLM spent in a day. If the database does not answer, it does not pay |
 | `relayer-passkeys` → network | An action sent twice because the answer was lost | An unclear answer is never retried. The person is told to check, not to pay again |
 | Phone → `dolares-prueba` | Someone emptying the test money | Testnet only, only accounts with the approved code, 10 USDC per account and day, and a daily total |
-| Phone → `puerta-demo` | Arrivals in bulk to collect stamps of the demo | Testnet only, only that room, only accounts with the approved code, two per account and day, and a daily total. One stamp per account, as in any event |
+| Phone → `puerta-demo` | Arrivals in bulk to collect seals of the demo | Testnet only, only that room, only accounts with the approved code, two per account and day, and a daily total. One seal per account, as in any event |
 
 ### The new secret
 
@@ -197,13 +197,13 @@ flowchart LR
 | S | A stolen phone | The phone's lock | Recovery: a second key on another device. On testnet the accounts hold only test money |
 | T | Change the action between the signature and the sending | The signature covers the action and its amount. The server compares both and the network checks it again | — |
 | T | An account created with altered code | Only the exact code of the OpenZeppelin account v0.8.0 is accepted | Compare the code of the published signature verifier with the audited one |
-| R | "I did not leave that mark" | The account's signature and the event stay on the network | — |
+| R | "I did not leave that stamp" | The account's signature and the event stay on the network | — |
 | I | The fingerprint or the face leaks | They never leave the phone: UMBRAL and the network only see a signature. The sign-in screen says so | — |
 | D | Empty the account that pays fees | The limits above, up to 300 XLM a day, and a pause switch that needs no deploy | — |
 | D | Many visitors behind one Wi-Fi are blocked | Generous limits per connection and five sending accounts | Measure it in the closed test |
 | D | A very expensive renewal falls on one visitor | UMBRAL extends both contracts to the maximum when it installs them, and every two months | — |
 | E | Make the server authorize something as itself | No authorization from the sending account is ever accepted | — |
-| E | Use the signature for something more than the mark | Inside it there can only be transfers of accepted currencies | — |
+| E | Use the signature for something more than the stamp | Inside it there can only be transfers of accepted currencies | — |
 
 ## Next steps (week 2)
 

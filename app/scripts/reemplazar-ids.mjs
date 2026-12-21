@@ -3,7 +3,7 @@
 // Reads the map that sembrar.mjs left (privado/siembra/mapa-<contract>.json) and:
 //   1. shows the old id → new id table for every id written in the code;
 //   2. renames the thumbnails in public/muestra/<id>.webp;
-//   3. proposes the new DESDE_COLECCION date (one minute before the first seeded mark).
+//   3. proposes the new DESDE_COLECCION date (one minute before the first seeded stamp).
 //
 // Usage (from app/):
 //   UMBRAL_CONTRATO=C... node scripts/reemplazar-ids.mjs            only shows; changes nothing
@@ -30,7 +30,7 @@ const sinSembrar = new Set();
 for (const [viejo, v] of Object.entries(mapa)) {
   const id = viejo.replace(/^sala:/, "");
   if (!v.nuevo) continue;
-  // A room counts as soon as it was opened; a mark, when it was published.
+  // A room counts as soon as it was opened; a stamp, when it was published.
   if (viejo.startsWith("sala:") || v.publicada) cambios.set(id, v.nuevo);
   else sinSembrar.add(id);
 }
@@ -95,7 +95,7 @@ if (faltan.size) {
 const enDocs = SOLO_AVISO.map((ruta) => [rel(ruta), (readFileSync(ruta, "utf8").match(ID) ?? []).filter((id) => cambios.has(id)).length]).filter(([, n]) => n);
 if (enDocs.length) console.log(`\nEn la documentación quedan ids viejos (no se tocan): ${enDocs.map(([r, n]) => `${r} (${n})`).join(", ")}`);
 
-// The date from which The sky shows the collection: one minute before the first seeded mark.
+// The date from which The sky shows the collection: one minute before the first seeded stamp.
 const env = Object.fromEntries(
   ["VITE_SUPABASE_URL", "VITE_SUPABASE_CLAVE_PUBLICA"].map((k) => [k, process.env[k]]),
 );

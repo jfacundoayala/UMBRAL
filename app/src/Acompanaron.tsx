@@ -1,5 +1,5 @@
-// "Acompañaron esta obra": the names of people who left a mark, like names carved at the foot of a sculpture.
-// It comes from the published marks, which are already recorded on Stellar. No repeated account, in the order they arrived.
+// "Acompañaron esta obra": the names of people who left a stamp, like names carved at the foot of a sculpture.
+// It comes from the published stamps, which are already recorded on Stellar. No repeated account, in the order they arrived.
 import type { Huella } from "./base";
 import { corta } from "./comun";
 
