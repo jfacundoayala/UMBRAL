@@ -42,9 +42,10 @@ export async function registrar(cuerpo: unknown, ip: string, red: Red, a: Ajuste
   if (!codigo || !a.codigos.includes(codigo)) return no(400, "Esa cuenta no es de UMBRAL.");
   if (await red.registrada(cuenta)) return { estado: 200, cuerpo: { registrada: true, hash: null } };
 
-  // From the narrowest to the widest, so one person does not use up everyone's.
+  // From the narrowest to the widest, so one person does not use up everyone's. A try that fails also counts, so each
+  // account has a few: whoever is already registered never gets here.
   const frenos: [Contador, string][] = [
-    [{ funcion: "permitir_por_dia", clave: `puerta-cuenta:${cuenta}`, tope: 2 }, "Ya te registramos hoy."],
+    [{ funcion: "permitir_por_dia", clave: `puerta-cuenta:${cuenta}`, tope: 5 }, "Ya probaste varias veces hoy. Volvé a probar mañana."],
     [{ funcion: "permitir_por_dia", clave: `puerta-ip:${ip}`, tope: a.porIpDia }, "Desde esta conexión ya se registró mucha gente hoy."],
     [{ funcion: "permitir_por_dia", clave: "puerta-total", tope: a.porDia }, "Por hoy se terminaron los lugares de la demostración. Probá mañana."],
   ];

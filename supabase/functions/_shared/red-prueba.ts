@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, Address, BASE_FEE, Contract, Keypair, rpc, scValToNative, TransactionBuilder, xdr, type Transaction } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
+import { porTurno, seguir, type Entrega, type Intento } from "./turnos.ts";
 
 export const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 export const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
@@ -16,8 +17,6 @@ export const base = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SU
 export const red = new rpc.Server(RPC, { allowHttp: RPC.startsWith("http://127.0.0.1") });
 
 export type Contador = { funcion: "permitir_pedido" | "permitir_por_dia"; clave: string; tope: number };
-/** `duda`: the network did not answer clearly, so the action may have gone out. */
-export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; motivo?: string };
 
 const sha256 = async (t: string) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).toString("hex");
 /** `null` if the database did not answer: whoever asks has to treat it as a no. */
@@ -48,37 +47,44 @@ export async function leer(contrato: string, funcion: string, ...args: xdr.ScVal
 
 export const direccion = (c: string) => new Address(c).toScVal();
 
-/** Signs and sends a call to a contract, and waits for it. */
-export async function mandar(k: Keypair, operacion: xdr.Operation, espera = 2000): Promise<Entrega> {
-  // Two people at once use the same account number: whoever arrives second takes the next one.
-  for (let i = 0; i < 4; i++) {
-    let tx: Transaction;
-    try {
-      tx = (await red.prepareTransaction(new TransactionBuilder(await red.getAccount(k.publicKey()), { fee: BASE_FEE, networkPassphrase: FRASE }).addOperation(operacion).setTimeout(60).build())) as Transaction;
-    } catch (e) {
-      console.error(e);
-      return { ok: false, motivo: String((e as Error).message ?? e) };
-    }
-    tx.sign(k);
-    let r: rpc.Api.SendTransactionResponse;
-    try {
-      r = await red.sendTransaction(tx);
-    } catch (e) {
-      console.error("no answer", e);
-      return { ok: false, duda: true };
-    }
-    if (r.status === "PENDING" || r.status === "DUPLICATE") {
-      const fin = await red.pollTransaction(r.hash, { attempts: 20 }).catch(() => null);
-      if (fin?.status === "SUCCESS") return { ok: true, hash: r.hash };
-      return { ok: false, duda: fin?.status !== "FAILED" };
-    }
-    const motivo = JSON.stringify(r.errorResult ?? "", (_k, v) => (typeof v === "bigint" ? String(v) : v));
-    if (r.status !== "TRY_AGAIN_LATER" && !/bad_?seq/i.test(motivo)) {
-      console.error("rejected", motivo);
-      return { ok: false };
-    }
-    await new Promise((s) => setTimeout(s, espera * (i + 1)));
+/** Signs and sends a call to a contract, and waits for it. If others are using the account, it waits its turn. */
+export const mandar = (k: Keypair, operacion: xdr.Operation): Promise<Entrega> => porTurno(() => intentar(k, operacion));
+
+/** The last number the account used, with the ledger it was read from. */
+async function numeroDe(k: Keypair) {
+  const { entries, latestLedger } = await red.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: k.xdrAccountId() })));
+  // deno-lint-ignore no-explicit-any
+  return { numero: BigInt((entries[0].val as any).account.seqNum), ledger: latestLedger };
+}
+
+async function intentar(k: Keypair, operacion: xdr.Operation): Promise<Intento> {
+  let tx: Transaction;
+  try {
+    tx = (await red.prepareTransaction(new TransactionBuilder(await red.getAccount(k.publicKey()), { fee: BASE_FEE, networkPassphrase: FRASE }).addOperation(operacion).setTimeout(60).build())) as Transaction;
+  } catch (e) {
+    const motivo = String((e as Error).message ?? e);
+    // Nothing went out yet: a network that is full is asked again.
+    if (/queue full|retry later|too many requests|\b(429|502|503|504)\b/i.test(motivo)) return "ocupada";
+    console.error(e);
+    return { ok: false, motivo };
   }
+  tx.sign(k);
+  let r: rpc.Api.SendTransactionResponse;
+  try {
+    r = await red.sendTransaction(tx);
+  } catch (e) {
+    console.error("no answer", e);
+    return { ok: false, duda: true };
+  }
+  if (r.status === "PENDING" || r.status === "DUPLICATE") {
+    const { hash } = r;
+    const fin = await seguir({ transaccion: () => red.getTransaction(hash), cuenta: () => numeroDe(k) }, BigInt(tx.sequence));
+    if (fin === "perdida") return "ocupada";
+    return fin === "SUCCESS" ? { ok: true, hash } : { ok: false, duda: fin === "duda" };
+  }
+  const motivo = JSON.stringify(r.errorResult ?? "", (_k, v) => (typeof v === "bigint" ? String(v) : v));
+  if (r.status === "TRY_AGAIN_LATER" || /bad_?seq/i.test(motivo)) return "ocupada";
+  console.error("rejected", motivo);
   return { ok: false };
 }
 
