@@ -7,8 +7,8 @@ import { atender, type Red } from "../../supabase/functions/relayer-passkeys/ate
 import { leerPedido, type Sdk } from "../../supabase/functions/relayer-passkeys/leer.ts";
 import { LIMITES_POR_DEFECTO } from "../../supabase/functions/relayer-passkeys/reglas.ts";
 
-const FRASE = "Test SDF Network ; September 2015";
-const RPC = "https://soroban-testnet.stellar.org";
+export const FRASE = "Test SDF Network ; September 2015";
+export const RPC = "https://soroban-testnet.stellar.org";
 export const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 export const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 export const USDC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
@@ -16,12 +16,14 @@ const CODIGO = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1
 const CANAL = Keypair.random().publicKey();
 
 /** Reads with up to four tries: the test network is shared and at times it is slow or says no. */
-async function leerDeLaRed(url: string, o: RequestInit): Promise<Response> {
+export async function leerDeLaRed(url: string, o: RequestInit): Promise<Response> {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(url, { ...o, signal: AbortSignal.timeout(6_000) });
-      if (r.ok || i === 3) return r;
-      console.log(`read again: ${r.status} from ${new URL(url).host}`);
+      // When it is full it answers 200 with the reason inside.
+      const llena = r.ok && url.startsWith(RPC) && /queue full/.test(await r.clone().text());
+      if ((r.ok && !llena) || i === 3) return r;
+      console.log(`read again: ${llena ? "full" : r.status} from ${new URL(url).host}`);
     } catch (e) {
       if (i === 3) throw e;
       console.log(`read again: no answer from ${new URL(url).host}`);
@@ -32,7 +34,7 @@ async function leerDeLaRed(url: string, o: RequestInit): Promise<Response> {
 
 type Enviada = { contrato: string; funcion: string; args: unknown[] };
 const b64 = (x: { toXDR: (f: "base64") => string }) => x.toXDR("base64");
-const DATOS = b64(new SorobanDataBuilder().build());
+export const DATOS = b64(new SorobanDataBuilder().build());
 
 export class RedFalsa {
   /** The visitor's account, from the moment it is created. */
@@ -284,5 +286,5 @@ export class RedFalsa {
 }
 
 // An empty successful result, which is what the kit and the web look at.
-const RESULTADO = "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAYAAAAAMEoExCXQVlEmQSkUtVIFCjpNYmpOWvjhwyfYNU7cH+KAAAAAA==";
-const META = "AAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAA";
+export const RESULTADO = "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAYAAAAAMEoExCXQVlEmQSkUtVIFCjpNYmpOWvjhwyfYNU7cH+KAAAAAA==";
+export const META = "AAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAA";
