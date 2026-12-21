@@ -72,7 +72,7 @@ console.log("| Action | Receipts | Lowest (XLM) | Median (XLM) | Highest (XLM) |
 for (const [k, a] of Object.entries(actions)) console.log(`| \`${k}\` | ${a.n} | ${f(a.min)} | ${f(a.median)} | ${f(a.max)} |`);
 
 // The contracts change between versions and so does what they cost: the typical visit uses the newest receipt of each step.
-// A visit: the account is opened, the room registers the arrival, the stamp is handed out and a mark is left.
+// A visit: the account is opened, the room registers the arrival, the seal is handed out and a stamp is left.
 const pick = (...names) => names.map((n) => actions[n]).find(Boolean);
 const steps = [
   ["Opening the account (simulated)", { newest: { xlm: ACCOUNT_XLM }, max: ACCOUNT_XLM }],

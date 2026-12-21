@@ -1,5 +1,5 @@
-// The whole visit of someone who never used Stellar: they open their account with the fingerprint, receive the coin
-// at the door, load test dollars, and leave a mark on a work. Nothing is sent: see red-falsa.ts.
+// The whole visit of someone who never used Stellar: they open their account with the fingerprint, receive the seal
+// at the door, load test dollars, and leave a stamp on a work. Nothing is sent: see red-falsa.ts.
 import { expect, test, type Page } from "@playwright/test";
 import { RedFalsa, SELLOS, UMBRAL } from "./red-falsa";
 
@@ -68,7 +68,7 @@ test("de la puerta a la huella, sin billetera y sin XLM", async ({ page }) => {
   await page.getByRole("button", { name: /Firmar y pagar/ }).click();
   await expect(page.getByText(/tu huella ya está/).first()).toBeVisible();
 
-  // The confirmation is what is on screen, not the empty form; and a visitor is not offered to print the plaque.
+  // The confirmation is what is on screen, not the empty form; and a visitor is not offered to print the label.
   await expect(page.getByText(/tu huella ya está/).first()).toBeInViewport();
   await expect(page.locator('a[href^="/placa/"]')).toHaveCount(0);
 
@@ -147,7 +147,7 @@ test("la visita sigue apenas se pone el dedo, aunque la red tarde en crear la cu
   await expect(page.getByText("Ya tenés tu moneda")).toBeVisible();
 });
 
-/** An account that already has a balance, with its mark published on the work. */
+/** An account that already has a balance, with its stamp published on the work. */
 async function conHuellaPublicada(page: Page, texto: string) {
   const red = new RedFalsa();
   red.saldo = 1_000_000_000n;

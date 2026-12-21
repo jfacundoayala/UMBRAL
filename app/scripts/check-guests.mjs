@@ -1,7 +1,7 @@
-// Evidence of the private test: checks on the network that each guest has their stamp and their mark, with its receipt.
+// Evidence of the private test: checks on the network that each guest has their seal and their stamp, with its receipt.
 // It only reads. The guests' names never go in: one Stellar account per line (G… or C…).
 //   node scripts/check-guests.mjs guests.txt [--room <64 hex characters>]
-// Run it within 7 days of the test: after that the network's public server no longer lists the event that gives the stamp's receipt.
+// Run it within 7 days of the test: after that the network's public server no longer lists the event that gives the seal's receipt.
 import { readFileSync } from "node:fs";
 import { Account, Address, BASE_FEE, Contract, Networks, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 
@@ -30,7 +30,7 @@ async function read(contract, name, ...values) {
   return scValToNative(s.result.retval);
 }
 
-/** The receipt of each stamp handed out lately, by number. */
+/** The receipt of each seal handed out lately, by number. */
 async function stampReceipts() {
   const found = new Map();
   const { sequence } = await net.getLatestLedger();
@@ -46,7 +46,7 @@ async function stampReceipts() {
   return found;
 }
 
-/** The marks this account left, the newest first, if the contract confirms that they are theirs. */
+/** The stamps this account left, the newest first, if the contract confirms that they are theirs. */
 async function marksOf(account) {
   const q = await fetch(`${DB}/rest/v1/huellas_publicas?select=id,tx_hash&autor=eq.${account}&padre=not.is.null&order=recibido.desc&limit=20`, { headers: { apikey: PUBLIC_KEY } });
   if (!q.ok) throw new Error(`The database did not answer (${q.status}).`);

@@ -1,4 +1,4 @@
-// Handing the coin contract to a new admin needs two authorizations: the current admin's and
+// Handing the seal contract to a new admin needs two authorizations: the current admin's and
 // the new one's. The new admin is the multisig, which signs the transaction itself. The current
 // admin signs apart, inside the transaction, and that is all this script does.
 // It sends nothing, and it refuses to sign anything other than `aplicar_admin`.

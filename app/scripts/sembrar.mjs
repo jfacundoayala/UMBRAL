@@ -1,6 +1,6 @@
 // Seeding: recreates The sky's collection on a new contract on the test network.
 //
-// Today's works and marks were left by test accounts whose keys were not saved, so
+// Today's works and stamps were left by test accounts whose keys were not saved, so
 // they cannot be "moved": they are rebuilt with new accounts, by the same path the app uses
 // (draft in the database → signature and payment on the contract → the `publicar` function).
 // The document, the content code and the id come from the app's code (src/umbral.ts and src/base.ts),
@@ -11,19 +11,19 @@
 //   UMBRAL_CONTRATO=C... node scripts/sembrar.mjs   really seeds that contract
 // Options:
 //   --solo=N       only the first N works
-//   --a-la-vez=N   how many works receive marks at the same time (default 5)
+//   --a-la-vez=N   how many works receive stamps at the same time (default 5)
 //   --con-sala     includes works opened by a room. For each old room it creates a museum account,
 //                  opens a new room (`abrir_sala(museo, semilla) -> id`), puts funds in it and invites the
 //                  artist's account: the work is paid by the fund and marked as in person.
 //   --con-fichas   adds the new works from privado/fotos-libres/fichas.json (freely licensed material):
 //                  each card is a work with its file already downloaded, the credit at the end of the description
-//                  and its sample marks. A card whose file is not downloaded yet is skipped and reported.
+//                  and its sample stamps. A card whose file is not downloaded yet is skipped and reported.
 //   --mezclar      changes the order of the works so ones of the same kind are not in a row (sound,
 //                  photo, text only, museum, landscape...). The sky shows the latest seeded first,
 //                  so the seeding order is the order they are seen in. It always gives the same order.
 //
 // Order: works first, one by one and in the original order (so The sky orders them the same way).
-// Then the marks: inside each work they go in their order (parents before children) and several works
+// Then the stamps: inside each work they go in their order (parents before children) and several works
 // advance at once. Each account signs one action at a time (a queue per account), so they do not collide.
 //
 // It saves in privado/siembra/ (a folder ignored by git; it is NEVER printed or uploaded):
@@ -119,11 +119,11 @@ const aparte = todas.filter((o) => o.sala && !CON_SALA);
 let obras = todas.filter((o) => !o.sala || CON_SALA);
 if (SOLO) obras = obras.slice(0, SOLO);
 
-/** Each work with its marks in order: parents before children. */
+/** Each work with its stamps in order: parents before children. */
 const arboles = [];
 for (const obra of obras) {
   const { huellas } = await reintentar("leer constelación", () => base.constelacion(obra.id));
-  // Each mark's salt (part of the signed document) is in the public view, but the app does not request it: it is read separately.
+  // Each stamp's salt (part of the signed document) is in the public view, but the app does not request it: it is read separately.
   const sales = await reintentar("leer sal", async () => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/huellas_publicas?select=id,sal,enlace&or=(id.eq.${obra.id},raiz.eq.${obra.id})`, { headers: { apikey: SUPABASE_CLAVE_PUBLICA, Authorization: `Bearer ${SUPABASE_CLAVE_PUBLICA}` } });
     if (!r.ok) throw new Error(`fetch sal ${r.status}`);
@@ -138,7 +138,7 @@ for (const obra of obras) {
   const lista = [];
   const saltadas = [];
   for (const h of [...huellas].sort((a, b) => a.recibido.localeCompare(b.recibido))) {
-    // A withdrawn mark is not rebuilt, nor is what hung from it.
+    // A withdrawn stamp is not rebuilt, nor is what hung from it.
     if (h.estado !== "publicada" || !h.padre || !vivas.has(h.padre)) saltadas.push(h);
     else {
       vivas.add(h.id);
@@ -375,7 +375,7 @@ async function prepararSala(vieja, invitada) {
 
 // ---------------------------------------------------------------- 7. Seed: draft → files → signature and payment → publish
 
-/** Pays and publishes a mark. If it was already paid (an earlier run), it only publishes. */
+/** Pays and publishes a stamp. If it was already paid (an earlier run), it only publishes. */
 async function pagarYPublicar(viejo, id, pagar) {
   let hash = mapa[viejo]?.tx ?? "";
   if (!hash) {
@@ -438,7 +438,7 @@ for (const { obra } of arboles) {
   }
 }
 
-// Then the marks: each work in its order, several works at once.
+// Then the stamps: each work in its order, several works at once.
 console.log(`\nHuellas (${A_LA_VEZ} obras a la vez):`);
 await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
   if (!mapa[obra.id]?.publicada) return;

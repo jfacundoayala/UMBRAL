@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The whole visit with an account opened with the phone: coin, test dollars and mark. The phone's fingerprint is
+// The whole visit with an account opened with the phone: seal, test dollars and stamp. The phone's fingerprint is
 // Chromium's virtual authenticator, and everything that would be sent or written is answered by pw-celular/red-falsa.ts:
 // nothing reaches the network or the database. It is apart from playwright.config.ts because it needs the site built with VITE_PASSKEYS=si.
 const URL_BASE = "http://localhost:4181";

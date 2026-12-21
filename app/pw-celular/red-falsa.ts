@@ -52,7 +52,7 @@ export class RedFalsa {
   private tx = new Map<string, { sobre: string; ledger: number }>();
   private ledger = 0;
   private huellas = new Set<string>();
-  /** Marks withdrawn on the contract, and marks whose content was deleted afterwards. */
+  /** Stamps withdrawn on the contract, and stamps whose content was deleted afterwards. */
   retiradas = new Set<string>();
   borradas = new Set<string>();
 
@@ -72,7 +72,7 @@ export class RedFalsa {
       this.publicadas.push(c);
       return r.fulfill({ json: { ok: true, tx_hash: c.tx_hash } });
     });
-    // What the gallery reads: the real marks of the work, plus the ones published in this test.
+    // What the gallery reads: the real stamps of the work, plus the ones published in this test.
     await page.route(/rest\/v1\/huellas_publicas\?.*raiz\.eq/, async (r) => {
       const real = (await (await leerDeLaRed(r.request().url(), { headers: await r.request().allHeaders() })).json()) as object[];
       return r.fulfill({ json: [...real, ...this.filas()] });
@@ -93,7 +93,7 @@ export class RedFalsa {
     await page.route(/functions\/v1\/(patrocinar|favoritos|limpiar)/, (r) => r.abort());
   }
 
-  /** The published marks, as the database's public view returns them. */
+  /** The published stamps, as the database's public view returns them. */
   private filas() {
     return this.borradores
       .filter((b) => this.publicadas.some((p) => p.id === b.id))

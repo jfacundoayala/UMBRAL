@@ -27,9 +27,9 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
   // The menu: only Exposiciones, Para instituciones and Entrar.
   await expect(page.locator("header nav a")).toHaveText(["Exposiciones", "Para instituciones", "Entrar"]);
   await expect(page.getByText(/Vengo a mirar/)).toHaveCount(0);
-  // Few words: the whole home page, with the coin block, fits in under 650 (the catalog home has about 600).
+  // Few words: the whole home page, with the seal block, fits in under 650 (the catalog home has about 600).
   const palabras = await page.locator(".cat").evaluate((e) => {
-    // What is engraved on the coins is drawing, not text to read.
+    // What is engraved on the seals is drawing, not text to read.
     const copia = e.cloneNode(true) as HTMLElement;
     copia.querySelectorAll("svg").forEach((s) => s.remove());
     document.body.append(copia);
@@ -139,7 +139,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   const errores = vigilar(page);
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
-  // The thread: the work and its marks, each with an accessible name.
+  // The thread: the work and its stamps, each with an accessible name.
   const mapa = page.locator("svg.mapa-3d");
   await expect(mapa).toBeVisible();
   await expect.poll(() => mapa.locator("[role=button][aria-label^='Huella de']").count()).toBeGreaterThanOrEqual(5);
@@ -166,7 +166,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
     await expect.poll(angulo).toBe(180);
     await expect(page.locator(".movible-vuelta:not(.vuelta-moneda) .cara-dorso")).toContainText("Entre raíces");
   }
-  // Tapping a mark opens its text so it can be continued.
+  // Tapping a stamp opens its text so it can be continued.
   await mapa.locator("[role=button][aria-label^='Huella de']").first().click({ force: true });
   await expect(page.getByText(/Dejá tu huella sobre esta/i)).toBeVisible();
   await sinDesborde(page);
@@ -190,11 +190,11 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
 test("la etiqueta con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
   const errores = vigilar(page);
   const placa = page.getByRole("link", { name: /Imprimí su etiqueta con QR/ });
-  // Entre raíces is a carving in carob wood: it gets a plaque.
+  // Entre raíces is a carving in carob wood: it gets a label.
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
   await expect(placa.filter({ visible: true })).toHaveAttribute("href", `/placa/${ENTRE_RAICES}`);
-  // Estuve en la puerta is a photo of a memory: there is nothing beside it to stick the plaque on.
+  // Estuve en la puerta is a photo of a memory: there is nothing beside it to stick the label on.
   await page.goto(`/#/obra/${CON_SELLO}`);
   await expect(page.getByRole("heading", { name: "Estuve en la puerta" }).first()).toBeVisible();
   await expect(placa).toHaveCount(0);
