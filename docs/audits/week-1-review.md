@@ -115,7 +115,7 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 | H-14 (new) | **Fixed.** The first load of a fund set its cap on its own, at the price of that day, so the museum had a limit it had not signed as such. Now the fund pays nothing until the museum signs its cap | `el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope` |
 | H-15 (new) | **Fixed.** The museum could approve an artist but not undo it. Now it can (`revocar_artista`): the artist stops hanging works in the room and what was already credited stays theirs | `el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras`, `revocar_a_un_artista_no_toca_lo_ya_acreditado`, `solo_el_museo_de_la_sala_revoca_artistas`, `revocar_a_quien_no_estaba_aprobado_falla` |
 | H-16 (new) | **Fixed.** The comment on the data version promised a migration when the code is updated, and none runs. The comment now says what really happens | Documentation only |
-| H-17 (new) | **Accepted on testnet.** Every stamp sends UMBRAL's share to the treasury in the same payment. If that account could not receive USDC (no trustline, or frozen by the issuer), no stamp could be paid until the treasury changes. The current one was checked and receives USDC. Before any change, the new account receives a small test payment first | Operating procedure |
+| H-17 (new) | **Accepted on testnet.** Every stamp sends UMBRAL's share to the treasury in the same payment. If that account could not receive USDC (no trustline, or frozen by the issuer), no stamp could be paid until the treasury changes. The current one was checked and receives USDC. Before any change, the new account receives a small test payment first | Operating procedure. Fixed in the [week 2 review](week-2-review.md) as H-20 |
 
 Besides, on testnet a sensitive change no longer waits, whatever period the contract was created with (`en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una`). On any other network the stored period still applies.
 
@@ -123,10 +123,10 @@ The automated analysis with Clippy and Scout, with the review of each alert, is 
 
 **Accepted on purpose:** one artist can use all the free works of a show (the museum chooses who it approves); a reply chain longer than 64 created before contrato-10 takes no more stamps or gifts at its end, while its work still does; and a cap set before contrato-10 stays as it was until the museum changes it.
 
-## Pending for week 2
+## What followed in week 2
 
-- Add the passkey accounts to the [threat model](threat-model.md).
-- Review the server functions that touch money or signatures (`supabase/functions/patrocinar`, `publicar`) and the passkey relayer when it exists.
+- The passkey accounts and their relayer are in the [threat model](threat-model.md#accounts-opened-with-a-fingerprint-or-face).
+- The server functions that touch money or signatures are in the [week 2 review](week-2-review.md).
 
 ## Network data read during the review (read only, 15 Dec 2026)
 

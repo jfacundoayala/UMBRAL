@@ -11,7 +11,7 @@
 | **D** (Denial of service) | Can someone jam the system? | So that nobody can leave stamps or withdraw. |
 | **E** (Elevation of privilege) | Can someone get permissions they do not have? | Become admin, spend someone else's fund. |
 
-**Status:** updated on 16 Dec 2026 with the data-flow diagram and the contrato-10 fixes. Week 2 adds the passkey accounts and the detailed review of the server functions.
+**Status:** updated on 21 Dec 2026 with the passkey accounts, the [review of the server functions](week-2-review.md) and the fixes of contrato-11.
 
 ## Who takes part (actors)
 
@@ -128,7 +128,7 @@ flowchart LR
 | Change the artist's share of works already exhibited | A share fixed per work (`ParteObra`), it does not change. | Make clear that in an exhibition the 35/35/30 split applies (H-5). |
 | Raise the price between the person seeing it and signing | `precio_max` and, on the free-amount stamp, the amount chosen. | — |
 | Change the contract code | Two steps with a period; multisig. From contrato-10 on, testnet has no wait. Monitoring reads both contracts every 6 hours: what is proposed and what is installed (H-2). | 7 days on mainnet. |
-| Change the text of a stamp after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. | Review `publicar` in week 2. |
+| Change the text of a stamp after it was paid | The network stores the SHA-256 of the text; `publicar` compares it. Reviewed in [week 2](week-2-review.md). | — |
 | Reloading the fund overwrites the museum's pause | Since contrato-10, only the museum's signature on `fijar_tope_fondo` sets the cap; loading the fund never does (H-1). | — |
 
 ### R — Denying what was done
@@ -150,7 +150,8 @@ flowchart LR
 
 | Threat | What stops it today | What is missing |
 |---|---|---|
-| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, and it simulates first. | — |
+| Empty the account that pays fees | `patrocinar` only pays actions on the list, with a fee cap, limits per IP, per account and per day, a ceiling of 150 XLM a day (H-24), and it simulates first. | — |
+| UMBRAL's treasury cannot receive USDC | From contrato-11 on, its share waits in the contract and the payment goes through (H-20). | — |
 | Data that expires on the network (TTL) | Each action renews what it touches; anyone can call `renovar_*`. | A scheduled task that renews what matters. |
 | A seal list of an account that grows without a limit | Reading by pages, and at most one seal per event. Tested with 1,000 seals (H-9). | — |
 | A very long chain of replies | Since contrato-10, a chain stops at 64 replies (H-4). | — |
@@ -161,7 +162,8 @@ flowchart LR
 | Threat | What stops it today | What is missing |
 |---|---|---|
 | Become admin | The current admin signs `proponer_admin` and the new one signs `aplicar_admin`. | — |
-| Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays stamps and never works (H-3). | — |
+| Use a room's fund without an invitation | A single-use invitation the museum gives, and the cap the museum signs: without it the fund pays nothing (H-14). Since contrato-10, the fund pays stamps and never works (H-3). From contrato-11 on, the invitation lasts 7 days (H-19). | — |
+| Exhibit for free and take away the museum's share | From contrato-11 on, works exhibited for free keep the split until the show ends, even if the artist leaves (H-18). | — |
 | That UMBRAL's relayer pays actions of other contracts | A closed list of contracts and functions, in `patrocinar/revisar.ts` and in `relayer-passkeys/reglas.ts`. | — |
 | An artist the museum no longer wants keeps hanging works in its room | Since contrato-10, the museum revokes the approval (`revocar_artista`), without touching what was already credited (H-15). | — |
 | Get the seal of an event with an arrival from another one | Both ways of giving the seal ask for an arrival from that event (H-13). | — |
@@ -205,7 +207,6 @@ flowchart LR
 | E | Make the server authorize something as itself | No authorization from the sending account is ever accepted | — |
 | E | Use the signature for something more than the stamp | Inside it there can only be transfers of accepted currencies | — |
 
-## Next steps (week 2)
+## Week 2 report
 
-1. Review `supabase/functions/patrocinar` and `publicar` with this same table.
-2. Close each finding with its commit and its test, and publish the final report in this folder.
+The server functions, letter by letter, and every finding with its fix and its test are in the [week 2 review](week-2-review.md).
