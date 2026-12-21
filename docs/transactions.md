@@ -129,6 +129,15 @@ Proposed on 17 Dec 2026 and installed on 18 Dec 2026. Every step carries two of 
 
 **Verified code.** The public verify-contract workflow rebuilt both contracts from the published source: [main contract](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965275665), hash `a7a4b36f…d39a`, and [seals](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965292148), hash `e95768b7…1ec2`. Read back from the network after the installation, both contracts carry exactly those hashes.
 
+### The multisig takes over, a venue signs its cap and a bigger stamp (17 and 18 Dec 2026)
+
+| What | Who signs | Receipt |
+|---|---|---|
+| The 2-of-3 account becomes admin of the main contract | Two of the three signers | [960cf03e…](https://stellar.expert/explorer/testnet/tx/960cf03eb55e7e13406a5fd5b014a3ce0e9d117097c5ef0ef218ab448dbcbe25) |
+| The 2-of-3 account becomes admin of the seal contract | Two of the three signers | [9d4de1f4…](https://stellar.expert/explorer/testnet/tx/9d4de1f4e29c7e35a51cebbb5ceced696341460e97d722683023031caecff491) |
+| A venue sets the most its fund pays per stamp (`fijar_tope_fondo`) | The venue | [35782996…](https://stellar.expert/explorer/testnet/tx/3578299686bc874e5d007d92b511b45c48259b253d6af6d1d91f0c3b9a13eaa1) |
+| A 10 USDC stamp in an exhibition (`comentar_con_monto`), 3.50 for the artist, 3.50 for the venue and 3.00 for UMBRAL | The visitor | [6335cd27…](https://stellar.expert/explorer/testnet/tx/6335cd2753a60e31950d3a7fe4872ec06f346d40d01eb0d6b2d2eb75143a5e07) |
+
 ### Contrato-9 (16 Dec 2026)
 
 Proposed on 15 Dec 2026 and applied the next day, when the notice period had passed.
