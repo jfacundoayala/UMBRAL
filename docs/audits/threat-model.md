@@ -18,7 +18,7 @@
 - **Visitor:** enters free, receives the "I was there" seal, leaves stamps by paying (from 5 USDC up, any amount upward).
 - **Artist:** exhibits works (10 USDC), accepts exhibitions with their signature, withdraws what is theirs.
 - **Museum (room):** opens its room, approves artists, invites visitors, loads and withdraws its fund, issues seals at the door.
-- **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`), with the admin role proposed on both contracts ([procedure](../multisig.md)). Prices, exhibitions, moderation and two-step changes.
+- **UMBRAL — admin:** 2-of-3 multisig (`GAEE…K5F7`), admin of both contracts since 17 Dec 2026 ([procedure](../multisig.md)). Prices, exhibitions, moderation and two-step changes.
 - **UMBRAL — treasury:** the account that receives UMBRAL's share.
 - **UMBRAL — the account that pays fees:** used by the `patrocinar` server function (fee bump) and, with passkeys, by the relayer.
 - **External attacker:** anyone with a Stellar account and technical knowledge.
