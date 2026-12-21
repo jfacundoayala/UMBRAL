@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-211%20web%20%C2%B7%20164%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-273%20web%20%C2%B7%20164%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -69,7 +69,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 | | |
 |---|---|
 | **Live demo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Home for venues → [UMBRAL ABIERTO exhibitions](https://umbralmuseo.vercel.app/umbral-abierto) → each work with its marks → [Open books](https://umbralmuseo.vercel.app/cuentas), with the split read live from the contract. Free to browse, no account needed |
-| Contracts | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) and **"I was there" stamps** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), Soroban on testnet. Reproducible builds verified with SEP-58 in public runs for the [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and the [stamps](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified" on GitHub, from releases [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) and [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7) |
+| Contracts | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) and **"I was there" stamps** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), Soroban on testnet. Reproducible builds verified with SEP-58 in public runs for the [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and the [stamps](https://github.com/jfacundoayala/umbral/actions/runs/49965292148), both "Verified" on GitHub, from release [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) |
 | On-chain demo | **A full exhibition with the 35/35/30 split.** [The museum opens its room](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL opens the exhibition with 35% for the venue](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [the artist signs the split](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [exhibits the work](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [one mark split in the same payment, 35% venue, 35% artist, 30% UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [the museum withdraws](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) and [the artist withdraws](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **Every sample exhibition is open with the 35/35/30 split**, approved by its museum and signed by each of its artists, including the demo work, *Trama de algodón*, at the Museo del Hombre Chaqueño ([UMBRAL opens it](https://stellar.expert/explorer/testnet/tx/df85b8b98a7a4fae5c0392b7f12566ef7a9179516c319219c1c1b999790b7ed5)). **The "I was there" stamp.** [The event is enabled](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [the venue hands out stamp No. 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae). **Outside an exhibition**, [a mark split 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Every transaction is listed in [`docs/transactions.md`](docs/transactions.md) |
 | **Repository** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, open source under the MIT license |
 | A stamp, no wallet needed | [Stamp No. 1](https://umbralmuseo.vercel.app/sello/1) |
@@ -108,7 +108,7 @@ A museum, a gallery or the Biennial opens an **UMBRAL ABIERTO** with us. It is a
 2. **Visitors walk in free.** At the door the venue scans the visitor's code and mints the **"I was there"** stamp (`emitir`). One per person and per exhibition, numbered, with the venue's design. It cannot be sold or moved. It proves you were there.
 3. **In front of a work, the visitor leaves a mark** (`comentar`) on the work the artist exhibited (`dejar_huella`). A few words about what they felt and 5 USDC. One mark on every work that moves them.
 4. **The contract splits it in the same transaction.** Inside an exhibition, 35% to the venue, 35% to the artist and 30% to UMBRAL. Outside an exhibition, 65% to the artist and 35% to UMBRAL. The artist never gets less than 30%, and the contract enforces it.
-5. **Everyone withdraws whenever they want**, straight to their own account. No function lets the admin move those balances, and every code change is announced on-chain first: 7 days ahead on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away.
+5. **Everyone withdraws whenever they want**, straight to their own account. No function lets the admin move those balances, and every code change is announced on-chain first: 7 days ahead on mainnet. On testnet, since contrato-10, there is no wait, so changes can be tested right away.
 
 People who cannot be there take part from their phone with a mark or a free-amount gift (`apoyar`), 65% to the artist and 35% to UMBRAL. The server publishes a mark only after it checks on-chain that it was paid and that the text is the one that was signed.
 
@@ -116,7 +116,7 @@ People who cannot be there take part from their phone with a mark or a free-amou
 - **7 UMBRAL ABIERTO exhibitions** designed for museums in Resistencia, with **29 stamps** handed out, each with its receipt.
 - **All 7 exhibitions open with the 35/35/30 split**, each approved by its venue and signed by its artists, ready for anyone to try.
 - The whole visit works from the web. Browse, exhibit, leave a mark, give, withdraw and receive the stamp at the door.
-- **164 contract tests**, **211 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
+- **164 contract tests**, **273 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
 - Split, prices and receipts **read live from the contract** in [Open books](https://umbralmuseo.vercel.app/cuentas).
 - **Network fees paid by UMBRAL.** A server function sponsors every visitor action, capped at 3,000 actions a day and 60 per account. A mark costs UMBRAL about 4 US cents.
 
@@ -216,7 +216,7 @@ Every payment is split inside the contract in the same transaction. The database
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 211 tests
+npm test           # 273 tests
 npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the browser
 ```
 
@@ -246,19 +246,19 @@ Deployment, database and server functions in [`docs/contract.md`](docs/contract.
 | UMBRAL | [`CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) | Works, marks, exhibitions, splits and balances of artists and venues |
 | "I was there" stamps | [`CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) | One stamp per person and per exhibition, which cannot be transferred |
 
-Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet, from contrato-10 on, there is no wait, so changes can be tested right away; until it is installed, the testnet contracts keep their 24-hour notice. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the stamps and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. On 16 Dec 2026 [contrato-9](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9) went live on both contracts: the artist's share is fixed per work, a mark can be any amount from 5 USDC up and each museum caps what its fund pays. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contract.md`](docs/contract.md#build-it-the-same-way-it-was-deployed).
+Every code or split change is proposed on-chain and applied only after the notice period, in full view: 7 days on mainnet. On testnet, since contrato-10, there is no wait, so changes can be tested right away. New versions are built reproducibly from their published code. [contrato-5](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) for the stamps and [contrato-6](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6) for the main contract were installed on 5 Dec 2026 and verified byte for byte in public runs. Since that day the artist gets 65% outside an exhibition. On 6 Dec 2026 the next version, [contrato-7](https://github.com/jfacundoayala/umbral/releases/tag/contrato-7), went live (the museum approves its artists) and UMBRAL's share moved to a treasury separate from the admin account. On 16 Dec 2026 [contrato-9](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9) went live on both contracts: the artist's share is fixed per work, a mark can be any amount from 5 USDC up and each museum caps what its fund pays. On 18 Dec 2026 [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) went live on both contracts with the fixes from the security review, signed by two of the three admin keys. An automated job checks every 6 hours that no unannounced proposal appears. Details in [`docs/contract.md`](docs/contract.md#build-it-the-same-way-it-was-deployed).
 
 ## Quality and security
 
 - **Contracts.** 135 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 29 for the stamp contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
-- **Web.** 211 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
+- **Web.** 273 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
 ## The 30-day Instawards sprint
 
 USD 5,000, 30 days, all on testnet. Three deliverables remove the three things that keep UMBRAL out of a museum. The full plan is in [`docs/instaward-sow.md`](docs/instaward-sow.md).
 
-1. **Contracts no single key can touch (USD 1,700).** Split stored per work, a 2-of-3 multisig admin, venue-signed caps, the stamp contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Ready for the Soroban Audit Bank.
+1. **Contracts no single key can touch (USD 1,700).** Split stored per work, marks of any amount from 5 USDC up, a 2-of-3 multisig admin, venue-signed caps, the stamp contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Ready for the Soroban Audit Bank.
 2. **A Stellar account in one touch (USD 1,600).** Passkey sign-up with an OpenZeppelin Smart Account and a relayer that pays the fee. No seed phrase, no XLM, and the key never leaves the phone.
 3. **The whole visit, proven on a phone (USD 1,700).** Door and gallery screens, a public demo, a private test with at least five invited visitors, real costs measured from on-chain fees and an anchor test with SEP-10, SEP-45 and SEP-24.
 
@@ -287,7 +287,7 @@ Stage 1 is the only one with committed deliverables. The others are our long-ter
 | [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 164 contract tests, the 211 web tests and the 27 browser runs.
+Nothing ships unless it passes the 164 contract tests, the 273 web tests and the 27 browser runs.
 
 ## Team
 
