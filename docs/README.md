@@ -7,11 +7,11 @@ The project presentation is in the [main README](../README.md). The detail is he
 | Document | What it has |
 |---|---|
 | [project.md](project.md) | **Start here.** The full project: problem, solution, how it works, architecture with diagrams, contracts, why Stellar, the business model and the roadmap. |
-| [architecture.md](architecture.md) | The pieces (contract, app, database and server), how they talk to each other and what happens when someone leaves a mark. |
+| [architecture.md](architecture.md) | The pieces (contract, app, database and server), how they talk to each other and what happens when someone leaves a stamp. |
 | [business-model.md](business-model.md) | Who pays what, the split, what the museum sees and the roadmap. |
 | [contract.md](contract.md) | The Soroban contract: functions, the split, a room's exhibitions and rules not even the admin can skip. |
 | [multisig.md](multisig.md) | How the team signs a change with two of three signatures, and what to do if a key is lost. |
-| [glossary.md](glossary.md) | What each UMBRAL word means: work, mark, room, exhibition and the "I was there" stamp. |
+| [glossary.md](glossary.md) | What each UMBRAL word means: work, stamp, room, exhibition and the "I was there" seal. |
 | [ROADMAP.md](ROADMAP.md) | The roadmap, in numbered stages. |
 
 ## Evidence
@@ -27,7 +27,7 @@ The project presentation is in the [main README](../README.md). The detail is he
 
 | Document | What it has |
 |---|---|
-| [care.md](care.md) | How we look after memories and people: what goes on-chain, what does not, and how a mark is withdrawn. |
+| [care.md](care.md) | How we look after memories and people: what goes on-chain, what does not, and how a stamp is withdrawn. |
 | [terms.md](terms.md) | Terms of use, in English. The app shows visitors the Spanish text in `app/src/legal/terminos.md`. |
 | [privacy.md](privacy.md) | Privacy policy, in English. The app shows visitors the Spanish text in `app/src/legal/privacidad.md`. |
 

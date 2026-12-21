@@ -5,7 +5,7 @@ Five people who are not on the team test the web. We want to know what they unde
 ## Before starting (team)
 
 - The web open at [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), on testnet.
-- The first part of the walkthrough needs no wallet and no account. The wallet is needed only to leave a mark and to exhibit (below, how to install it). The same web loads the funds with a button. They are test funds and have no real value.
+- The first part of the walkthrough needs no wallet and no account. The wallet is needed only to leave a stamp and to exhibit (below, how to install it). The same web loads the funds with a button. They are test funds and have no real value.
 
 ## The walkthrough (for the person testing)
 
@@ -13,15 +13,15 @@ Five people who are not on the team test the web. We want to know what they unde
 
 All of this is free to see and needs no account.
 
-1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the stamp at the top is. Try tapping it.
-2. **A stamp.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
+1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the seal at the top is. Try tapping it.
+2. **A seal.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
 3. **Their collection.** Right there, tap **"Ver su colección"**. Their collection opens, with where they were and which works they stood by (the address is `#/coleccion/G…`). Tell us what you see.
 4. **A work.** Go back to **"Exposiciones"**, tap a work and tell us what it is about and what the dots around it are.
 
 ### Then, with a wallet
 
-5. **Leave your mark.** On that work, say what you felt when you saw it and publish it. Before signing, tell us how much you are going to pay and who receives it.
-6. **Exhibit a work.** Tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each mark will reach you.
+5. **Leave your stamp.** On that work, say what you felt when you saw it and publish it. Before signing, tell us how much you are going to pay and who receives it.
+6. **Exhibit a work.** Tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each stamp will reach you.
 
 At the end, one question only: "What would you use this for?"
 
@@ -55,13 +55,13 @@ At the end, one question only: "What would you use this for?"
 - **Does not explain and does not help**, only watches and takes notes. If the person gets stuck for more than a minute, only then they give a hint, and they write it down.
 - They ask the person to think out loud: "tell me what you are thinking as you go".
 
-## Receiving a stamp in person (the team sets this up)
+## Receiving a seal in person (the team sets this up)
 
-A stamp is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
+A seal is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
 
 1. The person testing signs in with their wallet and opens **"Mi código para el UMBRAL ABIERTO"** (`#/codigo`). It shows the QR with their account.
-2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the stamp.
-3. The person testing opens **"Mi colección"** and sees their new stamp.
+2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the seal.
+3. The person testing opens **"Mi colección"** and sees their new seal.
 
 ## Results
 

@@ -7,10 +7,10 @@ Network: Stellar Testnet. The USDC and the XLM used have no real value.
 They are the ones the app uses. Both were created on 3 Dec 2026 and on 5 Dec 2026 they received their verifiable code, compiled from a public release of the repo.
 
 **UMBRAL contract:** `CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72` · [See on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72)
-Works, marks, exhibitions, splits and balances of artists and institutions.
+Works, stamps, exhibitions, splits and balances of artists and institutions.
 
-**"I was there" stamp contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
-One unique stamp per person and per UMBRAL ABIERTO, which is not transferred.
+**"I was there" seal contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
+One unique seal per person and per UMBRAL ABIERTO, which is not transferred.
 
 ### How they were built
 
@@ -19,8 +19,8 @@ One unique stamp per person and per UMBRAL ABIERTO, which is not transferred.
 | Install the UMBRAL contract code | UMBRAL | [2e1813f2…](https://stellar.expert/explorer/testnet/tx/2e1813f2b64a305370d2b86cfe7bd7b6d9e065c422166fb7f9eb9cb39ea9674d) |
 | Create the UMBRAL contract | UMBRAL | [d8f0f5c5…](https://stellar.expert/explorer/testnet/tx/d8f0f5c5021a45542e25fe915790f8d754032df226a5469ef9843918bf9dd949) |
 | Set prices (test digital dollars and XLM) | UMBRAL | [a2142a99…](https://stellar.expert/explorer/testnet/tx/a2142a996dfda2d99253efe0c7c34ed4041d3f865be08a705ccdba6e62d31e91) · [3fae79bf…](https://stellar.expert/explorer/testnet/tx/3fae79bf9e13bc74ac7dcaee8f07518ed0aa2e9ce1ad67607acdba2dc926e85b) |
-| Install the stamp contract code | UMBRAL | [60a0c930…](https://stellar.expert/explorer/testnet/tx/60a0c9304e9ea457bf959dac03b2a3e5f8ed1ebf04d971fcfbff8d836cfb348c) |
-| Create the stamp contract, joined to the UMBRAL contract | UMBRAL | [25c13acd…](https://stellar.expert/explorer/testnet/tx/25c13acd14fcb7f5f631cbebe231b4ad53996d54cc17d0cba0b80c84deb497b5) |
+| Install the seal contract code | UMBRAL | [60a0c930…](https://stellar.expert/explorer/testnet/tx/60a0c9304e9ea457bf959dac03b2a3e5f8ed1ebf04d971fcfbff8d836cfb348c) |
+| Create the seal contract, joined to the UMBRAL contract | UMBRAL | [25c13acd…](https://stellar.expert/explorer/testnet/tx/25c13acd14fcb7f5f631cbebe231b4ad53996d54cc17d0cba0b80c84deb497b5) |
 
 ### What happened inside
 
@@ -29,11 +29,11 @@ One unique stamp per person and per UMBRAL ABIERTO, which is not transferred.
 | A museum opens its room | 8 | [b4c53ea1…](https://stellar.expert/explorer/testnet/tx/b4c53ea11b092fdb4af5214397f9f99023fcdcf5f3ee0328d2511def780218f6) |
 | The room invites and registers whoever arrives | 52 | [8c13c86e…](https://stellar.expert/explorer/testnet/tx/8c13c86e4be57aea7ab03212938b8701503a7df3c1b70f33dc3e7e0ae879cf35) |
 | A work exhibited, paid with the room's fund | 23 | [fe7de155…](https://stellar.expert/explorer/testnet/tx/fe7de155970e2d1b7064bf99d01fb802086de374f998a50e4438f020db825b07) |
-| A mark, split in the same payment and credited to the artist | 88 | [0bf30b51…](https://stellar.expert/explorer/testnet/tx/0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf) |
+| A stamp, split in the same payment and credited to the artist | 88 | [0bf30b51…](https://stellar.expert/explorer/testnet/tx/0bf30b510ba5b0643c2e50f11709469efbef585bc3b4d9a21925ae439516efaf) |
 | An UMBRAL ABIERTO is enabled | 7 | [2771629a…](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) |
-| The room hands out an "I was there" stamp (No. 1) | 29 | [d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
+| The room hands out an "I was there" seal (No. 1) | 29 | [d33618b0…](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae) |
 
-The stamps can be seen with no wallet, one by one, from [No. 1](https://umbralmuseo.vercel.app/sello/1).
+The seals can be seen with no wallet, one by one, from [No. 1](https://umbralmuseo.vercel.app/sello/1).
 
 ### The full circuit with the 65% split (5 Dec 2026)
 
@@ -42,7 +42,7 @@ With two demo accounts on testnet, an artist and a visitor, paying in test XLM.
 | Step | What happens | Receipt |
 |---|---|---|
 | The artist exhibits her work | Pays 100 test XLM | [f63115d3…](https://stellar.expert/explorer/testnet/tx/f63115d37af64c4c79e587fd721bfedc0f6cd8c0af0a020920fc0488490b58a9) |
-| The visitor leaves her mark | Pays 50 test XLM. In the same payment, 32.5 stay in the artist's name (65%) and 17.5 go to UMBRAL (35%) | [c86ca354…](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
+| The visitor leaves her stamp | Pays 50 test XLM. In the same payment, 32.5 stay in the artist's name (65%) and 17.5 go to UMBRAL (35%) | [c86ca354…](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57) |
 | The artist withdraws | Withdraws her 32.5 test XLM and her balance goes to 0 | [eb193725…](https://stellar.expert/explorer/testnet/tx/eb193725dfba15fbd1c13abc77c6233a4ba9afd590d9f8bae96356dd2c3836ef) |
 
 ### A full exhibition with the 35/35/30 split (5 Dec 2026)
@@ -55,13 +55,13 @@ With three demo accounts on testnet (a museum, an artist and a visitor), paying 
 | UMBRAL opens the exhibition | `abrir_muestra`: 30 days, with 35% for the room | [614f8a19…](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) |
 | The artist accepts | `aceptar_muestra`: she signs while seeing the dates and the room's 35% | [0b4cc284…](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) |
 | The artist exhibits her work in the room | `dejar_huella` with the room | [bc100a34…](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) |
-| The visitor leaves her mark | Pays 50 XLM. In the same payment, 17.5 stay in the museum's name (35%), 17.5 in the artist's name (35%) and 15 go to UMBRAL (30%) | [a890895a…](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
+| The visitor leaves her stamp | Pays 50 XLM. In the same payment, 17.5 stay in the museum's name (35%), 17.5 in the artist's name (35%) and 15 go to UMBRAL (30%) | [a890895a…](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) |
 | The museum withdraws | Withdraws its 17.5 XLM | [7d27a29e…](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) |
 | The artist withdraws | Withdraws her 17.5 XLM | [faad68eb…](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429) |
 
 ### The Museo de Medios sample exhibition stays open at 35/35/30 (7 Dec 2026)
 
-It is the exhibition the home-page demo uses. UMBRAL opened show No. 1 of its room with 35% for the institution, until 4 Jun 2027. The museum approved its 4 artists and each one signed the split. From then on, a mark on any of its works is split 35% to the person who made the work, 35% to the museum and 30% to UMBRAL. The seed accounts signed it with `app/scripts/sumar-artistas.mjs`.
+It is the exhibition the home-page demo uses. UMBRAL opened show No. 1 of its room with 35% for the institution, until 4 Jun 2027. The museum approved its 4 artists and each one signed the split. From then on, a stamp on any of its works is split 35% to the person who made the work, 35% to the museum and 30% to UMBRAL. The seed accounts signed it with `app/scripts/sumar-artistas.mjs`.
 
 | Step | Receipt |
 |---|---|
@@ -73,7 +73,7 @@ It is the exhibition the home-page demo uses. UMBRAL opened show No. 1 of its ro
 
 ### Every sample exhibition stays open at 35/35/30 (9 Dec 2026)
 
-UMBRAL opened show No. 1 of each sample room that was still missing, with 35% for the institution, until 6 Jun 2027. Each museum approved its artists and each artist signed the split. From then on, a mark on any of these works is split 35% to the person who made the work, 35% to the museum and 30% to UMBRAL. The home-page demo moves to *Trama de algodón*, of the Museo del Hombre Chaqueño. `umbral-admin` and the seed accounts signed it with `app/scripts/abrir-todas.mjs`.
+UMBRAL opened show No. 1 of each sample room that was still missing, with 35% for the institution, until 6 Jun 2027. Each museum approved its artists and each artist signed the split. From then on, a stamp on any of these works is split 35% to the person who made the work, 35% to the museum and 30% to UMBRAL. The home-page demo moves to *Trama de algodón*, of the Museo del Hombre Chaqueño. `umbral-admin` and the seed accounts signed it with `app/scripts/abrir-todas.mjs`.
 
 | Exhibition | Works | UMBRAL opens the show | The museum approves and each artist accepts |
 |---|---|---|---|
@@ -97,11 +97,11 @@ Each sensitive change is proposed with one day of public notice and is applied o
 
 | Change | Proposal | Applied on 5 Dec 2026 |
 |---|---|---|
-| Stamp contract: verifiable code of the [contrato-5 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) | [f45c5fe4…](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb) | [6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be) |
-| UMBRAL contract: verifiable code of the [contrato-6 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6), with contributions split the same as a mark | [a8532728…](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92) | [439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c) |
+| Seal contract: verifiable code of the [contrato-5 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-5) | [f45c5fe4…](https://stellar.expert/explorer/testnet/tx/f45c5fe438ce62e54a8ba910301fcbbb047144293d5ea768902ee461b25fa8fb) | [6cafae37…](https://stellar.expert/explorer/testnet/tx/6cafae37872156b2becc50af23dde6e645c0d3e131f8cc5aa371f0ce6350e4be) |
+| UMBRAL contract: verifiable code of the [contrato-6 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-6), with contributions split the same as a stamp | [a8532728…](https://stellar.expert/explorer/testnet/tx/a8532728255a650c4bf9c872271a16cc405386fbe48500fa05498e8fc207dc92) | [439c3c5f…](https://stellar.expert/explorer/testnet/tx/439c3c5f5af493f6339817dd5d756bafda9cc5ab5e42b9bc670fe03ab6e23e8c) |
 | UMBRAL contract: outside an exhibition, 65% for the artist and 35% for UMBRAL | [d8f79a75…](https://stellar.expert/explorer/testnet/tx/d8f79a75baeced0b599df6abc0cf54d052bf8cb03b6453c1c11f4758c8e79d6d) | [30c18e86…](https://stellar.expert/explorer/testnet/tx/30c18e8640e18b21ffed15835d39499504fa26ac0cf55439daf63e4c22efdd9b) |
 
-**Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: stamps `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
+**Public verification:** both versions came back "Verified" byte for byte in the [verify-contract](../.github/workflows/verify-contract.yml) workflow: seals `270ea613…4668` in [run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and the UMBRAL contract `f691ffc6…5444` in [run 47490913028](https://github.com/jfacundoayala/umbral/actions/runs/47490913028).
 
 ### Contrato-7 and a separate treasury (6 Dec 2026)
 
@@ -125,9 +125,9 @@ Proposed on 17 Dec 2026 and installed on 18 Dec 2026. Every step carries two of 
 | Change | Proposal | Installed on 18 Dec 2026 |
 |---|---|---|
 | UMBRAL contract: the fixes of the security review and no waiting period on testnet ([contrato-10 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10)) | [262d93c3…](https://stellar.expert/explorer/testnet/tx/262d93c3afabc46c9a6f508764b521d777c996991cbd91c0ca9a05c55108912f) | [3536fc06…](https://stellar.expert/explorer/testnet/tx/3536fc06833f6e1f832405182827216310399fd03074cf9a2f408b16e713ea2b) |
-| Stamp contract: the visitor receives the stamp with their own signature once the venue registered the arrival (`recibir`) | [ba286d71…](https://stellar.expert/explorer/testnet/tx/ba286d71a176fa2f04a21c3ed087bb36cba7bc17e45b8c43280fe711e7fe21ae) | [6ca17f13…](https://stellar.expert/explorer/testnet/tx/6ca17f1382362807c8e788c00ceba6361b199e04923964e9e8844c8b6c211437) |
+| Seal contract: the visitor receives the seal with their own signature once the venue registered the arrival (`recibir`) | [ba286d71…](https://stellar.expert/explorer/testnet/tx/ba286d71a176fa2f04a21c3ed087bb36cba7bc17e45b8c43280fe711e7fe21ae) | [6ca17f13…](https://stellar.expert/explorer/testnet/tx/6ca17f1382362807c8e788c00ceba6361b199e04923964e9e8844c8b6c211437) |
 
-**Verified code.** The public verify-contract workflow rebuilt both contracts from the published source: [main contract](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965275665), hash `a7a4b36f…d39a`, and [stamps](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965292148), hash `e95768b7…1ec2`. Read back from the network after the installation, both contracts carry exactly those hashes.
+**Verified code.** The public verify-contract workflow rebuilt both contracts from the published source: [main contract](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965275665), hash `a7a4b36f…d39a`, and [seals](https://github.com/jfacundoayala/UMBRAL/actions/runs/49965292148), hash `e95768b7…1ec2`. Read back from the network after the installation, both contracts carry exactly those hashes.
 
 ### Contrato-9 (16 Dec 2026)
 
@@ -135,17 +135,17 @@ Proposed on 15 Dec 2026 and applied the next day, when the notice period had pas
 
 | Change | Proposal | Applied on 16 Dec 2026 |
 |---|---|---|
-| UMBRAL contract: the artist's share is fixed per work, marks of any amount from the price up and a cap on each room's fund ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [e1a4d9dc…](https://stellar.expert/explorer/testnet/tx/e1a4d9dc6a740ac1428c946b78baa6283ee557363954de0a84710f01da8a1e20) | [e8160b2f…](https://stellar.expert/explorer/testnet/tx/e8160b2fc8d9524297b629427a9ed890d2d91cd341c0308077b9f9dce1cf6240) |
-| Stamp contract: the SEP-50 `mint` event and an account's stamps in pages ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [9c341b99…](https://stellar.expert/explorer/testnet/tx/9c341b99ba4e7f6164da2e1ddb2a4d1a5880bf52caea1bf21bd2d8385295ce57) | [df57f8ba…](https://stellar.expert/explorer/testnet/tx/df57f8bad2e64eafe306cb53aa559fe2dfa206c4b8a5d30ffa156c25625ca7c2) |
+| UMBRAL contract: the artist's share is fixed per work, stamps of any amount from the price up and a cap on each room's fund ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [e1a4d9dc…](https://stellar.expert/explorer/testnet/tx/e1a4d9dc6a740ac1428c946b78baa6283ee557363954de0a84710f01da8a1e20) | [e8160b2f…](https://stellar.expert/explorer/testnet/tx/e8160b2fc8d9524297b629427a9ed890d2d91cd341c0308077b9f9dce1cf6240) |
+| Seal contract: the SEP-50 `mint` event and an account's seals in pages ([contrato-9 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9)) | [9c341b99…](https://stellar.expert/explorer/testnet/tx/9c341b99ba4e7f6164da2e1ddb2a4d1a5880bf52caea1bf21bd2d8385295ce57) | [df57f8ba…](https://stellar.expert/explorer/testnet/tx/df57f8bad2e64eafe306cb53aa559fe2dfa206c4b8a5d30ffa156c25625ca7c2) |
 
-**Verified code.** On 16 Dec 2026 the public [verify-contract](../.github/workflows/verify-contract.yml) workflow rebuilt both contracts from the published source and compared them byte for byte with the ones installed: [main contract, 49,225 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931806467) and [stamp contract, 18,577 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931823174).
+**Verified code.** On 16 Dec 2026 the public [verify-contract](../.github/workflows/verify-contract.yml) workflow rebuilt both contracts from the published source and compared them byte for byte with the ones installed: [main contract, 49,225 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931806467) and [seal contract, 18,577 bytes](https://github.com/jfacundoayala/umbral/actions/runs/49931823174).
 
 **One visitor at the door, with contrato-9.** A sample event on testnet, 16 Dec 2026. The venue signs and UMBRAL pays the network fee.
 
 | Action | Who signs | Detail | Receipt |
 |---|---|---|---|
 | Register the arrival (`registrar_llegada`) | The venue | The visitor's account is registered for the event | [0bb4c717…](https://stellar.expert/explorer/testnet/tx/0bb4c717cbc3b49e3c23419f716d4a92a94641c7d4f4dc4e7efb5105e0bc2257) |
-| Hand out the stamp (`emitir`) | The venue | Stamp no. 30, with the standard SEP-50 `mint` event: the visitor's account and the stamp number | [9acb315f…](https://stellar.expert/explorer/testnet/tx/9acb315fa67d30a078bed65f756f790c1b7949ca3533645484b58c4e02c42efb) |
+| Hand out the seal (`emitir`) | The venue | Seal no. 30, with the standard SEP-50 `mint` event: the visitor's account and the seal number | [9acb315f…](https://stellar.expert/explorer/testnet/tx/9acb315fa67d30a078bed65f756f790c1b7949ca3533645484b58c4e02c42efb) |
 
 ## Previous main contract (28 Nov to 3 Dec 2026)
 
@@ -173,17 +173,17 @@ Some examples from that contract.
 | What | Receipt |
 |---|---|
 | Exhibit "Entre raíces" | [9ccd61bd…](https://stellar.expert/explorer/testnet/tx/9ccd61bdfb2ca965202c59fe25570890a5e815f4a0f53abd0011a4d6925408bd) |
-| Leave a mark on "Entre raíces" (80% to the person who made it) | [3d5f7440…](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) |
+| Leave a stamp on "Entre raíces" (80% to the person who made it) | [3d5f7440…](https://stellar.expert/explorer/testnet/tx/3d5f74409bef45528dc5a40618fafbc708537e4f77a93187460414b3cbe8e141) |
 | Exhibit "La sopa paraguaya de Mirta" | [dec14e22…](https://stellar.expert/explorer/testnet/tx/dec14e22f5892a078e569e91bc490d453ce087f07ea6508bdea6adcfd755353c) |
 | A room opens its fund and registers whoever arrives | [d9856b0d…](https://stellar.expert/explorer/testnet/tx/d9856b0d51ed840e6a799c5d830a2977820f9b6d1a08eff634d57e63ecdde86d) |
 | Work of someone the room registered, with the "I was there" seal | [8eaeda71…](https://stellar.expert/explorer/testnet/tx/8eaeda7130d705391cc0fa7241ae81b427231446d4dae947951a85f5e218a1f8) |
 
-## Previous stamp contract (28 Nov to 3 Dec 2026)
+## Previous seal contract (28 Nov to 3 Dec 2026)
 
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [See the contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
 
-It is the second contract. It issues one unique stamp per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
+It is the second contract. It issues one unique seal per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
 
 - Installed code (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
 
@@ -192,9 +192,9 @@ It is the second contract. It issues one unique stamp per person and per UMBRAL 
 | Install the contract code | UMBRAL | Code `fa2d22bd…817a` | [1870dd95…](https://stellar.expert/explorer/testnet/tx/1870dd951bfeee42643edb74c730b7d30108dd5a4a225f83b97acdd4658e2cde) |
 | Deploy the contract | UMBRAL | Joined to the main contract `CBE4RP5R…J4ZM` | [d5f1b6eb…](https://stellar.expert/explorer/testnet/tx/d5f1b6eb33ed7ab9c0047867c245ce7276d3de2db5a47cf6b7f36ac9d5c66a27) |
 
-There are 7 examples (6 UMBRAL ABIERTO and the Biennial) with 29 stamps issued, which can be seen on [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). UMBRAL enables each one with its name and its theme, and the museum of the room issues each stamp to someone the room registered.
+There are 7 examples (6 UMBRAL ABIERTO and the Biennial) with 29 seals issued, which can be seen on [Exposiciones](https://umbralmuseo.vercel.app/#/exposiciones). UMBRAL enables each one with its name and its theme, and the museum of the room issues each seal to someone the room registered.
 
-| Example (first name) | Stamp theme | Enabling (UMBRAL) | One stamp issued (museum) |
+| Example (first name) | Seal theme | Enabling (UMBRAL) | One seal issued (museum) |
 |---|---|---|---|
 | Example: open-air sculptures | escultura | [201f0c00…](https://stellar.expert/explorer/testnet/tx/201f0c004a28f055b1eae54c92acc1ffb6f855cfe82d49fa89345c462a018e08) | [ea9bb875…](https://stellar.expert/explorer/testnet/tx/ea9bb875bafa255d3d6758c88e79080e9414d7a23c3f1e02d938a2c64e30960e), the first |
 | Example: a night of cameras and radio | camara | [a529b70a…](https://stellar.expert/explorer/testnet/tx/a529b70a53986cf7007eaa13bd2edd887511d13cac174f388d74d31a6e22f11c) | [8748c8e9…](https://stellar.expert/explorer/testnet/tx/8748c8e981c81485e00ee68ccfd93dd7686216a237ba5f5859306eb1484d765e) |
@@ -214,11 +214,11 @@ The first 4 UMBRAL ABIERTO were later renamed to show which museum in Resistenci
 | Example designed for the MUBA: painting from Chaco | pintura | [0f8530cd…](https://stellar.expert/explorer/testnet/tx/0f8530cdff0337016134c806e71dc23305a9fe5f0db930fdad85797ada0d5aa6) |
 | Example designed for the Museo de Ciencias Naturales: the forest and its sounds (second rename) | fosil | [eb63e639…](https://stellar.expert/explorer/testnet/tx/eb63e639ef3de70c99d19a679811cc21ab955a8dbe2df82c6afc1713b431ac88) |
 
-There were two more changes afterwards. On 28 Nov at 22:32, the room of the first example became "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", with theme archivo (tx 60a5370a…), because the Instituto de Cultura del Chaco is not a museum. And the gallery example became the one of the Museo Histórico Ichoalay. Each stamp stores the name its UMBRAL ABIERTO had when it was issued. That is why, on Stellar Expert, Nos. 1 to 5 say "pensado para el MUSEUM: esculturas a cielo abierto" and Nos. 26 to 29 say "una galería: grabado", and the web shows them with the current name of their room.
+There were two more changes afterwards. On 28 Nov at 22:32, the room of the first example became "Ejemplo pensado para el Archivo Histórico: cartas de puertas abiertas", with theme archivo (tx 60a5370a…), because the Instituto de Cultura del Chaco is not a museum. And the gallery example became the one of the Museo Histórico Ichoalay. Each seal stores the name its UMBRAL ABIERTO had when it was issued. That is why, on Stellar Expert, Nos. 1 to 5 say "pensado para el MUSEUM: esculturas a cielo abierto" and Nos. 26 to 29 say "una galería: grabado", and the web shows them with the current name of their room.
 
-The 29 stamps were issued again on the current stamp contract, and the links below open the stamp with that number on it. Each stamp has its public page on the web, with the host's name on the edge, its UMBRAL ABIERTO, the room that issued it, the date and the link to the collection of the person who received it. They can be seen with no wallet.
+The 29 seals were issued again on the current seal contract, and the links below open the seal with that number on it. Each seal has its public page on the web, with the host's name on the edge, its UMBRAL ABIERTO, the room that issued it, the date and the link to the collection of the person who received it. They can be seen with no wallet.
 
-| Example | Stamps |
+| Example | Seals |
 |---|---|
 | Example designed for the MUSEUM: open-air sculptures | [Nº 1](https://umbralmuseo.vercel.app/#/sello/1) · [Nº 2](https://umbralmuseo.vercel.app/#/sello/2) · [Nº 3](https://umbralmuseo.vercel.app/#/sello/3) · [Nº 4](https://umbralmuseo.vercel.app/#/sello/4) · [Nº 5](https://umbralmuseo.vercel.app/#/sello/5) |
 | Example designed for the Museo de Medios: cameras and radio | [Nº 6](https://umbralmuseo.vercel.app/#/sello/6) · [Nº 7](https://umbralmuseo.vercel.app/#/sello/7) · [Nº 8](https://umbralmuseo.vercel.app/#/sello/8) · [Nº 9](https://umbralmuseo.vercel.app/#/sello/9) |
@@ -241,7 +241,7 @@ Contrato: `CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP`
 
 It is the second contract. The first, `CCFQDRBGXVE4EIXZMBKA4GXXJV3BV6IZNSNXLPJHTDKEGN3SYYIW4N66`, stays on the network with its receipts, but the app no longer uses it. The second adds the audit fixes: the artist's signature is valid only for the exact show they saw, the museum can withdraw what was not used of the fund and the admin can update the code.
 
-**28 Nov 2026: a new split.** The same contract was updated with `actualizar`, which keeps every work, mark and balance. From that change, the person who made the work receives 80% and UMBRAL 20%, on supports as well. In a show with a room, UMBRAL keeps 30%, the room its share (up to 40%) and the artist the rest, never less than 30%. The transactions below are earlier and show the 70/30 split of that moment.
+**28 Nov 2026: a new split.** The same contract was updated with `actualizar`, which keeps every work, stamp and balance. From that change, the person who made the work receives 80% and UMBRAL 20%, on supports as well. In a show with a room, UMBRAL keeps 30%, the room its share (up to 40%) and the artist the rest, never less than 30%. The transactions below are earlier and show the 70/30 split of that moment.
 
 | Action | Who signs | Detail | Receipt |
 |---|---|---|---|
@@ -269,7 +269,7 @@ The accounts (UMBRAL, treasury, Ana, Beto, Caro and the museum) are test account
 | The artist withdraws | Ana | 2.10 USDC | They move to her account; her balance goes to 0 | [2569212d…](https://stellar.expert/explorer/testnet/tx/2569212d4047f4debfa49cdd8b5a596ee470c35861b8dfb1d84e7ae0ae8e1197) |
 | The museum opens its room | Museum | — | Room created | [3629939a…](https://stellar.expert/explorer/testnet/tx/3629939a23d67557a2f501005efa5b1025ef1a468048df951b0a6cdb4ccdb0a2) |
 | The museum loads the fund | Museum | 4 USDC | They stay in the room's fund | [1e317095…](https://stellar.expert/explorer/testnet/tx/1e31709523f59d849073d485e22e6c6bd7ae7467ea1bdee267bda291689e17e0) |
-| The museum invites the artist | Museum | — | One paid mark for Ana | [49cd3a58…](https://stellar.expert/explorer/testnet/tx/49cd3a580650cddd0b122107ed50dc686599c4efbcab5eec25220b865c1a7ffe) |
+| The museum invites the artist | Museum | — | One paid stamp for Ana | [49cd3a58…](https://stellar.expert/explorer/testnet/tx/49cd3a580650cddd0b122107ed50dc686599c4efbcab5eec25220b865c1a7ffe) |
 | UMBRAL opens the room's show | UMBRAL | — | 7 days, 20% for the room | [bd5f3871…](https://stellar.expert/explorer/testnet/tx/bd5f3871b8c3134719a501480b0287ab04a166c7695156a79bfbe65d92d18b9f) |
 | The artist accepts the show | Ana | — | She signs the dates and the 20% she saw | [a4348e55…](https://stellar.expert/explorer/testnet/tx/a4348e552781ab5ce262701a59cf0297d3160434aecd98fd4c2e225858d839a5) |
 | Invited work in the room | Ana | 2 USDC | The room's fund pays them, not Ana | [1ea298c9…](https://stellar.expert/explorer/testnet/tx/1ea298c93897431fbf3087c7966c035b66b05685b6a2d1144b47abd376ae04e4) |
@@ -298,7 +298,7 @@ The money stored in the contract matches exactly what is owed: balances to withd
 
 The table above was made with the Stellar command line. These four were made from the app, with the end-to-end test (`npm run e2e`, see [e2e-tests.md](e2e-tests.md)), on 27 Nov 2026 at 22:52 UTC. In each one the app simulates, asks for the signature, sends the transaction and waits for the network's answer: only with "salió bien" does it publish and show the receipt.
 
-They pay in XLM, with two new test accounts: an artist and a member of the public. The test work and the test mark were deleted from the database afterwards; the receipts stay on the network.
+They pay in XLM, with two new test accounts: an artist and a member of the public. The test work and the test stamp were deleted from the database afterwards; the receipts stay on the network.
 
 | Action | Who signs | What the app showed | Receipt |
 |---|---|---|---|
@@ -345,88 +345,88 @@ Eighteen works exhibited from the web, each with its photo (and its audio when i
 | [Cianotipo del patio](https://umbralmuseo.vercel.app/#/obra/b763135027f7e38cc8df4d812f6eb1571e968b618e792b5cb8341978b6813710) | Nicolás Vera | [4fa9d904…](https://stellar.expert/explorer/testnet/tx/4fa9d904bff26ce7234f5873afdc1cdef5dcd0619d57e176e1ac00693f13b147) |
 | [Guarda del mediodía](https://umbralmuseo.vercel.app/#/obra/004c75547fd4f26a7525eccc1cdde7f809cfda2153fdea6616d2ec5be3b7e266) | Inés Cabrera | [f89c8954…](https://stellar.expert/explorer/testnet/tx/f89c8954dac8b3fde8a9c0d66b31bcf7abb3cb767285d6e543c8791800ab21ac) |
 
-##### Marks and supports
+##### Stamps and supports
 
 Paid on testnet from several accounts, through the app.
 
 | Work | What | Where | Receipt |
 |---|---|---|---|
-| Entre raíces | Mark by Elena | continues the work | [af642a4a…](https://stellar.expert/explorer/testnet/tx/af642a4aea6357b20aedc74944e83c3dc3fcc9288f2df9717469ae9aab21eecf) |
-| Entre raíces | Mark by Mateo | continues Elena | [1ac916d1…](https://stellar.expert/explorer/testnet/tx/1ac916d1ef04b0c26332a737cc438b3a7ad716acb33323db9f941cb5d2bf8b4e) |
-| Entre raíces | Mark by Valentina | continues the work | [8f674e63…](https://stellar.expert/explorer/testnet/tx/8f674e63d4f2793585aae714821ebf16c287e68d7a47fc9d946da058673a8347) |
-| Entre raíces | Mark by Rocío | continues Mateo | [a8fbbcc9…](https://stellar.expert/explorer/testnet/tx/a8fbbcc9ec828bd77b772598cbb5a636c874a0a8cbab94a88e8d3c2f8c22f2aa) |
-| Entre raíces | Mark by Joaquín | continues the work | [2fd81567…](https://stellar.expert/explorer/testnet/tx/2fd81567e937084585f27a05abd1b42b06ea20385dfe785302bc8de0ef52bd1f) |
+| Entre raíces | Stamp by Elena | continues the work | [af642a4a…](https://stellar.expert/explorer/testnet/tx/af642a4aea6357b20aedc74944e83c3dc3fcc9288f2df9717469ae9aab21eecf) |
+| Entre raíces | Stamp by Mateo | continues Elena | [1ac916d1…](https://stellar.expert/explorer/testnet/tx/1ac916d1ef04b0c26332a737cc438b3a7ad716acb33323db9f941cb5d2bf8b4e) |
+| Entre raíces | Stamp by Valentina | continues the work | [8f674e63…](https://stellar.expert/explorer/testnet/tx/8f674e63d4f2793585aae714821ebf16c287e68d7a47fc9d946da058673a8347) |
+| Entre raíces | Stamp by Rocío | continues Mateo | [a8fbbcc9…](https://stellar.expert/explorer/testnet/tx/a8fbbcc9ec828bd77b772598cbb5a636c874a0a8cbab94a88e8d3c2f8c22f2aa) |
+| Entre raíces | Stamp by Joaquín | continues the work | [2fd81567…](https://stellar.expert/explorer/testnet/tx/2fd81567e937084585f27a05abd1b42b06ea20385dfe785302bc8de0ef52bd1f) |
 | Entre raíces | Support of 5 XLM | on the work | [10be5e3a…](https://stellar.expert/explorer/testnet/tx/10be5e3aa892fb2b03f325cec54c7b93a66085806a990a16be1c7e4bafa75894) |
-| Trama de algodón | Mark by Marta | continues the work | [79360440…](https://stellar.expert/explorer/testnet/tx/79360440aa916e10f1e86b0af011ce4cb13b813925f368b6c600fef72fa11c2a) |
-| Trama de algodón | Mark by Lautaro | continues Marta | [f55af8dd…](https://stellar.expert/explorer/testnet/tx/f55af8dd9512cd5ed13c3a66412fbb58f1009fef656ab54fce544faa149832c1) |
-| Trama de algodón | Mark by Sofía | continues the work | [a153bc2d…](https://stellar.expert/explorer/testnet/tx/a153bc2dfec5af7ed3c09475c803c14a01f1ef5f0e98bac5d3a02a882803090e) |
-| Trama de algodón | Mark by Gonzalo | continues Sofía | [f081241f…](https://stellar.expert/explorer/testnet/tx/f081241f94dcec7fe1a236017e7f2a1aa0cc9d463c479a27a23e3dad429938ec) |
-| Trama de algodón | Mark by Ana | continues Gonzalo | [dc844075…](https://stellar.expert/explorer/testnet/tx/dc844075484decbf3339020420a39c58d0b6e8c610d0997b2552e086a35a536c) |
-| Las voces del Impenetrable | Mark by Ramiro | continues the work | [68e60264…](https://stellar.expert/explorer/testnet/tx/68e60264475bf160a2a4c66a3a9178eec6e6fd381cefa95a963f7414ac66f665) |
-| Las voces del Impenetrable | Mark by Luz | continues Ramiro | [319502c1…](https://stellar.expert/explorer/testnet/tx/319502c1b49d09bf3c98b383a037a1d579ecee1187e4b244728d88849b3f4302) |
-| Las voces del Impenetrable | Mark by Ramiro | continues Luz | [bf5355cf…](https://stellar.expert/explorer/testnet/tx/bf5355cfff53930bc0e949feb551336624a68cf1e82d1b106bae7f7de3cd4975) |
-| Las voces del Impenetrable | Mark by Carla | continues the work | [49c6fdea…](https://stellar.expert/explorer/testnet/tx/49c6fdea4b5d9406d081892ef697d11c26d5474fcd561784ca944b10788f4b21) |
-| Frida | Mark by Nico | continues the work | [9d300be2…](https://stellar.expert/explorer/testnet/tx/9d300be229e85033f4f36dbd6f1e3e568643a42d9d40ee394bea212330d9f194) |
-| Frida | Mark by Belén | continues Nico | [8118db59…](https://stellar.expert/explorer/testnet/tx/8118db594f402ee8a10d4605fdee9ee49d5a3c066652a252f538d2f1a85ff2df) |
-| Frida | Mark by Tomás | continues the work | [86e2e990…](https://stellar.expert/explorer/testnet/tx/86e2e99015e3b88ad29ee050fb2159add72c500001640f6044ed9f1f73527712) |
-| Frida | Mark by Paula | continues the work | [f5b3c0a3…](https://stellar.expert/explorer/testnet/tx/f5b3c0a3ed8e77f11010624b4f4fba022a4d947d23191379859e9e21759d57dc) |
-| Frida | Mark by Mica | continues Paula | [3a6df8ee…](https://stellar.expert/explorer/testnet/tx/3a6df8ee96071d28b0524910ca268f32616ad184982e5c643a5c5b0eedf8bb6d) |
+| Trama de algodón | Stamp by Marta | continues the work | [79360440…](https://stellar.expert/explorer/testnet/tx/79360440aa916e10f1e86b0af011ce4cb13b813925f368b6c600fef72fa11c2a) |
+| Trama de algodón | Stamp by Lautaro | continues Marta | [f55af8dd…](https://stellar.expert/explorer/testnet/tx/f55af8dd9512cd5ed13c3a66412fbb58f1009fef656ab54fce544faa149832c1) |
+| Trama de algodón | Stamp by Sofía | continues the work | [a153bc2d…](https://stellar.expert/explorer/testnet/tx/a153bc2dfec5af7ed3c09475c803c14a01f1ef5f0e98bac5d3a02a882803090e) |
+| Trama de algodón | Stamp by Gonzalo | continues Sofía | [f081241f…](https://stellar.expert/explorer/testnet/tx/f081241f94dcec7fe1a236017e7f2a1aa0cc9d463c479a27a23e3dad429938ec) |
+| Trama de algodón | Stamp by Ana | continues Gonzalo | [dc844075…](https://stellar.expert/explorer/testnet/tx/dc844075484decbf3339020420a39c58d0b6e8c610d0997b2552e086a35a536c) |
+| Las voces del Impenetrable | Stamp by Ramiro | continues the work | [68e60264…](https://stellar.expert/explorer/testnet/tx/68e60264475bf160a2a4c66a3a9178eec6e6fd381cefa95a963f7414ac66f665) |
+| Las voces del Impenetrable | Stamp by Luz | continues Ramiro | [319502c1…](https://stellar.expert/explorer/testnet/tx/319502c1b49d09bf3c98b383a037a1d579ecee1187e4b244728d88849b3f4302) |
+| Las voces del Impenetrable | Stamp by Ramiro | continues Luz | [bf5355cf…](https://stellar.expert/explorer/testnet/tx/bf5355cfff53930bc0e949feb551336624a68cf1e82d1b106bae7f7de3cd4975) |
+| Las voces del Impenetrable | Stamp by Carla | continues the work | [49c6fdea…](https://stellar.expert/explorer/testnet/tx/49c6fdea4b5d9406d081892ef697d11c26d5474fcd561784ca944b10788f4b21) |
+| Frida | Stamp by Nico | continues the work | [9d300be2…](https://stellar.expert/explorer/testnet/tx/9d300be229e85033f4f36dbd6f1e3e568643a42d9d40ee394bea212330d9f194) |
+| Frida | Stamp by Belén | continues Nico | [8118db59…](https://stellar.expert/explorer/testnet/tx/8118db594f402ee8a10d4605fdee9ee49d5a3c066652a252f538d2f1a85ff2df) |
+| Frida | Stamp by Tomás | continues the work | [86e2e990…](https://stellar.expert/explorer/testnet/tx/86e2e99015e3b88ad29ee050fb2159add72c500001640f6044ed9f1f73527712) |
+| Frida | Stamp by Paula | continues the work | [f5b3c0a3…](https://stellar.expert/explorer/testnet/tx/f5b3c0a3ed8e77f11010624b4f4fba022a4d947d23191379859e9e21759d57dc) |
+| Frida | Stamp by Mica | continues Paula | [3a6df8ee…](https://stellar.expert/explorer/testnet/tx/3a6df8ee96071d28b0524910ca268f32616ad184982e5c643a5c5b0eedf8bb6d) |
 | Frida | Support of 3 XLM | on the work | [c9fff56a…](https://stellar.expert/explorer/testnet/tx/c9fff56a6c8c793c7165a9c42cd3400e5ec94429cc4cfe02b5e5bb5c3033c238) |
-| Cestería de palma | Mark by Teresa | continues the work | [56ac9662…](https://stellar.expert/explorer/testnet/tx/56ac9662660858a0df415c1d1320029144f66641fdb6bbaa86cb907cee796e79) |
-| Cestería de palma | Mark by Julieta | continues Teresa | [cbf97880…](https://stellar.expert/explorer/testnet/tx/cbf978803968ba6ed56d7499be5e5f170669464d1430f3b6d74c42beda2d64d5) |
-| Cestería de palma | Mark by Teresa | continues Julieta | [87bcf58c…](https://stellar.expert/explorer/testnet/tx/87bcf58ce8f073cbfdd74b6882fa8813a606a352c5196c2b7137c4ac88d038d4) |
-| Cestería de palma | Mark by Martín | continues the work | [6d95a13a…](https://stellar.expert/explorer/testnet/tx/6d95a13af492920e88926270c30953fbe57e9ccce3fbcd6fc4fe4a92f56cdad8) |
-| Lluvia en el techo de chapa | Mark by Carolina | continues the work | [cc817c2e…](https://stellar.expert/explorer/testnet/tx/cc817c2e70a7ec2668d9e64f7b2352ff5d3ed90f6d0c53d1b938d672cbea330e) |
-| Lluvia en el techo de chapa | Mark by Diego | continues Carolina | [ba54ce0e…](https://stellar.expert/explorer/testnet/tx/ba54ce0ea783d67e06db729ad553eaee123a8bdceb1ba0db75028134587afe10) |
-| Lluvia en el techo de chapa | Mark by Flor | continues the work | [dffbbf00…](https://stellar.expert/explorer/testnet/tx/dffbbf00e81b94ba1f4ff8d5f367463292bdf57556c2e6b61ad99798f9b36931) |
-| Noche de verano en el barrio | Mark by Pablo | continues the work | [3b1ac5c5…](https://stellar.expert/explorer/testnet/tx/3b1ac5c55eab75d5929437a841e592d686a9d87e7c9b32f10ba4b892193812a5) |
-| Noche de verano en el barrio | Mark by Inés | continues Pablo | [6da0a035…](https://stellar.expert/explorer/testnet/tx/6da0a03538e5e0dbfd5072a6371cd9a2cd8f87cb527ea518cc35980c9d9b358b) |
-| Noche de verano en el barrio | Mark by Lucas | continues the work | [4ce89c34…](https://stellar.expert/explorer/testnet/tx/4ce89c34f57fccbdb7238ab64d16234528179f95677184fd1ce7579fcc2d744a) |
-| La costanera del Paraná | Mark by Agustina | continues the work | [1d9ffbfe…](https://stellar.expert/explorer/testnet/tx/1d9ffbfe087f2b351b0ec859d14573a46f82984391fd5fbd9c279b2cf9ab7dbf) |
-| La costanera del Paraná | Mark by Martín | continues Agustina | [3d0fd2c8…](https://stellar.expert/explorer/testnet/tx/3d0fd2c8775a64775187fdbd6c83bbc08cbcd6df3f186e05dd4a3929ebcadde0) |
-| La pava de la mañana | Mark by Sergio | continues the work | [304f628f…](https://stellar.expert/explorer/testnet/tx/304f628f1ee819b5ea21532157f21a2c3cbaaf46d972894ae286960dc7e3a737) |
-| La pava de la mañana | Mark by Lorena | continues Sergio | [73b65158…](https://stellar.expert/explorer/testnet/tx/73b65158005519073a9df03cebe3c351933ae5e7a65a01b73276fafaf3b22004) |
-| La pava de la mañana | Mark by Sergio | continues Lorena | [c38f79bf…](https://stellar.expert/explorer/testnet/tx/c38f79bfb537503ed94d3432d2cbb2e0f5296ddb1ce15ef0be1b424e3111320a) |
-| Carta a quienes todavía no llegaron | Mark by Isabel | continues the work | [486764c5…](https://stellar.expert/explorer/testnet/tx/486764c5bbd75f0540763ce170f313b4653bf8663d479445e4abe1f62a8a38ee) |
-| Carta a quienes todavía no llegaron | Mark by Franco | continues Isabel | [0a1417c6…](https://stellar.expert/explorer/testnet/tx/0a1417c620fdaada6f81900a72ba689a7075ffffa5d0f5aaa72153b2520f7629) |
-| Carta a quienes todavía no llegaron | Mark by Julia | continues the work | [ec8653f0…](https://stellar.expert/explorer/testnet/tx/ec8653f02818bda169d8ebe82b2ee09e8e968bff6777c68884dda10479bf9dcf) |
-| Cuando las puertas quedaban abiertas | Mark by Ricardo | continues the work | [a1d7d189…](https://stellar.expert/explorer/testnet/tx/a1d7d18983018478c1e17de0165d02b2e4dfffb9b593042726fc86e95a7bf50c) |
-| Cuando las puertas quedaban abiertas | Mark by Camila | continues Ricardo | [72067454…](https://stellar.expert/explorer/testnet/tx/7206745432d16a684dca71b61c476ef65ce69c3d66bb233303d9056ce83d2de0) |
-| La sopa paraguaya de Mirta | Mark by Graciela | continues the work | [effef484…](https://stellar.expert/explorer/testnet/tx/effef484c847363e9a2a4595e6a53f312d3e272c1e4dedf8d27def2a67f7090d) |
-| La sopa paraguaya de Mirta | Mark by Hernán | continues Graciela | [a578e5ae…](https://stellar.expert/explorer/testnet/tx/a578e5ae758e1a2c09f9805f57c136132f5ce64b4043b8ad5574b4a2094863e2) |
-| La sopa paraguaya de Mirta | Mark by Silvia | continues Hernán | [4f613206…](https://stellar.expert/explorer/testnet/tx/4f613206b071eb4be3d4324302a53f452f5dcf6bb48e43a80a84a086a20df70a) |
-| La sopa paraguaya de Mirta | Mark by Omar | continues the work | [51720e78…](https://stellar.expert/explorer/testnet/tx/51720e7860a9fc79dc4f5525a364d7c3ef1285b8674a499e310ea539aa7b9be2) |
-| La sopa paraguaya de Mirta | Mark by Rosa | continues the work | [4e453b7b…](https://stellar.expert/explorer/testnet/tx/4e453b7ba153309addb9be1870536f22eeb1a1d991efb1198e3dfd54b4763911) |
-| El río que se mueve | Mark by Lautaro | continues the work | [7749e322…](https://stellar.expert/explorer/testnet/tx/7749e322edab6f7a80c542c2ef8664cf8461690c8e91c3abc439e81bcfdc65e1) |
-| El río que se mueve | Mark by Mariana | continues the work | [a126b438…](https://stellar.expert/explorer/testnet/tx/a126b438edfa8d94726bca3653c800690a50f5b1b9beadf12fe9ca638b9de414) |
-| El río que se mueve | Mark by Ramón | continues the work | [f74d30d7…](https://stellar.expert/explorer/testnet/tx/f74d30d7b41a0b6fa22ae7572d502be8d32a9c05ec45e274063aaff82848f864) |
-| Quebracho al atardecer | Mark by Darío | continues the work | [9c065c1d…](https://stellar.expert/explorer/testnet/tx/9c065c1d2cba006162cc306bb5c00e9208005fb54212588ac1443d76444bf97a) |
-| Quebracho al atardecer | Mark by Abril | continues the work | [60de325c…](https://stellar.expert/explorer/testnet/tx/60de325cea67c0dcaba150db239c06d8bb18a47c84f918794e780a49ab0e8151) |
-| Quebracho al atardecer | Mark by Silvia | continues the work | [1c07ebc7…](https://stellar.expert/explorer/testnet/tx/1c07ebc7174ee8416e32f6fa4117817bf07b655b8549e1b19eb4b19f9e1b99c7) |
-| Quebracho al atardecer | Mark by Joaquín | continues the work | [65138ecd…](https://stellar.expert/explorer/testnet/tx/65138ecd6ef2b3067248527cbe643b4e5412710139c83460cec15b20adb3d9a7) |
-| Siesta | Mark by Carolina | continues the work | [7ba401a4…](https://stellar.expert/explorer/testnet/tx/7ba401a40e6209adfc403eff14598922a221237dd09f7cf58789f69f92063bf0) |
-| Siesta | Mark by Gustavo | continues the work | [647a9139…](https://stellar.expert/explorer/testnet/tx/647a9139cd68f705909f732f443fcedf7ee68d6ec17240acc6a3aa50b100132e) |
-| Siesta | Mark by Micaela | continues the work | [99047c86…](https://stellar.expert/explorer/testnet/tx/99047c8622bf67b250a90af509f4837b6efe021954443aa04e4f0597bce05ae1) |
+| Cestería de palma | Stamp by Teresa | continues the work | [56ac9662…](https://stellar.expert/explorer/testnet/tx/56ac9662660858a0df415c1d1320029144f66641fdb6bbaa86cb907cee796e79) |
+| Cestería de palma | Stamp by Julieta | continues Teresa | [cbf97880…](https://stellar.expert/explorer/testnet/tx/cbf978803968ba6ed56d7499be5e5f170669464d1430f3b6d74c42beda2d64d5) |
+| Cestería de palma | Stamp by Teresa | continues Julieta | [87bcf58c…](https://stellar.expert/explorer/testnet/tx/87bcf58ce8f073cbfdd74b6882fa8813a606a352c5196c2b7137c4ac88d038d4) |
+| Cestería de palma | Stamp by Martín | continues the work | [6d95a13a…](https://stellar.expert/explorer/testnet/tx/6d95a13af492920e88926270c30953fbe57e9ccce3fbcd6fc4fe4a92f56cdad8) |
+| Lluvia en el techo de chapa | Stamp by Carolina | continues the work | [cc817c2e…](https://stellar.expert/explorer/testnet/tx/cc817c2e70a7ec2668d9e64f7b2352ff5d3ed90f6d0c53d1b938d672cbea330e) |
+| Lluvia en el techo de chapa | Stamp by Diego | continues Carolina | [ba54ce0e…](https://stellar.expert/explorer/testnet/tx/ba54ce0ea783d67e06db729ad553eaee123a8bdceb1ba0db75028134587afe10) |
+| Lluvia en el techo de chapa | Stamp by Flor | continues the work | [dffbbf00…](https://stellar.expert/explorer/testnet/tx/dffbbf00e81b94ba1f4ff8d5f367463292bdf57556c2e6b61ad99798f9b36931) |
+| Noche de verano en el barrio | Stamp by Pablo | continues the work | [3b1ac5c5…](https://stellar.expert/explorer/testnet/tx/3b1ac5c55eab75d5929437a841e592d686a9d87e7c9b32f10ba4b892193812a5) |
+| Noche de verano en el barrio | Stamp by Inés | continues Pablo | [6da0a035…](https://stellar.expert/explorer/testnet/tx/6da0a03538e5e0dbfd5072a6371cd9a2cd8f87cb527ea518cc35980c9d9b358b) |
+| Noche de verano en el barrio | Stamp by Lucas | continues the work | [4ce89c34…](https://stellar.expert/explorer/testnet/tx/4ce89c34f57fccbdb7238ab64d16234528179f95677184fd1ce7579fcc2d744a) |
+| La costanera del Paraná | Stamp by Agustina | continues the work | [1d9ffbfe…](https://stellar.expert/explorer/testnet/tx/1d9ffbfe087f2b351b0ec859d14573a46f82984391fd5fbd9c279b2cf9ab7dbf) |
+| La costanera del Paraná | Stamp by Martín | continues Agustina | [3d0fd2c8…](https://stellar.expert/explorer/testnet/tx/3d0fd2c8775a64775187fdbd6c83bbc08cbcd6df3f186e05dd4a3929ebcadde0) |
+| La pava de la mañana | Stamp by Sergio | continues the work | [304f628f…](https://stellar.expert/explorer/testnet/tx/304f628f1ee819b5ea21532157f21a2c3cbaaf46d972894ae286960dc7e3a737) |
+| La pava de la mañana | Stamp by Lorena | continues Sergio | [73b65158…](https://stellar.expert/explorer/testnet/tx/73b65158005519073a9df03cebe3c351933ae5e7a65a01b73276fafaf3b22004) |
+| La pava de la mañana | Stamp by Sergio | continues Lorena | [c38f79bf…](https://stellar.expert/explorer/testnet/tx/c38f79bfb537503ed94d3432d2cbb2e0f5296ddb1ce15ef0be1b424e3111320a) |
+| Carta a quienes todavía no llegaron | Stamp by Isabel | continues the work | [486764c5…](https://stellar.expert/explorer/testnet/tx/486764c5bbd75f0540763ce170f313b4653bf8663d479445e4abe1f62a8a38ee) |
+| Carta a quienes todavía no llegaron | Stamp by Franco | continues Isabel | [0a1417c6…](https://stellar.expert/explorer/testnet/tx/0a1417c620fdaada6f81900a72ba689a7075ffffa5d0f5aaa72153b2520f7629) |
+| Carta a quienes todavía no llegaron | Stamp by Julia | continues the work | [ec8653f0…](https://stellar.expert/explorer/testnet/tx/ec8653f02818bda169d8ebe82b2ee09e8e968bff6777c68884dda10479bf9dcf) |
+| Cuando las puertas quedaban abiertas | Stamp by Ricardo | continues the work | [a1d7d189…](https://stellar.expert/explorer/testnet/tx/a1d7d18983018478c1e17de0165d02b2e4dfffb9b593042726fc86e95a7bf50c) |
+| Cuando las puertas quedaban abiertas | Stamp by Camila | continues Ricardo | [72067454…](https://stellar.expert/explorer/testnet/tx/7206745432d16a684dca71b61c476ef65ce69c3d66bb233303d9056ce83d2de0) |
+| La sopa paraguaya de Mirta | Stamp by Graciela | continues the work | [effef484…](https://stellar.expert/explorer/testnet/tx/effef484c847363e9a2a4595e6a53f312d3e272c1e4dedf8d27def2a67f7090d) |
+| La sopa paraguaya de Mirta | Stamp by Hernán | continues Graciela | [a578e5ae…](https://stellar.expert/explorer/testnet/tx/a578e5ae758e1a2c09f9805f57c136132f5ce64b4043b8ad5574b4a2094863e2) |
+| La sopa paraguaya de Mirta | Stamp by Silvia | continues Hernán | [4f613206…](https://stellar.expert/explorer/testnet/tx/4f613206b071eb4be3d4324302a53f452f5dcf6bb48e43a80a84a086a20df70a) |
+| La sopa paraguaya de Mirta | Stamp by Omar | continues the work | [51720e78…](https://stellar.expert/explorer/testnet/tx/51720e7860a9fc79dc4f5525a364d7c3ef1285b8674a499e310ea539aa7b9be2) |
+| La sopa paraguaya de Mirta | Stamp by Rosa | continues the work | [4e453b7b…](https://stellar.expert/explorer/testnet/tx/4e453b7ba153309addb9be1870536f22eeb1a1d991efb1198e3dfd54b4763911) |
+| El río que se mueve | Stamp by Lautaro | continues the work | [7749e322…](https://stellar.expert/explorer/testnet/tx/7749e322edab6f7a80c542c2ef8664cf8461690c8e91c3abc439e81bcfdc65e1) |
+| El río que se mueve | Stamp by Mariana | continues the work | [a126b438…](https://stellar.expert/explorer/testnet/tx/a126b438edfa8d94726bca3653c800690a50f5b1b9beadf12fe9ca638b9de414) |
+| El río que se mueve | Stamp by Ramón | continues the work | [f74d30d7…](https://stellar.expert/explorer/testnet/tx/f74d30d7b41a0b6fa22ae7572d502be8d32a9c05ec45e274063aaff82848f864) |
+| Quebracho al atardecer | Stamp by Darío | continues the work | [9c065c1d…](https://stellar.expert/explorer/testnet/tx/9c065c1d2cba006162cc306bb5c00e9208005fb54212588ac1443d76444bf97a) |
+| Quebracho al atardecer | Stamp by Abril | continues the work | [60de325c…](https://stellar.expert/explorer/testnet/tx/60de325cea67c0dcaba150db239c06d8bb18a47c84f918794e780a49ab0e8151) |
+| Quebracho al atardecer | Stamp by Silvia | continues the work | [1c07ebc7…](https://stellar.expert/explorer/testnet/tx/1c07ebc7174ee8416e32f6fa4117817bf07b655b8549e1b19eb4b19f9e1b99c7) |
+| Quebracho al atardecer | Stamp by Joaquín | continues the work | [65138ecd…](https://stellar.expert/explorer/testnet/tx/65138ecd6ef2b3067248527cbe643b4e5412710139c83460cec15b20adb3d9a7) |
+| Siesta | Stamp by Carolina | continues the work | [7ba401a4…](https://stellar.expert/explorer/testnet/tx/7ba401a40e6209adfc403eff14598922a221237dd09f7cf58789f69f92063bf0) |
+| Siesta | Stamp by Gustavo | continues the work | [647a9139…](https://stellar.expert/explorer/testnet/tx/647a9139cd68f705909f732f443fcedf7ee68d6ec17240acc6a3aa50b100132e) |
+| Siesta | Stamp by Micaela | continues the work | [99047c86…](https://stellar.expert/explorer/testnet/tx/99047c8622bf67b250a90af509f4837b6efe021954443aa04e4f0597bce05ae1) |
 | Siesta | Support of 2 XLM | on the work | [7fb45eb5…](https://stellar.expert/explorer/testnet/tx/7fb45eb5cec53bd5020c10ed0af3794695e081744410772f4901d3f8403cfd1b) |
-| Vereda de lapacho | Mark by Valeria | continues the work | [8b99b9e2…](https://stellar.expert/explorer/testnet/tx/8b99b9e2317660751312a414082c0be0741233cc6bcde2ebeeb620d2111017ab) |
-| Vereda de lapacho | Mark by Federico | continues the work | [0f70a15c…](https://stellar.expert/explorer/testnet/tx/0f70a15c4db4733a37a45012aee6f3830bf4e3cc97b0ad7245bb46bebf40b1e5) |
-| Vereda de lapacho | Mark by Luz | continues the work | [81521ef0…](https://stellar.expert/explorer/testnet/tx/81521ef021478ccfcf6424396af58356b0ad525c287c88e52db9541cf74132dc) |
-| Cianotipo del patio | Mark by Ana | continues the work | [e4ec045a…](https://stellar.expert/explorer/testnet/tx/e4ec045a9c7e8ec5de68eb6158cb8eecfb5e72b958d76c097de7dbe76c90f5a1) |
-| Cianotipo del patio | Mark by Tobías | continues the work | [fdca7576…](https://stellar.expert/explorer/testnet/tx/fdca75760628d46c3f86d4b5c7bb67c91411f156ad3899a007277b1c5a2131b2) |
-| Guarda del mediodía | Mark by Norma | continues the work | [72740694…](https://stellar.expert/explorer/testnet/tx/727406947578bc1820c8f27770f5f23f46c2a267751e185cd8bc3f8a89e62ce1) |
-| Guarda del mediodía | Mark by Camila | continues the work | [5f3fc709…](https://stellar.expert/explorer/testnet/tx/5f3fc7096f8dd49f9e569884c54d29d147d0c31bffabd8fdaa30dd69b8636e58) |
-| Guarda del mediodía | Mark by Héctor | continues the work | [8fa5719d…](https://stellar.expert/explorer/testnet/tx/8fa5719d0c348560897a7d41666c4338d175d0918ee6d29c588b5a8ecf9a657a) |
+| Vereda de lapacho | Stamp by Valeria | continues the work | [8b99b9e2…](https://stellar.expert/explorer/testnet/tx/8b99b9e2317660751312a414082c0be0741233cc6bcde2ebeeb620d2111017ab) |
+| Vereda de lapacho | Stamp by Federico | continues the work | [0f70a15c…](https://stellar.expert/explorer/testnet/tx/0f70a15c4db4733a37a45012aee6f3830bf4e3cc97b0ad7245bb46bebf40b1e5) |
+| Vereda de lapacho | Stamp by Luz | continues the work | [81521ef0…](https://stellar.expert/explorer/testnet/tx/81521ef021478ccfcf6424396af58356b0ad525c287c88e52db9541cf74132dc) |
+| Cianotipo del patio | Stamp by Ana | continues the work | [e4ec045a…](https://stellar.expert/explorer/testnet/tx/e4ec045a9c7e8ec5de68eb6158cb8eecfb5e72b958d76c097de7dbe76c90f5a1) |
+| Cianotipo del patio | Stamp by Tobías | continues the work | [fdca7576…](https://stellar.expert/explorer/testnet/tx/fdca75760628d46c3f86d4b5c7bb67c91411f156ad3899a007277b1c5a2131b2) |
+| Guarda del mediodía | Stamp by Norma | continues the work | [72740694…](https://stellar.expert/explorer/testnet/tx/727406947578bc1820c8f27770f5f23f46c2a267751e185cd8bc3f8a89e62ce1) |
+| Guarda del mediodía | Stamp by Camila | continues the work | [5f3fc709…](https://stellar.expert/explorer/testnet/tx/5f3fc7096f8dd49f9e569884c54d29d147d0c31bffabd8fdaa30dd69b8636e58) |
+| Guarda del mediodía | Stamp by Héctor | continues the work | [8fa5719d…](https://stellar.expert/explorer/testnet/tx/8fa5719d0c348560897a7d41666c4338d175d0918ee6d29c588b5a8ecf9a657a) |
 
 ##### Replaced versions
 
 The description goes into the signed code and cannot be edited: to change a text the work has to be exhibited again. These earlier versions stay off the Obras page.
 
 - First batch of Colección 001: [9ee8bab1…](https://umbralmuseo.vercel.app/#/obra/9ee8bab1aef222423dba5e444dac6711e53710ebc06697f56acf1eb9d28164ab), [457b0aad…](https://umbralmuseo.vercel.app/#/obra/457b0aaddfdb36c9c288b760bc240282d74bab68443220467dc5d1c15fa975a4), [fc3d8585…](https://umbralmuseo.vercel.app/#/obra/fc3d85853f491e1f4aacd69afbf9a590ecfc52c50d86bd1af1b5c3ee5bf65070), [eaf89619…](https://umbralmuseo.vercel.app/#/obra/eaf896193daf133b4eab573a41b76d7162b2f5b18cd2030804e82879b6d4bb35), [f64ef3f9…](https://umbralmuseo.vercel.app/#/obra/f64ef3f9c42005a7ead7efbe2c1421ca50bb6572851338da6e5d7daad2a554dd), [6ba5e569…](https://umbralmuseo.vercel.app/#/obra/6ba5e56940b74c80c20dfde1df1091e0cb25b9d723afede8f28782641eaa269e).
-- Second batch of Colección 001 (with its marks): [e11edfb7…](https://umbralmuseo.vercel.app/#/obra/e11edfb7b8f6b72e5f3f6cd7f48e85229cf3dd5eef60825f999586ffa6d0f607), [a785e3e7…](https://umbralmuseo.vercel.app/#/obra/a785e3e70f00ab0f7670ca1d832455b987078b09798ccf7361d2fbdd905f64a9), [9710b66b…](https://umbralmuseo.vercel.app/#/obra/9710b66b5cd43c637d5ea76c726c13fbfe0ab13abec925fb92cc66f2595bd26a), [7f1d2afb…](https://umbralmuseo.vercel.app/#/obra/7f1d2afb74b440ee4ff3c07ee3af6e7643add9823601455936a5a6c99a5e27d5), [6814681e…](https://umbralmuseo.vercel.app/#/obra/6814681e44916030685330cde2bec8e03354a661130690b888ec9c3d43806095).
+- Second batch of Colección 001 (with its stamps): [e11edfb7…](https://umbralmuseo.vercel.app/#/obra/e11edfb7b8f6b72e5f3f6cd7f48e85229cf3dd5eef60825f999586ffa6d0f607), [a785e3e7…](https://umbralmuseo.vercel.app/#/obra/a785e3e70f00ab0f7670ca1d832455b987078b09798ccf7361d2fbdd905f64a9), [9710b66b…](https://umbralmuseo.vercel.app/#/obra/9710b66b5cd43c637d5ea76c726c13fbfe0ab13abec925fb92cc66f2595bd26a), [7f1d2afb…](https://umbralmuseo.vercel.app/#/obra/7f1d2afb74b440ee4ff3c07ee3af6e7643add9823601455936a5a6c99a5e27d5), [6814681e…](https://umbralmuseo.vercel.app/#/obra/6814681e44916030685330cde2bec8e03354a661130690b888ec9c3d43806095).
 - Third batch: Voces with audio and the six sound and written works: [18774dce…](https://umbralmuseo.vercel.app/#/obra/18774dce94bbdd3701b37ba8490b4befe20f68c2b07c7aea0e72498f20e6350b), [e013d989…](https://umbralmuseo.vercel.app/#/obra/e013d989a30ef9637144aea6e21883c37a39fb4c80af3ffe77f48123df0cef44), [907d8a60…](https://umbralmuseo.vercel.app/#/obra/907d8a6090bb14313690f49b2f66b30989387a6c9761d89393046db4a6be2424), [d89a5ac5…](https://umbralmuseo.vercel.app/#/obra/d89a5ac5d501fbe5293b20b82d6f73fee2acdfff49809ce0c38e69116b1499a1), [34886974…](https://umbralmuseo.vercel.app/#/obra/3488697455c610e91b9b48d3e16fa52173bb3891696b4243530e3cc95f444e21), [7650c56e…](https://umbralmuseo.vercel.app/#/obra/7650c56e4291f0ab9da34f0417aab259ab161cb137c88872f2cb07af98588d9b), [33656a1b…](https://umbralmuseo.vercel.app/#/obra/33656a1ba6684df7d5d7e8218917d3b1660d9a007f30c8c4e4e6bbd4301d869c).
-- Fourth batch: Lluvia, Costanera and Pava with a new cover (with their marks): [de9f1d60…](https://umbralmuseo.vercel.app/#/obra/de9f1d6046fbb3531c9c8f046cf39fa901157932584c6ae2b63d40ccc179b912), [c2718482…](https://umbralmuseo.vercel.app/#/obra/c2718482c1b2a223252a64beacd1968826ae90bc96910c6b55fbf55ac73a7e72), [9da2e812…](https://umbralmuseo.vercel.app/#/obra/9da2e812e6aa6c03814a44efcdd63bcad3b589758dd8fc0ffd52dd793f1e2094).
+- Fourth batch: Lluvia, Costanera and Pava with a new cover (with their stamps): [de9f1d60…](https://umbralmuseo.vercel.app/#/obra/de9f1d6046fbb3531c9c8f046cf39fa901157932584c6ae2b63d40ccc179b912), [c2718482…](https://umbralmuseo.vercel.app/#/obra/c2718482c1b2a223252a64beacd1968826ae90bc96910c6b55fbf55ac73a7e72), [9da2e812…](https://umbralmuseo.vercel.app/#/obra/9da2e812e6aa6c03814a44efcdd63bcad3b589758dd8fc0ffd52dd793f1e2094).
 - The work with the earlier seal, with the rings cover: [12541274…](https://umbralmuseo.vercel.app/#/obra/12541274d348295d720da7108ba583c63f1fdb4314a415f04b3c487dc9c0e4ac).
 
 ## What is not on this list
 
-- A rejected action (for example, continuing a withdrawn mark): it is covered by the automated tests, not by a transaction.
+- A rejected action (for example, continuing a withdrawn stamp): it is covered by the automated tests, not by a transaction.

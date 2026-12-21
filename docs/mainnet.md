@@ -64,8 +64,8 @@ The figures were measured with an earlier version of the code, of 26 KB. The cur
 The `patrocinar` function pays the fee of each web action with a UMBRAL account of its own. On testnet that account was created and funded on its own. On mainnet:
 
 1. Put the mainnet variables `UMBRAL_RPC`, `UMBRAL_HORIZON`, `UMBRAL_FRASE` ("Public Global Stellar Network ; September 2015"), `UMBRAL_CONTRATO` and `UMBRAL_SELLOS` in the function.
-2. Raise `UMBRAL_TOPE_COMISION` to about 30000000 (3 XLM): on mainnet a mark can cost up to ~2.2 XLM in fees.
-3. Delete the test key (`delete from privado.ajustes where clave = 'clave_patrocinio'`). With `GET /functions/v1/patrocinar` the function creates a new account and says which one it is. XLM has to be sent to it, for example 100 XLM for about 50 marks at the highest estimated price, and the balance is watched with that same GET.
+2. Raise `UMBRAL_TOPE_COMISION` to about 30000000 (3 XLM): on mainnet a stamp can cost up to ~2.2 XLM in fees.
+3. Delete the test key (`delete from privado.ajustes where clave = 'clave_patrocinio'`). With `GET /functions/v1/patrocinar` the function creates a new account and says which one it is. XLM has to be sent to it, for example 100 XLM for about 50 stamps at the highest estimated price, and the balance is watched with that same GET.
 4. While it has no balance, the web does not get stuck: if UMBRAL cannot pay, the person sends the action and pays the fee themselves.
 
 ## Steps
@@ -100,7 +100,7 @@ export WASM_ESPERADO=b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969dee
    stellar contract invoke --id C... --source-account umbral-main \
      --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015" \
      -- fijar_precios --moneda CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75 \
-     --precios '{"huella":"100000000","comentario":"50000000"}'    # 10 USDC to exhibit, 5 USDC the mark
+     --precios '{"huella":"100000000","comentario":"50000000"}'    # 10 USDC to exhibit, 5 USDC the stamp
    ```
 
 Other variables:
@@ -139,5 +139,5 @@ The account spent 0.53 XLM in fees. The upload was not charged because that code
 - `WASM_ESPERADO` is `b35f473667222f5425f0fe5e81778e789fca0d4d2b29b0fbf6382969deebc833` (release contrato-9), the version running on testnet since 16 Dec 2026.
 - The account that pays the fees: on mainnet its key goes in a function secret (not in the database), with a balance for a few days, and it is topped up from an account that is not online. The daily caps are adjusted with `UMBRAL_TOPE_DIA` and `UMBRAL_TOPE_DIA_CUENTA`.
 - `app/vercel.json`: the list of allowed servers (CSP) names the testnet ones. They are changed to the mainnet ones, one by one, and Friendbot is removed.
-- The stamp contract: `mainnet.sh` deploys the main contract today. The stamp contract's deployment still has to be added and joined to the main one.
-- In an incident: `quitar_moneda` for USDC and XLM cuts off all incoming money at once (marks, comments, supports and funds) without blocking withdrawals of balances or of marks. Then the fix is proposed with its notice period.
+- The seal contract: `mainnet.sh` deploys the main contract today. The seal contract's deployment still has to be added and joined to the main one.
+- In an incident: `quitar_moneda` for USDC and XLM cuts off all incoming money at once (stamps, comments, supports and funds) without blocking withdrawals of balances or of stamps. Then the fix is proposed with its notice period.
