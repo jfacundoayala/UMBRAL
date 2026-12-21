@@ -758,3 +758,53 @@ fn una_visita_completa_con_varios_invitados_y_varias_obras() {
     }
     assert_eq!(tk.balance(&m.u.address), 0);
 }
+
+// ---------- Fixes of the second review (contrato-11) ----------
+
+/// H-22: when every link changes at once, the `batch_metadata` notice of SEP-50 0.2.0 comes
+/// out for all the coins, with the shape the standard asks for. With no coins there is no range.
+#[test]
+fn cambiar_el_enlace_avisa_a_las_billeteras_con_batch_metadata() {
+    use soroban_sdk::{map, testutils::Events as _, Symbol};
+    let m = mundo();
+    let beto = Address::generate(&m.env);
+    let nueva = uri(&m.env, "https://ejemplo.org/sello/");
+    m.c.fijar_uri_base(&nueva);
+    let avisos = m.env.events().all().filter_by_contract(&m.c.address);
+    assert_eq!(avisos.events().len(), 1);
+
+    registrar_y_emitir(&m, &m.ana);
+    registrar_y_emitir(&m, &beto);
+    m.c.fijar_uri_base(&nueva);
+    let datos: Val = map![
+        &m.env,
+        (Symbol::new(&m.env, "from_token_id"), 1u32),
+        (Symbol::new(&m.env, "to_token_id"), 2u32)
+    ]
+    .into_val(&m.env);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&m.c.address),
+        vec![
+            &m.env,
+            (
+                m.c.address.clone(),
+                (Symbol::new(&m.env, "uri_base_cambiada"),).into_val(&m.env),
+                map![&m.env, (Symbol::new(&m.env, "uri_base"), nueva)].into_val(&m.env),
+            ),
+            (
+                m.c.address.clone(),
+                (Symbol::new(&m.env, "batch_metadata"),).into_val(&m.env),
+                datos,
+            ),
+        ]
+    );
+}
+
+/// H-22: SEP-50 expects `get_approved` to fail if the coin does not exist.
+#[test]
+fn get_approved_de_una_moneda_que_no_existe_falla() {
+    let m = mundo();
+    assert_eq!(m.c.try_get_approved(&1), Err(Ok(Error::NoExiste)));
+    registrar_y_emitir(&m, &m.ana);
+    assert_eq!(m.c.get_approved(&1), None);
+}
