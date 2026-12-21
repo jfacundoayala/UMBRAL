@@ -4291,3 +4291,117 @@ fn revocar_anula_un_acuerdo_viejo_y_el_fondo_sigue_pagando_huellas_en_sus_obras(
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 }
+
+// ---------- Fixes of the second review (contrato-11) ----------
+
+/// Show in progress for 30 days with 35% for the room, Ana accepted it and exhibited
+/// a work for free. Returns the museum, the room, the work and when the show ends.
+fn muestra_con_obra_gratis() -> (Mundo, Address, BytesN<32>, BytesN<32>, u64) {
+    let m = mundo_con(6_500);
+    esperar(&m, 1_000_000);
+    let (museo, sala) = sala_con_fondo(&m, 100 * XLM);
+    let hasta = 1_000_000 + 30 * DIA_S;
+    m.c.abrir_muestra(&sala, &1_000_000, &hasta, &3_500);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    m.c.dejar_huella(
+        &m.ana,
+        &h(&m.env, 1),
+        &true,
+        &m.moneda,
+        &0,
+        &Some(sala.clone()),
+    );
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
+    let obra = m.c.id_de(&m.ana, &h(&m.env, 1));
+    (m, museo, sala, obra, hasta)
+}
+
+/// H-18: leaving the show does not take the room's share away on a work that was
+/// exhibited for free in it, whether the visitor or the museum's fund pays.
+#[test]
+fn salir_de_la_muestra_no_le_saca_su_parte_al_museo_en_las_obras_gratis() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let cada_uno = P_COMENTARIO * 35 / 100;
+    m.c.salir_de_muestra(&m.ana, &sala);
+
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), cada_uno);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 100 * XLM - P_COMENTARIO);
+    // Also on a reply further down the chain.
+    let respuesta = m.c.id_de(&m.beto, &h(&m.env, 3));
+    m.c.comentar(&m.caro, &h(&m.env, 4), &respuesta, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 3 * cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 3 * cada_uno);
+
+    // They cannot exhibit for free any more, and nothing changes for anyone after the show ends.
+    let r = m.c.try_dejar_huella(
+        &m.ana,
+        &h(&m.env, 5),
+        &true,
+        &m.moneda,
+        &MAX,
+        &Some(sala.clone()),
+    );
+    assert_eq!(r, Err(Ok(Error::NoAutorizado)));
+    esperar(&m, hasta - m.env.ledger().timestamp() + 1);
+    m.c.comentar(&m.caro, &h(&m.env, 6), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(
+        m.c.saldo(&m.ana, &m.moneda),
+        3 * cada_uno + P_COMENTARIO * 65 / 100
+    );
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 3 * cada_uno);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+/// H-18: only the works exhibited for free stay committed. One the artist had already
+/// paid to exhibit goes back to the usual split, and so does everything if the museum
+/// itself revokes the artist or the show is another one.
+#[test]
+fn al_salir_solo_quedan_comprometidas_las_obras_gratis_de_esa_muestra() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let pagada = obra_en_sala(&m, &m.ana, 50, &sala);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 2), &pagada, &true, &m.moneda, &MAX);
+    let usual = P_COMENTARIO * 65 / 100;
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+
+    // The museum revokes the artist: it gives up its share, as always.
+    m.c.revocar_artista(&sala, &m.ana);
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+
+    // Another show in the same room does not reach the works of the previous one.
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    m.c.cerrar_muestra(&museo, &sala);
+    esperar(&m, 1);
+    let ahora = m.env.ledger().timestamp();
+    m.c.abrir_muestra(&sala, &ahora, &(ahora + DIA_S), &3_500);
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &ahora, &(ahora + DIA_S), &3_500);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 4), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 3 * usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+}
+
+/// H-18: who left and accepts again has a normal agreement, and leaving again does not
+/// change the split either.
+#[test]
+fn salir_volver_y_salir_no_cambia_el_reparto_de_la_obra_gratis() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let cada_uno = P_COMENTARIO * 35 / 100;
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 2 * cada_uno);
+}

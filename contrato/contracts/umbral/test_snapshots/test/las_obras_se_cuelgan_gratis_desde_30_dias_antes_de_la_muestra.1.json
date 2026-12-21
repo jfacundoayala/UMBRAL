@@ -1054,6 +1054,33 @@
               "key": {
                 "vec": [
                   {
+                    "symbol": "ObraDeMuestra"
+                  },
+                  {
+                    "bytes": "a5fdbf2048c5b4a69a4542dec98aa61f81dcef0596f3b94574bc1851c2cd59c5"
+                  }
+                ]
+              },
+              "durability": "persistent",
+              "val": {
+                "u32": 1
+              }
+            }
+          },
+          "ext": "v0"
+        },
+        "live_until": 2073600
+      },
+      {
+        "entry": {
+          "last_modified_ledger_seq": 0,
+          "data": {
+            "contract_data": {
+              "ext": "v0",
+              "contract": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARQG5",
+              "key": {
+                "vec": [
+                  {
                     "symbol": "ObrasGratis"
                   },
                   {
