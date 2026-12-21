@@ -179,6 +179,7 @@ flowchart LR
 |---|---|---|
 | Phone → `relayer-passkeys` | An action that is not from UMBRAL, or one built to waste the fee | A closed list of contracts, functions and account code. What was signed has to be exactly the action sent, with only accepted currencies inside. Then a simulation, a fee cap, and limits per connection, per account, per day and on the XLM spent in a day. If the database does not answer, it does not pay |
 | `relayer-passkeys` → network | An action sent twice because the answer was lost | An unclear answer is never retried. The person is told to check, not to pay again |
+| `relayer-passkeys` → OpenZeppelin Relayer | Someone else asking it to pay | It listens only on its own machine, behind HTTPS, and answers only with its key. It has its own ceiling of 300 XLM a day |
 | Phone → `dolares-prueba` | Someone emptying the test money | Testnet only, only accounts with the approved code, 10 USDC per account and day, and a daily total |
 | Phone → `puerta-demo` | Arrivals in bulk to collect seals of the demo | Testnet only, only that room, only accounts with the approved code, two per account and day, and a daily total. One seal per account, as in any event |
 
@@ -188,6 +189,8 @@ flowchart LR
 |---|---|---|
 | The visitor's passkey | Their phone, or the password manager that syncs it. UMBRAL never sees it | Act as that visitor |
 | Key of the demo room's museum | A secret of the `puerta-demo` function | Act as that sample room on testnet: register arrivals, set its cap and collect its test balance. It has no power over other rooms or the contracts |
+| Key of the OpenZeppelin Relayer | A secret of `relayer-passkeys` and the relayer's `.env` | Spend up to the relayer's daily ceiling in fees. It cannot move the visitors' or the museums' money |
+| Keys of the relayer's six accounts | Encrypted on the relayer's machine | Spend the small balance kept there for fees |
 | Keys of the sending accounts | Derived from the key of the account that pays fees; none is stored apart | Use up those accounts' transaction numbers. They hold nothing of value and authorize nothing |
 
 ### Threats, by letter

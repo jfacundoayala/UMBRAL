@@ -118,6 +118,19 @@ Proposed on 5 Dec 2026 and applied the next day, when the notice period had pass
 |---|---|---|
 | UMBRAL contract: a room's fund only pays prices the museum saw ([contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); code uploaded in [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7 Dec 2026, 19:39 UTC |
 
+### OpenZeppelin Relayer with Channels (21 Dec 2026)
+
+A whole visit with a phone account, from the web to the network through [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor signed with their passkey and had no XLM. In the four transactions the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
+
+| What | Function | Receipt |
+|---|---|---|
+| A phone account is created | `create contract` | [da17db0a…](https://stellar.expert/explorer/testnet/tx/da17db0a77565388c2d5ba054e2decbfb9f5bb701b6f76317f9ee8540e9d5d37) |
+| The visitor receives their seal | `recibir` | [19771b4d…](https://stellar.expert/explorer/testnet/tx/19771b4df58320aa4250f581766dbeca49691897803cf41737bf88fd14b14dc9) |
+| The visitor leaves a stamp of 5 USDC | `comentar` | [b50d2f36…](https://stellar.expert/explorer/testnet/tx/b50d2f36069bee426ce1b3a59cc9cc1b51ba4d25750ff0b5b28bc1f8cb402760) |
+| The visitor removes their stamp | `retirar` | [adf470ee…](https://stellar.expert/explorer/testnet/tx/adf470ee2a68768aa90a60f4b2ef695f2e89cc4216db9f14a7352e3680f4b2b2) |
+
+Five visitors were also sent through at the same moment. The five accounts were created in the same second and the five seals went out one after another.
+
 ### Contrato-10 (18 Dec 2026)
 
 Proposed on 17 Dec 2026 and installed on 18 Dec 2026. Every step carries two of the three signatures of the admin account.

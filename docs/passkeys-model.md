@@ -39,7 +39,7 @@ The team decided that **UMBRAL pays them**. With OpenZeppelin Relayer there are 
 1. **OpenZeppelin's managed service** (`channels.openzeppelin.com`, with an address for testnet and for mainnet). According to its documentation it is free, with a "fair use" limit per key that renews every 24 hours. In this case OpenZeppelin covers the fee, not UMBRAL, and if the limit is passed it stops sending until the next day.
 2. **Our own relayer** (the Channels plugin installed by UMBRAL). There a UMBRAL funding account pays, and a maximum fee per transaction (`MAX_FEE`) and a limit per key and per period (`FEE_LIMIT`, `FEE_RESET_PERIOD_SECONDS`) can be set.
 
-**What the Statement of Work asks for:** transactions sent through OpenZeppelin Relayer with Stellar Channels, and the fee paid by UMBRAL. The second path meets both: OpenZeppelin Relayer with the Channels plugin, run by UMBRAL and funded from its own account. It belongs to Deliverable 2. Until it is connected, the server function applies the limits per connection, per account and per day, and sends the transactions on testnet from UMBRAL's account.
+**What the Statement of Work asks for:** transactions sent through OpenZeppelin Relayer with Stellar Channels, and the fee paid by UMBRAL. The second path meets both: OpenZeppelin Relayer with the Channels plugin, run by UMBRAL and funded from its own account. It is built in [`relayer/`](../relayer/README.md) and was tried on testnet on 21 Dec 2026 with a whole visit and with five visitors at the same moment ([receipts](transactions.md#openzeppelin-relayer-with-channels-21-dec-2026)). The server function applies the limits per connection, per account and per day, and passes the action to the relayer when its address is set in the server secrets. Without that address it sends the action from UMBRAL's own accounts, with the same limits.
 
 **Proof on testnet:** [a seal](https://stellar.expert/explorer/testnet/tx/b0e5a48d3843b7c0057e9f8294ba4034e79f7560fb24c3f332c2358d5262170c) and [a stamp](https://stellar.expert/explorer/testnet/tx/7c90059c99583863bc1e275945f13e2c9e108f2296444fafb764d35af68977c8) signed with a passkey, both with the fee paid by UMBRAL's account.
 
@@ -88,6 +88,7 @@ Note: that number (about 8.1 XLM) is the maximum the simulation asks for with th
 |---|---|---|
 | Account on the web | `app/src/passkey.ts` | "Create my account" and "I already have an account", with the phone's fingerprint or face. Switched on with `VITE_PASSKEYS=si` |
 | Relayer | `supabase/functions/relayer-passkeys` | Reads the request, applies the rules, simulates, pays the fee and sends. Five sending accounts, so that people do not wait for each other |
+| OpenZeppelin Relayer | `relayer/` | OpenZeppelin Relayer with the Channels plugin, run and funded by UMBRAL. It simulates, signs, pays and confirms what the function passes to it |
 | What it pays for | `relayer-passkeys/reglas.ts` | Creating an account, `comentar`, `comentar_con_monto`, `retirar` and `recibir`. Nothing else |
 | Daily ceiling | `supabase/esquema.sql` | 300 XLM and 1,000 requests a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
 | Test balance | `supabase/functions/dolares-prueba` | 10 test USDC per account and day, on testnet only, so a reviewer can leave a stamp without looking for a faucet |
