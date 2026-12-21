@@ -1,7 +1,7 @@
 // Pays the network fee of the accounts opened with a fingerprint or face.
 //
 // Those accounts are contracts: they cannot send a transaction or pay a fee. The person signs only their action,
-// the browser sends it here, and UMBRAL builds the transaction, sends it and pays. The mark itself is paid by the person.
+// the browser sends it here, and UMBRAL builds the transaction, sends it and pays. The stamp itself is paid by the person.
 //
 // What gets paid is decided in reglas.ts; the order of the checks is in atender.ts. This file connects them to
 // the network, to the database and to the keys. It is published with verify_jwt off: the kit in the browser sends

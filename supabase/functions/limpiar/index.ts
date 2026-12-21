@@ -1,9 +1,9 @@
 // Hourly cleanup (the database asks for it with privado.pedir_limpieza()).
 // 1. Unpaid drafts older than 24 hours: the contract is queried before deleting.
 //    (So nobody uses the public buckets to store files for days without paying.)
-//    If the mark is paid, it is not deleted: publication is requested. If the network does not answer, it is left alone.
+//    If the stamp is paid, it is not deleted: publication is requested. If the network does not answer, it is left alone.
 //    If it is not paid, its files are deleted and then the row.
-// 2. Files no mark uses (uploaded more than a day ago): they are deleted.
+// 2. Files no stamp uses (uploaded more than a day ago): they are deleted.
 // It receives nothing from the browser: it decides everything by reading the database and the network.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, BASE_FEE, Contract, rpc, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
     else informe.borrados++;
   }
 
-  // 2. Files no mark uses.
+  // 2. Files no stamp uses.
   const { data: sueltos, error: e3 } = await base.rpc("archivos_sin_uso", { p_limite: 200 });
   if (e3) informe.errores.push(`archivos_sin_uso: ${e3.message}`);
   for (const deposito of ["obras", "audios"]) {

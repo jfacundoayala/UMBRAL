@@ -20,7 +20,7 @@ export type Red = {
 };
 
 export type Ajustes = { pruebas: boolean; codigos: string[]; monto: bigint; porIpDia: number; porDia: number };
-/** 10 test dollars: enough for a mark and a second one. Everyone in a venue shares one IP, so that limit is generous. */
+/** 10 test dollars: enough for a stamp and a second one. Everyone in a venue shares one IP, so that limit is generous. */
 export const AJUSTES = { monto: 100_000_000n, porIpDia: 60, porDia: 100 };
 
 export type Respuesta = { estado: number; cuerpo: { hash: string } | { error: string } };

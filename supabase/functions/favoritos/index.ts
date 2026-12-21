@@ -1,6 +1,6 @@
 // Saves or removes a favorite. Free, but only with an account: the wallet signs a
 // message (not a transaction, it costs nothing) and the signature is checked here.
-// The signature names the action and the mark, and is good for a few minutes (see firma.ts).
+// The signature names the action and the stamp, and is good for a few minutes (see firma.ts).
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { StrKey } from "npm:@stellar/stellar-sdk@17.5.0";
 import { firmaValida, mensajeDe, vigente, type Accion } from "./firma.ts";

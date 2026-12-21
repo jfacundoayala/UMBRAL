@@ -1,6 +1,6 @@
 // The signature a favorite asks for. Nothing specific to the server: the app tests it (app/src/pruebas/favoritos.test.ts).
-// Each signature is good for ONE action on ONE mark and for a few minutes: whoever copies it cannot use it
-// for another mark, for the opposite action, or later.
+// Each signature is good for ONE action on ONE stamp and for a few minutes: whoever copies it cannot use it
+// for another stamp, for the opposite action, or later.
 
 export type Accion = "guardar" | "quitar";
 
