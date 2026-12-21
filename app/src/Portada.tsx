@@ -1,5 +1,5 @@
 // Home page (7 Dec, museum-catalogue style): UMBRAL huge in bronze, works like stamps around the phrase,
-// a manifesto, the visit in numbered rows, the demo, the coin in a dark room, three coins,
+// a manifesto, the visit in numbered rows, the demo, the seal in a dark room, three seals,
 // the split on earth tones, the Biennial and the close. Nothing on this screen waits for the network. Styles in Portada.css.
 import { HUELLAS_MUSEO, PERSONAS_MUSEO, parte, usd } from "./Ejemplos";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
@@ -7,7 +7,7 @@ import { StellarMarca } from "./StellarMarca";
 import "./Portada.css";
 
 /** The demo work: Trama de algodón, from the sample exhibition of the Museo del Hombre Chaqueño, opened on the
- *  test network with 35% for the institution (exhibition No. 1, until 6 Jun 2027). A mark there splits 35/35/30. */
+ *  test network with 35% for the institution (exhibition No. 1, until 6 Jun 2027). A stamp there splits 35/35/30. */
 const OBRA_DEMO = "/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e";
 
 const DEMO = [
@@ -39,7 +39,7 @@ const MONEDAS = [
   { tema: "historia", titulo: "Postales del Chaco", lugar: "Museo Histórico Ichoalay" },
 ] as const;
 
-/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single mark. */
+/** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single stamp. */
 const HUELLAS_BIENAL = 16_000;
 
 export default function Portada() {

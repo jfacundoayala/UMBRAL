@@ -1,7 +1,7 @@
 // The works the home page shows. Each one is looked up in the database by its id and, if that id is no longer there
 // (the collection was seeded again), by its title, which does not change between seedings. The ids written here
 // are updated by scripts/reemplazar-ids.mjs; the ones with no id resolve themselves by title.
-// Everything else (photo, number of marks and the mark that is quoted) is read live from the database.
+// Everything else (photo, number of stamps and the stamp that is quoted) is read live from the database.
 import { constelacion, obras, type Huella } from "./base";
 
 export type ObraDePortada = {
@@ -30,10 +30,10 @@ export const OBRA_DE_EJEMPLO = "La sopa paraguaya de Mirta";
 
 export type EnVivo = { obra: Huella; huellas: Huella[] };
 
-/** The home page does not name the city or the province: a mark that names them is not quoted there. */
+/** The home page does not name the city or the province: a stamp that names them is not quoted there. */
 const NOMBRA_LUGAR = /resistencia|chaco|chaque/i;
 
-/** The marks that can be quoted on the home page: published, left on the work itself and without naming the place. */
+/** The stamps that can be quoted on the home page: published, left on the work itself and without naming the place. */
 export function citables(v: EnVivo): Huella[] {
   return v.huellas.filter((h) => h.estado === "publicada" && h.padre === v.obra.id && !!h.texto && !NOMBRA_LUGAR.test(h.texto));
 }
@@ -51,7 +51,7 @@ export function idsDePortada(entradas: ObraDePortada[], cielo: (Pick<Huella, "id
     if (id && !usada(id)) ids.set(o.titulo, id);
   }
 // If one of the chosen ones is not published yet, its place is taken by another work from The sky
-// (first the ones with a photo and more marks). The strip always shows the same number, all different.
+// (first the ones with a photo and more stamps). The strip always shows the same number, all different.
   const resto = cielo.filter((h) => h.titulo && !usada(h.id) && !ids.has(h.titulo));
   const conMasHuellas = (lista: typeof resto) => [...lista].sort((x, y) => (y.respuestas_publicadas ?? 0) - (x.respuestas_publicadas ?? 0));
   for (const h of [...conMasHuellas(resto.filter((x) => x.foto_ruta)), ...conMasHuellas(resto.filter((x) => !x.foto_ruta))]) {
@@ -61,7 +61,7 @@ export function idsDePortada(entradas: ObraDePortada[], cielo: (Pick<Huella, "id
   return ids;
 }
 
-/** Reads each home-page work and its marks from the database, by title. The one that fails or is no longer there is left out. */
+/** Reads each home-page work and its stamps from the database, by title. The one that fails or is no longer there is left out. */
 export async function obrasDePortadaEnVivo(): Promise<Map<string, EnVivo>> {
   const cielo = await obras("nuevas").catch(() => []);
   const leidas = await Promise.all(

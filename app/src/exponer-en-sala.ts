@@ -3,7 +3,7 @@
 // (the person signs a maximum price) and it never lets a room be named without a link.
 
 /** nadie: in-person UMBRAL ABIERTO (the museum or an artist who signed the exhibition), exhibiting is free.
- *  persona: the person pays, as on the web (no room). A room's fund never pays for a work, only for marks on its works. */
+ *  persona: the person pays, as on the web (no room). A room's fund never pays for a work, only for stamps on its works. */
 export type QuienPaga = "nadie" | "persona";
 
 export const quienPagaExponer = (gratis: boolean): QuienPaga => (gratis ? "nadie" : "persona");

@@ -1,13 +1,13 @@
-// The "Estuve ahí" coin as a green stone medal, in UMBRAL's color: an edge with ridges, a face with light at the top left,
+// The "Estuve ahí" seal as a green stone medal, in UMBRAL's color: an edge with ridges, a face with light at the top left,
 // the logo and the texts in relief and a shadow underneath. It stays alive: rings that turn, the logo that breathes,
 // waves that come out of the center and a pulse when it is tapped. It can be dragged and turned; the shine follows the turn.
 import { useId, useState } from "react";
 import { Movible } from "./Movible";
-// The UMBRAL logo goes in the center (logo.ts), so the coin always follows the logo.
+// The UMBRAL logo goes in the center (logo.ts), so the seal always follows the logo.
 import { LOGO_ALTO, LOGO_ANCHO, LOGO_CLARO, LOGO_OSCURO } from "./logo";
 
 
-/** The ridges of the edge, as on a coin. */
+/** The ridges of the edge, as on a seal. */
 const ESTRIAS = Array.from({ length: 96 }, (_, i) => {
   const a = (i / 96) * Math.PI * 2;
   const c = Math.cos(a);
@@ -117,7 +117,7 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
         <path d={ESTRIAS} stroke="#0B1613" strokeOpacity=".55" strokeWidth={chico ? 3 : 1.6} />
         <circle r="152" fill="none" stroke="#2E160A" strokeOpacity=".5" strokeWidth="1.5" />
 
-        {/* The coin's face, slightly recessed from the edge. */}
+        {/* The seal's face, slightly recessed from the edge. */}
         <circle r="140" fill={u("cara")} />
         <circle r="140" fill="#000" filter={u("grano")} />
         <circle r="139" fill="none" stroke={u("borde-sombra")} strokeWidth="3" />

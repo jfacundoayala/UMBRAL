@@ -1,4 +1,4 @@
-// A favorite's signature is valid for a single action on a single mark, and only for a few minutes.
+// A favorite's signature is valid for a single action on a single stamp, and only for a few minutes.
 // It tests the same code that runs on the server (supabase/functions/favoritos/firma.ts).
 import { describe, expect, it, vi } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";

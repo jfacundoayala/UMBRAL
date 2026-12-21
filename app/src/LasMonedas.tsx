@@ -1,6 +1,6 @@
-// On the home page: each exhibition with its coin, and what makes each coin different.
-// An exhibition is chosen from the list and its large coin appears beside it, with its traits.
-// The card tells that exhibition's story: when it was, how many coins there are, what was seen and what the coin shows. The styles are in Renovada.css.
+// On the home page: each exhibition with its seal, and what makes each seal different.
+// An exhibition is chosen from the list and its large seal appears beside it, with its traits.
+// The card tells that exhibition's story: when it was, how many seals there are, what was seen and what the seal shows. The styles are in Renovada.css.
 import { useState } from "react";
 import { identidad } from "./anfitriones";
 import { rasgosDe } from "./Moneda";

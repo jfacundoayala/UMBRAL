@@ -15,7 +15,7 @@ const YA_PAGADA = "Ya dejaste esta huella.";
 export type Avance = (texto: string) => void;
 
 /** Pays and publishes. The receipt is recorded as soon as the payment goes out to the network, before knowing how it ended:
- *  if something fails afterwards (the connection drops, the tab is closed), the mark publishes itself
+ *  if something fails afterwards (the connection drops, the tab is closed), the stamp publishes itself
  *  the next time UMBRAL is opened, without paying again. */
 export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (alEnviar: AlEnviar) => Promise<T>, avance: Avance): Promise<T> {
   let recibo: T;
@@ -62,12 +62,12 @@ async function idYCodigo(cuenta: string, doc: Documento) {
   return { id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continue a mark: text only. Returns the receipt and the new mark's id. */
+/** Continue a stamp: text only. Returns the receipt and the new stamp's id. */
 /** `monto`: what the person chose to leave (equal to or above the price). Without `monto`, the exact price is paid. */
 export async function continuarHuella(cuenta: string, obra: Huella, padre: string, doc: Documento, precio: bigint, moneda: string, avance: Avance, monto?: bigint) {
   const { id, digest } = await idYCodigo(cuenta, doc);
   avance("Guardando tu texto…");
-  // The mark inherits the work's room (if the work arrived invited by a room, the database requires it).
+  // The stamp inherits the work's room (if the work arrived invited by a room, the database requires it).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
   avance(esDelCelular(cuenta) ? "Confirmá con tu dedo o tu cara…" : "Firmá en tu billetera…");
   const recibo = await pagarYPublicar(id, (alEnviar) => continuar(cuenta, firmar, padre, doc, precio, moneda, alEnviar, monto), avance);
@@ -120,7 +120,7 @@ export async function abrirObra(
 export const mensajeFavorito = (accion: "guardar" | "quitar", huella: string, cuenta: string, fecha: string) =>
   `UMBRAL: ${accion} favorito\n${huella}\n${cuenta}\n${fecha}`;
 
-/** Signature to save or remove ONE favorite. It is valid only for that action on that mark and for a few minutes:
+/** Signature to save or remove ONE favorite. It is valid only for that action on that stamp and for a few minutes:
  *  it is not stored, it is requested every time. */
 export async function firmaDeFavoritos(cuenta: string, accion: "guardar" | "quitar", huella: string): Promise<{ fecha: string; firma: string }> {
   const fecha = new Date().toISOString();

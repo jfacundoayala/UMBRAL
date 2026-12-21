@@ -1,4 +1,4 @@
-// Drawing of a work and its marks in 3D: the work in the center and each generation on a larger
+// Drawing of a work and its stamps in 3D: the work in the center and each generation on a larger
 // spherical shell. Each branch takes an angle according to how many leaves it has (like the design mockup) and also
 // rises or falls a little, always the same for the same id. It turns by dragging, with the arrows, or on its own, slowly.
 // No libraries: positions are rotated and projected in perspective inside the same SVG.
@@ -52,7 +52,7 @@ function ubicar(obra: Huella, huellas: Huella[]): Punto[] {
   };
   const descendientes = (id: string): number => (hijos.get(id) ?? []).reduce((n, h) => n + 1 + descendientes(h.id), 0);
   const salida: Punto[] = [];
-// Each branch takes a sector according to how many leaves it has. Inside its sector, each mark shifts a little
+// Each branch takes a sector according to how many leaves it has. Inside its sector, each stamp shifts a little
 // (always the same for the same id): so a chain of continuations draws a figure and not a line.
 // The height (elevation) follows the parent's with its own offset: the branches rise or fall together.
   const paso = (id: string, desde: number, hasta: number, nivel: number, padre: string | null, elevPadre: number) => {
@@ -204,7 +204,7 @@ function renglones(texto: string, ancho: number) {
   return salida;
 }
 
-/** `invitada`: a room's fund paid for the work (presence coin): the circle has a dotted ring around it. */
+/** `invitada`: a room's fund paid for the work (in-person badge): the circle has a dotted ring around it. */
 export default function Constelacion({ obra, huellas, elegida, elegir, invitada = false }: { obra: Huella; huellas: Huella[]; elegida: string; elegir: (id: string) => void; invitada?: boolean }) {
   const puntos = useMemo(() => ubicar(obra, huellas), [obra, huellas]);
   const porId = useMemo(() => new Map([obra, ...huellas].map((h) => [h.id, h])), [obra, huellas]);
@@ -438,7 +438,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
   };
 
 // Everything projected with the current turn. It is drawn from back to front: what is behind first and fainter,
-// the work (in the center, z = 0) in its place, and the marks that are closer than it, on top.
+// the work (in the center, z = 0) in its place, and the stamps that are closer than it, on top.
   const vista = puntos.map((p) => ({ p, ...proyectar(p, giro, distancia) }));
   const enVista = new Map(vista.map((v) => [v.p.id, v]));
   const hondo = Math.max(rMax, 1);
@@ -548,7 +548,7 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
     );
   };
 
-  /** Label with the name and the start of the text of the mark being looked at (or of the chosen one). */
+  /** Label with the name and the start of the text of the stamp being looked at (or of the chosen one). */
   const rotulo = (() => {
     if (!marcada) return null;
     const v = enVista.get(marcada);

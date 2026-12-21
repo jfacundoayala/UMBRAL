@@ -1,4 +1,4 @@
-// Which works get a QR plaque: the ones that exist in the world. The cases are the real works in The sky.
+// Which works get a QR label: the ones that exist in the world. The cases are the real works in The sky.
 import { describe, expect, it } from "vitest";
 import { esObraFisica } from "../fisica";
 

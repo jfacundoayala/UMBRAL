@@ -1,4 +1,4 @@
-// What a UMBRAL ABIERTO leaves depending on how many marks are left: the same model on the home page and on the
+// What a UMBRAL ABIERTO leaves depending on how many stamps are left: the same model on the home page and on the
 // institutions page, so the numbers can be read at a glance.
 import { MODELO_HUELLAS, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import "./ModeloHuellas.css";

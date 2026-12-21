@@ -18,7 +18,7 @@ function usar<T>(clave: string, pedir: () => Promise<T>): Promise<T> {
   return p ?? pedir();
 }
 
-/** The sky's order: the ones that arrived last, first. Never by number of marks. */
+/** The sky's order: the ones that arrived last, first. Never by number of stamps. */
 export const ORDEN_INICIAL: Orden = "nuevas";
 
 export const obrasPrimero = (orden: Orden) => usar(`obras:${orden}`, () => obras(orden));

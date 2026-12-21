@@ -1,4 +1,4 @@
-/* The coin in 3D (MonedaGiratoria.tsx). The size comes from the outer class; the piece fills that space. */
+/* The seal in 3D (MonedaGiratoria.tsx). The size comes from the outer class; the piece fills that space. */
 .moneda-giro { display: block; position: relative; perspective: 900px; margin-inline: auto; }
 .moneda-giro-vaiven { display: block; transform-style: preserve-3d; animation: mo-vaiven 7s ease-in-out infinite; }
 .moneda-giro-chica .moneda-giro-vaiven { animation-duration: 5.5s; }
@@ -19,14 +19,14 @@
   50% { transform: rotateY(22deg) rotateX(-4deg) translateY(-4%); }
 }
 @keyframes mo-sombra { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.82); opacity: .7; } }
-/* The places where the coin appears. */
+/* The places where the seal appears. */
 .moneda-giro.figurita-sello { width: 96px; height: 96px; }
 .moneda-giro.sello-pagina-medalla { width: min(300px, 72vw); margin-bottom: 18px; }
 .moneda-giro.encuentro-moneda { width: 120px; }
 .qe-monedas .moneda-giro { width: clamp(84px, 16vw, 140px); margin: 0; }
 .qe-func-moneda .moneda-giro { width: min(190px, 42%); margin: 0; }
 .qe-museos .moneda-giro { width: 140px; }
-/* On the home page: the vitrine's coin and each room's coin can also be grabbed and turned. */
+/* On the home page: the vitrine's seal and each room's seal can also be grabbed and turned. */
 .vitrina-arriba .vitrina-moneda { pointer-events: auto; z-index: 2; width: clamp(68px, 6.4vw, 92px); right: 6px; }
 .vitrina-ficha .vitrina-museo { padding-right: clamp(70px, 6.6vw, 96px); }
 .vitrina-moneda .moneda-giro, .sala-moneda .moneda-giro { width: 100%; margin: 0; }
@@ -48,9 +48,9 @@
    The shadow is the floor's (::after), which is a still gradient and only changes size. */
 .moneda-giro, .lp2-hero-moneda, .lp-hero-moneda { filter: none !important; }
 .lp2-hero-moneda .moneda-giro::after, .lp-mo-pieza .moneda-giro::after, .inst-clientes .moneda-giro::after { left: 6%; right: 6%; bottom: -15%; height: 15%; background: radial-gradient(closest-side, rgba(30, 27, 24, .34), rgba(30, 27, 24, .14) 55%, transparent); }
-/* The small coins: no layer blending and no glint, which at that size are not noticeable and cost the same. */
+/* The small seals: no layer blending and no glint, which at that size are not noticeable and cost the same. */
 .moneda-giro-chica .moneda-giro-brillo { mix-blend-mode: normal; opacity: .22; }
 .moneda-giro-chica .cara-frente::after { animation: none; opacity: 0; }
-/* Off screen: still and with no edge. MonedaGiratoria.tsx sets the mark. */
+/* Off screen: still and with no edge. MonedaGiratoria.tsx sets the flag. */
 .moneda-giro[data-fuera] .moneda-giro-vaiven, .moneda-giro[data-fuera]::after, .moneda-giro[data-fuera] .cara-frente::after { animation-play-state: paused; }
 .moneda-giro[data-fuera] .capa { display: none; }

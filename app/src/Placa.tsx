@@ -1,5 +1,5 @@
 // Label to stick beside the physical work (sculpture, mural, work in a room).
-// The QR leads to the work's page: whoever is standing in front of it leaves their mark from their phone.
+// The QR leads to the work's page: whoever is standing in front of it leaves their stamp from their phone.
 import { useEffect, useState } from "react";
 import { constelacion, type Huella } from "./base";
 import { firmarMensaje } from "./billetera";

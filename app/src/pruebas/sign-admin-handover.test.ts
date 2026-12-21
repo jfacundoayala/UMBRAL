@@ -1,4 +1,4 @@
-// The current admin's authorization to hand over the coin contract (app/scripts/sign-admin-handover.mjs).
+// The current admin's authorization to hand over the seal contract (app/scripts/sign-admin-handover.mjs).
 import { Account, Address, hash, Keypair, Networks, Operation, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error: a plain JavaScript script, with no types

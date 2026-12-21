@@ -1,5 +1,5 @@
 // UMBRAL's label: the little card that goes beside the work in the room, with the logo, the work and the QR
-// for leaving the mark. It is printed paper, with no chip. The same piece is seen on the web (the work's page,
+// for leaving the stamp. It is printed paper, with no chip. The same piece is seen on the web (the work's page,
 // Para instituciones) and is printed from /placa/<id>.
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";

@@ -1,4 +1,4 @@
-// What happens with each answer of the server when a mark is paid with the phone. The full path is in pw-celular.
+// What happens with each answer of the server when a stamp is paid with the phone. The full path is in pw-celular.
 import { describe, expect, it, vi } from "vitest";
 import { mandarConPasskey } from "../passkey";
 import { PagoSinConfirmar } from "../sin-red";

@@ -1,4 +1,4 @@
-// Each UMBRAL ABIERTO coin as an object: it tilts on hover, it is dragged to flip it
+// Each UMBRAL ABIERTO seal as an object: it tilts on hover, it is dragged to flip it
 // and it shows its edge and its back. At rest, it rocks in the air so its volume can be read.
 // It wraps the face from Moneda.tsx without touching it. The back carries the UMBRAL logo in the same material.
 import { useEffect, useId, useRef, type CSSProperties } from "react";
@@ -22,7 +22,7 @@ const CANTOS: Record<string, string[]> = {
 const GRAFITO = ["#8E8D87", "#5E5D59", "#41403D", "#2C2B29"];
 const CLAROS = new Set(["cultura", "bienal"]);
 
-// A coin off screen is not animated and its edge is not drawn: on a phone, nine coins spinning at once stall the page.
+// A seal off screen is not animated and its edge is not drawn: on a phone, nine seals spinning at once stall the page.
 let vigia: IntersectionObserver | undefined;
 function mirar(el: HTMLElement) {
   if (typeof IntersectionObserver === "undefined") return () => {};
@@ -61,7 +61,7 @@ function Dorso({ tema, chico, numero, tono, anfitrion }: { tema: string; chico: 
       <circle r="151" fill={`url(#md-canto-${id})`} />
       <circle r="140" fill={`url(#md-cara-${id})`} />
       <circle r="129" fill="none" stroke={tinta} strokeOpacity=".35" strokeWidth={chico ? 5 : 3} />
-      {/* This coin's own pattern, between the rim and the text. It comes from its number. */}
+      {/* This seal's own pattern, between the rim and the text. It comes from its number. */}
       {!chico && numero !== undefined && (
         <g fill="none" stroke={tinta} strokeOpacity=".5" strokeWidth=".9">
           {tramaDe(numero, anfitrion?.trim() || "UMBRAL ABIERTO", 119.5, 0.4).map((d, i) => (

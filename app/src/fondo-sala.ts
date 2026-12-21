@@ -5,7 +5,7 @@ export type FondoSala = { tope: bigint; fondo: bigint; precio: bigint };
 /** `tope`: the cap that gets signed when the button is pressed. */
 export type AccionFondo = { texto: string; tope: bigint };
 
-/** How the fund is today and what the museum can sign. The contract pays a mark only if its price does not
+/** How the fund is today and what the museum can sign. The contract pays a stamp only if its price does not
  *  exceed the cap; with a cap of 0 the fund is paused. */
 export function estadoDelFondo({ tope, fondo, precio }: FondoSala, enPlata: (minimas: bigint) => string): { texto: string; acciones: AccionFondo[] } {
   const aceptar = (texto: string) => ({ texto, tope: precio });

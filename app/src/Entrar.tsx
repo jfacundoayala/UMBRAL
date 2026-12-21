@@ -1,5 +1,5 @@
 // #/entrar: "Mi UMBRAL". One page for whoever signs in with their account, without asking what they are.
-// At the top, their coins and the marks they left. If they also exhibited works, those appear below with what they collected.
+// At the top, their seals and the stamps they left. If they also exhibited works, those appear below with what they collected.
 // Artists come in only through an institution: there is no loose "exponé tu obra" here.
 import { lazy, useEffect, useState } from "react";
 import { obrasDe, urlTarjeta, type Huella } from "./base";

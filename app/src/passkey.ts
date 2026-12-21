@@ -122,7 +122,7 @@ type ConXdr = { toXDR: (formato: "base64") => string };
  *  It returns the receipt as soon as the action goes out; the caller waits for the network.
  *
  *  It does not use the kit's signAndSubmit because that one only gives the receipt at the end: if the tab
- *  closed during the wait, a mark already paid would be left without publishing. */
+ *  closed during the wait, a stamp already paid would be left without publishing. */
 export async function mandarConPasskey(tx: PorFirmar, cuenta: string, k: SmartAccountKit = elKit()): Promise<string> {
   await esperarCuenta();
   if (k.contractId !== cuenta) {

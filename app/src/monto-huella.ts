@@ -1,4 +1,4 @@
-// The amount of a mark on a work. It starts at the price the contract sets (today 5 dollars) and
+// The amount of a stamp on a work. It starts at the price the contract sets (today 5 dollars) and
 // whoever leaves it can type any higher amount: 5.01, 5.10, 60… No cap and no fixed options.
 // Less than the price, no: the site does not allow signing and the contract rejects it too (comentar_con_monto
 // fails if the amount is below the price), so nobody skips it by talking to the contract directly.
@@ -7,7 +7,7 @@ import type { RepartoObra } from "./reparto";
 /** Decimals of USDC and XLM on the network. */
 export const DECIMALES = 7;
 const UNIDAD = 10n ** BigInt(DECIMALES);
-/** The maximum that fits in a contract i128. It is not a cap on the mark: it is a number impossible to pay. */
+/** The maximum that fits in a contract i128. It is not a cap on the stamp: it is a number impossible to pay. */
 const I128_MAX = (1n << 127n) - 1n;
 
 export type MontoLeido = { ok: true; minimas: bigint } | { ok: false; motivo: string };
@@ -31,7 +31,7 @@ export function aTexto(minimas: bigint): string {
   return resto ? `${enteros},${resto}` : enteros.toString();
 }
 
-/** Checks the amount against the minimum (the price the contract charges for a mark on a work). */
+/** Checks the amount against the minimum (the price the contract charges for a stamp on a work). */
 export function leerMonto(texto: string, minimo: bigint, nombreMinimo: string): MontoLeido {
   if (texto.trim() === "") return { ok: false, motivo: `Escribí cuánto querés dejar. El mínimo es ${nombreMinimo}.` };
   const minimas = aMinimas(texto);

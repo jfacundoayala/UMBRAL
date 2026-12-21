@@ -13,7 +13,7 @@ export type Candidato = {
   caja: Caja;
   /** The point's circle, on screen. */
   circulo: Circulo;
-  /** Goes first (the work, or the mark being looked at or chosen). */
+  /** Goes first (the work, or the stamp being looked at or chosen). */
   prioridad: number;
 };
 

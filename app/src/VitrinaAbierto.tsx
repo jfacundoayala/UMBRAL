@@ -1,5 +1,5 @@
 // The home page shows the UMBRAL ABIERTO events, not loose works: the client is the institution (museum, gallery or the Biennial).
-// At the top, the vitrine with each one and its coin. Below, each UMBRAL ABIERTO with its works inside, with its label.
+// At the top, the vitrine with each one and its seal. Below, each UMBRAL ABIERTO with its works inside, with its label.
 // Tapping a vitrine card scrolls down to its UMBRAL ABIERTO.
 // It is the first thing seen, so it does not wait for the network: the data is written here (they are the works of each
 // card in #/umbral-abierto as of 28 Nov) and the photos are the light thumbnails in app/public/muestra.
@@ -147,7 +147,7 @@ export function cuantas(obras: Obra[]) {
 const anclaDe = (tema: string) => `abierto-${tema}`;
 const lugarDe = (a: Abierto) => (a.suenio ? "El sueño · UMBRAL × Bienal" : a.fotos ? a.lugar : `Ejemplo pensado para el ${a.lugar}`);
 
-/** A grid card: the photo, the coin resting in the corner, the date and the museum. */
+/** A grid card: the photo, the seal resting in the corner, the date and the museum. */
 function Tarjeta({ a }: { a: Abierto }) {
   const foto = fotosDe(a)[0];
   return (
@@ -171,7 +171,7 @@ function Tarjeta({ a }: { a: Abierto }) {
   );
 }
 
-/** An open exhibition: its large coin, what it was about and its works, each with its label. */
+/** An open exhibition: its large seal, what it was about and its works, each with its label. */
 function Sala({ a, conPortada }: { a: Abierto; conPortada?: boolean }) {
   return (
     <article id={anclaDe(a.tema)} className={`sala${a.suenio ? " sala-suenio" : ""}`} aria-labelledby={`${anclaDe(a.tema)}-titulo`}>

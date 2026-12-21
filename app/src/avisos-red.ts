@@ -2,7 +2,7 @@
 // It only builds texts: the reads are in umbral.ts. No abbreviations on screen.
 
 /** A change proposed in a contract, as returned by `propuesta` (umbral) and `propuesta_admin` /
- *  `propuesta_codigo` (sellos). `hasta` does not exist on the coin contract: there it expires 14 days after `desde`. */
+ *  `propuesta_codigo` (sellos). `hasta` does not exist on the seal contract: there it expires 14 days after `desde`. */
 export type CambioPendiente =
   | { contrato: "umbral" | "sellos"; tipo: "Admin" | "Tesoro"; valor: string; desde: number; hasta?: number }
   | { contrato: "umbral" | "sellos"; tipo: "Codigo"; valor: string; desde: number; hasta?: number }
@@ -28,7 +28,7 @@ export function textoCambio(c: CambioPendiente, ahora = Date.now() / 1000): stri
   return `Propuesto: ${que}. ${cuando}${vence}.`;
 }
 
-/** The most a room's fund pays per mark. 0 = the fund is paused or was never loaded. */
+/** The most a room's fund pays per stamp. 0 = the fund is paused or was never loaded. */
 export function textoTope(tope: bigint, fondo: bigint, enPlata: (minimas: bigint) => string): string {
   if (tope <= 0n) return fondo > 0n ? `Hay ${enPlata(fondo)} en el fondo, en pausa: hoy no paga huellas.` : "Sin fondo para invitar.";
   return `Paga hasta ${enPlata(tope)} por huella. Quedan ${enPlata(fondo)}.`;

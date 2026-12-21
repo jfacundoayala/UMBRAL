@@ -124,7 +124,7 @@ export default function App() {
         .then((b) => b.cuentaGuardada())
         .then(setCuenta)
         .catch(() => setCuenta(null));
-    // Marks that were paid and never got published: they are published now, without paying again.
+    // Stamps that were paid and never got published: they are published now, without paying again.
     import("./pendientes")
       .then((p) => p.reintentarPendientes())
       .then((n) => {
