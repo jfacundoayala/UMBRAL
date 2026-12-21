@@ -4405,3 +4405,30 @@ fn salir_volver_y_salir_no_cambia_el_reparto_de_la_obra_gratis() {
     assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * cada_uno);
     assert_eq!(m.c.saldo(&museo, &m.moneda), 2 * cada_uno);
 }
+
+/// H-19: the fund pays a registered person up to 7 days after their arrival, to the second.
+/// Later on whoever signs pays and the mark does not say they were there.
+#[test]
+fn la_invitacion_vale_siete_dias_desde_la_llegada() {
+    let (m, _museo, sala, obra, _) = muestra_con_obra_gratis();
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.caro);
+    esperar(&m, 7 * DIA_S);
+    assert!(m.c.invitada(&sala, &m.beto));
+    m.c.comentar(&m.beto, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    assert!(m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 2))).presencial);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
+
+    esperar(&m, 1);
+    assert!(!m.c.invitada(&sala, &m.caro));
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert!(!m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 3))).presencial);
+    assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_COMENTARIO);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 100 * XLM - P_COMENTARIO);
+
+    // If they come back and the museum registers them again, it is valid again.
+    m.c.registrar_llegada(&sala, &m.caro);
+    assert!(m.c.invitada(&sala, &m.caro));
+    m.c.comentar(&m.caro, &h(&m.env, 4), &obra, &true, &m.moneda, &MAX);
+    assert!(m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 4))).presencial);
+}

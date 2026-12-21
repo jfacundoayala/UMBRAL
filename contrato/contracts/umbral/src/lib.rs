@@ -50,6 +50,9 @@ const MONTAJE: u64 = 30 * SEGUNDOS_DIA;
 /// Most works that can be exhibited for free in one show. From there on, the
 /// museum and its artists pay the usual price.
 const OBRAS_GRATIS_MAX: u32 = 200;
+/// How long after the museum registered an arrival the room's fund still pays that
+/// person's mark (7 days). Later on it no longer proves they were there.
+const VALIDEZ_INVITACION: u64 = 7 * SEGUNDOS_DIA;
 /// Minimum period between proposing a sensitive change and applying it (1 hour).
 const PLAZO_MIN: u64 = 3_600;
 /// Test network identifier (testnet). Only there can sensitive changes be applied
@@ -981,7 +984,7 @@ impl Umbral {
     /// is what later lets them receive the "Estuve ahí" coin (see
     /// `llegada`). While it is unused, the room's fund also pays them
     /// a mark on a work from the room (that is not their own), once per
-    /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
+    /// registration and within 7 days of it (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
     /// accounts. A registration already used can be renewed for another event, and
     /// one that is still unused can be registered again after a day: it stays a single
@@ -1424,12 +1427,15 @@ impl Umbral {
         env.crypto().sha256(&todo).to_bytes()
     }
 
-    /// Whether an account has an unused invitation in a room.
+    /// Whether an account has an invitation in a room that is unused and still valid
+    /// (up to `VALIDEZ_INVITACION` after its arrival).
     pub fn invitada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
-        env.storage()
+        let sin_usar = env
+            .storage()
             .persistent()
-            .get(&Clave::Invitacion(sala, cuenta))
-            .unwrap_or(false)
+            .get(&Clave::Invitacion(sala.clone(), cuenta.clone()))
+            .unwrap_or(false);
+        sin_usar && Self::llegada_reciente(&env, &sala, &cuenta)
     }
 
     pub fn obtener(env: Env, id: BytesN<32>) -> Result<Huella, Error> {
@@ -1813,7 +1819,14 @@ impl Umbral {
         Ok(monto.checked_mul(bps as i128).ok_or(Error::Desborde)? / (TOTAL_BPS as i128))
     }
 
-    /// Whether an account has an unused invitation in a room. If the
+    /// Whether the museum registered that arrival at most `VALIDEZ_INVITACION` ago.
+    fn llegada_reciente(env: &Env, sala: &BytesN<32>, cuenta: &Address) -> bool {
+        let ahora = env.ledger().timestamp();
+        Self::llegada(env.clone(), sala.clone(), cuenta.clone())
+            .is_some_and(|t| ahora <= t.saturating_add(VALIDEZ_INVITACION))
+    }
+
+    /// Whether an account has an unused and still valid invitation in a room. If the
     /// invitation exists, its lifetime is renewed.
     fn invitacion_disponible(env: &Env, sala: &BytesN<32>, cuenta: &Address) -> bool {
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
@@ -1823,7 +1836,7 @@ impl Umbral {
                 .persistent()
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
-        disponible.unwrap_or(false)
+        disponible.unwrap_or(false) && Self::llegada_reciente(env, sala, cuenta)
     }
 
     /// The show under which a work by `autor` in `sala` is exhibited at no cost (in-person
@@ -1919,7 +1932,7 @@ impl Umbral {
     /// Spends the account's invitation and subtracts `precio` from the room's
     /// fund. The money does not move: it is already in the contract and whoever
     /// calls splits it. It fails with `FondoInsuficiente` if the fund is not enough, and with
-    /// `NoAutorizado` if the account does not have an unused invitation.
+    /// `NoAutorizado` if the account does not have an unused and valid invitation.
     fn usar_patrocinio(
         env: &Env,
         sala: &BytesN<32>,
@@ -1931,8 +1944,7 @@ impl Umbral {
             return Err(Error::PrecioInvalido);
         }
         let invitacion = Clave::Invitacion(sala.clone(), autor.clone());
-        let disponible: bool = env.storage().persistent().get(&invitacion).unwrap_or(false);
-        if !disponible {
+        if !Self::invitada(env.clone(), sala.clone(), autor.clone()) {
             return Err(Error::NoAutorizado);
         }
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
