@@ -4,7 +4,7 @@
 
 ## The problem, in plain words
 
-Today, to leave a stamp, the visitor needs a Stellar wallet (Freighter, and so on). At a museum door almost nobody has one. With a **passkey** the person creates their account and signs with the same thing they use to unlock the phone: the finger, the face or the PIN. The key stays inside the phone and they never see it or write it down.
+Today, to leave a stamp, the visitor needs a Stellar wallet (Freighter, and so on). At a museum door almost nobody has one. With a **passkey** the person creates their account and signs with the same thing they use to unlock the phone: their fingerprint, face or PIN. The key stays inside the phone and they never see it or write it down.
 
 ## How a passkey account works on Stellar
 
@@ -37,27 +37,31 @@ Today, to leave a stamp, the visitor needs a Stellar wallet (Freighter, and so o
 The team decided that **UMBRAL pays them**. With OpenZeppelin Relayer there are two ways:
 
 1. **OpenZeppelin's managed service** (`channels.openzeppelin.com`, with an address for testnet and for mainnet). According to its documentation it is free, with a "fair use" limit per key that renews every 24 hours. In this case OpenZeppelin covers the fee, not UMBRAL, and if the limit is passed it stops sending until the next day.
-2. **Our own relayer** (the Channels plugin installed by UMBRAL). There a UMBRAL funds account pays, and a maximum fee per transaction (`MAX_FEE`) and a limit per key and per period (`FEE_LIMIT`, `FEE_RESET_PERIOD_SECONDS`) can be set.
+2. **Our own relayer** (the Channels plugin installed by UMBRAL). There a UMBRAL funding account pays, and a maximum fee per transaction (`MAX_FEE`) and a limit per key and per period (`FEE_LIMIT`, `FEE_RESET_PERIOD_SECONDS`) can be set.
 
-**Proposal:** on testnet, use the managed service (it spends nothing and it is enough for the closed test). For mainnet, decide it with real numbers. In both cases, **the relayer key lives only on the server** (a Supabase function), never on the web.
+**What the Statement of Work asks for:** transactions sent through OpenZeppelin Relayer with Stellar Channels, and the fee paid by UMBRAL. The second path meets both: OpenZeppelin Relayer with the Channels plugin, run by UMBRAL and funded from its own account. It belongs to Deliverable 2. Until it is connected, the server function applies the limits per connection, per account and per day, and sends the transactions on testnet from UMBRAL's account.
+
+**Proof on testnet:** [a seal](https://stellar.expert/explorer/testnet/tx/b0e5a48d3843b7c0057e9f8294ba4034e79f7560fb24c3f332c2358d5262170c) and [a stamp](https://stellar.expert/explorer/testnet/tx/7c90059c99583863bc1e275945f13e2c9e108f2296444fafb764d35af68977c8) signed with a passkey, both with the fee paid by UMBRAL's account.
+
+**The relayer key lives only on the server** (a Supabase function), never on the web.
 
 ## The relayer UMBRAL pays: how not to lose money
 
 The relayer must not trust the web. Before sending anything, a UMBRAL function (`supabase/functions/relayer-passkeys`) checks the request. The rules are in `supabase/functions/relayer-passkeys/reglas.ts`, with their tests in `app/src/pruebas/relayer-passkeys.test.ts`.
 
-| Risk (what someone would try) | Brake |
+| Risk (what someone would try) | Safeguard |
 |---|---|
-| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Closed list**: only `comentar`, `comentar_con_monto` and `retirar` of the UMBRAL contract, `recibir` of the seal contract and the creation of accounts with the approved code. Everything else is rejected. |
+| Use the relayer to pay for actions that are not part of the visit (moving tokens, other contracts) | **Allowlist**: only `comentar`, `comentar_con_monto` and `retirar` of the UMBRAL contract, `recibir` of the seal contract and the creation of accounts with the approved code. Everything else is rejected. |
 | Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
-| That the signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
-| That someone who is not the author pays | The signer has to be the author of the stamp, or whoever receives the seal. |
-| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of 150 accounts per connection (IP) and day, generous because a whole venue shares one Wi-Fi, under the daily ceiling in XLM. |
+| The signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
+| Someone other than the author pays | The signer has to be the author of the stamp, or whoever receives the seal. |
+| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of 150 accounts per IP per day (generous, because a whole venue shares one Wi-Fi), within the daily XLM ceiling. |
 | Leave many stamps to spend our fees | Each stamp costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
 | Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
-| That the relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
-| An error or an attack that keeps spending | A **general brake** (`pausado`) that cuts everything without deploying, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an account that is not online (as `docs/mainnet.md` already says). |
-| That a cap blocks a large stamp (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (stamps of 5, 100 and 1,000,000 USDC pass). |
+| The relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
+| An error or an attack that keeps spending | A **kill switch** (`pausado`) that stops everything without a redeploy, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an offline (cold) account (as `docs/mainnet.md` already says). |
+| A cap blocks a large stamp (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (stamps of 5, 100 and 1,000,000 USDC pass). |
 
 ### What creating an account costs
 
@@ -76,7 +80,7 @@ The kit creates each account directly from its code, with no factory in between,
 
 To see whether a large stamp costs more in fees, `apoyar` was simulated (read only, nothing sent) on the published testnet contract with 5, 100 and 10,000 USDC. **The resource fee came out exactly the same in all three cases: 81,085,373 stroops.** It confirms what was expected: the fee depends on the network's work, not on how much money moves.
 
-Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real stamps paid (0.30 to 0.38 XLM according to `docs/contract.md`). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. On 17 Dec 2026 a real stamp of 5 USDC from a passkey account was charged 1.0408 XLM ([df5eb14d…](https://stellar.expert/explorer/testnet/tx/df5eb14d6cadaed789be6f65d138dcb09c0e0d8a63ba3d0e0b1a30b77e8386d3)), almost all of it storage rent. The relayer's maximum is 2 XLM per action.
+Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real stamps paid (0.30 to 0.38 XLM in the first measurements on testnet). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. On 17 Dec 2026 a real stamp of 5 USDC from a passkey account was charged 1.0408 XLM ([df5eb14d…](https://stellar.expert/explorer/testnet/tx/df5eb14d6cadaed789be6f65d138dcb09c0e0d8a63ba3d0e0b1a30b77e8386d3)), almost all of it storage rent. The relayer's maximum is 2 XLM per action.
 
 ## What was built
 
@@ -87,20 +91,20 @@ Note: that number (about 8.1 XLM) is the maximum the simulation asks for with th
 | What it pays for | `relayer-passkeys/reglas.ts` | Creating an account, `comentar`, `comentar_con_monto`, `retirar` and `recibir`. Nothing else |
 | Daily ceiling | `supabase/esquema.sql` | 300 XLM and 1,000 requests a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
 | Test balance | `supabase/functions/dolares-prueba` | 10 test USDC per account and day, on testnet only, so a reviewer can leave a stamp without looking for a faucet |
-| The demo's door | `supabase/functions/puerta-demo` | At [/demo](https://umbralmuseo.vercel.app/demo) a reviewer walks alone: this function registers their arrival in the demo room, on testnet only, with limits per connection and per account |
-| The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its seal, loads a balance, leaves a stamp and withdraws it. What would be sent is answered by the test itself |
+| The demo entrance | `supabase/functions/puerta-demo` | At [/demo](https://umbralmuseo.vercel.app/demo) a reviewer goes through the visit on their own: this function registers their arrival in the demo room, on testnet only, with limits per connection and per account |
+| The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its seal, loads a balance, leaves a stamp and removes it. What would be sent is answered by the test itself |
 
-**Withdrawing a stamp.** Whoever left it signs `retirar` with the same fingerprint or face. If the connection drops after the action went out, the web checks the network and deletes the content anyway.
+**Removing a stamp.** Whoever left it signs `retirar` with the same fingerprint or face. If the connection drops after the action went out, the web checks the network and deletes the content anyway.
 
-**Saved works** still ask for a wallet: a contract account does not sign loose messages the way a `G…` account does.
+**Saved works** still ask for a wallet: a contract account does not sign arbitrary messages the way a `G…` account does.
 
 **The limit on what the passkey can sign** lives in the relayer, which only sends UMBRAL's actions. The account keeps the kit's default rule.
 
 ## Open questions for the team
 
-1. **Does the visitor sign the door seal?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the seal with theirs (`recibir`). `emitir`, signed by the museum, stays for whoever prefers it.
+1. **Does the visitor sign for their own seal at the entrance?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the seal with theirs (`recibir`). `emitir`, signed by the museum, remains available.
 2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet the visitor loads it with one tap (`dolares-prueba`); for mainnet a way to buy is needed (or the museum's fund pays the first 5).
-3. **Managed service or our own relayer?** (see above).
+3. **Managed service or a relayer funded by UMBRAL?** Settled: OpenZeppelin Relayer with Channels, funded by UMBRAL (see above).
 4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.
 5. **Account creation:** settled for testnet: open, with limits.
 
