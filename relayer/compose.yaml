@@ -1,0 +1,44 @@
+# OpenZeppelin Relayer with the Channels plugin, run and funded by UMBRAL. Testnet. See README.md.
+services:
+  relayer:
+    build: .
+    image: umbral-oz-relayer
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: info
+      RATE_LIMIT_REQUESTS_PER_SECOND: 50
+      RATE_LIMIT_BURST: 200
+      STELLAR_NETWORK: testnet
+      FUND_RELAYER_ID: channels-fund
+      LOCK_TTL_SECONDS: 45
+      PLUGIN_GLOBAL_TIMEOUT_MS: 40000
+      PLUGIN_POLLING_TIMEOUT_MS: 35000
+      # Coins are numbered one after another: one of the five accounts sends them, so they go out in a row.
+      LIMITED_CONTRACTS: CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB
+      CONTRACT_CAPACITY_RATIO: 0.2
+      # The most this relayer spends in a day, in stroops: 300 XLM.
+      FEE_LIMIT: 3000000000
+      FEE_RESET_PERIOD_SECONDS: 86400
+      API_KEY: ${API_KEY}
+      WEBHOOK_SIGNING_KEY: ${WEBHOOK_SIGNING_KEY}
+      PLUGIN_ADMIN_SECRET: ${PLUGIN_ADMIN_SECRET}
+      STORAGE_ENCRYPTION_KEY: ${STORAGE_ENCRYPTION_KEY}
+      KEYSTORE_PASSPHRASE_FUND: ${KEYSTORE_PASSPHRASE_FUND}
+      KEYSTORE_PASSPHRASE_CHANNEL_001: ${KEYSTORE_PASSPHRASE_CHANNEL_001}
+      KEYSTORE_PASSPHRASE_CHANNEL_002: ${KEYSTORE_PASSPHRASE_CHANNEL_002}
+      KEYSTORE_PASSPHRASE_CHANNEL_003: ${KEYSTORE_PASSPHRASE_CHANNEL_003}
+      KEYSTORE_PASSPHRASE_CHANNEL_004: ${KEYSTORE_PASSPHRASE_CHANNEL_004}
+      KEYSTORE_PASSPHRASE_CHANNEL_005: ${KEYSTORE_PASSPHRASE_CHANNEL_005}
+    volumes: ["./config:/app/config:ro"]
+    security_opt: [no-new-privileges]
+    depends_on: [redis]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis_data:/data]
+    security_opt: [no-new-privileges]
+    restart: unless-stopped
+volumes:
+  redis_data:

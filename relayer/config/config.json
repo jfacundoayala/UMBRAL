@@ -1,0 +1,150 @@
+{
+  "relayers": [
+    {
+      "id": "channels-fund",
+      "name": "channels-fund",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channels-fund-signer",
+      "policies": {
+        "concurrent_transactions": true,
+        "fee_payment_strategy": "relayer"
+      }
+    },
+    {
+      "id": "channel-001",
+      "name": "channel-001",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channel-001-signer",
+      "policies": {
+        "fee_payment_strategy": "relayer"
+      }
+    },
+    {
+      "id": "channel-002",
+      "name": "channel-002",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channel-002-signer",
+      "policies": {
+        "fee_payment_strategy": "relayer"
+      }
+    },
+    {
+      "id": "channel-003",
+      "name": "channel-003",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channel-003-signer",
+      "policies": {
+        "fee_payment_strategy": "relayer"
+      }
+    },
+    {
+      "id": "channel-004",
+      "name": "channel-004",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channel-004-signer",
+      "policies": {
+        "fee_payment_strategy": "relayer"
+      }
+    },
+    {
+      "id": "channel-005",
+      "name": "channel-005",
+      "network": "testnet",
+      "paused": false,
+      "network_type": "stellar",
+      "signer_id": "channel-005-signer",
+      "policies": {
+        "fee_payment_strategy": "relayer"
+      }
+    }
+  ],
+  "notifications": [],
+  "signers": [
+    {
+      "id": "channels-fund-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channels-fund.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_FUND"
+        }
+      }
+    },
+    {
+      "id": "channel-001-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channel-001.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_CHANNEL_001"
+        }
+      }
+    },
+    {
+      "id": "channel-002-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channel-002.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_CHANNEL_002"
+        }
+      }
+    },
+    {
+      "id": "channel-003-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channel-003.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_CHANNEL_003"
+        }
+      }
+    },
+    {
+      "id": "channel-004-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channel-004.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_CHANNEL_004"
+        }
+      }
+    },
+    {
+      "id": "channel-005-signer",
+      "type": "local",
+      "config": {
+        "path": "config/keys/channel-005.json",
+        "passphrase": {
+          "type": "env",
+          "value": "KEYSTORE_PASSPHRASE_CHANNEL_005"
+        }
+      }
+    }
+  ],
+  "networks": "./config/networks",
+  "plugins": [
+    {
+      "id": "channels",
+      "path": "channel/index.ts",
+      "timeout": 60,
+      "emit_logs": true,
+      "emit_traces": false
+    }
+  ]
+}
