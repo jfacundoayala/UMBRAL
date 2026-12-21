@@ -139,9 +139,9 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 **Rules the contract itself enforces:**
 
 - **A floor for the artist.** They never receive less than 30% of a mark, even if the split changes.
-- **Changes in the open.** Sensitive changes (the artist's share, the code, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away.
+- **Changes in the open.** Sensitive changes (the artist's share, the code, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, since contrato-10, there is no wait, so changes can be tested right away.
 - **No overcharging.** Every action that charges carries `precio_max`: if the price went up, the action is not charged.
-- **Verifiable code.** The code running on the network is compiled from this repository and verified byte for byte in public runs: [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/47659931068) and [stamps](https://github.com/jfacundoayala/umbral/actions/runs/47490905747), both "Verified". Stellar Expert still does not show it because it does not compile on its own ([why](stellar-expert.md#why-it-says-unverified)).
+- **Verifiable code.** The code running on the network is compiled from this repository and verified byte for byte in public runs: [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and [stamps](https://github.com/jfacundoayala/umbral/actions/runs/49965292148), both "Verified". Stellar Expert still does not show it because it does not compile on its own ([why](stellar-expert.md#why-it-says-unverified)).
 
 ## 6. Why Stellar
 
@@ -171,7 +171,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 | The "I was there" stamp handed out by the room's account | The attendance the exhibitions show |
 | A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Quality.** 164 contract tests and 269 web tests, which run on their own on every change, and 35 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
+**Quality.** 164 contract tests and 273 web tests, which run on their own on every change, and 36 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
 ## 8. Business model
 

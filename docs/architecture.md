@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each mark. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
 | "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the stamp of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 164 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 269 tests and 35 browser walkthroughs, published |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue marks, support, Mi colección, withdraw and the event screen | Done, 273 tests and 36 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee with a UMBRAL account (sponsored transaction); `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |
@@ -97,7 +97,7 @@ The `patrocinar` function receives the action already signed by the person and d
 
 ## Changes with notice
 
-Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
+Sensitive changes (code, the artist's share, the UMBRAL account and the admin) are proposed on the network and applied only after the notice period: 7 days on mainnet. On testnet, since contrato-10, there is no wait, so changes can be tested right away. The `watch-proposals` workflow warns if a proposal appears that was not announced (on testnet with no wait, the warning arrives when the change could already have been applied: what protects there is the multisig).
 
 ## Design rules
 
