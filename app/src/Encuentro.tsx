@@ -378,7 +378,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
-                  {hecho.laRecibe && <>Su moneda la está esperando en su celular. </>}
+                  {hecho.laRecibe && <> Su moneda la está esperando en su celular. </>}
                   {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}
