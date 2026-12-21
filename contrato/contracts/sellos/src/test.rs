@@ -824,3 +824,76 @@ fn el_admin_nuevo_no_hereda_una_propuesta_de_codigo() {
         Err(Ok(Error::NoHayPropuesta))
     );
 }
+
+/// H-21: every function that asks for a signature, on a state where everything else is right,
+/// fails if one of its signatures is missing and works with the right ones.
+#[test]
+fn cada_funcion_exige_la_firma_que_corresponde() {
+    let m = mundo();
+    let e = &m.env;
+    let si = |funcion: &str, args: Vec<Val>, buenas: &[&Address]| {
+        let llamar = |firmas: &[&Address]| {
+            let invoke = MockAuthInvoke {
+                contract: &m.c.address,
+                fn_name: funcion,
+                args: args.clone(),
+                sub_invokes: &[],
+            };
+            let auths: std::vec::Vec<MockAuth> = firmas
+                .iter()
+                .map(|address| MockAuth {
+                    address,
+                    invoke: &invoke,
+                })
+                .collect();
+            e.mock_auths(&auths);
+            let r = e.try_invoke_contract::<Val, soroban_sdk::Error>(
+                &m.c.address,
+                &Symbol::new(e, funcion),
+                args.clone(),
+            );
+            e.mock_all_auths();
+            r.is_ok()
+        };
+        let otra = Address::generate(e);
+        for falta in 0..buenas.len() {
+            let mut firmas = buenas.to_vec();
+            firmas[falta] = &otra;
+            assert!(!llamar(&firmas), "{funcion} without signature {falta}");
+        }
+        assert!(llamar(buenas), "{funcion} with its signatures");
+    };
+    let nada = || Vec::new(e);
+    let nombre = String::from_str(e, "Noche de museos");
+    let tema = symbol_short!("escultura");
+    let habilita = (m.sala.clone(), nombre, tema, AHORA, AHORA + SEMANA);
+    si("habilitar", habilita.into_val(e), &[&m.admin]);
+    let beto = Address::generate(e);
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &beto);
+    si(
+        "emitir",
+        (m.sala.clone(), m.ana.clone()).into_val(e),
+        &[&m.museo],
+    );
+    si(
+        "recibir",
+        (beto.clone(), m.sala.clone()).into_val(e),
+        &[&beto],
+    );
+    si(
+        "fijar_uri_base",
+        (uri(e, "https://ejemplo.org/"),).into_val(e),
+        &[&m.admin],
+    );
+    si("proponer_admin", (m.ana.clone(),).into_val(e), &[&m.admin]);
+    si("cancelar_propuestas", nada(), &[&m.admin]);
+    m.c.proponer_admin(&m.ana);
+    ir_a(&m, AHORA + PLAZO);
+    si("aplicar_admin", nada(), &[&m.admin, &m.ana]);
+    let wasm: &[u8] = include_bytes!("../../umbral/testdata/umbral.wasm");
+    let hash = e.deployer().upload_contract_wasm(wasm);
+    si("proponer_actualizacion", (hash,).into_val(e), &[&m.ana]);
+    ir_a(&m, AHORA + 2 * PLAZO);
+    si("aplicar_actualizacion", nada(), &[&m.ana]);
+}

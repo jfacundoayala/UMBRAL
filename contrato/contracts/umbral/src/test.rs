@@ -4508,3 +4508,242 @@ fn quien_paga_firma_un_solo_movimiento_por_el_monto_exacto() {
         }]
     );
 }
+
+/// The same call, on a state where everything else is right, fails with somebody else's
+/// signature and works with the right one: the signature is the only thing missing.
+fn exige_firma(
+    env: &Env,
+    contrato: &Address,
+    funcion: &str,
+    args: soroban_sdk::Vec<Val>,
+    buena: &Address,
+) {
+    use soroban_sdk::{
+        testutils::{MockAuth, MockAuthInvoke},
+        Symbol,
+    };
+    let llamar = |firma: &Address| {
+        env.mock_auths(&[MockAuth {
+            address: firma,
+            invoke: &MockAuthInvoke {
+                contract: contrato,
+                fn_name: funcion,
+                args: args.clone(),
+                sub_invokes: &[],
+            },
+        }]);
+        let r = env.try_invoke_contract::<Val, soroban_sdk::Error>(
+            contrato,
+            &Symbol::new(env, funcion),
+            args.clone(),
+        );
+        env.mock_all_auths();
+        r.is_ok()
+    };
+    assert!(
+        !llamar(&Address::generate(env)),
+        "{funcion} without its signature"
+    );
+    assert!(llamar(buena), "{funcion} with its signature");
+}
+
+/// H-21: every function that asks for a signature, tried with another account's signature.
+#[test]
+fn cada_funcion_exige_la_firma_que_corresponde() {
+    use soroban_sdk::{vec, IntoVal};
+    let m = mundo();
+    let e = &m.env;
+    let yo = &m.c.address;
+    let si = |funcion: &str, args: soroban_sdk::Vec<Val>, buena: &Address| {
+        exige_firma(e, yo, funcion, args, buena)
+    };
+    let museo = Address::generate(e);
+    let semilla = h(e, 9);
+    let precios = Precios {
+        huella: P_HUELLA,
+        comentario: P_COMENTARIO,
+    };
+    let nada = || vec![e];
+    si(
+        "fijar_precios",
+        (m.moneda.clone(), precios).into_val(e),
+        &m.admin,
+    );
+    si(
+        "abrir_sala",
+        (museo.clone(), semilla.clone()).into_val(e),
+        &museo,
+    );
+    let sala = m.c.id_sala(&museo, &semilla);
+    let hasta = 7 * DIA_S;
+    si(
+        "abrir_muestra",
+        (sala.clone(), 0u64, hasta, 2_000u32).into_val(e),
+        &m.admin,
+    );
+    si(
+        "aprobar_artista",
+        (sala.clone(), m.ana.clone()).into_val(e),
+        &museo,
+    );
+    let acepta = (m.ana.clone(), sala.clone(), 1u32, 0u64, hasta, 2_000u32);
+    si("aceptar_muestra", acepta.into_val(e), &m.ana);
+    si(
+        "salir_de_muestra",
+        (m.ana.clone(), sala.clone()).into_val(e),
+        &m.ana,
+    );
+    si(
+        "revocar_artista",
+        (sala.clone(), m.ana.clone()).into_val(e),
+        &museo,
+    );
+    si(
+        "registrar_llegada",
+        (sala.clone(), m.beto.clone()).into_val(e),
+        &museo,
+    );
+    si(
+        "fijar_tope_fondo",
+        (sala.clone(), m.moneda.clone(), XLM).into_val(e),
+        &museo,
+    );
+    m.c.patrocinar(&m.caro, &sala, &m.moneda, &XLM);
+    si(
+        "retirar_fondo",
+        (sala.clone(), m.moneda.clone(), XLM).into_val(e),
+        &museo,
+    );
+    si(
+        "cerrar_muestra",
+        (museo.clone(), sala.clone()).into_val(e),
+        &museo,
+    );
+
+    m.c.dejar_huella(&m.ana, &h(e, 1), &true, &m.moneda, &MAX, &None);
+    m.c.dejar_huella(&m.ana, &h(e, 2), &true, &m.moneda, &MAX, &None);
+    m.c.apoyar(&m.beto, &m.c.id_de(&m.ana, &h(e, 1)), &m.moneda, &APOYO);
+    si(
+        "cobrar",
+        (m.ana.clone(), m.moneda.clone()).into_val(e),
+        &m.ana,
+    );
+    si(
+        "retirar",
+        (m.ana.clone(), m.c.id_de(&m.ana, &h(e, 1))).into_val(e),
+        &m.ana,
+    );
+    si(
+        "moderar",
+        (m.c.id_de(&m.ana, &h(e, 2)),).into_val(e),
+        &m.admin,
+    );
+    si("quitar_moneda", (m.moneda.clone(),).into_val(e), &m.admin);
+
+    si("proponer_parte_autor", (4_000u32,).into_val(e), &m.admin);
+    si("proponer_tesoro", (m.caro.clone(),).into_val(e), &m.admin);
+    esperar(&m, PLAZO);
+    si("aplicar_parte_autor", nada(), &m.admin);
+    si("aplicar_tesoro", nada(), &m.admin);
+    si("proponer_admin", (m.beto.clone(),).into_val(e), &m.admin);
+    si(
+        "cancelar_propuesta",
+        (TipoCambio::Admin,).into_val(e),
+        &m.admin,
+    );
+    m.c.proponer_admin(&m.beto);
+    esperar(&m, PLAZO);
+    // The new admin signs it, not the one leaving.
+    si("aplicar_admin", nada(), &m.beto);
+    let hash = e.deployer().upload_contract_wasm(WASM_UMBRAL);
+    si("proponer_actualizacion", (hash,).into_val(e), &m.beto);
+    esperar(&m, PLAZO);
+    si("aplicar_actualizacion", nada(), &m.beto);
+}
+
+/// Random operations on two rooms: after each one the contract holds exactly what it
+/// owes and no money appears or disappears.
+#[test]
+fn operaciones_al_azar_la_custodia_siempre_cierra() {
+    extern crate std;
+    use std::vec::Vec as V;
+    let mut s: u64 = 0xA0D1_7071;
+    let mut ok = [0u32; 14];
+    for _ in 0..30 {
+        let m = mundo_de_caso(6_500);
+        m.env.cost_estimate().budget().reset_unlimited();
+        esperar(&m, 1_000_000);
+        let museos: V<Address> = (0..2).map(|_| Address::generate(&m.env)).collect();
+        for x in &museos {
+            token::StellarAssetClient::new(&m.env, &m.moneda).mint(x, &(1_000 * XLM));
+        }
+        let salas: V<BytesN<32>> = museos
+            .iter()
+            .map(|x| m.c.abrir_sala(x, &h(&m.env, 9)))
+            .collect();
+        let gente = [&m.ana, &m.beto, &m.caro, &museos[0], &museos[1]];
+        let mut ids: V<BytesN<32>> = V::new();
+        for n in 1..=80u32 {
+            let r = (azar(&mut s) >> 7) as usize;
+            let (k, q, i) = (r % 14, gente[(r >> 8) % 5], (r >> 12) % 2);
+            let sala = &salas[i];
+            let monto = 1 + (azar(&mut s) % (12 * XLM as u64)) as i128;
+            let ahora = m.env.ledger().timestamp();
+            let digest = digest_n(&m.env, n);
+            let alguna = |ids: &V<BytesN<32>>| ids.get((r >> 20) % ids.len().max(1)).cloned();
+            let bien = match k {
+                0 => {
+                    let en = (r & 0x10000 != 0).then(|| sala.clone());
+                    m.c.try_dejar_huella(q, &digest, &true, &m.moneda, &MAX, &en)
+                        .is_ok()
+                }
+                1 | 2 => alguna(&ids).is_some_and(|p| {
+                    let pago = P_COMENTARIO + monto;
+                    m.c.try_comentar_con_monto(q, &digest, &p, &true, &m.moneda, &pago)
+                        .is_ok()
+                }),
+                3 => alguna(&ids).is_some_and(|p| m.c.try_apoyar(q, &p, &m.moneda, &monto).is_ok()),
+                4 => m.c.try_cobrar(q, &m.moneda).is_ok(),
+                5 => m.c.try_patrocinar(q, sala, &m.moneda, &monto).is_ok(),
+                6 => m.c.try_retirar_fondo(sala, &m.moneda, &monto).is_ok(),
+                7 => {
+                    let tope = monto % (4 * XLM);
+                    m.c.try_fijar_tope_fondo(sala, &m.moneda, &tope).is_ok()
+                }
+                8 => m.c.try_registrar_llegada(sala, q).is_ok(),
+                9 => {
+                    let bps = (monto % 4_001) as u32;
+                    m.c.try_abrir_muestra(sala, &ahora, &(ahora + 5 * DIA_S), &bps)
+                        .is_ok()
+                }
+                10 => {
+                    m.c.aprobar_artista(sala, q);
+                    m.c.muestra(sala).is_some_and(|x| {
+                        let (n, bps) = (x.numero, x.parte_sala_bps);
+                        m.c.try_aceptar_muestra(q, sala, &n, &x.desde, &x.hasta, &bps)
+                            .is_ok()
+                    })
+                }
+                11 => m.c.try_salir_de_muestra(q, sala).is_ok(),
+                12 => m.c.try_revocar_artista(sala, q).is_ok(),
+                _ => {
+                    esperar(&m, DIA_S);
+                    r & 0x40000 != 0 || m.c.try_cerrar_muestra(&museos[i], sala).is_ok()
+                }
+            };
+            if bien {
+                ok[k] += 1;
+                if k < 3 {
+                    ids.push(m.c.id_de(q, &digest));
+                }
+            }
+            custodia_cierra(&m, &gente, &[&salas[0], &salas[1]]);
+            let total: i128 = gente.iter().map(|x| m.tk.balance(x)).sum::<i128>()
+                + m.tk.balance(&m.c.address)
+                + m.tk.balance(&m.tesoro);
+            assert_eq!(total, 5_000 * XLM);
+        }
+    }
+    // Every kind of operation went through at least once.
+    assert!(ok.iter().all(|n| *n > 0), "{ok:?}");
+}
