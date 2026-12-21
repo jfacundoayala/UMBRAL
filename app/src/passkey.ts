@@ -61,7 +61,10 @@ export async function crearCuenta(k: SmartAccountKit = elKit(), alTenerla?: (cue
   } catch (e) {
     const x = enPalabrasPasskey(e);
     // The person is already in the middle of the visit: a dropped connection is retried once, without asking for the finger again.
-    if (hecha && x instanceof SeCorto) return terminar(k, hecha);
+    if (hecha && x instanceof SeCorto) {
+      await new Promise((s) => setTimeout(s, 1000));
+      return terminar(k, hecha);
+    }
     throw x;
   } finally {
     dejarDeEscuchar();
@@ -171,6 +174,7 @@ export function enPalabrasPasskey(e: unknown): Error {
   const delServidor = t.match(/(Demasiados pedidos seguidos|Desde esta conexión ya se crearon|Por hoy se terminó|Por ahora UMBRAL no está pagando|La red está ocupada|No pudimos confirmar)[^.]*\.( [^.]+\.)*/);
   if (delServidor) return new Error(delServidor[0]);
   if (/not found on-chain|no account|birth claim|indexer/i.test(t)) return new Error("No encontramos una cuenta de UMBRAL con esa llave. Si es tu primera vez, tocá «Crear mi cuenta».");
-  if (/timed out|TIMEOUT|fetch|network/i.test(t)) return new SeCorto("Se cortó la conexión. Probá de nuevo: si tu cuenta quedó a medias, la terminamos sin empezar otra.");
+  // "queue full": the network is busy and took nothing. It is the same for the person, and the same retry works.
+  if (/timed out|TIMEOUT|fetch|network|queue full|retry later/i.test(t)) return new SeCorto("Se cortó la conexión. Probá de nuevo: si tu cuenta quedó a medias, la terminamos sin empezar otra.");
   return new Error("No se pudo entrar ahora. Probá de nuevo en un momento.");
 }

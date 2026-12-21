@@ -14,6 +14,10 @@ export function cuentaDeCodigo(texto: string): string | null {
 
 export const enlaceMiCodigo = (sala?: string) => `${location.origin}/codigo${sala ? `?sala=${sala}` : ""}`;
 
+/** How long to wait before asking the network again whether the room registered someone, after `veces` times with no news.
+ *  Every 4 seconds for the first two minutes, every 10 for the next ten, and then `null`: whoever is waiting asks again. */
+export const pausaDeEspera = (veces: number): number | null => (veces <= 30 ? 4000 : veces <= 90 ? 10_000 : null);
+
 /** What registrarLlegada on the network uses (in the app, the functions in umbral.ts). */
 export type RedEncuentro = {
   haySellos: () => boolean;

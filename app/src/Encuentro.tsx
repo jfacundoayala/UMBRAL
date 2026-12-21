@@ -7,7 +7,7 @@ import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
 import { corta, mensajeError, OBRA_PORTADA } from "./comun";
 import { SALA_DEMO } from "./config";
-import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
+import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
 import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
 import type { Sesion } from "./Pantallas";
@@ -114,7 +114,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
 }
 
 /** The demo has nobody at the door: whoever walks through it alone asks to be registered. */
-function PuertaDemo({ cuenta }: { cuenta: string }) {
+function PuertaDemo({ cuenta, alPedir }: { cuenta: string; alPedir: () => void }) {
   const [estado, setEstado] = useState<"" | "pidiendo" | "pedida">("");
   const [error, setError] = useState("");
   async function pedir() {
@@ -122,7 +122,10 @@ function PuertaDemo({ cuenta }: { cuenta: string }) {
     setError("");
     try {
       const r = await pedirAyuda("puerta-demo", cuenta);
-      if (r.ok) return setEstado("pedida");
+      if (r.ok) {
+        alPedir();
+        return setEstado("pedida");
+      }
       setError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No pudimos registrarte ahora. Probá de nuevo en un rato.");
     } catch {
       setError("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.");
@@ -141,16 +144,25 @@ function PuertaDemo({ cuenta }: { cuenta: string }) {
 }
 
 /** While the visitor shows their code, it asks the network whether the room already registered them; when it did,
- *  they receive their seal with the fingerprint or face. It is asked every 4 seconds and only with the screen in view.
+ *  they receive their seal with the fingerprint or face. It is asked only with the screen in view, less often as time goes by,
+ *  and in the end it stops (pausaDeEspera): a phone forgotten on a table does not keep asking all day.
  *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
+  // Each round starts asking often again: when the person asks for it, or when they come back to the screen.
+  const [ronda, setRonda] = useState(0);
+  const [frenada, setFrenada] = useState(false);
+  const mirarDeNuevo = useCallback(() => {
+    setFrenada(false);
+    setRonda((n) => n + 1);
+  }, []);
   useEffect(() => {
     if (estado !== "espera") return;
     let vivo = true;
     let vuelta = 0;
+    let veces = 0;
     const mirar = async () => {
       if (!document.hidden) {
         const u = await red().catch(() => null);
@@ -159,14 +171,22 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
         if (tiene !== null) return setEstado(tiene);
         if (u && (await u.puedeRecibir(sala, cuenta))) return void (vivo && setEstado("lista"));
       }
-      if (vivo) vuelta = window.setTimeout(mirar, 4000);
+      if (!vivo) return;
+      const pausa = pausaDeEspera(document.hidden ? veces : ++veces);
+      if (pausa === null) return setFrenada(true);
+      vuelta = window.setTimeout(mirar, pausa);
+    };
+    const alVolver = () => {
+      if (!document.hidden) mirarDeNuevo();
     };
     void mirar();
+    document.addEventListener("visibilitychange", alVolver);
     return () => {
       vivo = false;
       clearTimeout(vuelta);
+      document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [estado, cuenta, sala]);
+  }, [estado, cuenta, sala, ronda, mirarDeNuevo]);
 
   async function recibir() {
     setOcupado(true);
@@ -185,7 +205,14 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
     <>
     <div role="status" aria-live="polite">
       {estado === "espera" ? (
-        sala === SALA_DEMO ? <PuertaDemo cuenta={cuenta} /> : <p className="encuentro-espera">Cuando la sala te escanee, acá aparece tu moneda.</p>
+        <>
+          {sala === SALA_DEMO ? <PuertaDemo cuenta={cuenta} alPedir={mirarDeNuevo} /> : <p className="encuentro-espera">Cuando la sala te escanee, acá aparece tu moneda.</p>}
+          {frenada && (
+            <p className="encuentro-espera">
+              ¿Ya te escanearon? <button type="button" className="btn" onClick={mirarDeNuevo}>Buscar mi moneda</button>
+            </p>
+          )}
+        </>
       ) : estado === "lista" ? (
         <>
           <p className="estado publicada">La sala ya te registró. Solo falta que recibas tu moneda.</p>
@@ -224,7 +251,8 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
     (async () => {
       try {
         flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (!vivo || !video.current) return;
+        // Closed while the phone was still asking for permission: the camera opened anyway, and nobody else turns it off.
+        if (!vivo || !video.current) return flujo.getTracks().forEach((t) => t.stop());
         video.current.srcObject = flujo;
         await video.current.play();
         const leer = await crearLector();

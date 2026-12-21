@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuentaDeCodigo } from "../codigo-encuentro";
+import { cuentaDeCodigo, pausaDeEspera } from "../codigo-encuentro";
 
 const G = "GAUUBHLF6KMFVJS2YK2WNLAFFAVKIAMJQJ34DZUJNZMJOW5SH7BZIMMB";
 
@@ -25,5 +25,17 @@ describe("cuentaDeCodigo", () => {
     const C = "CBPXN2SA3RPEUXQIOSWVBSQQ2ENJCZWT2E4ZPUEG3SR34RMANEMFV3TP";
     expect(cuentaDeCodigo(C)).toBe(C);
     expect(cuentaDeCodigo(`https://umbralmuseo.vercel.app/coleccion/${C}`)).toBe(C);
+  });
+});
+
+describe("pausaDeEspera", () => {
+  it("mira seguido al principio, después más espaciado, y a los doce minutos para", () => {
+    let segundos = 0;
+    let veces = 1;
+    for (let p; (p = pausaDeEspera(veces)) !== null; veces++) segundos += p / 1000;
+    expect(pausaDeEspera(1)).toBe(4000);
+    expect(pausaDeEspera(31)).toBe(10_000);
+    expect(segundos).toBe(12 * 60);
+    expect(veces).toBe(91);
   });
 });

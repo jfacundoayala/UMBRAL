@@ -51,8 +51,8 @@ describe("puerta de demostración", () => {
   it("tiene tope por cuenta y para todos", async () => {
     const r = red();
     const estados = [];
-    for (let i = 0; i < 3; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
-    expect(estados).toEqual([200, 200, 429]);
+    for (let i = 0; i < 6; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
+    expect(estados).toEqual([200, 200, 200, 200, 200, 429]);
     const otra = red();
     const letras = "ABCDEFGHIJ";
     const todos = [];
@@ -67,6 +67,13 @@ describe("puerta de demostración", () => {
     expect((await registrar({ cuenta: CUENTA }, "1", perdida, A)).estado).toBe(200);
     expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false, duda: true }) }), A)).estado).toBe(504);
     expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false }) }), A)).estado).toBe(502);
+  });
+
+  it("a quien le falló la primera vez no le dice que ya está registrada", async () => {
+    let veces = 0;
+    const r = red({ registrar: async () => (++veces === 1 ? { ok: false as const } : { ok: true as const, hash: "ab" }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(502);
+    expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(200);
   });
 
   it("la dirección corta lleva a esa sala", () => {
