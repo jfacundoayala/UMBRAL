@@ -6,8 +6,8 @@ import { obras } from "./base";
 import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
 import { plata } from "./comun";
 import { PRECIO_EXPONER_USD, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
-import { cambiosPendientes, encuentros, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
-import { textoCambio, textoTope, type CambioPendiente } from "./avisos-red";
+import { cambiosPendientes, encuentros, leerGobierno, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
+import { textoCambio, textoFirmas, textoTope, ULTIMO_CAMBIO, type CambioPendiente } from "./avisos-red";
 import "./Cuentas.css";
 
 /** Shown as "5 USDC", "1,75 USDC". */
@@ -23,6 +23,7 @@ export function Cuentas() {
   const [numeros, setNumeros] = useState<{ obras: number; huellas: number } | null>(null);
   const [error, setError] = useState(false);
   const [cambios, setCambios] = useState<CambioPendiente[] | null>(null);
+  const [firmas, setFirmas] = useState<number | null>(null);
   const [topes, setTopes] = useState<{ nombre: string; texto: string }[] | null>(null);
 
   useEffect(() => {
@@ -41,10 +42,19 @@ export function Cuentas() {
     cambiosPendientes()
       .then(setCambios)
       .catch(() => setError(true));
+    leerGobierno()
+      .then((g) => setFirmas(g.firmas))
+      .catch(() => undefined);
     encuentros()
       .then(async (lista) => {
         const t = await topesDeSalas(lista.map((e) => e.sala), MONEDA_ID);
-        setTopes(lista.map((e, i) => ({ nombre: e.nombre, texto: textoTope(t[i].tope, t[i].fondo, (m) => plata(m, "USDC")) })));
+        // Only the rooms with money loaded: the empty ones would all say the same.
+        setTopes(
+          lista
+            .map((e, i) => ({ nombre: e.nombre, ...t[i] }))
+            .filter((x) => x.fondo > 0n)
+            .map((x) => ({ nombre: x.nombre, texto: textoTope(x.tope, x.fondo, (m) => plata(m, "USDC")) })),
+        );
       })
       .catch(() => undefined);
     obras("nuevas")
@@ -80,7 +90,7 @@ export function Cuentas() {
           <p className="cuentas-rol">Si sos artista</p>
           <b className="cuentas-cifra">{usdc(precio.exponer)}</b>
           <p>Para exponer una obra, una sola vez. Guarda tu obra con su registro público, su ficha de obra y su etiqueta de obra, la tarjeta con el QR.</p>
-          <p className="cuentas-chico">Si un museo te invita a su exposición, lo paga el museo.</p>
+          <p className="cuentas-chico">En la exposición de un museo que te invitó, exponer es gratis.</p>
         </li>
         <li>
           <p className="cuentas-rol">Si vas a mirar</p>
@@ -92,7 +102,7 @@ export function Cuentas() {
           <p className="cuentas-rol">Si sos un museo</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Sumarte no cuesta nada.</p>
-          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Si invitás a un artista, pagás vos sus {usdc(PRECIO_EXPONER_USD)} para exponer.</p>
+          <p className="cuentas-chico">Te llevás el {R.institucion}% de cada huella que dejan en tu exposición. Vos y los artistas que invites exponen gratis en ella.</p>
         </li>
       </ul>
 
@@ -149,32 +159,42 @@ export function Cuentas() {
         <li>La parte del artista nunca baja del 30%.</li>
       </ul>
 
-      {topes && topes.length > 0 && (
+      {topes && (
         <>
           <h2 className="h3">El fondo de cada sala</h2>
           <p className="cuentas-chico">
             Un museo puede cargar un fondo para pagar las huellas de quienes invita. Lo máximo que paga por huella lo decide el museo:
             si un precio sube, el fondo espera a que el museo lo acepte. Si alguien deja más, la diferencia la pone esa persona.
           </p>
-          <ul className="cuentas-avisos">
-            {topes.map((t) => (
-              <li key={t.nombre}><span>{t.nombre}</span>{t.texto}</li>
-            ))}
-          </ul>
+          {topes.length === 0 ? (
+            <p>Hoy ninguna sala tiene un fondo cargado, así que cada persona paga su huella.</p>
+          ) : (
+            <ul className="cuentas-avisos">
+              {topes.map((t) => (
+                <li key={t.nombre}><span>{t.nombre}</span>{t.texto}</li>
+              ))}
+            </ul>
+          )}
         </>
       )}
 
-      {/* For whoever reviews the project: closed, and only there if a change was proposed on the contract. */}
-      {cambios && cambios.length > 0 && (
-        <details className="cuentas-chico">
-          <summary>Información técnica</summary>
-          <ul>
-            {cambios.map((c) => (
-              <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
-            ))}
-          </ul>
-        </details>
+      <h2 className="h3">Cambios anunciados</h2>
+      <p>Cambiar el sistema, la parte del artista fuera de una exposición o las cuentas de UMBRAL se anuncia primero en el registro público, y aparece acá con su fecha. Los precios cambian en el momento, y esta página muestra siempre los de hoy. {textoFirmas(firmas)}</p>
+      {cambios === null ? (
+        <p className="cuentas-chico">Leyendo el registro…</p>
+      ) : cambios.length === 0 ? (
+        <p>Hoy no hay ningún cambio anunciado.</p>
+      ) : (
+        <ul className="cuentas-avisos">
+          {cambios.map((c) => (
+            <li key={`${c.contrato}-${c.tipo}`}>{textoCambio(c)}</li>
+          ))}
+        </ul>
       )}
+      <p className="cuentas-chico">
+        Último cambio aplicado, el {ULTIMO_CAMBIO.fecha}: {ULTIMO_CAMBIO.que}{" "}
+        <a href={`${RED.explorador}/tx/${ULTIMO_CAMBIO.comprobante}`} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>
+      </p>
     </section>
   );
 }

@@ -33,3 +33,14 @@ export function textoTope(tope: bigint, fondo: bigint, enPlata: (minimas: bigint
   if (tope <= 0n) return fondo > 0n ? `Hay ${enPlata(fondo)} en el fondo, en pausa: hoy no paga huellas.` : "Sin fondo para invitar.";
   return `Paga hasta ${enPlata(tope)} por huella. Quedan ${enPlata(fondo)}.`;
 }
+
+/** The last change applied to the contracts. It is updated with each release, next to its receipt. */
+export const ULTIMO_CAMBIO = {
+  fecha: "18 de diciembre de 2026",
+  que: "una versión nueva del sistema, firmada por dos personas del equipo.",
+  comprobante: "3536fc06833f6e1f832405182827216310399fd03074cf9a2f408b16e713ea2b",
+};
+
+/** How many people have to sign a change, as read from the account that administers the contracts. Empty if it could not be read. */
+export const textoFirmas = (firmas: number | null) =>
+  firmas === null ? "" : firmas > 1 ? `Ninguna persona puede cambiar nada de esto sola, hacen falta ${firmas} firmas del equipo.` : "Lo firma una persona del equipo.";

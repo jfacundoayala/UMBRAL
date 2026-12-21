@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textoCambio, textoTope } from "../avisos-red";
+import { textoCambio, textoFirmas, textoTope, ULTIMO_CAMBIO } from "../avisos-red";
 import { firmasNecesarias } from "../umbral";
 
 const MULTIFIRMA = "GAEEAKHMPLVP36SRH2AQJJOBZ5MGYNL5OWAQEJFY333VSSFPA3VKK5F7";
@@ -43,5 +43,16 @@ describe("firmas que pide una cuenta", () => {
   });
   it("si las firmas no alcanzan el umbral, da null", () => {
     expect(firmasNecesarias(3, [1, 1])).toBeNull();
+  });
+});
+
+describe("quién firma y qué fue lo último", () => {
+  it("dice cuántas firmas hacen falta, y nada si no se pudo leer", () => {
+    expect(textoFirmas(2)).toMatch(/hacen falta 2 firmas/);
+    expect(textoFirmas(1)).not.toMatch(/hacen falta/);
+    expect(textoFirmas(null)).toBe("");
+  });
+  it("el último cambio lleva un comprobante completo", () => {
+    expect(ULTIMO_CAMBIO.comprobante).toMatch(/^[0-9a-f]{64}$/);
   });
 });

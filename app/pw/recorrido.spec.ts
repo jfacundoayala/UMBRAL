@@ -183,6 +183,11 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
   await expect(page.getByText(/^(20|35)%$/).first()).toBeVisible();
   await expect(page.getByText("30%", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver el registro público/ })).toHaveAttribute("href", /stellar\.expert/);
+  // Announced changes, in plain sight: the pending ones with their date (or that there are none), how many sign and the last receipt.
+  await expect(page.getByRole("heading", { name: "Cambios anunciados" })).toBeVisible();
+  await expect(page.getByText(/^Propuesto: |Hoy no hay ningún cambio anunciado/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/hacen falta 2 firmas del equipo/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: /Ver el comprobante/ })).toHaveAttribute("href", /stellar\.expert.*\/tx\/[0-9a-f]{64}$/);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
