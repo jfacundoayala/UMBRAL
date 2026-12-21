@@ -14,6 +14,16 @@ export const ACCIONES_SELLOS = ["emitir", "recibir"];
  *  A stamp paid 0.30 to 0.38 XLM on the test network. */
 export const TOPE_POR_DEFECTO = 20_000_000;
 
+/** What UMBRAL spends in a day on wallet signatures, in stroops: 150 XLM, some 230 stamps. */
+export const GASTO_POR_DEFECTO = 1_500_000_000;
+/** The day's ceiling from the settings. Anything that is not a number falls back to the default, never to "no ceiling". */
+export function gastoPorDia(ajuste: string | undefined): number {
+  const n = Number(ajuste || GASTO_POR_DEFECTO);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : GASTO_POR_DEFECTO;
+}
+/** The most the network can charge for a sponsored action: its resources plus the base fee of the two transactions. */
+export const maximoACobrar = (recursos: bigint, tarifa: bigint): number => Number(recursos + 2n * tarifa);
+
 /** The minimum of a transaction that has to be inspected (the SDK's Transaction satisfies it). */
 export type TxLike = {
   fee: string;

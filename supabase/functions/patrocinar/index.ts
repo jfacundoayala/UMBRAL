@@ -11,7 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Address, BASE_FEE, Keypair, rpc, Transaction, TransactionBuilder } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
-import { ACCIONES_SELLOS, ACCIONES_UMBRAL, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "./revisar.ts";
+import { ACCIONES_SELLOS, ACCIONES_UMBRAL, gastoPorDia, maximoACobrar, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "./revisar.ts";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const HORIZON = Deno.env.get("UMBRAL_HORIZON") ?? "https://horizon-testnet.stellar.org";
@@ -24,6 +24,9 @@ const TOPE = Number(Deno.env.get("UMBRAL_TOPE_COMISION") ?? TOPE_POR_DEFECTO);
 // they set the most the paying account can spend in a day, whatever happens.
 const TOPE_DIA = Number(Deno.env.get("UMBRAL_TOPE_DIA") ?? 3000);
 const TOPE_DIA_CUENTA = Number(Deno.env.get("UMBRAL_TOPE_DIA_CUENTA") ?? 60);
+// The most UMBRAL spends in a day on people who sign with a wallet, in stroops: 150 XLM. It is counted apart from the
+// phone accounts, which have their own (relayer-passkeys): abuse on one side never leaves the other without fees.
+const GASTO_DIA = gastoPorDia(Deno.env.get("UMBRAL_GASTO_DIA_BILLETERAS"));
 // The most UMBRAL pays to get into the ledger, per operation (the web sends the base fee).
 const TARIFA_MAX = 100n * BigInt(BASE_FEE);
 const REGLAS = { contratos: { [CONTRATO]: ACCIONES_UMBRAL, [SELLOS]: ACCIONES_SELLOS }, tope: TOPE };
@@ -178,6 +181,10 @@ async function atender(req: Request): Promise<Response> {
     const frenado = await limite(funcion, clave, tope);
     if (frenado) return frenado;
   }
+  // Last, the day's money. If it does not fit, the web lets the person send the action and pay the fee.
+  const { data: entra, error: sinBase } = await base.rpc("gastar_por_dia", { p_clave: "billeteras", p_monto: maximoACobrar(recursos, BigInt(tarifa)), p_tope: GASTO_DIA });
+  if (sinBase || entra == null) return responder(503, { error: "No se pudo pagar la comisión ahora." });
+  if (entra !== true) return responder(429, { error: "Por hoy se terminó lo que UMBRAL paga en comisiones." });
 
   const k = await cuentaQuePaga();
   const envuelta = TransactionBuilder.buildFeeBumpTransaction(k, tarifa, tx, FRASE);

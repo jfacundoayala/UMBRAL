@@ -3,7 +3,7 @@
 // built the same way as on the web, and how the web chooses between sponsored or sent by the person.
 import { describe, expect, it, vi } from "vitest";
 import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
-import { ACCIONES_SELLOS, ACCIONES_UMBRAL, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
+import { ACCIONES_SELLOS, ACCIONES_UMBRAL, GASTO_POR_DEFECTO, gastoPorDia, maximoACobrar, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
 import { mandarPatrocinada } from "../patrocinio";
 import { mandarConPatrocinio } from "../umbral";
 
@@ -128,5 +128,17 @@ describe("la web pide que UMBRAL pague", () => {
     await expect(mandarConPatrocinio(tx, (h) => anotado.push(h), async () => null)).resolves.toBeNull();
     expect(tx.sign).not.toHaveBeenCalled();
     expect(anotado).toEqual([]);
+  });
+});
+
+describe("tope de gasto por día para quienes firman con billetera", () => {
+  it("cuenta lo máximo que la red puede cobrar, no solo los recursos", () => {
+    expect(maximoACobrar(6_500_000n, 100n)).toBe(6_500_200);
+  });
+
+  it("un ajuste mal escrito nunca deja el gasto sin tope", () => {
+    for (const malo of [undefined, "", "sin tope", "-1", "Infinity"]) expect(gastoPorDia(malo)).toBe(GASTO_POR_DEFECTO);
+    expect(gastoPorDia("0")).toBe(0);
+    expect(gastoPorDia("5000000")).toBe(5_000_000);
   });
 });
