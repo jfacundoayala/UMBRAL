@@ -1297,15 +1297,15 @@ impl Umbral {
         let bps_artista = Self::parte_de_obra(&env, &huella.raiz);
         let para_artista = Self::parte_de(monto, bps_artista)?;
         let para_umbral = monto.checked_sub(para_artista).ok_or(Error::Desborde)?;
-        let cliente = token::TokenClient::new(&env, &moneda);
+        token::TokenClient::new(&env, &moneda).transfer(
+            &quien,
+            env.current_contract_address(),
+            &monto,
+        );
         if para_artista > 0 {
-            cliente.transfer(&quien, env.current_contract_address(), &para_artista);
             Self::sumar_saldo(&env, &huella.artista, &moneda, para_artista);
         }
-        if para_umbral > 0 {
-            let tesoro: Address = Self::dato(&env, &Clave::Tesoro);
-            cliente.transfer(&quien, &tesoro, &para_umbral);
-        }
+        Self::pagar_a_umbral(&env, &moneda, para_umbral);
 
         huella.apoyos = huella.apoyos.checked_add(1).ok_or(Error::Desborde)?;
         Self::guardar(&env, &id, &huella);
@@ -2123,9 +2123,9 @@ impl Umbral {
     /// the contract in their name (they withdraw it with `cobrar`) and the rest goes to Umbral.
     /// It is stored instead of paid directly so an artist who cannot
     /// receive that currency does not make someone else's action fail.
-    /// With `pagador` as `None`, the amount is already in the contract (a room's
-    /// fund paid it): the artist's and the room's shares are only recorded
-    /// and Umbral's share leaves the contract.
+    /// Whoever pays makes a single transfer, to the contract, which then sends Umbral its
+    /// share (see `pagar_a_umbral`). With `pagador` as `None`, the amount is already in the
+    /// contract, because a room's fund paid it.
     fn cobrar_y_repartir(
         env: &Env,
         pagador: Option<&Address>,
@@ -2137,7 +2137,6 @@ impl Umbral {
         if monto <= 0 {
             return Err(Error::PrecioInvalido);
         }
-        let cliente = token::TokenClient::new(env, moneda);
         // With no show, or with a show in which the room charges nothing: the
         // artist receives the share the work had when it was exhibited. With a show in progress and room > 0%:
         // Umbral keeps 30%, the room the agreed share and the
@@ -2157,14 +2156,17 @@ impl Umbral {
             (Some((_, bps)), None) => (Self::parte_de(monto, bps)?, 0),
             (None, _) => (0, 0),
         };
-        let yo = env.current_contract_address();
         let al_contrato = parte.checked_add(parte_sala).ok_or(Error::Desborde)?;
         // More than what was paid is never split, even if an update changes the caps.
         if al_contrato > monto {
             return Err(Error::Desborde);
         }
-        if let (Some(p), true) = (pagador, al_contrato > 0) {
-            cliente.transfer(p, &yo, &al_contrato);
+        if let Some(p) = pagador {
+            token::TokenClient::new(env, moneda).transfer(
+                p,
+                env.current_contract_address(),
+                &monto,
+            );
         }
         if let (Some((a, _)), true) = (artista, parte > 0) {
             Self::sumar_saldo(env, a, moneda, parte);
@@ -2174,11 +2176,27 @@ impl Umbral {
         }
         // Rounding stays on Umbral's side: it never charges more or less.
         let resto = monto.checked_sub(al_contrato).ok_or(Error::Desborde)?;
-        if resto > 0 {
-            let tesoro: Address = Self::dato(env, &Clave::Tesoro);
-            cliente.transfer(pagador.unwrap_or(&yo), &tesoro, &resto);
-        }
+        Self::pagar_a_umbral(env, moneda, resto);
         Ok(())
+    }
+
+    /// Sends the treasury its share, which is already in the contract. If the treasury cannot
+    /// receive that currency (frozen, without a trustline or with its limit full), the share is
+    /// credited to it as a balance, to be withdrawn with `cobrar`: a problem with Umbral's
+    /// account never stops a visitor, an artist or a museum.
+    fn pagar_a_umbral(env: &Env, moneda: &Address, monto: i128) {
+        if monto <= 0 {
+            return;
+        }
+        let tesoro: Address = Self::dato(env, &Clave::Tesoro);
+        let pago = token::TokenClient::new(env, moneda).try_transfer(
+            &env.current_contract_address(),
+            &tesoro,
+            &monto,
+        );
+        if !matches!(pago, Ok(Ok(()))) {
+            Self::sumar_saldo(env, &tesoro, moneda, monto);
+        }
     }
 }
 

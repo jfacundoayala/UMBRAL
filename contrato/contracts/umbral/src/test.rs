@@ -4432,3 +4432,79 @@ fn la_invitacion_vale_siete_dias_desde_la_llegada() {
     m.c.comentar(&m.caro, &h(&m.env, 4), &obra, &true, &m.moneda, &MAX);
     assert!(m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 4))).presencial);
 }
+
+/// H-20: with the treasury frozen by the issuer, exhibiting, leaving a mark (paid by the
+/// visitor or by the fund) and supporting keep working. Umbral's share waits in the
+/// contract and is withdrawn when the account can receive again.
+#[test]
+fn el_tesoro_congelado_no_frena_a_nadie() {
+    use soroban_sdk::testutils::IssuerFlags;
+    let mut m = mundo();
+    let sac = m
+        .env
+        .register_stellar_asset_contract_v2(Address::generate(&m.env));
+    sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let emisor = token::StellarAssetClient::new(&m.env, &sac.address());
+    for cuenta in [&m.ana, &m.beto, &m.caro] {
+        emisor.mint(cuenta, &(1_000 * XLM));
+    }
+    m.moneda = sac.address();
+    m.tk = token::TokenClient::new(&m.env, &m.moneda);
+    let precios = Precios {
+        huella: P_HUELLA,
+        comentario: P_COMENTARIO,
+    };
+    m.c.fijar_precios(&m.moneda, &precios);
+    let (museo, sala) = sala_con_fondo(&m, 10 * XLM);
+    let obra = obra_en_sala(&m, &m.ana, 50, &sala);
+    emisor.set_authorized(&m.tesoro, &false);
+
+    m.c.dejar_huella(&m.ana, &h(&m.env, 1), &true, &m.moneda, &MAX, &None);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), P_HUELLA);
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    m.c.apoyar(&m.beto, &obra, &m.moneda, &APOYO);
+    let para_ana = (2 * P_COMENTARIO + APOYO) * 30 / 100;
+    let para_umbral = P_HUELLA + 2 * P_COMENTARIO + APOYO - para_ana;
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), para_ana);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), para_umbral);
+    assert_eq!(m.tk.balance(&m.tesoro), 0);
+    // Whoever pays pays the same as always.
+    assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_COMENTARIO);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM - APOYO);
+    custodia_cierra(&m, &[&m.ana, &museo, &m.tesoro], &[&sala]);
+
+    emisor.set_authorized(&m.tesoro, &true);
+    m.c.cobrar(&m.tesoro, &m.moneda);
+    assert_eq!(m.tk.balance(&m.tesoro), para_umbral);
+    // From then on it is paid directly again.
+    m.c.apoyar(&m.beto, &obra, &m.moneda, &APOYO);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), 0);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+/// H-20: whoever pays signs a single transfer, to the contract and for the exact amount.
+#[test]
+fn quien_paga_firma_un_solo_movimiento_por_el_monto_exacto() {
+    use soroban_sdk::{
+        testutils::{AuthorizedFunction, AuthorizedInvocation},
+        IntoVal, Symbol,
+    };
+    let (m, _museo, _sala, obra, _) = muestra_con_obra_gratis();
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    let auths = m.env.auths();
+    assert_eq!(auths.len(), 1);
+    assert_eq!(auths[0].0, m.caro);
+    assert_eq!(
+        auths[0].1.sub_invocations.as_slice(),
+        &[AuthorizedInvocation {
+            function: AuthorizedFunction::Contract((
+                m.moneda.clone(),
+                Symbol::new(&m.env, "transfer"),
+                (m.caro.clone(), m.c.address.clone(), P_COMENTARIO).into_val(&m.env),
+            )),
+            sub_invocations: Default::default(),
+        }]
+    );
+}
