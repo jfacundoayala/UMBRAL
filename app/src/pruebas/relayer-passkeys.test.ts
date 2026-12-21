@@ -322,6 +322,12 @@ describe("el envío con varias cuentas", () => {
     expect(numeroUsado(undefined)).toBe(false);
   });
 
+  /** A clock that moves only when the function waits. */
+  const reloj = () => {
+    let t = 0;
+    return { ahora: () => t, dormir: async (ms: number) => void (t += ms) };
+  };
+
   it("con OpenZeppelin Channels manda el mismo pedido y lee su respuesta", async () => {
     let visto: { url: string; cuerpo: unknown; clave: string | null } | null = null;
     const contesta = (estado: number, cuerpo: unknown) =>
@@ -329,9 +335,49 @@ describe("el envío con varias cuentas", () => {
         visto = { url, cuerpo: JSON.parse(String(o.body)), clave: new Headers(o.headers).get("Authorization") };
         return new Response(JSON.stringify(cuerpo), { status: estado });
       }) as unknown as typeof fetch;
-    expect(await enviarPorChannels("https://x.test/testnet", "k", "F", ["A"], contesta(200, { success: true, data: { hash: ok.hash } }))).toEqual({ ok: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test/testnet", "k", "F", ["A"], { pedir: contesta(200, { success: true, data: { hash: ok.hash } }) })).toEqual({ ok: true, hash: ok.hash });
     expect(visto).toEqual({ url: "https://x.test/testnet/", cuerpo: { params: { func: "F", auth: ["A"] } }, clave: "Bearer k" });
-    expect(await enviarPorChannels("https://x.test", "k", "F", [], contesta(503, { success: false, data: { code: "POOL_CAPACITY" } }))).toMatchObject({ ocupada: true });
-    expect(await enviarPorChannels("https://x.test", "k", "F", [], contesta(502, "nada"))).toMatchObject({ duda: true });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: contesta(503, { success: false, data: { code: "POOL_CAPACITY" } }), ...reloj() })).toMatchObject({ ocupada: true });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: contesta(502, "nada") })).toMatchObject({ duda: true });
+  });
+
+  const contestaEnOrden = (...codigos: (string | undefined | true)[]) => {
+    const v = { veces: 0, pedir: null as unknown as typeof fetch };
+    v.pedir = (async () => {
+      const c = codigos[Math.min(v.veces++, codigos.length - 1)];
+      return new Response(JSON.stringify(c === true ? { success: true, data: { hash: ok.hash } } : { success: false, data: { code: c } }));
+    }) as unknown as typeof fetch;
+    return v;
+  };
+
+  it("con el relayer propio usa la dirección tal cual y dice en nombre de quién gasta", async () => {
+    let visto: [string, string | null] | null = null;
+    const propio = "https://r.test/api/v1/plugins/channels/call";
+    const pedir = (async (u: string, o: RequestInit) => ((visto = [u, new Headers(o.headers).get("x-api-key")]), new Response("{}"))) as unknown as typeof fetch;
+    await enviarPorChannels(propio, "k", "F", [], { pedir });
+    expect(visto).toEqual([propio, "umbral-web"]);
+  });
+
+  it("si no se sabe si la acción salió, es una duda y no se manda de nuevo", async () => {
+    for (const codigo of ["WAIT_TIMEOUT", "PLUGIN_ERROR", undefined]) {
+      const r = contestaEnOrden(codigo);
+      expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: r.pedir, ...reloj() })).toMatchObject({ duda: true });
+      expect(r.veces).toBe(1);
+    }
+  });
+
+  it("si otra moneda está saliendo, espera su turno", async () => {
+    const r = contestaEnOrden("POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", true);
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: r.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
+    expect(r.veces).toBe(5);
+  });
+
+  it("una moneda que se cruzó con otra se manda de nuevo, dos veces como máximo, y una huella nunca", async () => {
+    const una = contestaEnOrden("ONCHAIN_FAILED", true), siempre = contestaEnOrden("ONCHAIN_FAILED"), huella = contestaEnOrden("ONCHAIN_FAILED", true);
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: una.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: siempre.pedir, ...reloj() })).toMatchObject({ ok: false });
+    expect(siempre.veces).toBe(3);
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: huella.pedir, ...reloj() })).toMatchObject({ ok: false });
+    expect(huella.veces).toBe(1);
   });
 });

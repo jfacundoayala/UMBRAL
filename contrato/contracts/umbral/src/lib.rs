@@ -50,6 +50,9 @@ const MONTAJE: u64 = 30 * SEGUNDOS_DIA;
 /// Most works that can be exhibited for free in one show. From there on, the
 /// museum and its artists pay the usual price.
 const OBRAS_GRATIS_MAX: u32 = 200;
+/// How long after the museum registered an arrival the room's fund still pays that
+/// person's mark (7 days). Later on it no longer proves they were there.
+const VALIDEZ_INVITACION: u64 = 7 * SEGUNDOS_DIA;
 /// Minimum period between proposing a sensitive change and applying it (1 hour).
 const PLAZO_MIN: u64 = 3_600;
 /// Test network identifier (testnet). Only there can sensitive changes be applied
@@ -258,6 +261,11 @@ pub enum Clave {
     ObrasGratis(BytesN<32>, u32),
     /// When the museum last registered a person's arrival: (room, account).
     Llegada(BytesN<32>, Address),
+    /// Number of the show a work was exhibited for free in, per root work.
+    ObraDeMuestra(BytesN<32>),
+    /// The show an artist left before it ended: (room, artist). Their works
+    /// exhibited for free in it keep its split until it ends.
+    Salida(BytesN<32>, Address),
 }
 
 /// The contract was created: who administers it, where Umbral's share goes, what
@@ -860,12 +868,15 @@ impl Umbral {
         let clave_acuerdo = Clave::Acuerdo(sala.clone(), artista.clone());
         // An agreement without approval is cancelled too: the ones signed before
         // contrato-7, when the museum did not have to approve.
-        let acuerdo_anulado = almacen.has(&clave_acuerdo);
+        // So is what an artist who already left still owed: the museum gives it up.
+        let clave_salida = Clave::Salida(sala.clone(), artista.clone());
+        let acuerdo_anulado = almacen.has(&clave_acuerdo) || almacen.has(&clave_salida);
         if !acuerdo_anulado && !almacen.has(&clave_aprobado) {
             return Err(Error::NoExiste);
         }
         almacen.remove(&clave_aprobado);
         almacen.remove(&clave_acuerdo);
+        almacen.remove(&clave_salida);
         Self::extender_sala(&env, &sala);
         ArtistaRevocado {
             sala,
@@ -927,6 +938,9 @@ impl Umbral {
         }
         let clave = Clave::Acuerdo(sala.clone(), artista.clone());
         env.storage().persistent().set(&clave, &m);
+        env.storage()
+            .persistent()
+            .remove(&Clave::Salida(sala.clone(), artista.clone()));
         Self::extender_hasta(&env, &clave, m.hasta);
         Self::extender_hasta(&env, &clave_muestra, m.hasta);
         Self::extender_sala(&env, &sala);
@@ -942,16 +956,24 @@ impl Umbral {
     }
 
     /// The artist leaves a room's show they had accepted. From
-    /// that moment their works in that room go back to the usual split. They can
+    /// that moment they cannot exhibit for free in it, and the works they had paid to
+    /// exhibit go back to the usual split. **The works exhibited for free in that show keep
+    /// the split they signed until it ends**: otherwise an artist could use the
+    /// museum's room at no cost and then take away its share. They can
     /// accept it again with `aceptar_muestra`. It fails if they have no agreement.
     pub fn salir_de_muestra(env: Env, artista: Address, sala: BytesN<32>) -> Result<(), Error> {
         artista.require_auth();
         Self::museo_de(env.clone(), sala.clone())?;
         let clave = Clave::Acuerdo(sala.clone(), artista.clone());
-        if !env.storage().persistent().has(&clave) {
-            return Err(Error::MuestraInvalida);
-        }
+        let acuerdo: Muestra = env
+            .storage()
+            .persistent()
+            .get(&clave)
+            .ok_or(Error::MuestraInvalida)?;
         env.storage().persistent().remove(&clave);
+        let salida = Clave::Salida(sala.clone(), artista.clone());
+        env.storage().persistent().set(&salida, &acuerdo);
+        Self::extender_hasta(&env, &salida, acuerdo.hasta);
         Self::extender_sala(&env, &sala);
         MuestraAbandonada { sala, artista }.publish(&env);
         Ok(())
@@ -962,7 +984,7 @@ impl Umbral {
     /// is what later lets them receive the "Estuve ahí" coin (see
     /// `llegada`). While it is unused, the room's fund also pays them
     /// a mark on a work from the room (that is not their own), once per
-    /// registration (see `invitada`). It does not let them exhibit in the room. Only the museum
+    /// registration and within 7 days of it (see `invitada`). It does not let them exhibit in the room. Only the museum
     /// decides who it registers, so nobody can empty the fund by creating
     /// accounts. A registration already used can be renewed for another event, and
     /// one that is still unused can be registered again after a day: it stays a single
@@ -1137,7 +1159,12 @@ impl Umbral {
 
         if let Some(s) = &sala {
             match gratis {
-                Some(m) => Self::contar_obra_gratis(&env, s, &m),
+                Some(m) => {
+                    Self::contar_obra_gratis(&env, s, &m);
+                    let clave = Clave::ObraDeMuestra(id.clone());
+                    env.storage().persistent().set(&clave, &m.numero);
+                    Self::extender_hasta(&env, &clave, m.hasta);
+                }
                 None => {
                     let museo = Self::museo_de(env.clone(), s.clone())?;
                     Self::extender_sala(&env, s);
@@ -1270,15 +1297,15 @@ impl Umbral {
         let bps_artista = Self::parte_de_obra(&env, &huella.raiz);
         let para_artista = Self::parte_de(monto, bps_artista)?;
         let para_umbral = monto.checked_sub(para_artista).ok_or(Error::Desborde)?;
-        let cliente = token::TokenClient::new(&env, &moneda);
+        token::TokenClient::new(&env, &moneda).transfer(
+            &quien,
+            env.current_contract_address(),
+            &monto,
+        );
         if para_artista > 0 {
-            cliente.transfer(&quien, env.current_contract_address(), &para_artista);
             Self::sumar_saldo(&env, &huella.artista, &moneda, para_artista);
         }
-        if para_umbral > 0 {
-            let tesoro: Address = Self::dato(&env, &Clave::Tesoro);
-            cliente.transfer(&quien, &tesoro, &para_umbral);
-        }
+        Self::pagar_a_umbral(&env, &moneda, para_umbral);
 
         huella.apoyos = huella.apoyos.checked_add(1).ok_or(Error::Desborde)?;
         Self::guardar(&env, &id, &huella);
@@ -1400,12 +1427,15 @@ impl Umbral {
         env.crypto().sha256(&todo).to_bytes()
     }
 
-    /// Whether an account has an unused invitation in a room.
+    /// Whether an account has an invitation in a room that is unused and still valid
+    /// (up to `VALIDEZ_INVITACION` after its arrival).
     pub fn invitada(env: Env, sala: BytesN<32>, cuenta: Address) -> bool {
-        env.storage()
+        let sin_usar = env
+            .storage()
             .persistent()
-            .get(&Clave::Invitacion(sala, cuenta))
-            .unwrap_or(false)
+            .get(&Clave::Invitacion(sala.clone(), cuenta.clone()))
+            .unwrap_or(false);
+        sin_usar && Self::llegada_reciente(&env, &sala, &cuenta)
     }
 
     pub fn obtener(env: Env, id: BytesN<32>) -> Result<Huella, Error> {
@@ -1704,12 +1734,14 @@ impl Umbral {
     }
 
     /// If the mark belongs to a room whose show is in progress today and the
-    /// artist accepted that show, it returns the museum and the agreed share.
+    /// artist accepted that show, it returns the museum and the agreed share. If the
+    /// artist left it, the same goes for the works they exhibited for free in it.
     /// It renews the lifetime of the show, of the agreement and of the room it reads.
     fn museo_en_muestra(
         env: &Env,
         sala: &Option<BytesN<32>>,
         artista: &Address,
+        raiz: &BytesN<32>,
     ) -> Option<(Address, u32)> {
         let s = sala.clone()?;
         let clave_muestra = Clave::Muestra(s.clone());
@@ -1720,14 +1752,34 @@ impl Umbral {
             return None;
         }
         let clave_acuerdo = Clave::Acuerdo(s.clone(), artista.clone());
-        let aceptada: Muestra = env.storage().persistent().get(&clave_acuerdo)?;
-        Self::extender_hasta(env, &clave_acuerdo, aceptada.hasta);
-        if aceptada != m {
-            return None;
+        let acuerdo: Option<Muestra> = env.storage().persistent().get(&clave_acuerdo);
+        match acuerdo {
+            Some(aceptada) => {
+                Self::extender_hasta(env, &clave_acuerdo, aceptada.hasta);
+                if aceptada != m {
+                    return None;
+                }
+            }
+            None if Self::sigue_comprometida(env, &s, artista, raiz, &m) => {}
+            None => return None,
         }
         let museo: Address = env.storage().persistent().get(&Clave::Sala(s.clone()))?;
         Self::extender_sala(env, &s);
         Some((museo, m.parte_sala_bps))
+    }
+
+    /// Whether the artist left the show `m` but this work was exhibited for free in it.
+    fn sigue_comprometida(
+        env: &Env,
+        sala: &BytesN<32>,
+        artista: &Address,
+        raiz: &BytesN<32>,
+        m: &Muestra,
+    ) -> bool {
+        let almacen = env.storage().persistent();
+        let salida: Option<Muestra> = almacen.get(&Clave::Salida(sala.clone(), artista.clone()));
+        let numero: Option<u32> = almacen.get(&Clave::ObraDeMuestra(raiz.clone()));
+        salida.as_ref() == Some(m) && numero == Some(m.numero)
     }
 
     /// Reads a datum the constructor always stores. If it were missing, the operation
@@ -1767,7 +1819,14 @@ impl Umbral {
         Ok(monto.checked_mul(bps as i128).ok_or(Error::Desborde)? / (TOTAL_BPS as i128))
     }
 
-    /// Whether an account has an unused invitation in a room. If the
+    /// Whether the museum registered that arrival at most `VALIDEZ_INVITACION` ago.
+    fn llegada_reciente(env: &Env, sala: &BytesN<32>, cuenta: &Address) -> bool {
+        let ahora = env.ledger().timestamp();
+        Self::llegada(env.clone(), sala.clone(), cuenta.clone())
+            .is_some_and(|t| ahora <= t.saturating_add(VALIDEZ_INVITACION))
+    }
+
+    /// Whether an account has an unused and still valid invitation in a room. If the
     /// invitation exists, its lifetime is renewed.
     fn invitacion_disponible(env: &Env, sala: &BytesN<32>, cuenta: &Address) -> bool {
         let clave = Clave::Invitacion(sala.clone(), cuenta.clone());
@@ -1777,7 +1836,7 @@ impl Umbral {
                 .persistent()
                 .extend_ttl(&clave, UMBRAL_VIDA, VIDA);
         }
-        disponible.unwrap_or(false)
+        disponible.unwrap_or(false) && Self::llegada_reciente(env, sala, cuenta)
     }
 
     /// The show under which a work by `autor` in `sala` is exhibited at no cost (in-person
@@ -1873,7 +1932,7 @@ impl Umbral {
     /// Spends the account's invitation and subtracts `precio` from the room's
     /// fund. The money does not move: it is already in the contract and whoever
     /// calls splits it. It fails with `FondoInsuficiente` if the fund is not enough, and with
-    /// `NoAutorizado` if the account does not have an unused invitation.
+    /// `NoAutorizado` if the account does not have an unused and valid invitation.
     fn usar_patrocinio(
         env: &Env,
         sala: &BytesN<32>,
@@ -1885,8 +1944,7 @@ impl Umbral {
             return Err(Error::PrecioInvalido);
         }
         let invitacion = Clave::Invitacion(sala.clone(), autor.clone());
-        let disponible: bool = env.storage().persistent().get(&invitacion).unwrap_or(false);
-        if !disponible {
+        if !Self::invitada(env.clone(), sala.clone(), autor.clone()) {
             return Err(Error::NoAutorizado);
         }
         let clave = Clave::Fondo(sala.clone(), moneda.clone());
@@ -1978,7 +2036,7 @@ impl Umbral {
                 patrocinada = true;
             }
         }
-        let museo = Self::museo_en_muestra(&env, &original.sala, &original.artista);
+        let museo = Self::museo_en_muestra(&env, &original.sala, &original.artista, &original.raiz);
         let artista = (&original.artista, Self::parte_de_obra(&env, &original.raiz));
         let museo = museo.as_ref().map(|(m, bps)| (m, *bps));
         // What the fund paid is already in the contract; whoever signs puts in the rest.
@@ -2065,9 +2123,9 @@ impl Umbral {
     /// the contract in their name (they withdraw it with `cobrar`) and the rest goes to Umbral.
     /// It is stored instead of paid directly so an artist who cannot
     /// receive that currency does not make someone else's action fail.
-    /// With `pagador` as `None`, the amount is already in the contract (a room's
-    /// fund paid it): the artist's and the room's shares are only recorded
-    /// and Umbral's share leaves the contract.
+    /// Whoever pays makes a single transfer, to the contract, which then sends Umbral its
+    /// share (see `pagar_a_umbral`). With `pagador` as `None`, the amount is already in the
+    /// contract, because a room's fund paid it.
     fn cobrar_y_repartir(
         env: &Env,
         pagador: Option<&Address>,
@@ -2079,7 +2137,6 @@ impl Umbral {
         if monto <= 0 {
             return Err(Error::PrecioInvalido);
         }
-        let cliente = token::TokenClient::new(env, moneda);
         // With no show, or with a show in which the room charges nothing: the
         // artist receives the share the work had when it was exhibited. With a show in progress and room > 0%:
         // Umbral keeps 30%, the room the agreed share and the
@@ -2099,14 +2156,17 @@ impl Umbral {
             (Some((_, bps)), None) => (Self::parte_de(monto, bps)?, 0),
             (None, _) => (0, 0),
         };
-        let yo = env.current_contract_address();
         let al_contrato = parte.checked_add(parte_sala).ok_or(Error::Desborde)?;
         // More than what was paid is never split, even if an update changes the caps.
         if al_contrato > monto {
             return Err(Error::Desborde);
         }
-        if let (Some(p), true) = (pagador, al_contrato > 0) {
-            cliente.transfer(p, &yo, &al_contrato);
+        if let Some(p) = pagador {
+            token::TokenClient::new(env, moneda).transfer(
+                p,
+                env.current_contract_address(),
+                &monto,
+            );
         }
         if let (Some((a, _)), true) = (artista, parte > 0) {
             Self::sumar_saldo(env, a, moneda, parte);
@@ -2116,11 +2176,27 @@ impl Umbral {
         }
         // Rounding stays on Umbral's side: it never charges more or less.
         let resto = monto.checked_sub(al_contrato).ok_or(Error::Desborde)?;
-        if resto > 0 {
-            let tesoro: Address = Self::dato(env, &Clave::Tesoro);
-            cliente.transfer(pagador.unwrap_or(&yo), &tesoro, &resto);
-        }
+        Self::pagar_a_umbral(env, moneda, resto);
         Ok(())
+    }
+
+    /// Sends the treasury its share, which is already in the contract. If the treasury cannot
+    /// receive that currency (frozen, without a trustline or with its limit full), the share is
+    /// credited to it as a balance, to be withdrawn with `cobrar`: a problem with Umbral's
+    /// account never stops a visitor, an artist or a museum.
+    fn pagar_a_umbral(env: &Env, moneda: &Address, monto: i128) {
+        if monto <= 0 {
+            return;
+        }
+        let tesoro: Address = Self::dato(env, &Clave::Tesoro);
+        let pago = token::TokenClient::new(env, moneda).try_transfer(
+            &env.current_contract_address(),
+            &tesoro,
+            &monto,
+        );
+        if !matches!(pago, Ok(Ok(()))) {
+            Self::sumar_saldo(env, &tesoro, moneda, monto);
+        }
     }
 }
 

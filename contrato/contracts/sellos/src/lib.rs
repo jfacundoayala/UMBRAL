@@ -202,6 +202,14 @@ pub struct CodigoActualizado {
 #[contractevent]
 pub struct PropuestasCanceladas {}
 
+/// The links of a range of coins changed at once (SEP-50 0.2.0).
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BatchMetadata {
+    pub from_token_id: u32,
+    pub to_token_id: u32,
+}
+
 /// The base address of the coins' links changed.
 #[contractevent]
 pub struct UriBaseCambiada {
@@ -483,7 +491,8 @@ impl Sellos {
         Ok(aplicable_desde)
     }
 
-    /// Applies the proposed admin. The current one and the new one sign.
+    /// Applies the proposed admin. The current one and the new one sign. It deletes a pending
+    /// code proposal: the new admin starts with no leftovers.
     pub fn aplicar_admin(env: Env) -> Result<(), Error> {
         admin(&env).require_auth();
         let p: PropuestaAdmin = env
@@ -495,6 +504,7 @@ impl Sellos {
         p.nuevo.require_auth();
         env.storage().instance().set(&Clave::Admin, &p.nuevo);
         env.storage().instance().remove(&Clave::PropAdmin);
+        env.storage().instance().remove(&Clave::PropCodigo);
         renovar_instancia(&env);
         AdminCambiado { nuevo: p.nuevo }.publish(&env);
         Ok(())
@@ -561,6 +571,15 @@ impl Sellos {
         env.storage().instance().set(&Clave::UriBase, &uri_base);
         renovar_instancia(&env);
         UriBaseCambiada { uri_base }.publish(&env);
+        // SEP-50: every link changed at once, so whoever keeps a copy reads them again.
+        let total = Self::total(env.clone());
+        if total > 0 {
+            BatchMetadata {
+                from_token_id: 1,
+                to_token_id: total,
+            }
+            .publish(&env);
+        }
         Ok(())
     }
 
@@ -730,8 +749,10 @@ impl Sellos {
         Err(Error::NoSeTransfiere)
     }
 
-    pub fn get_approved(_env: Env, _token_id: u32) -> Option<Address> {
-        None
+    /// Always none, because coins do not move. It fails if the coin does not exist, as SEP-50 asks.
+    pub fn get_approved(env: Env, token_id: u32) -> Result<Option<Address>, Error> {
+        Self::sello(env, token_id)?;
+        Ok(None)
     }
 
     pub fn is_approved_for_all(_env: Env, _owner: Address, _operator: Address) -> bool {

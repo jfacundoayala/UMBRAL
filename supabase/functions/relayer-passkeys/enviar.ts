@@ -32,22 +32,51 @@ export async function enviarConPool(cuantas: number, intentar: (canal: number) =
   return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true };
 }
 
-/** OpenZeppelin's hosted relayer ("Stellar Channels"): same request, but their pool sends it.
- *  Protocol read from @openzeppelin/relayer-plugin-channels 0.21.1. */
-export async function enviarPorChannels(url: string, clave: string, func: string, auth: string[], pedir: typeof fetch = fetch): Promise<Envio> {
-  let r: Response;
-  try {
-    r = await pedir(`${url.replace(/\/+$/, "")}/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${clave}` },
-      body: JSON.stringify({ params: { func, auth } }),
-      signal: AbortSignal.timeout(45_000),
-    });
-  } catch {
-    return DUDA;
+/** What OpenZeppelin Channels answers when it is certain that the action did not happen. After any other error it may
+ *  still go out, so it is a doubt. Codes read from @openzeppelin/relayer-plugin-channels 0.21.1. */
+const NO_PASO = /^(ACCOUNT_NOT_FOUND|API_KEY_REQUIRED|ASSEMBLY_FAILED|AUTH_EXPIRY_TOO_SHORT|CONFIG_\w+|FAILED_TO_GET_SEQUENCE|FEE_\w+|INVALID_\w+|NO_CHANNELS_CONFIGURED|ONCHAIN_FAILED|SIMULATION_\w+|TIMEBOUNDS_\w+|UNAUTHORIZED|UNSUPPORTED_NETWORK)$/;
+
+/** How long a request waits for its turn before telling the person to try again. */
+const ESPERA_MAX = 60_000;
+export type Opciones = { reintentar?: boolean; pedir?: typeof fetch; ahora?: () => number; dormir?: (ms: number) => Promise<void> };
+
+/** OpenZeppelin Relayer with the Channels plugin ("Stellar Channels"). UMBRAL runs its own, so UMBRAL's account pays
+ *  the fee. It simulates, picks a sending account, signs, pays and waits until the network confirms.
+ *
+ *  Coins are numbered one after another, so our relayer hands them out one at a time (LIMITED_CONTRACTS in
+ *  relayer/compose.yaml). Whoever finds it taken gets POOL_CAPACITY, nothing went out, and the request waits its turn.
+ *  `reintentar`: if even so two coins cross, the network rejects one. That one did not happen and its signature is
+ *  still good, so it is sent again. */
+export async function enviarPorChannels(url: string, clave: string, func: string, auth: string[], o: Opciones = {}): Promise<Envio> {
+  const { reintentar = false, pedir = fetch, ahora = Date.now, dormir = (ms) => new Promise((ok) => setTimeout(ok, ms)) } = o;
+  // Our own relayer has the plugin's full address. The hosted service is a folder.
+  const propio = url.includes("/plugins/");
+  const destino = propio ? url : `${url.replace(/\/+$/, "")}/`;
+  const hasta = ahora() + ESPERA_MAX;
+  for (let rechazos = 0; ; ) {
+    let r: Response;
+    try {
+      r = await pedir(destino, {
+        method: "POST",
+        // Our own counts what is spent per day under this name (FEE_LIMIT in relayer/compose.yaml).
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${clave}`, ...(propio ? { "x-api-key": "umbral-web" } : {}) },
+        body: JSON.stringify({ params: { func, auth } }),
+        signal: AbortSignal.timeout(45_000),
+      });
+    } catch (e) {
+      console.error("no answer from Channels", e);
+      return DUDA;
+    }
+    const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string } } | null;
+    if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash! };
+    const codigo = d?.success === false ? (d.data?.code ?? "") : "";
+    const hayTiempo = ahora() < hasta;
+    if (hayTiempo && (codigo === "POOL_CAPACITY" || (codigo === "ONCHAIN_FAILED" && reintentar && rechazos++ < 2))) {
+      await dormir(300 + Math.random() * 700);
+      continue;
+    }
+    console.error("Channels said no", r.status, codigo);
+    if (codigo === "POOL_CAPACITY") return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true };
+    return NO_PASO.test(codigo) ? { ok: false, error: "La red rechazó la acción." } : DUDA;
   }
-  const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string } } | null;
-  if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash! };
-  if (d?.success === false) return d.data?.code === "POOL_CAPACITY" ? { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true } : { ok: false, error: "La red rechazó la acción." };
-  return DUDA;
 }

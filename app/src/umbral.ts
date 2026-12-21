@@ -5,7 +5,7 @@ import { Address, Keypair, Networks, rpc, scValToNative, TransactionBuilder, xdr
 import { AssembledTransaction } from "@stellar/stellar-sdk/contract";
 import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
-import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD } from "./config";
+import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD, SALDO_CAMBIO } from "./config";
 import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
 import { mandarPatrocinada, PATROCINIO } from "./patrocinio";
 import { funcionParaMonto } from "./monto-huella";
@@ -55,7 +55,7 @@ export type Comprobante = { hash: string; enlace: string };
 
 /** What is stored off the network. Its code (SHA-256) is the only thing that goes to the contract.
  *  A work carries a title, a description and, if wanted, a photo, audio or a link. A reply carries only text. */
-/** What the person exhibiting a work declares about their rights. Only on works; on continuations it is empty. */
+/** What the person exhibiting a work declares about their rights. Only on works; on replies it is empty. */
 export type Derechos = "autoria" | "dominio_publico" | "autorizacion";
 
 export type Documento = {
@@ -113,7 +113,7 @@ const quienFirma = (cuenta?: string, firmar?: Firmar) =>
   !cuenta || esDelCelular(cuenta) ? {} : { publicKey: cuenta, signTransaction: firmar ? firmarComo(cuenta, firmar) : undefined };
 
 /** `visitante`: the actions an account opened with the phone can do. They are the same ones the server
- *  pays for (supabase/functions/relayer-passkeys): leave a stamp, withdraw it and receive a seal. */
+ *  pays for (supabase/functions/relayer-passkeys): leave a stamp, remove it and receive a seal. */
 function cliente(cuenta?: string, firmar?: Firmar, visitante = false) {
   if (firmar && esDelCelular(cuenta) && !visitante) throw new Error("Esto por ahora se hace con una billetera de Stellar. Entrá con la tuya y probá de nuevo.");
   return new Client({
@@ -230,6 +230,8 @@ export async function mandarConPatrocinio(
   return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
 }
 
+const avisarSaldo = () => typeof window !== "undefined" && window.dispatchEvent(new Event(SALDO_CAMBIO));
+
 /** Signs with the phone, lets UMBRAL send it and waits for the network. */
 async function mandarConCelular(tx: Armada, cuenta: string, alSalir: (hash: string) => void): Promise<Enviado> {
   // The contract client keeps a rejection without throwing it. It is checked before asking for the fingerprint:
@@ -273,6 +275,9 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
     if (mandada) throw new PagoSinConfirmar(mandada);
     if (e instanceof PagoSinConfirmar) throw e;
     throw traducir(e);
+  } finally {
+    // The balance may have changed, or not be enough: whoever shows it reads it again.
+    avisarSaldo();
   }
   const hash = enviado.sendTransactionResponse?.hash;
   if (!hash) throw new Error("La red no devolvió un comprobante.");
@@ -305,7 +310,7 @@ export async function dejarHuella(cuenta: string, firmar: Firmar, doc: Documento
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Continues a stamp that already exists. With `monto` above the price, the person chose to leave more:
+/** Replies to a stamp that already exists. With `monto` above the price, the person chose to leave more:
  *  `comentar_con_monto` is used (since contrato-9), which splits the whole amount the same way as the price and
  *  rejects any amount below the price. With the exact amount, `comentar` is still used. */
 export async function continuar(cuenta: string, firmar: Firmar, padreHex: string, doc: Documento, precioMax: bigint, moneda: string = MONEDA_ID, alEnviar?: AlEnviar, monto?: bigint) {
@@ -325,7 +330,7 @@ export async function continuar(cuenta: string, firmar: Firmar, padreHex: string
   return { ...recibo, id: id.toString("hex"), digest: digest.toString("hex") };
 }
 
-/** Voluntary support, in whole units of the currency (for example 2 = 2 USDC). It is split like a stamp outside an exhibition (the artist's share is read from the contract). */
+/** Voluntary contribution, in whole units of the currency (for example 2 = 2 USDC). It is split like a stamp outside an exhibition (the artist's share is read from the contract). */
 export async function apoyar(cuenta: string, firmar: Firmar, idHex: string, monto: number, moneda: string = MONEDA_ID) {
   const c = cliente(cuenta, firmar);
   const enMinimas = BigInt(Math.round(monto * 100)) * (UNIDAD / 100n);
@@ -365,7 +370,7 @@ export async function dolaresDe(cuenta: string): Promise<bigint> {
   return tx.result;
 }
 
-/** The author withdraws their stamp. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
+/** The author removes their stamp. The receipt on the network is not deleted; the content is deleted afterwards in the database. */
 export async function retirar(cuenta: string, firmar: Firmar, idHex: string) {
   const c = cliente(cuenta, firmar, true);
   return enviar(() => c.retirar({ autor: cuenta, id: Buffer.from(idHex, "hex") }), undefined, enPalabras, cuenta);
@@ -559,7 +564,7 @@ export async function emitirSello(museo: string, firmar: Firmar, salaHex: string
   return { id, enlace: recibo.enlace, yaLoTenia: false };
 }
 
-/** `true` if the network would hand that account its seal now: the room registered it, the event is on its dates and
+/** `true` if the network would hand that account its seal now: the museum registered it, the event is on its dates and
  *  it does not have it yet. The contract answers; nothing is signed. */
 export async function puedeRecibir(salaHex: string, cuenta: string): Promise<boolean> {
   try {
@@ -700,7 +705,7 @@ export function tandasDeIds(total: number, tope = 300, tanda = 200): number[][] 
   return tandas;
 }
 
-/** The last 300 NFTs issued, ordered from first to last. Used for the event history.
+/** The last 300 seals issued, ordered from first to last. Used for the event history.
  *  They are read in a batch: two queries for 300. It does not ask for a signature. */
 export function todosLosSellos(): Promise<(SelloNft & { cuenta: string })[]> {
   return recordar("todos-los-sellos", async () => {

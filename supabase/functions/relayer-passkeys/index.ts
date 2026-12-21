@@ -45,7 +45,8 @@ const LIMITES: Limites = {
   comisionMax: numero("UMBRAL_TOPE_COMISION", D.comisionMax),
 };
 const CANALES = Math.min(20, Math.max(1, Math.floor(numero("UMBRAL_PASSKEYS_CANALES", 5))));
-// With a key for OpenZeppelin's hosted relayer, their pool sends the action; without it, UMBRAL's own.
+// With this key, OpenZeppelin Relayer with the Channels plugin sends the action (relayer/README.md). CHANNELS_URL is the
+// address of UMBRAL's own. Without the key, this function sends it from the pool below.
 const CHANNELS_CLAVE = Deno.env.get("CHANNELS_API_KEY") ?? "";
 const CHANNELS_URL = Deno.env.get("CHANNELS_URL") ?? (PRUEBAS ? "https://channels.openzeppelin.com/testnet" : "https://channels.openzeppelin.com");
 
@@ -110,6 +111,12 @@ async function armar(k: Keypair, func: string, auth: string[]) {
   return new TransactionBuilder(await red.getAccount(k.publicKey()), { fee: BASE_FEE, networkPassphrase: FRASE }).addOperation(operacion(func, auth)).setTimeout(60).build();
 }
 
+/** Receiving a coin is the only action that collides with other people's: they are numbered one after another. */
+function esMoneda(func: string, auth: string[]): boolean {
+  const p = RED.leer(func, auth);
+  return p.tipo === "llamar" && p.llamada.funcion === "recibir";
+}
+
 const RED: Red = {
   leer: (func, auth) => leerPedido({ xdr, Address, scValToNative } as unknown as Sdk, func, auth),
 
@@ -121,7 +128,7 @@ const RED: Red = {
   },
 
   async enviar(func, auth, simulacion) {
-    if (CHANNELS_CLAVE) return enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth);
+    if (CHANNELS_CLAVE) return enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth, { reintentar: esMoneda(func, auth) });
     const paga = await cuentaQuePaga();
     return enviarConPool(CANALES, async (i) => {
       const k = await canal(i);

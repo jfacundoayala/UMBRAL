@@ -1,7 +1,7 @@
 # Static analysis of the contracts
 
 **Tools:** Clippy (`cargo clippy --all-targets -- -D warnings`) and [Scout](https://github.com/CoinFabrik/scout-audit) 0.3.19, the static analyzer for Soroban, over both contracts.
-**Date:** 16 Dec 2026, on the final contrato-10 code.
+**Date:** 16 Dec 2026, on the final contrato-10 code. Repeated on 21 Dec 2026 on contrato-11, with the same result and no new critical or medium alert.
 
 | Tool | Before | Now |
 |---|---|---|

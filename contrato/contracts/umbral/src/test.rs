@@ -4291,3 +4291,459 @@ fn revocar_anula_un_acuerdo_viejo_y_el_fondo_sigue_pagando_huellas_en_sus_obras(
     assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
     custodia_cierra(&m, &[&m.ana], &[&sala]);
 }
+
+// ---------- Fixes of the second review (contrato-11) ----------
+
+/// Show in progress for 30 days with 35% for the room, Ana accepted it and exhibited
+/// a work for free. Returns the museum, the room, the work and when the show ends.
+fn muestra_con_obra_gratis() -> (Mundo, Address, BytesN<32>, BytesN<32>, u64) {
+    let m = mundo_con(6_500);
+    esperar(&m, 1_000_000);
+    let (museo, sala) = sala_con_fondo(&m, 100 * XLM);
+    let hasta = 1_000_000 + 30 * DIA_S;
+    m.c.abrir_muestra(&sala, &1_000_000, &hasta, &3_500);
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    m.c.dejar_huella(
+        &m.ana,
+        &h(&m.env, 1),
+        &true,
+        &m.moneda,
+        &0,
+        &Some(sala.clone()),
+    );
+    assert_eq!(m.tk.balance(&m.ana), 1_000 * XLM);
+    let obra = m.c.id_de(&m.ana, &h(&m.env, 1));
+    (m, museo, sala, obra, hasta)
+}
+
+/// H-18: leaving the show does not take the room's share away on a work that was
+/// exhibited for free in it, whether the visitor or the museum's fund pays.
+#[test]
+fn salir_de_la_muestra_no_le_saca_su_parte_al_museo_en_las_obras_gratis() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let cada_uno = P_COMENTARIO * 35 / 100;
+    m.c.salir_de_muestra(&m.ana, &sala);
+
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), cada_uno);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 100 * XLM - P_COMENTARIO);
+    // Also on a reply further down the chain.
+    let respuesta = m.c.id_de(&m.beto, &h(&m.env, 3));
+    m.c.comentar(&m.caro, &h(&m.env, 4), &respuesta, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 3 * cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 3 * cada_uno);
+
+    // They cannot exhibit for free any more, and nothing changes for anyone after the show ends.
+    let r = m.c.try_dejar_huella(
+        &m.ana,
+        &h(&m.env, 5),
+        &true,
+        &m.moneda,
+        &MAX,
+        &Some(sala.clone()),
+    );
+    assert_eq!(r, Err(Ok(Error::NoAutorizado)));
+    esperar(&m, hasta - m.env.ledger().timestamp() + 1);
+    m.c.comentar(&m.caro, &h(&m.env, 6), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(
+        m.c.saldo(&m.ana, &m.moneda),
+        3 * cada_uno + P_COMENTARIO * 65 / 100
+    );
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 3 * cada_uno);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+/// H-18: only the works exhibited for free stay committed. One the artist had already
+/// paid to exhibit goes back to the usual split, and so does everything if the museum
+/// itself revokes the artist or the show is another one.
+#[test]
+fn al_salir_solo_quedan_comprometidas_las_obras_gratis_de_esa_muestra() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let pagada = obra_en_sala(&m, &m.ana, 50, &sala);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 2), &pagada, &true, &m.moneda, &MAX);
+    let usual = P_COMENTARIO * 65 / 100;
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+
+    // The museum revokes the artist: it gives up its share, as always.
+    m.c.revocar_artista(&sala, &m.ana);
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+
+    // Another show in the same room does not reach the works of the previous one.
+    m.c.aprobar_artista(&sala, &m.ana);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    m.c.cerrar_muestra(&museo, &sala);
+    esperar(&m, 1);
+    let ahora = m.env.ledger().timestamp();
+    m.c.abrir_muestra(&sala, &ahora, &(ahora + DIA_S), &3_500);
+    m.c.aceptar_muestra(&m.ana, &sala, &2, &ahora, &(ahora + DIA_S), &3_500);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 4), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 3 * usual);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 0);
+}
+
+/// H-18: who left and accepts again has a normal agreement, and leaving again does not
+/// change the split either.
+#[test]
+fn salir_volver_y_salir_no_cambia_el_reparto_de_la_obra_gratis() {
+    let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
+    let cada_uno = P_COMENTARIO * 35 / 100;
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.aceptar_muestra(&m.ana, &sala, &1, &1_000_000, &hasta, &3_500);
+    assert!(m.c.acepto_muestra(&sala, &m.ana));
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    m.c.salir_de_muestra(&m.ana, &sala);
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), 2 * cada_uno);
+    assert_eq!(m.c.saldo(&museo, &m.moneda), 2 * cada_uno);
+}
+
+/// H-19: the fund pays a registered person up to 7 days after their arrival, to the second.
+/// Later on whoever signs pays and the mark does not say they were there.
+#[test]
+fn la_invitacion_vale_siete_dias_desde_la_llegada() {
+    let (m, _museo, sala, obra, _) = muestra_con_obra_gratis();
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.registrar_llegada(&sala, &m.caro);
+    esperar(&m, 7 * DIA_S);
+    assert!(m.c.invitada(&sala, &m.beto));
+    m.c.comentar(&m.beto, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    assert!(m.c.obtener(&m.c.id_de(&m.beto, &h(&m.env, 2))).presencial);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM);
+
+    esperar(&m, 1);
+    assert!(!m.c.invitada(&sala, &m.caro));
+    m.c.comentar(&m.caro, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    assert!(!m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 3))).presencial);
+    assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_COMENTARIO);
+    assert_eq!(m.c.fondo(&sala, &m.moneda), 100 * XLM - P_COMENTARIO);
+
+    // If they come back and the museum registers them again, it is valid again.
+    m.c.registrar_llegada(&sala, &m.caro);
+    assert!(m.c.invitada(&sala, &m.caro));
+    m.c.comentar(&m.caro, &h(&m.env, 4), &obra, &true, &m.moneda, &MAX);
+    assert!(m.c.obtener(&m.c.id_de(&m.caro, &h(&m.env, 4))).presencial);
+}
+
+/// H-20: with the treasury frozen by the issuer, exhibiting, leaving a mark (paid by the
+/// visitor or by the fund) and supporting keep working. Umbral's share waits in the
+/// contract and is withdrawn when the account can receive again.
+#[test]
+fn el_tesoro_congelado_no_frena_a_nadie() {
+    use soroban_sdk::testutils::IssuerFlags;
+    let mut m = mundo();
+    let sac = m
+        .env
+        .register_stellar_asset_contract_v2(Address::generate(&m.env));
+    sac.issuer().set_flag(IssuerFlags::RevocableFlag);
+    let emisor = token::StellarAssetClient::new(&m.env, &sac.address());
+    for cuenta in [&m.ana, &m.beto, &m.caro] {
+        emisor.mint(cuenta, &(1_000 * XLM));
+    }
+    m.moneda = sac.address();
+    m.tk = token::TokenClient::new(&m.env, &m.moneda);
+    let precios = Precios {
+        huella: P_HUELLA,
+        comentario: P_COMENTARIO,
+    };
+    m.c.fijar_precios(&m.moneda, &precios);
+    let (museo, sala) = sala_con_fondo(&m, 10 * XLM);
+    let obra = obra_en_sala(&m, &m.ana, 50, &sala);
+    emisor.set_authorized(&m.tesoro, &false);
+
+    m.c.dejar_huella(&m.ana, &h(&m.env, 1), &true, &m.moneda, &MAX, &None);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), P_HUELLA);
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    m.c.registrar_llegada(&sala, &m.beto);
+    m.c.comentar(&m.beto, &h(&m.env, 3), &obra, &true, &m.moneda, &MAX);
+    m.c.apoyar(&m.beto, &obra, &m.moneda, &APOYO);
+    let para_ana = (2 * P_COMENTARIO + APOYO) * 30 / 100;
+    let para_umbral = P_HUELLA + 2 * P_COMENTARIO + APOYO - para_ana;
+    assert_eq!(m.c.saldo(&m.ana, &m.moneda), para_ana);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), para_umbral);
+    assert_eq!(m.tk.balance(&m.tesoro), 0);
+    // Whoever pays pays the same as always.
+    assert_eq!(m.tk.balance(&m.caro), 1_000 * XLM - P_COMENTARIO);
+    assert_eq!(m.tk.balance(&m.beto), 1_000 * XLM - APOYO);
+    custodia_cierra(&m, &[&m.ana, &museo, &m.tesoro], &[&sala]);
+
+    emisor.set_authorized(&m.tesoro, &true);
+    m.c.cobrar(&m.tesoro, &m.moneda);
+    assert_eq!(m.tk.balance(&m.tesoro), para_umbral);
+    // From then on it is paid directly again.
+    m.c.apoyar(&m.beto, &obra, &m.moneda, &APOYO);
+    assert_eq!(m.c.saldo(&m.tesoro, &m.moneda), 0);
+    custodia_cierra(&m, &[&m.ana, &museo], &[&sala]);
+}
+
+/// H-20: whoever pays signs a single transfer, to the contract and for the exact amount.
+#[test]
+fn quien_paga_firma_un_solo_movimiento_por_el_monto_exacto() {
+    use soroban_sdk::{
+        testutils::{AuthorizedFunction, AuthorizedInvocation},
+        IntoVal, Symbol,
+    };
+    let (m, _museo, _sala, obra, _) = muestra_con_obra_gratis();
+    m.c.comentar(&m.caro, &h(&m.env, 2), &obra, &true, &m.moneda, &MAX);
+    let auths = m.env.auths();
+    assert_eq!(auths.len(), 1);
+    assert_eq!(auths[0].0, m.caro);
+    assert_eq!(
+        auths[0].1.sub_invocations.as_slice(),
+        &[AuthorizedInvocation {
+            function: AuthorizedFunction::Contract((
+                m.moneda.clone(),
+                Symbol::new(&m.env, "transfer"),
+                (m.caro.clone(), m.c.address.clone(), P_COMENTARIO).into_val(&m.env),
+            )),
+            sub_invocations: Default::default(),
+        }]
+    );
+}
+
+/// The same call, on a state where everything else is right, fails with somebody else's
+/// signature and works with the right one: the signature is the only thing missing.
+fn exige_firma(
+    env: &Env,
+    contrato: &Address,
+    funcion: &str,
+    args: soroban_sdk::Vec<Val>,
+    buena: &Address,
+) {
+    use soroban_sdk::{
+        testutils::{MockAuth, MockAuthInvoke},
+        Symbol,
+    };
+    let llamar = |firma: &Address| {
+        env.mock_auths(&[MockAuth {
+            address: firma,
+            invoke: &MockAuthInvoke {
+                contract: contrato,
+                fn_name: funcion,
+                args: args.clone(),
+                sub_invokes: &[],
+            },
+        }]);
+        let r = env.try_invoke_contract::<Val, soroban_sdk::Error>(
+            contrato,
+            &Symbol::new(env, funcion),
+            args.clone(),
+        );
+        env.mock_all_auths();
+        r.is_ok()
+    };
+    assert!(
+        !llamar(&Address::generate(env)),
+        "{funcion} without its signature"
+    );
+    assert!(llamar(buena), "{funcion} with its signature");
+}
+
+/// H-21: every function that asks for a signature, tried with another account's signature.
+#[test]
+fn cada_funcion_exige_la_firma_que_corresponde() {
+    use soroban_sdk::{vec, IntoVal};
+    let m = mundo();
+    let e = &m.env;
+    let yo = &m.c.address;
+    let si = |funcion: &str, args: soroban_sdk::Vec<Val>, buena: &Address| {
+        exige_firma(e, yo, funcion, args, buena)
+    };
+    let museo = Address::generate(e);
+    let semilla = h(e, 9);
+    let precios = Precios {
+        huella: P_HUELLA,
+        comentario: P_COMENTARIO,
+    };
+    let nada = || vec![e];
+    si(
+        "fijar_precios",
+        (m.moneda.clone(), precios).into_val(e),
+        &m.admin,
+    );
+    si(
+        "abrir_sala",
+        (museo.clone(), semilla.clone()).into_val(e),
+        &museo,
+    );
+    let sala = m.c.id_sala(&museo, &semilla);
+    let hasta = 7 * DIA_S;
+    si(
+        "abrir_muestra",
+        (sala.clone(), 0u64, hasta, 2_000u32).into_val(e),
+        &m.admin,
+    );
+    si(
+        "aprobar_artista",
+        (sala.clone(), m.ana.clone()).into_val(e),
+        &museo,
+    );
+    let acepta = (m.ana.clone(), sala.clone(), 1u32, 0u64, hasta, 2_000u32);
+    si("aceptar_muestra", acepta.into_val(e), &m.ana);
+    si(
+        "salir_de_muestra",
+        (m.ana.clone(), sala.clone()).into_val(e),
+        &m.ana,
+    );
+    si(
+        "revocar_artista",
+        (sala.clone(), m.ana.clone()).into_val(e),
+        &museo,
+    );
+    si(
+        "registrar_llegada",
+        (sala.clone(), m.beto.clone()).into_val(e),
+        &museo,
+    );
+    si(
+        "fijar_tope_fondo",
+        (sala.clone(), m.moneda.clone(), XLM).into_val(e),
+        &museo,
+    );
+    m.c.patrocinar(&m.caro, &sala, &m.moneda, &XLM);
+    si(
+        "retirar_fondo",
+        (sala.clone(), m.moneda.clone(), XLM).into_val(e),
+        &museo,
+    );
+    si(
+        "cerrar_muestra",
+        (museo.clone(), sala.clone()).into_val(e),
+        &museo,
+    );
+
+    m.c.dejar_huella(&m.ana, &h(e, 1), &true, &m.moneda, &MAX, &None);
+    m.c.dejar_huella(&m.ana, &h(e, 2), &true, &m.moneda, &MAX, &None);
+    m.c.apoyar(&m.beto, &m.c.id_de(&m.ana, &h(e, 1)), &m.moneda, &APOYO);
+    si(
+        "cobrar",
+        (m.ana.clone(), m.moneda.clone()).into_val(e),
+        &m.ana,
+    );
+    si(
+        "retirar",
+        (m.ana.clone(), m.c.id_de(&m.ana, &h(e, 1))).into_val(e),
+        &m.ana,
+    );
+    si(
+        "moderar",
+        (m.c.id_de(&m.ana, &h(e, 2)),).into_val(e),
+        &m.admin,
+    );
+    si("quitar_moneda", (m.moneda.clone(),).into_val(e), &m.admin);
+
+    si("proponer_parte_autor", (4_000u32,).into_val(e), &m.admin);
+    si("proponer_tesoro", (m.caro.clone(),).into_val(e), &m.admin);
+    esperar(&m, PLAZO);
+    si("aplicar_parte_autor", nada(), &m.admin);
+    si("aplicar_tesoro", nada(), &m.admin);
+    si("proponer_admin", (m.beto.clone(),).into_val(e), &m.admin);
+    si(
+        "cancelar_propuesta",
+        (TipoCambio::Admin,).into_val(e),
+        &m.admin,
+    );
+    m.c.proponer_admin(&m.beto);
+    esperar(&m, PLAZO);
+    // The new admin signs it, not the one leaving.
+    si("aplicar_admin", nada(), &m.beto);
+    let hash = e.deployer().upload_contract_wasm(WASM_UMBRAL);
+    si("proponer_actualizacion", (hash,).into_val(e), &m.beto);
+    esperar(&m, PLAZO);
+    si("aplicar_actualizacion", nada(), &m.beto);
+}
+
+/// Random operations on two rooms: after each one the contract holds exactly what it
+/// owes and no money appears or disappears.
+#[test]
+fn operaciones_al_azar_la_custodia_siempre_cierra() {
+    extern crate std;
+    use std::vec::Vec as V;
+    let mut s: u64 = 0xA0D1_7071;
+    let mut ok = [0u32; 14];
+    for _ in 0..30 {
+        let m = mundo_de_caso(6_500);
+        m.env.cost_estimate().budget().reset_unlimited();
+        esperar(&m, 1_000_000);
+        let museos: V<Address> = (0..2).map(|_| Address::generate(&m.env)).collect();
+        for x in &museos {
+            token::StellarAssetClient::new(&m.env, &m.moneda).mint(x, &(1_000 * XLM));
+        }
+        let salas: V<BytesN<32>> = museos
+            .iter()
+            .map(|x| m.c.abrir_sala(x, &h(&m.env, 9)))
+            .collect();
+        let gente = [&m.ana, &m.beto, &m.caro, &museos[0], &museos[1]];
+        let mut ids: V<BytesN<32>> = V::new();
+        for n in 1..=80u32 {
+            let r = (azar(&mut s) >> 7) as usize;
+            let (k, q, i) = (r % 14, gente[(r >> 8) % 5], (r >> 12) % 2);
+            let sala = &salas[i];
+            let monto = 1 + (azar(&mut s) % (12 * XLM as u64)) as i128;
+            let ahora = m.env.ledger().timestamp();
+            let digest = digest_n(&m.env, n);
+            let alguna = |ids: &V<BytesN<32>>| ids.get((r >> 20) % ids.len().max(1)).cloned();
+            let bien = match k {
+                0 => {
+                    let en = (r & 0x10000 != 0).then(|| sala.clone());
+                    m.c.try_dejar_huella(q, &digest, &true, &m.moneda, &MAX, &en)
+                        .is_ok()
+                }
+                1 | 2 => alguna(&ids).is_some_and(|p| {
+                    let pago = P_COMENTARIO + monto;
+                    m.c.try_comentar_con_monto(q, &digest, &p, &true, &m.moneda, &pago)
+                        .is_ok()
+                }),
+                3 => alguna(&ids).is_some_and(|p| m.c.try_apoyar(q, &p, &m.moneda, &monto).is_ok()),
+                4 => m.c.try_cobrar(q, &m.moneda).is_ok(),
+                5 => m.c.try_patrocinar(q, sala, &m.moneda, &monto).is_ok(),
+                6 => m.c.try_retirar_fondo(sala, &m.moneda, &monto).is_ok(),
+                7 => {
+                    let tope = monto % (4 * XLM);
+                    m.c.try_fijar_tope_fondo(sala, &m.moneda, &tope).is_ok()
+                }
+                8 => m.c.try_registrar_llegada(sala, q).is_ok(),
+                9 => {
+                    let bps = (monto % 4_001) as u32;
+                    m.c.try_abrir_muestra(sala, &ahora, &(ahora + 5 * DIA_S), &bps)
+                        .is_ok()
+                }
+                10 => {
+                    m.c.aprobar_artista(sala, q);
+                    m.c.muestra(sala).is_some_and(|x| {
+                        let (n, bps) = (x.numero, x.parte_sala_bps);
+                        m.c.try_aceptar_muestra(q, sala, &n, &x.desde, &x.hasta, &bps)
+                            .is_ok()
+                    })
+                }
+                11 => m.c.try_salir_de_muestra(q, sala).is_ok(),
+                12 => m.c.try_revocar_artista(sala, q).is_ok(),
+                _ => {
+                    esperar(&m, DIA_S);
+                    r & 0x40000 != 0 || m.c.try_cerrar_muestra(&museos[i], sala).is_ok()
+                }
+            };
+            if bien {
+                ok[k] += 1;
+                if k < 3 {
+                    ids.push(m.c.id_de(q, &digest));
+                }
+            }
+            custodia_cierra(&m, &gente, &[&salas[0], &salas[1]]);
+            let total: i128 = gente.iter().map(|x| m.tk.balance(x)).sum::<i128>()
+                + m.tk.balance(&m.c.address)
+                + m.tk.balance(&m.tesoro);
+            assert_eq!(total, 5_000 * XLM);
+        }
+    }
+    // Every kind of operation went through at least once.
+    assert!(ok.iter().all(|n| *n > 0), "{ok:?}");
+}

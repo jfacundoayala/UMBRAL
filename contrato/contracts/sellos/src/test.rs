@@ -758,3 +758,142 @@ fn una_visita_completa_con_varios_invitados_y_varias_obras() {
     }
     assert_eq!(tk.balance(&m.u.address), 0);
 }
+
+// ---------- Fixes of the second review (contrato-11) ----------
+
+/// H-22: when every link changes at once, the `batch_metadata` notice of SEP-50 0.2.0 comes
+/// out for all the coins, with the shape the standard asks for. With no coins there is no range.
+#[test]
+fn cambiar_el_enlace_avisa_a_las_billeteras_con_batch_metadata() {
+    use soroban_sdk::{map, testutils::Events as _, Symbol};
+    let m = mundo();
+    let beto = Address::generate(&m.env);
+    let nueva = uri(&m.env, "https://ejemplo.org/sello/");
+    m.c.fijar_uri_base(&nueva);
+    let avisos = m.env.events().all().filter_by_contract(&m.c.address);
+    assert_eq!(avisos.events().len(), 1);
+
+    registrar_y_emitir(&m, &m.ana);
+    registrar_y_emitir(&m, &beto);
+    m.c.fijar_uri_base(&nueva);
+    let datos: Val = map![
+        &m.env,
+        (Symbol::new(&m.env, "from_token_id"), 1u32),
+        (Symbol::new(&m.env, "to_token_id"), 2u32)
+    ]
+    .into_val(&m.env);
+    assert_eq!(
+        m.env.events().all().filter_by_contract(&m.c.address),
+        vec![
+            &m.env,
+            (
+                m.c.address.clone(),
+                (Symbol::new(&m.env, "uri_base_cambiada"),).into_val(&m.env),
+                map![&m.env, (Symbol::new(&m.env, "uri_base"), nueva)].into_val(&m.env),
+            ),
+            (
+                m.c.address.clone(),
+                (Symbol::new(&m.env, "batch_metadata"),).into_val(&m.env),
+                datos,
+            ),
+        ]
+    );
+}
+
+/// H-22: SEP-50 expects `get_approved` to fail if the coin does not exist.
+#[test]
+fn get_approved_de_una_moneda_que_no_existe_falla() {
+    let m = mundo();
+    assert_eq!(m.c.try_get_approved(&1), Err(Ok(Error::NoExiste)));
+    registrar_y_emitir(&m, &m.ana);
+    assert_eq!(m.c.get_approved(&1), None);
+}
+
+/// H-23: the new admin does not inherit a code proposal from the previous one.
+#[test]
+fn el_admin_nuevo_no_hereda_una_propuesta_de_codigo() {
+    let m = mundo();
+    m.c.proponer_actualizacion(&BytesN::from_array(&m.env, &[1; 32]));
+    m.c.proponer_admin(&m.ana);
+    ir_a(&m, AHORA + PLAZO);
+    m.c.aplicar_admin();
+    assert_eq!(m.c.admin(), m.ana);
+    assert_eq!(m.c.propuesta_codigo(), None);
+    assert_eq!(
+        m.c.try_aplicar_actualizacion(),
+        Err(Ok(Error::NoHayPropuesta))
+    );
+}
+
+/// H-21: every function that asks for a signature, on a state where everything else is right,
+/// fails if one of its signatures is missing and works with the right ones.
+#[test]
+fn cada_funcion_exige_la_firma_que_corresponde() {
+    let m = mundo();
+    let e = &m.env;
+    let si = |funcion: &str, args: Vec<Val>, buenas: &[&Address]| {
+        let llamar = |firmas: &[&Address]| {
+            let invoke = MockAuthInvoke {
+                contract: &m.c.address,
+                fn_name: funcion,
+                args: args.clone(),
+                sub_invokes: &[],
+            };
+            let auths: std::vec::Vec<MockAuth> = firmas
+                .iter()
+                .map(|address| MockAuth {
+                    address,
+                    invoke: &invoke,
+                })
+                .collect();
+            e.mock_auths(&auths);
+            let r = e.try_invoke_contract::<Val, soroban_sdk::Error>(
+                &m.c.address,
+                &Symbol::new(e, funcion),
+                args.clone(),
+            );
+            e.mock_all_auths();
+            r.is_ok()
+        };
+        let otra = Address::generate(e);
+        for falta in 0..buenas.len() {
+            let mut firmas = buenas.to_vec();
+            firmas[falta] = &otra;
+            assert!(!llamar(&firmas), "{funcion} without signature {falta}");
+        }
+        assert!(llamar(buenas), "{funcion} with its signatures");
+    };
+    let nada = || Vec::new(e);
+    let nombre = String::from_str(e, "Noche de museos");
+    let tema = symbol_short!("escultura");
+    let habilita = (m.sala.clone(), nombre, tema, AHORA, AHORA + SEMANA);
+    si("habilitar", habilita.into_val(e), &[&m.admin]);
+    let beto = Address::generate(e);
+    m.u.registrar_llegada(&m.sala, &m.ana);
+    m.u.registrar_llegada(&m.sala, &beto);
+    si(
+        "emitir",
+        (m.sala.clone(), m.ana.clone()).into_val(e),
+        &[&m.museo],
+    );
+    si(
+        "recibir",
+        (beto.clone(), m.sala.clone()).into_val(e),
+        &[&beto],
+    );
+    si(
+        "fijar_uri_base",
+        (uri(e, "https://ejemplo.org/"),).into_val(e),
+        &[&m.admin],
+    );
+    si("proponer_admin", (m.ana.clone(),).into_val(e), &[&m.admin]);
+    si("cancelar_propuestas", nada(), &[&m.admin]);
+    m.c.proponer_admin(&m.ana);
+    ir_a(&m, AHORA + PLAZO);
+    si("aplicar_admin", nada(), &[&m.admin, &m.ana]);
+    let wasm: &[u8] = include_bytes!("../../umbral/testdata/umbral.wasm");
+    let hash = e.deployer().upload_contract_wasm(wasm);
+    si("proponer_actualizacion", (hash,).into_val(e), &[&m.ana]);
+    ir_a(&m, AHORA + 2 * PLAZO);
+    si("aplicar_actualizacion", nada(), &[&m.ana]);
+}

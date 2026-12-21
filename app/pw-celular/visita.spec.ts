@@ -101,6 +101,26 @@ test("si se corta la conexión justo al pagar, reintentar no cobra dos veces", a
   expect(red.publicadas).toHaveLength(1);
 });
 
+test("cuando se termina el saldo de prueba, el botón para cargarlo vuelve sin recargar la página", async ({ page }) => {
+  const red = new RedFalsa();
+  await red.instalar(page);
+  await conHuellaDigital(page);
+  await page.goto(`/codigo?sala=${SALA}`);
+  await abrirCuenta(page);
+  await page.goto(`/obra/${OBRA}?desde=placa`);
+  const cargar = page.getByRole("button", { name: "Cargar saldo gratis" });
+  await cargar.click();
+  await expect(page.getByText("ya tenés saldo para dejar tu huella")).toBeVisible();
+  await expect(cargar).toHaveCount(0);
+  // It has exactly one stamp left: after leaving it, the balance is over.
+  red.saldo = 50_000_000n;
+  await escribir(page, "Con esta huella se me termina el saldo.");
+  await page.getByRole("button", { name: /Firmar y pagar/ }).click();
+  await expect(page.getByText(/tu huella ya está/).first()).toBeVisible();
+  await expect(cargar).toBeVisible();
+  await expect(page.getByText("Se te terminó el saldo de prueba")).toBeVisible();
+});
+
 test("quien revisa hace sola la visita de demostración, sin nadie en la puerta", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);

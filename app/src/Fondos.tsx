@@ -1,7 +1,7 @@
 // Help for someone trying it for the first time: free test funds, and a notice if they chose USDC without having it.
 import { useEffect, useState } from "react";
 import { pedirAyuda } from "./ayuda-demo";
-import { RED, USDC, XLM_ID } from "./config";
+import { RED, SALDO_CAMBIO, USDC, XLM_ID } from "./config";
 import { esDelCelular } from "./passkey-disponible";
 import { monedaDe, type Moneda } from "./comun";
 
@@ -28,6 +28,7 @@ export default function Fondos(p: Props) {
  *  does not have enough for a stamp. */
 function FondosCelular({ cuenta }: { cuenta: string }) {
   const [falta, setFalta] = useState(false);
+  const [uso, setUso] = useState(false);
   const [vuelta, setVuelta] = useState(0);
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState("");
@@ -42,6 +43,17 @@ function FondosCelular({ cuenta }: { cuenta: string }) {
       vivo = false;
     };
   }, [cuenta, vuelta]);
+
+  // After each stamp, or if it failed, the balance is read again: whoever ran out sees the button without reloading.
+  useEffect(() => {
+    const releer = () => {
+      setUso(true);
+      setMensaje("");
+      setVuelta((v) => v + 1);
+    };
+    window.addEventListener(SALDO_CAMBIO, releer);
+    return () => window.removeEventListener(SALDO_CAMBIO, releer);
+  }, []);
 
   async function cargar() {
     setCargando(true);
@@ -61,7 +73,7 @@ function FondosCelular({ cuenta }: { cuenta: string }) {
   if (!falta && !mensaje) return null;
   return (
     <div className="ayuda-fondos" role="status">
-      {mensaje ? <p>{mensaje}</p> : <p>Tu cuenta es nueva. Te cargamos saldo gratis para probar UMBRAL. No es dinero real.</p>}
+      {mensaje ? <p>{mensaje}</p> : <p>{uso ? "Se te terminó el saldo de prueba. Podés cargarlo gratis una vez por día. No es dinero real." : "Tu cuenta es nueva. Te cargamos saldo gratis para probar UMBRAL. No es dinero real."}</p>}
       {falta && (
         <button className="btn lleno" onClick={cargar} disabled={cargando}>
           {cargando ? "Cargando…" : "Cargar saldo gratis"}

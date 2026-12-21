@@ -5,10 +5,11 @@
 | Piece | Where it is | What it does | Status |
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each stamp. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
-| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 164 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 275 tests and 36 browser walkthroughs, published |
+| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 176 tests |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 281 tests and 37 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee with a UMBRAL account (sponsored transaction); `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
+| Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done and tested on testnet |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |
 
 ## Who uses each part
@@ -30,6 +31,7 @@ app/               App in React + Vite + TypeScript.
   src/umbral.ts      Actions: leave, continue, support, withdraw, balance, register at the event and issue the seal.
   src/contrato/      Clients generated from the contracts. Not edited by hand.
 supabase/          Database schema and server functions.
+relayer/           OpenZeppelin Relayer with Stellar Channels, ready to run with Docker.
 docs/              Specification, transactions, care for people, architecture and identity.
   project.md        The full project: what it is, how it works, architecture and roadmap.
 .github/workflows/ Automated workflows:
