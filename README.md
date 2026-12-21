@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-273%20web%20%C2%B7%20164%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-275%20web%20%C2%B7%20164%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -116,7 +116,7 @@ People who cannot be there take part from their phone with a stamp or a free-amo
 - **7 UMBRAL ABIERTO exhibitions** designed for museums in Resistencia, with **29 seals** handed out, each with its receipt.
 - **All 7 exhibitions open with the 35/35/30 split**, each approved by its venue and signed by its artists, ready for anyone to try.
 - The whole visit works from the web. Browse, exhibit, leave a stamp, give, withdraw and receive the seal at the door.
-- **164 contract tests**, **273 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
+- **164 contract tests**, **275 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
 - Split, prices and receipts **read live from the contract** in [Open books](https://umbralmuseo.vercel.app/cuentas).
 - **Network fees paid by UMBRAL.** A server function sponsors every visitor action, capped at 3,000 actions a day and 60 per account. A stamp costs UMBRAL about 4 US cents.
 
@@ -129,7 +129,7 @@ People who cannot be there take part from their phone with a stamp or a free-amo
 | What if someone lies? | Nobody can withdraw someone else's balance, publish without paying, add a work without its author's signature or get the seal of an exhibition they did not attend. A rule change is announced and applied only after the notice period |
 | Who pays and how much? | The visitor pays 5 USDC per stamp. The contract splits it on the spot, 1.75 to the venue, 1.75 to the artist and 1.50 to UMBRAL |
 
-Stellar is where a 5 USDC payment makes sense for an artist in Resistencia. It costs a fraction of a cent, settles in seconds, has USDC issued by Circle and a network of anchors to cash out into pesos across Latin America. Without Stellar, a stamp would be an anonymous card donation that pays fees, takes days and reaches the institution, not the artist.
+Stellar is where a 5 USDC payment makes sense for an artist in Resistencia. It costs a few cents, settles in seconds, has USDC issued by Circle and a network of anchors to cash out into pesos across Latin America. Without Stellar, a stamp would be an anonymous card donation that pays fees, takes days and reaches the institution, not the artist.
 
 ### Why USDC
 
@@ -216,7 +216,7 @@ Every payment is split inside the contract in the same transaction. The database
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 273 tests
+npm test           # 275 tests
 npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the browser
 ```
 
@@ -251,18 +251,34 @@ Every code or split change is proposed on-chain and applied only after the notic
 ## Quality and security
 
 - **Contracts.** 135 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 29 for the seal contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
-- **Web.** 273 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
+- **Web.** 275 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
 ## The 30-day Instawards sprint
 
 USD 5,000, 30 days, all on testnet. Three deliverables remove the three things that keep UMBRAL out of a museum. The full plan is in [`docs/instaward-sow.md`](docs/instaward-sow.md).
 
-1. **Contracts no single key can touch (USD 1,700).** Split stored per work, stamps of any amount from 5 USDC up, a 2-of-3 multisig admin, venue-signed caps, the seal contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Ready for the Soroban Audit Bank.
+1. **Contracts no single key can touch (USD 1,700).** Split stored per work, stamps of any amount from 5 USDC up, a 2-of-3 multisig admin, venue-signed caps, the seal contract to SEP-50 and SEP-47, property tests, a verifiable release, a line-by-line review, static analysis and a STRIDE threat model. Prepared for the Soroban Audit Bank.
 2. **A Stellar account in one touch (USD 1,600).** Passkey sign-up with an OpenZeppelin Smart Account and a relayer that pays the fee. No seed phrase, no XLM, and the key never leaves the phone.
 3. **The whole visit, proven on a phone (USD 1,700).** Door and gallery screens, a public demo, a private test with at least five invited visitors, real costs measured from on-chain fees and an anchor test with SEP-10, SEP-45 and SEP-24.
 
 Whatever was small and ready to ship, we shipped, at no cost to the sprint. It is listed apart from the deliverables in [Improvements beyond the approved scope](docs/beyond-the-scope.md).
+
+### Deliverable 1, the evidence
+
+| What we promised | Where to check it |
+|---|---|
+| Split fixed per work | [How it works](docs/contract.md) and its tests in [`contrato/contracts/umbral`](contrato/contracts/umbral/src/test.rs) |
+| Stamps of any amount from 5 USDC up | A 10 USDC stamp on testnet, 3.50 for the artist, 3.50 for the venue and 3.00 for UMBRAL in one transaction [6335cd27…](https://stellar.expert/explorer/testnet/tx/6335cd2753a60e31950d3a7fe4872ec06f346d40d01eb0d6b2d2eb75143a5e07) |
+| 2-of-3 multisig admin | It took over the [main contract](https://stellar.expert/explorer/testnet/tx/960cf03eb55e7e13406a5fd5b014a3ce0e9d117097c5ef0ef218ab448dbcbe25) and the [seal contract](https://stellar.expert/explorer/testnet/tx/9d4de1f4e29c7e35a51cebbb5ceced696341460e97d722683023031caecff491) on 17 Dec 2026 |
+| One full sensitive change signed by two of the three | contrato-10, installed on 18 Dec 2026 on the [main contract](https://stellar.expert/explorer/testnet/tx/3536fc06833f6e1f832405182827216310399fd03074cf9a2f408b16e713ea2b) and the [seal contract](https://stellar.expert/explorer/testnet/tx/6ca17f1382362807c8e788c00ceba6361b199e04923964e9e8844c8b6c211437) |
+| The signing procedure in writing | [Signing with two of three](docs/multisig.md) |
+| A cap on each fund, signed by its venue | [35782996…](https://stellar.expert/explorer/testnet/tx/3578299686bc874e5d007d92b511b45c48259b253d6af6d1d91f0c3b9a13eaa1) |
+| Pending proposals in public view with their date | [Open books](https://umbralmuseo.vercel.app/cuentas) |
+| Seal contract to SEP-50 and SEP-47 | [The seal contract](docs/contract.md#the-i-was-there-nft-contract) |
+| Unit and property tests in CI | [The workflow](.github/workflows/ci.yml) |
+| A release verified byte for byte | [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10), [main contract run](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and [seal contract run](https://github.com/jfacundoayala/umbral/actions/runs/49965292148) |
+| Security review, static analysis and threat model | [Review](docs/audits/week-1-review.md), [static analysis](docs/audits/static-analysis.md) and [STRIDE with its data-flow diagram](docs/audits/threat-model.md) |
 
 ## What comes next
 
@@ -287,7 +303,7 @@ Stage 1 is the only one with committed deliverables. The others are our long-ter
 | [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 164 contract tests, the 273 web tests and the 27 browser runs.
+Nothing ships unless it passes the 164 contract tests, the 275 web tests and the 27 browser runs.
 
 ## Team
 

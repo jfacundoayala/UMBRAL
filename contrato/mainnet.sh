@@ -32,7 +32,7 @@ PRECIO_XLM_COMENTARIO="${PRECIO_XLM_COMENTARIO:-200000}" # 0.02 XLM
 PRECIO_USDC_HUELLA="${PRECIO_USDC_HUELLA:-500000}"     # 0.05 USDC
 PRECIO_USDC_COMENTARIO="${PRECIO_USDC_COMENTARIO:-200000}" # 0.02 USDC
 
-# The same code that is on testnet (CDYPDVAV…HK72): release contrato-9, wasm b35f4736…c833. It is not recompiled here.
+# The same code that is on testnet (CDYPDVAV…HK72): release contrato-10, wasm a7a4b36f…d39a. It is not recompiled here.
 CARPETA="$(cd "$(dirname "$0")" && pwd)"
 WASM="${WASM:-$CARPETA/target/wasm32v1-none/release/umbral.wasm}"
 WASM_ESPERADO="${WASM_ESPERADO:?Missing WASM_ESPERADO: the sha256 of the verified wasm (see docs/contract.md)}"
