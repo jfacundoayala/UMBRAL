@@ -1,13 +1,13 @@
-# Security review of the contracts — week 1 (kickoff)
+# Security review of the contracts — week 1
 
-**Status:** a working draft, started on 15 Dec 2026. It is not an external audit: it is the line-by-line review the team does, as Deliverable 1 of the Instaward asks. Week 2 adds the full automated analysis, the finished threat model and a fix (with its test) for each finding.
+**Status:** complete for both contracts. The team started this line-by-line review on 15 Dec 2026, as Deliverable 1 of the Instaward asks. Every finding has its result in [the table below](#what-was-done-with-each-finding-16-dec-2026-contrato-10), and the fixes are live on testnet since 18 Dec 2026 with contrato-10. The [automated analysis](static-analysis.md) and the [threat model](threat-model.md) go with it.
 
 **What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, merged on 15 Dec 2026):
 
 - `contrato/contracts/umbral/src/lib.rs` (1,973 lines): the mark record, the payments and splits, the rooms, the funds and the two-step changes.
 - `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" stamps (non-transferable NFT, SEP-50).
 
-**What was NOT touched:** the contract code. This review only notes findings; the fixes come in week 2, each in its own commit and with its test.
+**How to read it:** the findings describe the code at that commit, before the fixes, and the line numbers belong to it.
 
 ## How it was done
 
@@ -108,6 +108,7 @@ Scale: **High** (money can be lost or stuck), **Medium** (something important ca
 | H-4 | **Fixed.** A chain with more than 64 replies between a mark and its work is rejected (`CadenaMuyLarga`). The longest one touches 83 ledger entries; testnet and mainnet allow 400 per transaction | `una_cadena_no_pasa_del_largo_que_se_puede_revisar` |
 | H-5 to H-8 | Documented behavior, no change | |
 | H-9 | **Accepted.** An account gets at most one stamp per event and UMBRAL enables every event, so the list grows very slowly. With 1,000 stamps, issuing another one writes less than 20 KB, and the network allows 132 KB per transaction. One entry per position would make every read more expensive | `una_cuenta_con_mil_monedas_puede_recibir_otra` |
+| H-10 | **Closed.** Both contracts share the same notice period by design, and the 2-of-3 multisig is the admin of both since 17 Dec 2026 ([main](https://stellar.expert/explorer/testnet/tx/960cf03eb55e7e13406a5fd5b014a3ce0e9d117097c5ef0ef218ab448dbcbe25), [stamps](https://stellar.expert/explorer/testnet/tx/9d4de1f4e29c7e35a51cebbb5ceced696341460e97d722683023031caecff491)) | `watch-proposals.mjs` reads both admins on the network |
 | H-11 | **Fixed.** Clippy runs on both contracts with no warnings | |
 | H-12 (new) | **Fixed.** Free exhibiting had no maximum and started as soon as the show was loaded, up to a year before. Now it starts 30 days before the show, with up to 200 works per show | `una_muestra_tiene_un_tope_de_obras_gratis`, `las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra` |
 | H-13 (new) | **Fixed.** Found while reviewing `recibir`: a registration has no expiry, so an old one in the same room would have let someone receive the stamp of an event they did not attend. The main contract now stores the arrival date (`llegada`) and the stamp asks for one from that event, both when the visitor receives it (`recibir`) and when the museum issues it (`emitir`) | `una_llegada_vieja_no_alcanza_para_la_moneda`, `la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente` |
@@ -130,4 +131,4 @@ The automated analysis with Clippy and Scout, with the review of each alert, is 
 ## Network data read during the review (read only, 15 Dec 2026)
 
 - The published contract `CDYPDVAV…HK72` has USDC prices of 10 (exhibit) and 5 (mark on a work), a notice period of 86,400 seconds (24 hours) and admin `GBLY…PH6B` (a single signature).
-- **It had the contrato-8 code proposal pending** when it was read, before contrato-9 replaced it (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contract.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9).
+- **It had the contrato-8 code proposal pending** when it was read, before contrato-9 replaced it (`9053e1f4…ddc2`): applicable since 7 Dec 2026 and it expires on **21 Dec 2026 at 04:39 (Argentina time)**. The `tope_fondo` function does not exist on the published contract, which confirms that **contrato-8 was never applied** and that contrato-7 is what runs on testnet. The 7 Dec notice in "Cuentas claras" and `docs/contract.md` present it as current: it has to be corrected or applied before it expires (or left to expire, if everything is replaced by contrato-9). **Resolved.** Contrato-9 replaced that proposal, and `docs/contract.md` says that contrato-8 was never installed.

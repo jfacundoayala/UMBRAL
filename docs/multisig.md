@@ -6,7 +6,9 @@ UMBRAL's contracts are run by an account that needs two signatures out of three.
 
 **Tested:** on 15 Dec 2026 two signers, each from their own wallet, signed [one transaction](https://stellar.expert/explorer/testnet/tx/5ffafa5df9ab7435f14130b84b6e5391a38d7678fc1e1e3f9cf0a8cfe2e71b16) together.
 
-**Taking over the contracts:** the move of the admin role to this account was proposed on both contracts on 15 Dec 2026. The receipts are in [contract.md](contract.md).
+**Taking over the contracts:** the move of the admin role was proposed on 15 Dec 2026, and this account took it on 17 Dec 2026 (UTC) on the [main contract](https://stellar.expert/explorer/testnet/tx/960cf03eb55e7e13406a5fd5b014a3ce0e9d117097c5ef0ef218ab448dbcbe25) and on the [stamp contract](https://stellar.expert/explorer/testnet/tx/9d4de1f4e29c7e35a51cebbb5ceced696341460e97d722683023031caecff491).
+
+**In use:** on 18 Dec 2026 two of the three signers installed contrato-10 on the [main contract](https://stellar.expert/explorer/testnet/tx/3536fc06833f6e1f832405182827216310399fd03074cf9a2f408b16e713ea2b) and on the [stamp contract](https://stellar.expert/explorer/testnet/tx/6ca17f1382362807c8e788c00ceba6361b199e04923964e9e8844c8b6c211437). Every receipt is in [contract.md](contract.md).
 
 ## Rules for the three signers
 

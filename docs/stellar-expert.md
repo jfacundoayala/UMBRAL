@@ -39,12 +39,12 @@ More receipts in [transactions.md](transactions.md).
 
 ## Why it says unverified
 
-Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-9](https://github.com/jfacundoayala/umbral/releases/tag/contrato-9) for both, since 16 Dec 2026). The versions before it, contrato-5 for the stamps and contrato-7 for the UMBRAL contract, came back "Verified" byte for byte: [stamps, run 47490905747](https://github.com/jfacundoayala/umbral/actions/runs/47490905747) and [UMBRAL contract, run 47659931068](https://github.com/jfacundoayala/umbral/actions/runs/47659931068). Anyone can repeat it with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
+Stellar Expert can show "Source code: Unavailable" because it does not compile the code on its own. The check is done and it is public. Both contracts have code installed that was compiled in a verifiable way from a release of the repo ([contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) for both, since 18 Dec 2026). Both came back "Verified" byte for byte in public runs, one for the [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and one for the [stamps](https://github.com/jfacundoayala/umbral/actions/runs/49965292148). Anyone can repeat it with the [verify-contract](../.github/workflows/verify-contract.yml) workflow.
 
 ## Why the contract is the central piece
 
 - The payment and the split happen in the same transaction: 35% artist, 35% museum and 30% UMBRAL in an exhibition; 65% artist and 35% UMBRAL outside one. There is no step in between.
 - Nobody holds the artist's money. It stays in their name in the contract and they withdraw it whenever they want.
-- No function lets the admin move the artist's balance: only the artist signs `cobrar`. A code change is announced on the network before it is applied: with 7 days' notice on mainnet. On testnet the notice is 24 hours, and from contrato-10 on there is no wait, so changes can be tested right away.
+- No function lets the admin move the artist's balance: only the artist signs `cobrar`. A code change is announced on the network before it is applied: with 7 days' notice on mainnet. On testnet, since contrato-10, there is no wait, so changes can be tested right away.
 - Only the museum of the room issues the 'I was there' stamp, and only to the person it registered at the door.
 - The stamp is not transferred and it is not sold. `transfer` always fails.
