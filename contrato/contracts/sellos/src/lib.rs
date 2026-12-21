@@ -491,7 +491,8 @@ impl Sellos {
         Ok(aplicable_desde)
     }
 
-    /// Applies the proposed admin. The current one and the new one sign.
+    /// Applies the proposed admin. The current one and the new one sign. It deletes a pending
+    /// code proposal: the new admin starts with no leftovers.
     pub fn aplicar_admin(env: Env) -> Result<(), Error> {
         admin(&env).require_auth();
         let p: PropuestaAdmin = env
@@ -503,6 +504,7 @@ impl Sellos {
         p.nuevo.require_auth();
         env.storage().instance().set(&Clave::Admin, &p.nuevo);
         env.storage().instance().remove(&Clave::PropAdmin);
+        env.storage().instance().remove(&Clave::PropCodigo);
         renovar_instancia(&env);
         AdminCambiado { nuevo: p.nuevo }.publish(&env);
         Ok(())

@@ -808,3 +808,19 @@ fn get_approved_de_una_moneda_que_no_existe_falla() {
     registrar_y_emitir(&m, &m.ana);
     assert_eq!(m.c.get_approved(&1), None);
 }
+
+/// H-23: the new admin does not inherit a code proposal from the previous one.
+#[test]
+fn el_admin_nuevo_no_hereda_una_propuesta_de_codigo() {
+    let m = mundo();
+    m.c.proponer_actualizacion(&BytesN::from_array(&m.env, &[1; 32]));
+    m.c.proponer_admin(&m.ana);
+    ir_a(&m, AHORA + PLAZO);
+    m.c.aplicar_admin();
+    assert_eq!(m.c.admin(), m.ana);
+    assert_eq!(m.c.propuesta_codigo(), None);
+    assert_eq!(
+        m.c.try_aplicar_actualizacion(),
+        Err(Ok(Error::NoHayPropuesta))
+    );
+}
