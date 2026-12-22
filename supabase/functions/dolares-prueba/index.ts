@@ -3,7 +3,7 @@
 // that account is refilled by hand at https://faucet.circle.com.
 import { Asset, BASE_FEE, Contract, hash, Keypair, nativeToScVal, Operation, TransactionBuilder } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
-import { base, CODIGO_CUENTA, codigoDe, direccion, FRASE, leer, mandar, permitir, PRUEBAS, red, servir } from "../_shared/red-prueba.ts";
+import { base, CODIGO_CUENTA, codigoDe, devolver, direccion, FRASE, leer, mandar, permitir, PRUEBAS, red, servir } from "../_shared/red-prueba.ts";
 import { AJUSTES, dar, type Ajustes, type Red } from "./dar.ts";
 
 const DOLAR = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
@@ -43,6 +43,7 @@ async function saldo(cuenta: string): Promise<bigint | null> {
 const RED: Red = {
   codigoDe,
   permitir,
+  devolver,
   saldoDe: async (cuenta) => (await saldo(cuenta)) ?? 0n,
   quedan: async () => (await saldo((await elFondo()).publicKey())) ?? 0n,
   async entregar(cuenta, monto) {

@@ -3,7 +3,7 @@
 // Secret: UMBRAL_LLAVE_SALA_DEMO, the key of the museum that opened the demo room. It controls that room and nothing else.
 import { Contract, Keypair, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
-import { CODIGO_CUENTA, codigoDe, direccion, leer, mandar, permitir, PRUEBAS, servir } from "../_shared/red-prueba.ts";
+import { CODIGO_CUENTA, codigoDe, devolver, direccion, leer, mandar, permitir, PRUEBAS, servir } from "../_shared/red-prueba.ts";
 import { AJUSTES, registrar, type Ajustes, type Red } from "./registrar.ts";
 
 const UMBRAL = Deno.env.get("UMBRAL_CONTRATO") ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
@@ -29,6 +29,7 @@ async function lista(): Promise<boolean> {
 const RED: Red = {
   codigoDe,
   permitir,
+  devolver,
   registrada: async (cuenta) => (await leer(UMBRAL, "invitada", sala, direccion(cuenta))) === true,
   registrar: (cuenta) => mandar(museo!, new Contract(UMBRAL).call("registrar_llegada", sala, direccion(cuenta))),
 };

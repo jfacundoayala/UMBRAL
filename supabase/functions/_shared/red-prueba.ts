@@ -26,6 +26,12 @@ export async function permitir(c: Contador): Promise<boolean | null> {
   return error || data == null ? null : data === true;
 }
 
+/** Gives back one use of a daily counter. If the database does not answer, the use stays counted. */
+export async function devolver(clave: string): Promise<void> {
+  const { error } = await base.rpc("devolver_por_dia", { p_clave: await sha256(clave) });
+  if (error) console.error("not given back", error.message);
+}
+
 /** Code (SHA-256, in hexadecimal) of a contract, or `null` if it does not exist. */
 export async function codigoDe(cuenta: string): Promise<string | null> {
   try {
@@ -66,13 +72,15 @@ async function intentar(k: Keypair, operacion: xdr.Operation): Promise<Intento> 
     // Nothing went out yet: a network that is full is asked again.
     if (/queue full|retry later|too many requests|\b(429|502|503|504)\b/i.test(motivo)) return "ocupada";
     console.error(e);
-    return { ok: false, motivo };
+    return { ok: false, sinSalir: true, motivo };
   }
   tx.sign(k);
   let r: rpc.Api.SendTransactionResponse;
   try {
     r = await red.sendTransaction(tx);
   } catch (e) {
+    // Turned away for asking too much: it did not get in. Any other silence is a doubt.
+    if (/too many requests|\b429\b/i.test(String((e as Error).message ?? e))) return "ocupada";
     console.error("no answer", e);
     return { ok: false, duda: true };
   }
@@ -85,7 +93,7 @@ async function intentar(k: Keypair, operacion: xdr.Operation): Promise<Intento> 
   const motivo = JSON.stringify(r.errorResult ?? "", (_k, v) => (typeof v === "bigint" ? String(v) : v));
   if (r.status === "TRY_AGAIN_LATER" || /bad_?seq/i.test(motivo)) return "ocupada";
   console.error("rejected", motivo);
-  return { ok: false };
+  return { ok: false, sinSalir: true };
 }
 
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");

@@ -4,8 +4,9 @@
 // The order of the checks lives in this file, with the network and the database as functions, so it is tested without them.
 
 export type Contador = { funcion: "permitir_pedido" | "permitir_por_dia"; clave: string; tope: number };
-/** `duda`: the network did not answer clearly, so the dollars may have gone out. */
-export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean };
+/** `duda`: the network did not answer clearly, so the dollars may have gone out.
+ *  `sinSalir`: the payment surely never reached the network. */
+export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; sinSalir?: boolean };
 
 export type Red = {
   /** Code (SHA-256, in hexadecimal) of the account's contract, or `null` if it does not exist. */
@@ -17,6 +18,8 @@ export type Red = {
   entregar: (cuenta: string, monto: bigint) => Promise<Entrega>;
   /** `null` if the database did not answer: then nothing is given. */
   permitir: (c: Contador) => Promise<boolean | null>;
+  /** Gives back one use of a daily counter. */
+  devolver: (clave: string) => Promise<void>;
 };
 
 export type Ajustes = { pruebas: boolean; codigos: string[]; monto: bigint; porIpDia: number; porDia: number };
@@ -50,12 +53,20 @@ export async function dar(cuerpo: unknown, ip: string, red: Red, a: Ajustes): Pr
     [{ funcion: "permitir_por_dia", clave: `dolares-ip:${ip}`, tope: a.porIpDia }, "Desde esta conexión ya se cargó mucho saldo hoy."],
     [{ funcion: "permitir_por_dia", clave: "dolares-total", tope: a.porDia }, "Por hoy se terminó el saldo de prueba. Probá mañana."],
   ];
+  // A load that did not happen is not counted: whatever was counted on the way is given back.
+  const contados: string[] = [];
+  const devolver = () => Promise.all(contados.map((clave) => red.devolver(clave).catch(() => {})));
   for (const [c, motivo] of frenos) {
     const frenado = await contar(c, motivo);
-    if (frenado) return frenado;
+    if (frenado?.estado !== 503) contados.push(c.clave);
+    if (frenado) {
+      await devolver();
+      return frenado;
+    }
   }
 
   const r = await red.entregar(cuenta, a.monto);
   if (r.ok) return { estado: 200, cuerpo: { hash: r.hash } };
+  if (r.sinSalir) await devolver();
   return r.duda ? no(504, "El saldo puede tardar un minuto en aparecer.") : no(502, "No pudimos cargar el saldo ahora. Probá de nuevo en un rato.");
 }

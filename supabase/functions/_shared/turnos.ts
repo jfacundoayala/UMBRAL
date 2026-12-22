@@ -2,15 +2,17 @@
 // Whoever finds it busy waits a random while and tries again, so that they do not all come back together.
 // It lives apart from red-prueba.ts, without the network, so it is tested without it.
 
-/** `duda`: the network did not answer clearly, so the action may have gone out. */
-export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; motivo?: string };
+/** `duda`: the network did not answer clearly, so the action may have gone out.
+ *  `sinSalir`: it surely never reached the network, so it cost nothing and the try can be given back. */
+export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; sinSalir?: boolean; motivo?: string };
 /** `ocupada`: the network turned the transaction away because of another one, so it surely did not go out. */
 export type Intento = Entrega | "ocupada";
 
 export type Reloj = { ahora: () => number; esperar: (ms: number) => Promise<unknown>; azar: () => number };
 const RELOJ: Reloj = { ahora: Date.now, esperar: (ms) => new Promise((s) => setTimeout(s, ms)), azar: Math.random };
 
-/** A ledger closes about every 5 seconds, so this is room for some eight people at once. */
+/** A ledger closes about every 5 seconds and takes one transaction of the account, so a handful of people fit in this
+ *  wait. Past it, the answer is to try again in a while. */
 export const PLAZO = 45_000;
 
 /** Tries until there is an answer or the time is up. Only a busy network is tried again: after a doubt, never. */
@@ -20,7 +22,7 @@ export async function porTurno(intentar: () => Promise<Intento>, plazo = PLAZO, 
     const e = await intentar();
     if (e !== "ocupada") return e;
     const pausa = 1000 + r.azar() * 2000;
-    if (r.ahora() + pausa >= fin) return { ok: false, motivo: "busy" };
+    if (r.ahora() + pausa >= fin) return { ok: false, sinSalir: true, motivo: "busy" };
     await r.esperar(pausa);
   }
 }
