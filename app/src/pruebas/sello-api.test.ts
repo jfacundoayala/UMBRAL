@@ -18,6 +18,15 @@ describe("datos de una moneda Estuve ahí", () => {
     expect(d.description).toMatch(/no se puede vender/);
   });
 
+  it("la moneda de una exposición de ejemplo no dice que la entregó un museo", async () => {
+    let vuelta = 0;
+    const r = await responder("https://umbral.test/api/sello?id=3", async () => (vuelta++ === 0 ? [sello] : [{ nombre: "Ejemplo pensado para la Bienal: tallar en vivo", tema: "bienal" }]));
+    const d = await r.json();
+    expect(d.description).toMatch(/exposición de ejemplo/);
+    expect(d.description).toMatch(/visita de demostración/);
+    expect(d.description).not.toMatch(/La entregó el museo/);
+  });
+
   it("sin tema dibujado usa la imagen general", async () => {
     let vuelta = 0;
     const r = await responder("https://umbral.test/api/sello?id=1", async () => (vuelta++ === 0 ? [sello] : [{ nombre: "X", tema: "radio" }]));

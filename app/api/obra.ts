@@ -1,6 +1,6 @@
-// Share card for a work. Search engines and social sites do not read what comes after "#",
-// so /o/<id> (rule in vercel.json) lands here: a small HTML page is returned with the title, the description
-// and the photo of the work, and a person's browser jumps straight to the work page (#/obra/<id>).
+// Share card for a work. Social sites do not run the app's JavaScript, so every work would show the same title.
+// /o/<id> (rule in vercel.json) lands here: a small HTML page is returned with the title, the description
+// and the photo of the work, and a person's browser jumps straight to the work page (/obra/<id>).
 // It reads with Supabase's public key, the same one the site uses: it only sees what is published.
 
 const entorno = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -23,13 +23,13 @@ export function recortar(t: string, largo = 160): string {
 
 /** The card HTML. `origen` is https://<domain>, with no trailing slash. */
 export function tarjeta(origen: string, id: string, obra: Obra | null): string {
-  const ficha = `/#/obra/${id}`;
+  const ficha = `/obra/${id}`;
   const titulo = obra?.titulo?.trim() || "Una obra en UMBRAL";
   const descripcion = obra?.descripcion?.trim()
     ? recortar(obra.descripcion)
     : obra?.nombre
       ? `Obra de ${obra.nombre} en UMBRAL`
-      : "El museo donde el arte no termina en la obra.";
+      : "UMBRAL. Más allá de lo tangible.";
   const imagen = obra?.foto_ruta ? `${SUPABASE_URL}/storage/v1/object/public/obras/${obra.foto_ruta}` : `${origen}/og.png`;
   const [t, d, i, u, f] = [titulo, descripcion, imagen, `${origen}/o/${id}`, ficha].map(escapar);
   return `<!doctype html>
@@ -67,7 +67,7 @@ export async function responder(url: string, leer: typeof fetch = fetch): Promis
   const id = pedido.searchParams.get("id") ?? "";
   const html = { "Content-Type": "text/html; charset=utf-8" };
   if (!ID.test(id)) {
-    return new Response(tarjeta(pedido.origin, "", null).replace(/\/#\/obra\//g, "/#/cielo"), { status: 404, headers: html });
+    return new Response(tarjeta(pedido.origin, "", null).replace(/\/obra\//g, "/obras"), { status: 404, headers: html });
   }
   let obra: Obra | null = null;
   try {

@@ -25,7 +25,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).toContain('<meta property="og:description" content="Dos formas talladas.">');
     expect(html).toContain(`/storage/v1/object/public/obras/${ID}/foto.webp`);
     expect(html).toContain(`<meta property="og:url" content="${ORIGEN}/o/${ID}">`);
-    expect(html).toContain(`content="0;url=/#/obra/${ID}"`);
+    expect(html).toContain(`content="0;url=/obra/${ID}"`);
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
     // Only what is published, with the public key, and only works (not stamps).
     expect(pedidos[0].url).toContain(`huellas_publicas?select=id,titulo,nombre,descripcion,foto_ruta&id=eq.${ID}&padre=is.null`);
@@ -52,6 +52,10 @@ describe("tarjeta para compartir una obra", () => {
     const r = await responder(`${ORIGEN}/api/obra?id=1%27%20or%201=1`, leer);
     expect(r.status).toBe(404);
     expect(pedidos).toHaveLength(0);
+    // With no work to show, the card leads to the list of works.
+    const html = await r.text();
+    expect(html).toContain('content="0;url=/obras"');
+    expect(html).not.toContain("/obra/");
   });
 
   it("si la base falla o no la encuentra, devuelve una tarjeta general que lleva a la ficha", async () => {
@@ -60,7 +64,7 @@ describe("tarjeta para compartir una obra", () => {
     const html = await r.text();
     expect(r.status).toBe(200);
     expect(r.headers.get("Cache-Control")).toContain("s-maxage=60");
-    expect(html).toContain(`url=/#/obra/${ID}`);
+    expect(html).toContain(`url=/obra/${ID}`);
     expect(html).toContain(`${ORIGEN}/og.png`);
   });
 
