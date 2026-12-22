@@ -33,8 +33,10 @@ export type Mirada = {
 };
 
 /** Follows a transaction the network took. Two nodes can take two of them with the same account number: one gets in and the
- *  other is dropped without a word. It is `perdida` only for sure: its number is already used, and a node that has seen
- *  the ledger where it was used does not know the transaction. It can never get in, so it can be made again. */
+ *  other is dropped without a word. It is `perdida` only for sure: its number is already used, and a node that is past
+ *  the ledger where that was read still does not know the transaction. It can never get in, so it can be made again.
+ *  Past, and not at: a node looks the transaction up first and reads its ledger afterwards, so at that same ledger it
+ *  may have looked a moment too early. */
 export async function seguir(m: Mirada, numero: bigint, plazo = 25_000, r: Reloj = RELOJ): Promise<"SUCCESS" | "FAILED" | "perdida" | "duda"> {
   const fin = r.ahora() + plazo;
   let usado: number | null = null;
@@ -42,13 +44,10 @@ export async function seguir(m: Mirada, numero: bigint, plazo = 25_000, r: Reloj
     // One read that fails says nothing: it is read again.
     const t = await m.transaccion().catch(() => null);
     if (t?.status === "SUCCESS" || t?.status === "FAILED") return t.status;
-    if (t && usado !== null && t.latestLedger >= usado) return "perdida";
+    if (t && usado !== null && t.latestLedger > usado) return "perdida";
     if (usado === null) {
       const c = await m.cuenta().catch(() => null);
-      if (c && c.numero >= numero) {
-        usado = c.ledger;
-        continue;
-      }
+      if (c && c.numero >= numero) usado = c.ledger;
     }
     await r.esperar(1000);
   }

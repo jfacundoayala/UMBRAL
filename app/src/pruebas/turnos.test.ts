@@ -81,7 +81,12 @@ describe("lo que la red aceptó", () => {
   };
 
   it("si otra usó su número, se perdió y se puede hacer de nuevo", async () => {
-    expect(await ver(enOrden(nada(10)), enOrden({ numero: 7n, ledger: 10 }, { numero: 8n, ledger: 10 }))).toBe("perdida");
+    expect(await ver(enOrden(nada(10), nada(10), nada(11)), enOrden({ numero: 7n, ledger: 10 }, { numero: 8n, ledger: 10 }))).toBe("perdida");
+  });
+
+  it("un nodo que recién llega al mismo ledger pudo haber mirado antes de tiempo, y no alcanza", async () => {
+    expect(await ver(enOrden(nada(10)), enOrden({ numero: 8n, ledger: 10 }))).toBe("duda");
+    expect(await ver(enOrden(nada(10), nada(10), { status: "SUCCESS", latestLedger: 10 }), enOrden({ numero: 8n, ledger: 10 }))).toBe("SUCCESS");
   });
 
   it("si el número lo usó ella misma, un nodo atrasado no la da por perdida", async () => {
