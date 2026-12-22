@@ -277,6 +277,37 @@ describe("el camino completo de un pedido", () => {
     expect(sinCupo.pasos).not.toContain("reservar");
   });
 
+  it("una moneda que se cruzó con otra se prepara y se manda de nuevo, con su comisión apartada", async () => {
+    let veces = 0;
+    const { red, pasos } = redDePrueba({ enviar: async () => (pasos.push("enviar"), ++veces < 3 ? { ok: false, error: "no", cruzada: true } : { ok: true, hash: HASH }) });
+    expect(await pedir(red)).toEqual({ estado: 200, cuerpo: { success: true, hash: HASH } });
+    expect(pasos.filter((p) => p === "enviar")).toHaveLength(3);
+    expect(pasos.filter((p) => p === "simular")).toHaveLength(3);
+    expect(pasos.filter((p) => p === "reservar")).toHaveLength(3);
+  });
+
+  it("deja de mandarla si se cruza siempre, si ya no se puede o si se acabó la plata del día", async () => {
+    const siempre = redDePrueba({ enviar: async () => (siempre.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
+    expect((await pedir(siempre.red)).cuerpo).toMatchObject({ code: "ONCHAIN_FAILED" });
+    expect(siempre.pasos.filter((p) => p === "enviar")).toHaveLength(5);
+
+    let sims = 0;
+    const yaNo = redDePrueba({ simular: async () => (++sims === 1 ? { ok: true, comision: 1, datos: {} } : { ok: false, error: "ya la tiene" }), enviar: async () => (yaNo.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
+    expect((await pedir(yaNo.red)).estado).toBe(422);
+    expect(yaNo.pasos.filter((p) => p === "enviar")).toHaveLength(1);
+
+    let reservas = 0;
+    const sinPlata = redDePrueba({ reservar: async () => ++reservas === 1, enviar: async () => (sinPlata.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
+    expect((await pedir(sinPlata.red)).estado).toBe(422);
+    expect(sinPlata.pasos.filter((p) => p === "enviar")).toHaveLength(1);
+  });
+
+  it("un rechazo que no es un cruce no se manda de nuevo", async () => {
+    const { red, pasos } = redDePrueba({ enviar: async () => (pasos.push("enviar"), { ok: false, error: "no" }) });
+    expect((await pedir(red)).estado).toBe(422);
+    expect(pasos.filter((p) => p === "enviar")).toHaveLength(1);
+  });
+
   it("avisa cuando no se sabe si salió, para que nadie pague dos veces", async () => {
     const { red } = redDePrueba({ enviar: async () => ({ ok: false, error: "No la repitas", duda: true }) });
     expect(await pedir(red)).toMatchObject({ estado: 504, cuerpo: { code: "UNCONFIRMED" } });
