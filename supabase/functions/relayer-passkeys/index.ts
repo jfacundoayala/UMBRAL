@@ -11,9 +11,10 @@ import { Address, BASE_FEE, hash, Keypair, Operation, rpc, scValToNative, StrKey
 import { Buffer } from "node:buffer";
 import { atender, type Red } from "./atender.ts";
 import { credencialPedida, datosDeCreacion, respuestaDeCuenta, type Cuenta, type Sdk as SdkCuentas } from "./cuentas.ts";
-import { enviarConPool, enviarPorChannels } from "./enviar.ts";
+import { cobradoEn, enviarConPool, enviarPorChannels } from "./enviar.ts";
 import { leerPedido, type Sdk } from "./leer.ts";
-import { cupoDeConexion, LIMITES_POR_DEFECTO, type Cupo, type Limites, type Reglas } from "./reglas.ts";
+import { cupoDeConexion, LIMITES_POR_DEFECTO, seSigue, type Cupo, type Limites, type Reglas } from "./reglas.ts";
+import { seguir } from "../_shared/turnos.ts";
 
 const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
 const FRASE = Deno.env.get("UMBRAL_FRASE") ?? "Test SDF Network ; September 2015";
@@ -63,7 +64,8 @@ const responder = (estado: number, cuerpo: unknown, cors: Record<string, string>
 const sha256 = async (t: string) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).toString("hex");
 
 const base = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const red = new rpc.Server(RPC);
+// No single question to the network may hang a request.
+const red = new rpc.Server(RPC, { timeout: 10_000 });
 
 /** UMBRAL's paying account: the same one that pays for people who sign with a wallet (patrocinar function). */
 let pagadora: Keypair | null = null;
@@ -111,6 +113,13 @@ async function armar(k: Keypair, func: string, auth: string[]) {
   return new TransactionBuilder(await red.getAccount(k.publicKey()), { fee: BASE_FEE, networkPassphrase: FRASE }).addOperation(operacion(func, auth)).setTimeout(60).build();
 }
 
+/** The last number a sending account used, with the ledger it was read from. */
+async function numeroDe(k: Keypair) {
+  const { entries, latestLedger } = await red.getLedgerEntries(xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId: k.xdrAccountId() })));
+  // deno-lint-ignore no-explicit-any
+  return { numero: BigInt((entries[0].val as any).account.seqNum), ledger: latestLedger };
+}
+
 /** Receiving a coin is the only action that collides with other people's: they are numbered one after another. */
 function esMoneda(func: string, auth: string[]): boolean {
   const p = RED.leer(func, auth);
@@ -127,13 +136,15 @@ const RED: Red = {
     return { ok: true, comision: Number(sim.minResourceFee), datos: sim };
   },
 
-  async enviar(func, auth, simulacion) {
+  async enviar(func, auth, simulacion, hasta) {
     if (CHANNELS_CLAVE) return enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth, { reintentar: esMoneda(func, auth) });
     const paga = await cuentaQuePaga();
+    let salio: { k: Keypair; numero: bigint } | null = null;
     const envio = await enviarConPool(CANALES, async (i) => {
       const k = await canal(i);
       const tx = rpc.assembleTransaction(await armar(k, func, auth), simulacion as rpc.Api.SimulateTransactionSuccessResponse).build();
       tx.sign(k);
+      salio = { k, numero: BigInt(tx.sequence) };
       const envuelta = TransactionBuilder.buildFeeBumpTransaction(paga, BASE_FEE, tx, FRASE);
       envuelta.sign(paga);
       const firmada = Buffer.from(envuelta.hash()).toString("hex");
@@ -147,13 +158,25 @@ const RED: Red = {
       if (r.status === "ERROR") console.error("rejected", JSON.stringify(r.errorResult, (_k, v) => (typeof v === "bigint" ? String(v) : v)));
       return { estado: r.status, hash: firmada, error: r.errorResult };
     });
-    // A coin waits for its result here: if another one crossed it, it is sent again (atender.ts).
-    if (!envio.ok || !esMoneda(func, auth)) return envio;
-    const fin = await red.pollTransaction(envio.hash, { attempts: 25 }).catch(() => null);
-    return fin?.status === "FAILED" ? { ok: false, error: "La red rechazó la acción.", cruzada: true } : envio;
+    // A paid stamp is answered as soon as it goes out: the phone writes its receipt down at once (reglas.ts, seSigue).
+    if (!envio.ok || !salio || !seSigue(RED.leer(func, auth))) return envio;
+    // A coin or a new account is followed here until the network answers. Two things can cross it, and after both it
+    // is sent again (atender.ts): another action took the sending account's number, so this one can never get in; or
+    // it is a coin and another coin took its number first, so the network rejected it.
+    const { k, numero } = salio as { k: Keypair; numero: bigint };
+    let vista: unknown = null;
+    const plazo = Math.max(3000, Math.min(25_000, (hasta ?? Infinity) - Date.now()));
+    const fin = await seguir({ transaccion: async () => (vista = await red.getTransaction(envio.hash)), cuenta: () => numeroDe(k) }, numero, plazo);
+    if (fin === "perdida") return { ok: false, error: "La red rechazó la acción.", cruzada: true, cobrado: 0 };
+    if (fin === "FAILED" && esMoneda(func, auth)) {
+      const cobrado = cobradoEn(vista);
+      if (cobrado === undefined) console.error("cost of a crossed coin not read", envio.hash);
+      return { ok: false, error: "La red rechazó la acción.", cruzada: true, cobrado };
+    }
+    return envio;
   },
 
-  pausa: () => new Promise((listo) => setTimeout(listo, 300 + Math.random() * 2700)),
+  pausa: () => new Promise((listo) => setTimeout(listo, 300 + Math.random() * 3700)),
 
   async permitir(c: Cupo) {
     const args = c.funcion === "permitir_pedido" ? { p_clave: await sha256(c.clave), p_tope: c.tope, p_interno: null } : { p_clave: await sha256(c.clave), p_tope: c.tope };

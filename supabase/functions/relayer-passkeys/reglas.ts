@@ -34,6 +34,11 @@ export type Pedido =
   | { tipo: "crear_cuenta"; codigo: string; auth: Autorizacion[] }
   | { tipo: "otro" };
 
+/** Actions the server follows until the network decides, to send them again if someone else's action crossed them:
+ *  receiving a coin and opening an account. Both are free for the person and leave nothing to publish afterwards.
+ *  A paid stamp is answered as soon as it goes out, so the phone writes its receipt down at once. */
+export const seSigue = (p: Pedido): boolean => p.tipo === "crear_cuenta" || (p.tipo === "llamar" && p.llamada.funcion === "recibir");
+
 export type Reglas = {
   /** Contract → functions UMBRAL pays. E.g. umbral → ["comentar", "comentar_con_monto"], sellos → ["recibir"]. */
   acciones: Record<string, string[]>;
