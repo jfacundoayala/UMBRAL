@@ -1,6 +1,6 @@
 # Política de privacidad de UMBRAL
 
-Versión de prueba, 05/12/2026.
+Versión de prueba, 22/12/2026.
 
 ## Quién es responsable
 
@@ -10,14 +10,17 @@ Facundo Ayala y Lucía Paz, equipo UMBRAL.
 
 | Dato | Para qué |
 |---|---|
-| La cuenta pública de tu billetera de Stellar | Saber quién expuso cada obra, quién le dejó su huella o un aporte y a quién le corresponde cobrar |
+| Tu cuenta pública de Stellar, la que creás con tu dedo o tu cara o la de tu billetera | Saber quién expuso cada obra, quién le dejó su huella o un aporte y a quién le corresponde cobrar |
 | El nombre que elegís mostrar | Mostrarlo junto a tu huella. También aparece junto a tus monedas "Estuve ahí" y en tu colección |
 | Los textos, fotos y audios que publicás | Mostrarlos en UMBRAL |
-| Tus favoritos | Mostrártelos cuando entrás con tu billetera |
+| Tus favoritos, si entrás con tu billetera | Mostrártelos cuando volvés a entrar |
+| Si creás tu cuenta con tu dedo o tu cara, un código de la llave de tu celular y el comprobante de cuándo se creó | Que puedas volver a entrar desde otro celular. Tu huella digital y tu cara nunca salen de tu celular |
+| Si un museo o una galería completa "Abrí tu exposición", lo que escribe ahí (el lugar, qué tipo de lugar es, la ciudad, el correo o teléfono y, si quiere, cuándo le gustaría y un mensaje) | Responderle |
+| Un código cifrado de la dirección desde la que creás tu cuenta, cargás saldo de prueba o hacés la visita de demostración, nunca la dirección misma | Poner un tope de pedidos y evitar abusos. Se borra solo pasada una semana |
 | Un código cifrado de la dirección desde la que guardás un borrador, nunca la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
 | Tu opinión, si completás "Contanos qué te pareció" (qué sos, cómo te fue, qué cambiarías y, si querés, un apodo) | Mejorar UMBRAL. Solo si marcás la casilla, citarte en la entrega del Instaward. No se guarda tu cuenta |
 
-No pedimos correo, teléfono, documento ni contraseña. No usamos tus datos para publicidad ni los vendemos.
+Para mirar, llevarte la moneda o dejar tu huella no pedimos correo, teléfono, documento ni contraseña. No usamos tus datos para publicidad ni los vendemos.
 
 ## Lo que queda en la red de Stellar
 

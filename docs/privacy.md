@@ -1,6 +1,6 @@
 # UMBRAL privacy policy
 
-Test version, 5 Dec 2026.
+Test version, 22 Dec 2026.
 
 The app shows visitors the Spanish text of this policy, in `app/src/legal/privacidad.md`. This file is the English text of that same version.
 
@@ -12,14 +12,17 @@ Facundo Ayala and Lucía Paz, the UMBRAL team.
 
 | Data | What it is for |
 |---|---|
-| The public account of your Stellar wallet | To know who exhibited each work, who left a stamp or a contribution on it, and who is owed a withdrawal |
+| Your public Stellar account, the one you create with your fingerprint or face or the one of your wallet | To know who exhibited each work, who left a stamp or a contribution on it, and who is owed a withdrawal |
 | The name you choose to show | To show it next to your stamp. It also appears next to your "I was there" seals and in your collection |
 | The texts, photos and audio you publish | To show them on UMBRAL |
-| Your favorites | To show them to you when you sign in with your wallet |
+| Your favorites, if you sign in with your wallet | To show them to you when you sign in again |
+| If you create your account with your fingerprint or face, a code of your phone's key and the receipt of when it was created | So you can sign in again from another phone. Your fingerprint and your face never leave your phone |
+| If a museum or a gallery fills in "Abrí tu exposición", what it writes there (the place, what kind of place it is, the city, the email or phone and, if it wants, when it would like to open and a message) | To answer it |
+| An encrypted code of the address from which you create your account, load test funds or take the demo visit, never the address itself | To cap requests and stop abuse. It is deleted on its own after a week |
 | An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
 | Your opinion, if you fill in "Contanos qué te pareció" (what you are, how it went, what you would change and, if you want, a nickname) | To improve UMBRAL. Only if you tick the box, to quote you in the Instaward submission. Your account is not stored |
 
-We do not ask for email, phone, an identity document or a password. We do not use your data for advertising and we do not sell it.
+To look around, take your seal or leave your stamp we do not ask for email, phone, an identity document or a password. We do not use your data for advertising and we do not sell it.
 
 ## What stays on the Stellar network
 
