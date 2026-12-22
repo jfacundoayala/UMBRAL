@@ -1,80 +1,76 @@
 # Test guide for people outside the team
 
-Five people who are not on the team test the web. We want to know what they understand on their own, without us explaining it.
+At least five people who are not on the team do the whole visit on their own phone. We want to know what they understand without us explaining it, and each of them leaves with a seal and a stamp on testnet.
 
 ## Before starting (team)
 
-- The web open at [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), on testnet.
-- The first part of the walkthrough needs no wallet and no account. The wallet is needed only to leave a stamp and to exhibit (below, how to install it). The same web loads the funds with a button. They are test funds and have no real value.
+- The web open at [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), on testnet. Everything uses test funds with no real value.
+- Each person uses their own phone, with the screen lock on (fingerprint, face or code), in Chrome or Safari. The browsers inside WhatsApp or Instagram cannot create the account, so the link is opened in the phone's browser.
+- Nobody needs a wallet, an app or XLM.
+- UMBRAL's test fund gives each account 10 test USDC a day, enough for two stamps. Before a round, check on the [demo helper](https://nznearthcpgbeyyeuhyy.supabase.co/functions/v1/dolares-prueba) that the fund has enough for everyone.
 
-## The walkthrough (for the person testing)
+## The visit (for the person testing)
 
-### First, without a wallet
+It takes about five minutes.
 
-All of this is free to see and needs no account.
-
-1. **Exhibitions.** Open the web and look for the **"Exposiciones"** page. Pick one and tell us what the seal at the top is. Try tapping it.
-2. **A seal.** Under **"Quiénes fueron y su moneda"**, tap one of the numbers, for example **#26**. The page of that NFT opens. Tell us which UMBRAL ABIERTO it belongs to and what it says about the person who received it.
-3. **Their collection.** Right there, tap **"Ver su colección"**. Their collection opens, with where they were and which works they stood by (the address is `#/coleccion/G…`). Tell us what you see.
-4. **A work.** Go back to **"Exposiciones"**, tap a work and tell us what it is about and what the dots around it are.
-
-### Then, with a wallet
-
-5. **Leave your stamp.** On that work, say what you felt when you saw it and publish it. Before signing, tell us how much you are going to pay and who receives it.
-6. **Exhibit a work.** Tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each stamp will reach you.
+1. **Open the demo.** On your phone, open [umbralmuseo.vercel.app/demo](https://umbralmuseo.vercel.app/demo).
+2. **Create your account.** Tap **"Entrar"** and then **"Crear mi cuenta"**. Your phone asks for your fingerprint, your face or your code. Tell us what you think just happened.
+3. **Arrive.** Tap **"Llegué a la sala"**. In a real exhibition someone at the door scans your code. In this demo the button does it for you.
+4. **Receive your seal.** Tap **"Recibir mi moneda"** and confirm with your fingerprint or face. Tell us what you think that coin is.
+5. **See a work.** Tap **"Ver la obra"**. Tell us what it is about and what the dots around it are.
+6. **Load your balance.** Tap **"Cargar saldo gratis"**.
+7. **Leave your stamp.** Write what you felt under **"Lo que sentiste"**, add your name or a pseudonym and tick the permission box. Before you tap **"Firmar y pagar"**, tell us how much you are going to pay and who receives it.
+8. **Check it.** Open the public receipt of your stamp. Tell us what you understand from that page.
 
 At the end, one question only: "What would you use this for?"
 
-## How to sign in with a wallet (step by step)
+**To come back later:** tap **"Entrar"** and then **"Ya tengo cuenta"**. It is the same account, with the same phone.
 
-**On a computer (Chrome, Edge, Brave or Firefox):**
+## At the door, with two phones (the team sets this up)
 
-1. Install the **Freighter** extension (now called **Varial**) from its official page. xBull, Rabet, Hana or LOBSTR (the extension) also work.
-2. Create a new account in the extension and save the recovery words. For the test it is enough to write them on paper.
-3. In the extension settings, switch the network to **Testnet**. If it stays on mainnet, the web warns at signing time with "Tu billetera está en otra red".
-4. Open the web and tap **"Entrar con billetera"** → pick the wallet → accept.
-5. If the account is new, **"Cargar fondos de prueba"** appears at the top. Tap it once and it loads free test XLM.
-6. Leave **"Pagar en: XLM"**. If someone picks USDC without holding it, the web warns and offers a **"Pagar en XLM"** button.
+In a real exhibition the museum registers each arrival. Testing it needs the wallet account that opened the room.
 
-**On a phone:**
+1. The person playing the museum opens the door screen of their room (`/puerta/{room}`) and signs in with that wallet.
+2. The person testing opens the room's link, creates their account and shows their code on screen.
+3. The museum taps **"Escanear con la cámara"**, points at the code and taps **"Registrar a …"**.
+4. On the visitor's phone, **"Recibir mi moneda"** appears on its own within a few seconds.
 
-1. The simplest way is **Albedo**, which is not installed. Tapping **"Entrar con billetera"** → **Albedo** opens a window where the account is created with a password.
-2. Another option is **xBull**, used from the phone's browser. We have not yet tested the LOBSTR and Freighter phone apps with UMBRAL.
-3. Then the same steps 5 and 6 as on a computer: **"Cargar fondos de prueba"** and pay in **XLM**.
-4. Before each round, the person accompanying them walks the whole path on a phone with Albedo, because the automated tests do not use real wallets.
-
-**If something fails:**
-
-- "Cancelaste la firma en tu billetera". The wallet window was closed without signing. Nothing was charged, and it can be tried again.
-- "Tu billetera está en otra red". Switch the wallet to Testnet.
-- "No te alcanza el saldo". Tap **"Cargar fondos de prueba"** if it appears. If it does not appear, create another account in the wallet.
-- "No pudimos hablar con la red de pruebas". It is a connection or network problem. Wait a minute and try again.
-
-**The person accompanying them:**
+## The person accompanying them
 
 - **Does not explain and does not help**, only watches and takes notes. If the person gets stuck for more than a minute, only then they give a hint, and they write it down.
 - They ask the person to think out loud: "tell me what you are thinking as you go".
+- They write down the account each person created. With it, the seal and the stamp are found on Stellar Expert for the results table.
 
-## Receiving a seal in person (the team sets this up)
+## If something fails
 
-A seal is received only by going in person to an UMBRAL ABIERTO. Testing it needs someone with the museum account of an enabled room.
+| What the person sees | What to do |
+|---|---|
+| The phone does not offer the fingerprint or the face | Turn on the phone's screen lock, or open the link in Chrome or Safari |
+| "Cancelaste la confirmación. No se cobró nada." | The fingerprint window was closed. Nothing was charged. Try again |
+| The seal does not appear after tapping "Llegué a la sala" | Wait a minute. If the screen offers **"Buscar mi moneda"**, tap it |
+| "Ya cargaste saldo de prueba hoy" | That account already received its test balance today |
+| "No pudimos conectarnos" | It is the connection or the test network. Wait a minute and try again |
 
-1. The person testing signs in with their wallet and opens **"Mi código para el UMBRAL ABIERTO"** (`#/codigo`). It shows the QR with their account.
-2. The person playing the museum scans it from the door screen of their room and signs twice, once to register the arrival and once to give the seal.
-3. The person testing opens **"Mi colección"** and sees their new seal.
+## With a wallet (optional)
+
+Artists and museums use a Stellar wallet, and a visitor who already has one can use it too. On the sign-in window, tap **"Entrá con ella"** or **"Elegir mi billetera"**. Varial (the new name of Freighter), xBull, Albedo, LOBSTR, Hana and Rabet work. The wallet has to be on **Testnet**. If it is not, the web says "Tu billetera está en otra red" before signing. With no wallet at all, **"Creá una con Albedo"** opens one in the browser.
+
+With a wallet a person can also exhibit: tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each stamp will reach you.
 
 ## Results
 
-| # | Who (age, what they do, whether they have used wallets) | What they did (steps 1 to 6: they managed it, with a hint or not) | What they did not understand | Verbatim quote |
-|---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| # | Who (age, what they do, whether they have used crypto) | Phone and browser | What they did (steps 1 to 8: managed it, with a hint, or not) | Seal | Stamp | What they did not understand | Verbatim quote |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
 
-## After the five
+The Seal and Stamp columns carry the link to each transaction on Stellar Expert.
+
+## After the round
 
 - Whatever blocked 2 or more people is fixed before the next version.
 - Whatever blocked only one person is written down and decided as a team.
-- Verbatim quotes are used only with permission from the person who said them.
+- Verbatim quotes are used only with permission from the person who said them, and nobody's name is published without it.
