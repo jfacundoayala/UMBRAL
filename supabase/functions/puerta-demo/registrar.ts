@@ -65,7 +65,8 @@ export async function registrar(cuerpo: unknown, ip: string, red: Red, a: Ajuste
   const r = await red.registrar(cuenta);
   if (r.ok) return { estado: 200, cuerpo: { registrada: true, hash: r.hash } };
   // Someone else registered them in between, or a lost answer had gone out.
-  if (await red.registrada(cuenta)) return { estado: 200, cuerpo: { registrada: true, hash: null } };
+  // A send that never went out gives the shared places back, whatever this second look says and even if it fails.
   if (r.sinSalir) await devolver();
+  if (await red.registrada(cuenta).catch(() => false)) return { estado: 200, cuerpo: { registrada: true, hash: null } };
   return r.duda ? no(504, "Puede tardar un minuto. Si no aparece tu moneda, probá de nuevo.") : no(502, RATO);
 }
