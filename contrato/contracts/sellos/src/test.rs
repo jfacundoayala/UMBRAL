@@ -75,7 +75,7 @@ fn ir_a(m: &Mundo, t: u64) {
 }
 
 #[test]
-fn el_museo_emite_el_sello_de_quien_registro() {
+fn museum_issues_the_seal_of_whoever_it_registered() {
     let m = mundo();
     assert_eq!(registrar_y_emitir(&m, &m.ana), 1);
     let auths = m.env.auths();
@@ -98,7 +98,7 @@ fn el_museo_emite_el_sello_de_quien_registro() {
 }
 
 #[test]
-fn sin_registro_en_la_sala_no_hay_sello() {
+fn no_registration_in_the_room_means_no_seal() {
     let m = mundo();
     assert_eq!(
         m.c.try_emitir(&m.sala, &m.ana),
@@ -108,7 +108,7 @@ fn sin_registro_en_la_sala_no_hay_sello() {
 }
 
 #[test]
-fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
+fn used_invitation_still_gets_its_seal() {
     // Before: they left their mark with the room's fund, the invitation was left used
     // and the coin failed, so the museum registered their arrival again (and gave them another mark).
     let m = mundo();
@@ -150,7 +150,7 @@ fn si_ya_uso_la_invitacion_igual_recibe_su_sello() {
 }
 
 #[test]
-fn sin_la_firma_del_museo_no_se_emite() {
+fn nothing_is_issued_without_the_museum_signature() {
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     m.env.set_auths(&[]);
@@ -159,7 +159,7 @@ fn sin_la_firma_del_museo_no_se_emite() {
 }
 
 #[test]
-fn una_sala_que_umbral_no_habilito_no_da_sellos() {
+fn room_not_enabled_by_umbral_gives_no_seals() {
     let m = mundo();
     // Any account can open a room in UMBRAL, but without enabling it, it does not hand out coins.
     let trucho = Address::generate(&m.env);
@@ -173,7 +173,7 @@ fn una_sala_que_umbral_no_habilito_no_da_sellos() {
 }
 
 #[test]
-fn solo_umbral_habilita_y_solo_salas_que_existen() {
+fn only_umbral_enables_and_only_existing_rooms() {
     let m = mundo();
     let nada = BytesN::from_array(&m.env, &[1; 32]);
     let x = String::from_str(&m.env, "x");
@@ -208,7 +208,7 @@ fn solo_umbral_habilita_y_solo_salas_que_existen() {
 }
 
 #[test]
-fn las_fechas_tienen_que_tener_sentido() {
+fn dates_have_to_make_sense() {
     let m = mundo();
     let n = String::from_str(&m.env, "Bienal");
     let otra =
@@ -230,7 +230,7 @@ fn las_fechas_tienen_que_tener_sentido() {
 }
 
 #[test]
-fn fuera_de_fecha_no_se_emite() {
+fn nothing_is_issued_outside_the_dates() {
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     ir_a(&m, AHORA + SEMANA + 1);
@@ -255,7 +255,7 @@ fn fuera_de_fecha_no_se_emite() {
 }
 
 #[test]
-fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
+fn event_that_already_gave_seals_keeps_its_name() {
     let m = mundo();
     let otro = String::from_str(&m.env, "Otro nombre");
     // Before handing out coins it can be corrected.
@@ -300,7 +300,7 @@ fn un_encuentro_que_ya_entrego_sellos_no_cambia_de_nombre() {
 }
 
 #[test]
-fn un_solo_sello_por_persona_y_por_encuentro() {
+fn one_seal_per_person_and_event() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
     assert_eq!(
@@ -313,7 +313,7 @@ fn un_solo_sello_por_persona_y_por_encuentro() {
 }
 
 #[test]
-fn otro_encuentro_es_otra_sala_y_da_otro_sello() {
+fn another_event_is_another_room_and_gives_another_seal() {
     let m = mundo();
     let otra =
         m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
@@ -333,7 +333,7 @@ fn otro_encuentro_es_otra_sala_y_da_otro_sello() {
 }
 
 #[test]
-fn los_encuentros_se_leen_por_paginas() {
+fn events_are_read_in_pages() {
     let m = mundo();
     for i in 0..5u8 {
         let s =
@@ -355,7 +355,7 @@ fn los_encuentros_se_leen_por_paginas() {
 }
 
 #[test]
-fn los_sellos_no_se_transfieren_ni_se_autorizan() {
+fn seals_cannot_be_transferred_or_approved() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
     let beto = Address::generate(&m.env);
@@ -381,7 +381,7 @@ fn los_sellos_no_se_transfieren_ni_se_autorizan() {
 }
 
 #[test]
-fn cualquiera_renueva_la_vida_de_un_sello() {
+fn anyone_can_extend_the_life_of_a_seal() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
     m.c.renovar(&1);
@@ -389,7 +389,7 @@ fn cualquiera_renueva_la_vida_de_un_sello() {
 }
 
 #[test]
-fn nombre_simbolo_y_enlace_de_cada_sello() {
+fn name_symbol_and_link_of_each_seal() {
     let m = mundo();
     for _ in 0..12 {
         let otra = Address::generate(&m.env);
@@ -415,7 +415,7 @@ fn nombre_simbolo_y_enlace_de_cada_sello() {
 }
 
 #[test]
-fn el_admin_se_cambia_en_dos_pasos_con_aviso() {
+fn admin_changes_in_two_steps_with_notice() {
     let m = mundo();
     let nuevo = Address::generate(&m.env);
     assert_eq!(m.c.try_aplicar_admin(), Err(Ok(Error::NoHayPropuesta)));
@@ -429,7 +429,7 @@ fn el_admin_se_cambia_en_dos_pasos_con_aviso() {
 }
 
 #[test]
-fn una_propuesta_vieja_vence_y_se_puede_cancelar() {
+fn old_proposal_expires_and_can_be_cancelled() {
     let m = mundo();
     let nuevo = Address::generate(&m.env);
     m.c.proponer_admin(&nuevo);
@@ -446,7 +446,7 @@ fn una_propuesta_vieja_vence_y_se_puede_cancelar() {
 }
 
 #[test]
-fn sin_la_firma_del_admin_no_se_propone_nada() {
+fn nothing_is_proposed_without_the_admin_signature() {
     let m = mundo();
     m.env.set_auths(&[]);
     assert!(m.c.try_proponer_admin(&m.ana).is_err());
@@ -458,7 +458,7 @@ fn sin_la_firma_del_admin_no_se_propone_nada() {
 }
 
 #[test]
-fn al_emitir_sale_el_aviso_mint_de_sep_50() {
+fn issuing_emits_the_sep_50_mint_event() {
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
@@ -482,7 +482,7 @@ fn al_emitir_sale_el_aviso_mint_de_sep_50() {
 }
 
 #[test]
-fn los_sellos_de_una_cuenta_se_leen_por_paginas() {
+fn seals_of_an_account_are_read_in_pages() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
     let otra =
@@ -503,7 +503,7 @@ fn los_sellos_de_una_cuenta_se_leen_por_paginas() {
 }
 
 #[test]
-fn cancelar_propuestas_y_cambiar_el_enlace_dejan_aviso() {
+fn cancelling_proposals_and_changing_the_link_emit_events() {
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
     m.c.proponer_admin(&Address::generate(&m.env));
@@ -524,7 +524,7 @@ fn cancelar_propuestas_y_cambiar_el_enlace_dejan_aviso() {
 /// person and UMBRAL enables every event, so it grows very slowly. With 1,000 coins,
 /// issuing another one still fits comfortably in what the network allows.
 #[test]
-fn una_cuenta_con_mil_monedas_puede_recibir_otra() {
+fn account_with_a_thousand_seals_can_receive_another() {
     let m = mundo();
     let clave = Clave::DeCuenta(m.ana.clone());
     m.env.as_contract(&m.c.address, || {
@@ -558,7 +558,7 @@ fn solo_firma(m: &Mundo, firma: &Address, funcion: &str, args: soroban_sdk::Vec<
 }
 
 #[test]
-fn el_visitante_recibe_su_moneda_con_su_propia_firma() {
+fn visitor_receives_their_seal_with_their_own_signature() {
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     // Only Ana signs: the museum already signed her arrival.
@@ -572,7 +572,7 @@ fn el_visitante_recibe_su_moneda_con_su_propia_firma() {
 }
 
 #[test]
-fn nadie_recibe_la_moneda_de_otra_persona() {
+fn nobody_receives_the_seal_of_someone_else() {
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     let otro = Address::generate(&m.env);
@@ -592,7 +592,7 @@ fn nadie_recibe_la_moneda_de_otra_persona() {
 }
 
 #[test]
-fn recibir_y_emitir_dan_una_sola_moneda_entre_las_dos() {
+fn receiving_and_issuing_give_a_single_seal_between_them() {
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
     assert_eq!(m.c.recibir(&m.ana, &m.sala), 1);
@@ -610,7 +610,7 @@ fn recibir_y_emitir_dan_una_sola_moneda_entre_las_dos() {
 }
 
 #[test]
-fn recibir_respeta_las_fechas_y_los_encuentros_habilitados() {
+fn receiving_respects_the_dates_and_the_enabled_events() {
     let m = mundo();
     let otra =
         m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
@@ -632,7 +632,7 @@ fn recibir_respeta_las_fechas_y_los_encuentros_habilitados() {
 }
 
 #[test]
-fn recibir_tambien_avisa_con_el_mint_de_sep_50() {
+fn receiving_also_emits_the_sep_50_mint_event() {
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
     m.u.registrar_llegada(&m.sala, &m.ana);
@@ -650,7 +650,7 @@ fn recibir_tambien_avisa_con_el_mint_de_sep_50() {
 /// The coin proves that the person was at this event: an arrival from before, in the same
 /// room, is not enough. At the door the museum registers them again and it works.
 #[test]
-fn una_llegada_vieja_no_alcanza_para_la_moneda() {
+fn old_arrival_is_not_enough_for_the_seal() {
     let m = mundo();
     let sala =
         m.u.abrir_sala(&m.museo, &BytesN::from_array(&m.env, &[9; 32]));
@@ -691,7 +691,7 @@ fn una_llegada_vieja_no_alcanza_para_la_moneda() {
 /// eight guests who arrive, receive their coin and leave a mark on every work with their own USDC.
 /// Everyone gets paid and not a single unit is left over.
 #[test]
-fn una_visita_completa_con_varios_invitados_y_varias_obras() {
+fn full_visit_with_several_guests_and_works() {
     const USDC: i128 = 10_000_000;
     const INVITADOS: usize = 8;
     let m = mundo();
@@ -764,7 +764,7 @@ fn una_visita_completa_con_varios_invitados_y_varias_obras() {
 /// H-22: when every link changes at once, the `batch_metadata` notice of SEP-50 0.2.0 comes
 /// out for all the coins, with the shape the standard asks for. With no coins there is no range.
 #[test]
-fn cambiar_el_enlace_avisa_a_las_billeteras_con_batch_metadata() {
+fn changing_the_link_tells_wallets_with_batch_metadata() {
     use soroban_sdk::{map, testutils::Events as _, Symbol};
     let m = mundo();
     let beto = Address::generate(&m.env);
@@ -802,7 +802,7 @@ fn cambiar_el_enlace_avisa_a_las_billeteras_con_batch_metadata() {
 
 /// H-22: SEP-50 expects `get_approved` to fail if the coin does not exist.
 #[test]
-fn get_approved_de_una_moneda_que_no_existe_falla() {
+fn get_approved_of_a_missing_seal_fails() {
     let m = mundo();
     assert_eq!(m.c.try_get_approved(&1), Err(Ok(Error::NoExiste)));
     registrar_y_emitir(&m, &m.ana);
@@ -811,7 +811,7 @@ fn get_approved_de_una_moneda_que_no_existe_falla() {
 
 /// H-23: the new admin does not inherit a code proposal from the previous one.
 #[test]
-fn el_admin_nuevo_no_hereda_una_propuesta_de_codigo() {
+fn new_admin_does_not_inherit_a_code_proposal() {
     let m = mundo();
     m.c.proponer_actualizacion(&BytesN::from_array(&m.env, &[1; 32]));
     m.c.proponer_admin(&m.ana);
@@ -828,7 +828,7 @@ fn el_admin_nuevo_no_hereda_una_propuesta_de_codigo() {
 /// H-21: every function that asks for a signature, on a state where everything else is right,
 /// fails if one of its signatures is missing and works with the right ones.
 #[test]
-fn cada_funcion_exige_la_firma_que_corresponde() {
+fn every_function_requires_the_right_signature() {
     let m = mundo();
     let e = &m.env;
     let si = |funcion: &str, args: Vec<Val>, buenas: &[&Address]| {
