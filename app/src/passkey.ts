@@ -4,7 +4,7 @@
 // The key never leaves the device. The web only asks the phone to sign, and the server function
 // `relayer-passkeys` sends the action and pays the network fee.
 import { IndexedDBStorage, SmartAccountKit, type SmartAccountConfig } from "smart-account-kit";
-import { RED, SUPABASE_URL } from "./config";
+import { FIRMADA, RED, SUPABASE_URL } from "./config";
 import { esperarCuenta } from "./cuenta-en-camino";
 import { CLAVE_PASSKEY } from "./passkey-disponible";
 import { PagoSinConfirmar } from "./sin-red";
@@ -142,6 +142,7 @@ export async function mandarConPasskey(tx: PorFirmar, cuenta: string, k: SmartAc
     throw new Error("Tu celular no pudo firmar. No se cobró nada. Probá de nuevo.");
   }
   const op = firmada.built?.operations[0] as { func: ConXdr; auth?: ConXdr[] };
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(FIRMADA));
   const r = await k.relayer!.send(op.func.toXDR("base64"), (op.auth ?? []).map((a) => a.toXDR("base64")));
   if (r.success && /^[0-9a-f]{64}$/.test(r.hash ?? "")) return r.hash!;
   // Only an answer with one of the server's own reasons is certain. With anything else (the connection dropped,
