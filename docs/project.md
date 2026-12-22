@@ -171,7 +171,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 | The "I was there" seal handed out by the room's account | The attendance the exhibitions show |
 | A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Quality.** 176 contract tests and 294 web tests, which run on their own on every change, and 40 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
+**Quality.** 176 contract tests and 298 web tests, which run on their own on every change, and 40 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
 ## 8. Business model
 

@@ -21,6 +21,7 @@ The project presentation is in the [main README](../README.md). The detail is he
 | [transactions.md](transactions.md) | Every transaction on Stellar testnet, with its receipt. |
 | [e2e-tests.md](e2e-tests.md) | The end-to-end test: exhibit, continue, support and withdraw on testnet. |
 | [test-guide.md](test-guide.md) | A guide for people outside the team to test the app. |
+| [anchor.md](anchor.md) | Withdrawing to a bank account with Stellar's test anchor: SEP-1, SEP-10, SEP-45 and SEP-24, step by step with its receipt. |
 | [screenshots/](screenshots/) | Screenshots of the main screens. |
 
 ## People and rules
