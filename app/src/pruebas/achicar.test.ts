@@ -23,16 +23,16 @@ function herramientas(ancho: number, alto: number, opciones: { sinWebp?: boolean
   return { h, dibujos, cerrada: () => cerrada };
 }
 
-describe("cuándo se achica una foto", () => {
-  it("una foto liviana y de buena medida queda igual", () => {
+describe("when a photo is made smaller", () => {
+  it("a light photo of a good size stays the same", () => {
     expect(necesitaAchicar(PESO_CHICO - 1, 1200, 900)).toBe(false);
     expect(necesitaAchicar(PESO_CHICO - 1, LADO_MAX, LADO_MAX)).toBe(false);
   });
-  it("se achica si pesa 300 KB o más, o si un lado pasa de 1600 px", () => {
+  it("it is made smaller if it weighs 300 KB or more, or if a side is over 1600 px", () => {
     expect(necesitaAchicar(PESO_CHICO, 800, 600)).toBe(true);
     expect(necesitaAchicar(1000, LADO_MAX + 1, 100)).toBe(true);
   });
-  it("la medida nueva respeta la forma y no agranda", () => {
+  it("the new size keeps the shape and never enlarges", () => {
     expect(medidaNueva(4000, 3000)).toEqual({ ancho: 1600, alto: 1200 });
     expect(medidaNueva(3000, 4000)).toEqual({ ancho: 1200, alto: 1600 });
     expect(medidaNueva(800, 600)).toEqual({ ancho: 800, alto: 600 });
@@ -40,7 +40,7 @@ describe("cuándo se achica una foto", () => {
 });
 
 describe("achicarFoto", () => {
-  it("devuelve el mismo archivo si no hace falta achicarlo", async () => {
+  it("returns the same file when there is no need to make it smaller", async () => {
     const f = archivo(1000);
     const { h, dibujos, cerrada } = herramientas(800, 600);
     expect(await achicarFoto(f, h)).toBe(f);
@@ -48,7 +48,7 @@ describe("achicarFoto", () => {
     expect(cerrada()).toBe(true);
   });
 
-  it("una foto grande sale en WebP, a 1600 px de lado mayor", async () => {
+  it("a large photo comes out as WebP, 1600 px on its longest side", async () => {
     const { h, dibujos } = herramientas(4032, 3024);
     const nueva = await achicarFoto(archivo(4_000_000, "image/jpeg", "IMG_1234.jpg"), h);
     expect(dibujos).toEqual([{ ancho: 1600, alto: 1200, tipo: "image/webp" }]);
@@ -57,7 +57,7 @@ describe("achicarFoto", () => {
     expect(nueva.size).toBe(1000);
   });
 
-  it("si el navegador no sabe escribir WebP, sale en JPG", async () => {
+  it("if the browser cannot write WebP, it comes out as JPG", async () => {
     const { h, dibujos } = herramientas(3000, 2000, { sinWebp: true });
     const nueva = await achicarFoto(archivo(2_000_000, "image/png", "obra.png"), h);
     expect(dibujos.map((d) => d.tipo)).toEqual(["image/webp", "image/jpeg"]);
@@ -65,19 +65,19 @@ describe("achicarFoto", () => {
     expect(nueva.name).toBe("obra.jpg");
   });
 
-  it("si la nueva pesa más y la medida ya estaba bien, queda la original", async () => {
+  it("if the new one weighs more and the size was already fine, the original stays", async () => {
     const f = archivo(400_000);
     const { h } = herramientas(1000, 800, { salida: 500_000 });
     expect(await achicarFoto(f, h)).toBe(f);
   });
 
-  it("si leer la imagen falla, queda la original", async () => {
+  it("if reading the image fails, the original stays", async () => {
     const f = archivo(4_000_000);
     const h: Herramientas = { leer: async () => { throw new Error("no es una imagen"); } };
     expect(await achicarFoto(f, h)).toBe(f);
   });
 
-  it("lo que se hashea es lo mismo que se sube: dos lecturas del archivo achicado dan el mismo código", async () => {
+  it("what is hashed is what is uploaded, two reads of the smaller file give the same code", async () => {
     const { h } = herramientas(4000, 3000);
     const nueva = await achicarFoto(archivo(3_000_000), h);
     const copiaSubida = new Blob([await nueva.arrayBuffer()], { type: nueva.type });

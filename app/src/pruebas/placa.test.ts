@@ -14,22 +14,22 @@ async function firmar(kp: Keypair, mensaje: string) {
 }
 const obraDe = (kp: Keypair, cambios: Partial<ObraFirmable> = {}): ObraFirmable => ({ id: ID, digest: DIGEST, autor: kp.publicKey(), ...cambios });
 
-describe("placa firmada", () => {
-  it("acepta la firma de la cuenta que expuso la obra (hex o base64)", async () => {
+describe("signed label", () => {
+  it("accepts the signature of the account that exhibited the work (hex or base64)", async () => {
     const artista = Keypair.random();
     const firma = await firmar(artista, mensajePlaca(obraDe(artista), SITIO));
     expect(await placaFirmada(obraDe(artista), firmaEnHex(firma.toString("hex")), SITIO)).toBe(true);
     expect(await placaFirmada(obraDe(artista), firmaEnHex(firma.toString("base64")), SITIO)).toBe(true);
   });
 
-  it("rechaza la firma de otra cuenta", async () => {
+  it("rejects another account's signature", async () => {
     const artista = Keypair.random();
     const otro = Keypair.random();
     const firma = await firmar(otro, mensajePlaca(obraDe(artista), SITIO));
     expect(await placaFirmada(obraDe(artista), firma.toString("hex"), SITIO)).toBe(false);
   });
 
-  it("una placa auténtica no sirve para otra obra, otro contenido ni otro sitio", async () => {
+  it("a genuine label does not work for another work, other content or another site", async () => {
     const artista = Keypair.random();
     const firma = (await firmar(artista, mensajePlaca(obraDe(artista), SITIO))).toString("hex");
     expect(await placaFirmada(obraDe(artista, { id: "ff".repeat(32) }), firma, SITIO)).toBe(false);
@@ -37,13 +37,13 @@ describe("placa firmada", () => {
     expect(await placaFirmada(obraDe(artista), firma, "sitio-trucho.app")).toBe(false);
   });
 
-  it("rechaza una firma vacía o rota", async () => {
+  it("rejects an empty or broken signature", async () => {
     const artista = Keypair.random();
     expect(await placaFirmada(obraDe(artista), "", SITIO)).toBe(false);
     expect(await placaFirmada(obraDe(artista), "zz", SITIO)).toBe(false);
   });
 
-  it("el código corto sale del id", () => {
+  it("the short code comes from the id", () => {
     expect(codigoCorto(ID)).toBe("D387-C073");
   });
 });

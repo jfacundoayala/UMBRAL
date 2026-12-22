@@ -25,8 +25,8 @@ function red(o: Partial<Red> = {}): Red & { entregar: ReturnType<typeof vi.fn> }
   } as never;
 }
 
-describe("dólares de prueba", () => {
-  it("carga 10 una vez por día y por cuenta", async () => {
+describe("test dollars", () => {
+  it("loads 10 once per day and per account", async () => {
     const r = red();
     expect(await dar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { hash: "ab" } });
     expect(r.entregar).toHaveBeenCalledWith(CUENTA, 100_000_000n);
@@ -49,7 +49,7 @@ describe("dólares de prueba", () => {
     expect(r.entregar).not.toHaveBeenCalled();
   });
 
-  it("una carga que no llegó a salir no gasta la del día", async () => {
+  it("a load that never went out does not use up the day's load", async () => {
     const entregar = vi.fn<Red["entregar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true });
     const r = red({ entregar });
     expect((await dar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(502);
@@ -57,7 +57,7 @@ describe("dólares de prueba", () => {
     expect((await dar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(429);
   });
 
-  it("una carga en duda o que falló en la red sí cuenta", async () => {
+  it("a load in doubt or that failed on the network does count", async () => {
     for (const falla of [{ ok: false as const, duda: true }, { ok: false as const }]) {
       const r = red({ entregar: vi.fn(async () => falla) });
       await dar({ cuenta: CUENTA }, "1", r, A);
@@ -66,7 +66,7 @@ describe("dólares de prueba", () => {
     }
   });
 
-  it("a quien frenó el tope de la conexión no se le gasta su carga", async () => {
+  it("whoever was stopped by the connection limit keeps their load", async () => {
     const r = red();
     const otra = `C${"B".repeat(55)}`;
     const uno = { ...A, porIpDia: 1 };
@@ -75,7 +75,7 @@ describe("dólares de prueba", () => {
     expect((await dar({ cuenta: otra }, "2", r, uno)).estado).toBe(200);
   });
 
-  it("si la red no contesta claro, avisa que puede tardar", async () => {
+  it("if the network gives no clear answer, it says it may take a while", async () => {
     expect((await dar({ cuenta: CUENTA }, "1", red({ entregar: async () => ({ ok: false, duda: true }) }), A)).estado).toBe(504);
   });
 });

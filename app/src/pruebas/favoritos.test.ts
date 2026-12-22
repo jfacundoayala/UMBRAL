@@ -22,26 +22,26 @@ const clave = new Uint8Array(persona.rawPublicKey());
 const OBRA = "a".repeat(64);
 const OTRA = "b".repeat(64);
 
-describe("firma de favoritos", () => {
-  it("la app y el servidor arman el mismo mensaje", () => {
+describe("signature for favorites", () => {
+  it("the app and the server build the same message", () => {
     const fecha = "2026-11-28T12:00:00.000Z";
     expect(mensajeFavorito("guardar", OBRA, cuenta, fecha)).toBe(mensajeDe("guardar", OBRA, cuenta, fecha));
     expect(mensajeFavorito("quitar", OBRA, cuenta, fecha)).toBe(mensajeDe("quitar", OBRA, cuenta, fecha));
   });
 
-  it("el servidor acepta la firma que arma la app para esa acción y esa huella", async () => {
+  it("the server accepts the signature the app builds for that action and that stamp", async () => {
     const { fecha, firma } = await firmaDeFavoritos(cuenta, "guardar", OBRA);
     expect(vigente(fecha)).toBe(true);
     expect(await firmaValida(clave, mensajeDe("guardar", OBRA, cuenta, fecha), firma)).toBe(true);
   });
 
-  it("la misma firma no sirve para otra huella ni para la acción contraria", async () => {
+  it("the same signature does not work for another stamp or for the opposite action", async () => {
     const { fecha, firma } = await firmaDeFavoritos(cuenta, "guardar", OBRA);
     expect(await firmaValida(clave, mensajeDe("guardar", OTRA, cuenta, fecha), firma)).toBe(false);
     expect(await firmaValida(clave, mensajeDe("quitar", OBRA, cuenta, fecha), firma)).toBe(false);
   });
 
-  it("no sirve la firma de otra cuenta ni con otra fecha", async () => {
+  it("a signature from another account or with another date does not work", async () => {
     const { fecha, firma } = await firmaDeFavoritos(cuenta, "guardar", OBRA);
     const ajena = new Uint8Array(Keypair.random().rawPublicKey());
     expect(await firmaValida(ajena, mensajeDe("guardar", OBRA, cuenta, fecha), firma)).toBe(false);
@@ -49,7 +49,7 @@ describe("firma de favoritos", () => {
     expect(await firmaValida(clave, mensajeDe("guardar", OBRA, cuenta, despues), firma)).toBe(false);
   });
 
-  it("acepta la firma en hexadecimal y rechaza basura", async () => {
+  it("accepts the signature in hexadecimal and rejects garbage", async () => {
     const fecha = new Date().toISOString();
     const m = mensajeDe("quitar", OBRA, cuenta, fecha);
     const hex = Buffer.from(await firmarSep53(persona, m), "base64").toString("hex");
@@ -58,7 +58,7 @@ describe("firma de favoritos", () => {
     expect(await firmaValida(clave, m, "")).toBe(false);
   });
 
-  it("vence a los pocos minutos", () => {
+  it("expires within minutes", () => {
     const ahora = Date.parse("2026-11-28T12:00:00Z");
     const hace = (min: number) => new Date(ahora - min * 60_000).toISOString();
     expect(vigente(hace(1), ahora)).toBe(true);
@@ -69,7 +69,7 @@ describe("firma de favoritos", () => {
     expect(vigente("cualquier cosa", ahora)).toBe(false);
   });
 
-  it("la app no guarda la firma: cada acción pide una nueva", async () => {
+  it("the app does not keep the signature, each action asks for a new one", async () => {
     const a = await firmaDeFavoritos(cuenta, "guardar", OBRA);
     const b = await firmaDeFavoritos(cuenta, "quitar", OBRA);
     expect(a.firma).not.toBe(b.firma);

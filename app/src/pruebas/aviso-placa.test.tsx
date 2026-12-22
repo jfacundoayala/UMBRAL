@@ -23,8 +23,8 @@ async function avisoAlEscanear(obra: ObraFirmable, firma: string) {
   return renderToStaticMarkup(createElement(AvisoPlaca, { firmada, obra }));
 }
 
-describe("aviso de la placa en la ficha", () => {
-  it("placa válida: confirma la cuenta y muestra el código para comparar", async () => {
+describe("label notice on the work page", () => {
+  it("valid label, confirms the account and shows the code to compare", async () => {
     const artista = Keypair.random();
     const obra = { id: ID, digest: DIGEST, autor: artista.publicKey() };
     const html = await avisoAlEscanear(obra, await firmar(artista, mensajePlaca(obra, SITIO)));
@@ -35,7 +35,7 @@ describe("aviso de la placa en la ficha", () => {
     expect(html).toContain("<b>D387-C073</b>");
   });
 
-  it("placa trucha (firmada por otra cuenta): alerta y pide no pagar", async () => {
+  it("fake label (signed by another account), warns and asks not to pay", async () => {
     const artista = Keypair.random();
     const obra = { id: ID, digest: DIGEST, autor: artista.publicKey() };
     const html = await avisoAlEscanear(obra, await firmar(Keypair.random(), mensajePlaca(obra, SITIO)));
@@ -45,14 +45,14 @@ describe("aviso de la placa en la ficha", () => {
     expect(html).not.toContain("✓");
   });
 
-  it("placa auténtica de otra obra: también es trucha", async () => {
+  it("genuine label of another work, also counts as fake", async () => {
     const artista = Keypair.random();
     const obra = { id: ID, digest: DIGEST, autor: artista.publicKey() };
     const deOtra = await firmar(artista, mensajePlaca({ ...obra, id: "ff".repeat(32) }, SITIO));
     expect(await avisoAlEscanear(obra, deOtra)).toContain('role="alert"');
   });
 
-  it("mientras se comprueba no muestra nada", () => {
+  it("shows nothing while it is being checked", () => {
     expect(renderToStaticMarkup(createElement(AvisoPlaca, { firmada: null, obra: { id: ID, autor: "G".repeat(56) } }))).toBe("");
   });
 });

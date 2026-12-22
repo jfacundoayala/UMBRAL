@@ -57,33 +57,33 @@ function huellaCruda({ autor = VISITANTE, firma = VISITANTE, monto = 50_000_000n
 }
 const pedidoHuella = (o?: Opciones) => leerPedido(...huellaCruda(o));
 
-describe("qué paga UMBRAL a una cuenta con passkey", () => {
-  it("paga una huella de 5 USDC y una de 100 USDC: el monto nunca se limita", () => {
+describe("what UMBRAL pays for a passkey account", () => {
+  it("pays for a stamp of 5 USDC and one of 100 USDC, the amount is never limited", () => {
     expect(revisarPedido(pedidoHuella(), REGLAS)).toBeNull();
     expect(revisarPedido(pedidoHuella({ monto: 1_000_000_000n, adentro: [pagoUsdc(VISITANTE, 1_000_000_000n)] }), REGLAS)).toBeNull();
     expect(revisarPedido(pedidoHuella({ monto: 10_000_000_000_000n, adentro: [pagoUsdc(VISITANTE, 10_000_000_000_000n)] }), REGLAS)).toBeNull();
   });
 
-  it("no paga acciones fuera de la lista ni de otros contratos", () => {
+  it("does not pay for actions off the list or of other contracts", () => {
     expect(revisarPedido(pedidoHuella({ funcion: "cobrar" }), REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
     expect(revisarPedido(pedidoHuella({ contrato: OTRO }), REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
     expect(revisarPedido(pedidoHuella({ contrato: SELLOS }), REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
   });
 
-  it("no paga si la autorización es de la cuenta que envía (la del relayer)", () => {
+  it("does not pay if the authorization belongs to the sending account (the relayer's)", () => {
     expect(revisarPedido(pedidoHuella({ deLaCuentaQueEnvia: true }), REGLAS)).toMatch(/cuenta de la persona/);
   });
 
-  it("no paga si firma alguien que no es el autor", () => {
+  it("does not pay if someone other than the author signs", () => {
     expect(revisarPedido(pedidoHuella({ firma: OTRA }), REGLAS)).toMatch(/quien hace la acción/);
   });
 
-  it("no paga si la firma autoriza algo más que el pago en USDC", () => {
+  it("does not pay if the signature authorizes anything beyond the USDC payment", () => {
     const robo = invocacion(OTRO, "transfer", [new Address(VISITANTE).toScVal(), new Address(OTRA).toScVal(), nativeToScVal(1n, { type: "i128" })]);
     expect(revisarPedido(pedidoHuella({ adentro: [robo] }), REGLAS)).toMatch(/algo más que el pago/);
   });
 
-  it("paga la moneda que recibe el visitante con su firma, y solo la suya", () => {
+  it("pays for the seal the visitor receives with their own signature, and only for theirs", () => {
     const pedir = (cuenta: string, firma: string) => {
       const args = [new Address(cuenta).toScVal(), xdr.ScVal.scvBytes(Buffer.alloc(32, 3))];
       const func = xdr.HostFunction.hostFunctionTypeInvokeContract(new xdr.InvokeContractArgs({ contractAddress: new Address(SELLOS).toScAddress(), functionName: "recibir", args }));
@@ -93,7 +93,7 @@ describe("qué paga UMBRAL a una cuenta con passkey", () => {
     expect(revisarPedido(pedir(VISITANTE, OTRA), REGLAS)).toMatch(/quien hace la acción/);
   });
 
-  it("solo crea cuentas con el código aprobado, y la firma tiene que ser de esa creación", () => {
+  it("only creates accounts with the approved code, and the signature has to be for that creation", () => {
     const creador = Keypair.random().publicKey();
     const creacion = (codigo: string) =>
       new xdr.CreateContractArgsV2({
@@ -114,7 +114,7 @@ describe("qué paga UMBRAL a una cuenta con passkey", () => {
     expect(revisarPedido(crear(CODIGO, CODIGO, [pagoUsdc(VISITANTE, 1n)]), REGLAS)).toMatch(/no corresponde a esta cuenta/);
   });
 
-  it("no paga un pedido sin firma", () => {
+  it("does not pay for a request with no signature", () => {
     const func = xdr.HostFunction.hostFunctionTypeInvokeContract(
       new xdr.InvokeContractArgs({ contractAddress: new Address(UMBRAL).toScAddress(), functionName: "comentar_con_monto", args: huella(VISITANTE, 50_000_000n) }),
     ).toXDR("base64");
@@ -122,17 +122,17 @@ describe("qué paga UMBRAL a una cuenta con passkey", () => {
   });
 });
 
-describe("límites", () => {
+describe("limits", () => {
   const L = LIMITES_POR_DEFECTO;
 
-  it("el tope es sobre la comisión, no sobre el monto de la huella", () => {
+  it("the cap is on the fee, not on the amount of the stamp", () => {
     expect(revisarComision(3_800_000, L)).toBeNull();
     expect(revisarComision(L.comisionMax + 1, L)).toMatch(/comisión es más alta/);
     expect(revisarComision(Number.NaN, L)).toMatch(/No se pudo calcular/);
     expect(revisarComision(0, L)).toMatch(/No se pudo calcular/);
   });
 
-  it("cada acción cuenta para su cuenta y para el total del día, del más chico al más grande", () => {
+  it("each action counts for its account and for the day's total, from the smallest to the largest", () => {
     const c = cuposDe(pedidoHuella(), "1.2.3.4", L);
     expect(c.map((x) => [x.funcion, x.clave, x.tope])).toEqual([
       ["permitir_pedido", `passkeys-cuenta:${VISITANTE}`, L.porCuentaMinuto],
@@ -141,7 +141,7 @@ describe("límites", () => {
     ]);
   });
 
-  it("crear cuentas tiene su propio tope por conexión, con lugar para una sala llena en el mismo Wi-Fi", () => {
+  it("creating accounts has its own limit per connection, with room for a full venue on the same Wi-Fi", () => {
     const c = cuposDe({ tipo: "crear_cuenta", codigo: CODIGO, auth: [] }, "1.2.3.4", L);
     expect(c.map((x) => x.clave)).toEqual(["passkeys-crear:1.2.3.4", "passkeys-total"]);
     expect(c[0].tope).toBeGreaterThanOrEqual(100);
@@ -149,14 +149,14 @@ describe("límites", () => {
   });
 });
 
-describe("volver a entrar desde otro teléfono", () => {
+describe("signing in again from another phone", () => {
   const CREDENCIAL = "a0".repeat(32);
-  it("reconoce solo la dirección que pide el kit", () => {
+  it("recognizes only the address the kit asks for", () => {
     expect(credencialPedida(`/relayer-passkeys/api/lookup/${CREDENCIAL}`)).toBe(CREDENCIAL);
     for (const otra of ["/relayer-passkeys", "/relayer-passkeys/api/lookup/", "/api/lookup/zz", `/api/lookup/${CREDENCIAL}/x`, `/api/lookup/${CREDENCIAL}a`]) expect(credencialPedida(otra)).toBeNull();
   });
 
-  it("nadie puede pisar la nota de otra persona creando una cuenta con su mismo dato público", () => {
+  it("nobody can overwrite someone else's note by creating an account with the same public data", () => {
     const crear = (creador: string) =>
       xdr.HostFunction.hostFunctionTypeCreateContractV2(
         new xdr.CreateContractArgsV2({
@@ -171,7 +171,7 @@ describe("volver a entrar desde otro teléfono", () => {
     expect(leer(huellaCruda()[0])).toBeNull();
   });
 
-  it("contesta en el formato que lee el kit, y vacío si no la conoce", async () => {
+  it("answers in the format the kit reads, and empty if it does not know it", async () => {
     const cuenta = { sal: "11".repeat(32), contrato: VISITANTE, codigo: CODIGO, tx: "ab".repeat(32), ledger: 10 };
     const responder = (cuerpo: object) => vi.stubGlobal("fetch", async () => new Response(JSON.stringify(cuerpo), { headers: { "content-type": "application/json" } }));
     const kit = new IndexerClient({ baseUrl: "https://ejemplo.test" });
@@ -183,7 +183,7 @@ describe("volver a entrar desde otro teléfono", () => {
   });
 });
 
-describe("el camino completo de un pedido", () => {
+describe("the full path of a request", () => {
   const HASH = "ab".repeat(32);
   /** A network that says yes to everything and writes down what it was asked. */
   function redDePrueba(cambios: Partial<Red> = {}) {
@@ -201,13 +201,13 @@ describe("el camino completo de un pedido", () => {
   }
   const pedir = (red: Red, cuerpo: unknown = { func: huellaCruda()[0], auth: huellaCruda()[1] }, limites: Limites = LIMITES_POR_DEFECTO) => atender(cuerpo, "1.2.3.4", red, REGLAS, limites);
 
-  it("paga una huella y contesta como lo espera el kit", async () => {
+  it("pays for a stamp and answers as the kit expects", async () => {
     const { red, pasos } = redDePrueba();
     expect(await pedir(red)).toEqual({ estado: 200, cuerpo: { success: true, hash: HASH } });
     expect(pasos).toEqual(["passkeys", "simular", "passkeys-cuenta", "passkeys-cuenta", "passkeys-total", "reservar", "enviar"]);
   });
 
-  it("anota cada cuenta creada, y si la nota falla la cuenta vale igual", async () => {
+  it("notes each account created, and if the note fails the account is valid anyway", async () => {
     const crear = { leer: () => ({ tipo: "crear_cuenta" as const, codigo: CODIGO, auth: [{ tipo: "direccion" as const, direccion: OTRA, raiz: { codigo: CODIGO, adentro: [] } }] }) };
     const { red, pasos } = redDePrueba(crear);
     expect((await pedir(red)).estado).toBe(200);
@@ -220,13 +220,13 @@ describe("el camino completo de un pedido", () => {
     expect(fallida.pasos).not.toContain("anotar");
   });
 
-  it("con el freno puesto no hace nada", async () => {
+  it("with the brake on it does nothing", async () => {
     const { red, pasos } = redDePrueba();
     expect((await pedir(red, undefined, { ...LIMITES_POR_DEFECTO, pausado: true })).estado).toBe(503);
     expect(pasos).toEqual([]);
   });
 
-  it("rechaza lo mal armado sin tocar la red", async () => {
+  it("rejects what is badly built without touching the network", async () => {
     const { red, pasos } = redDePrueba();
     for (const malo of [null, "hola", {}, { func: 1, auth: [] }, { func: "AAAA", auth: [3] }, { func: "A".repeat(30_000), auth: [] }, { func: "no es xdr", auth: [] }]) {
       expect((await pedir(red, malo)).estado).toBe(400);
@@ -235,26 +235,26 @@ describe("el camino completo de un pedido", () => {
     expect(pasos).not.toContain("enviar");
   });
 
-  it("una acción que no es de UMBRAL no llega a simularse", async () => {
+  it("an action that is not UMBRAL's is never simulated", async () => {
     const { red, pasos } = redDePrueba();
     const [func, auth] = huellaCruda({ contrato: OTRO });
     expect((await pedir(red, { func, auth })).cuerpo).toMatchObject({ success: false, code: "UNAUTHORIZED" });
     expect(pasos).toEqual(["passkeys"]);
   });
 
-  it("si la red la va a rechazar (por ejemplo, la firma no es válida), no paga ni gasta cupos", async () => {
+  it("if the network is going to reject it (an invalid signature, for example), it does not pay or use up quotas", async () => {
     const { red, pasos } = redDePrueba({ simular: async () => ({ ok: false, error: "HostError: Error(Auth, InvalidAction)" }) });
     expect(await pedir(red)).toMatchObject({ estado: 422, cuerpo: { code: "SIMULATION_FAILED" } });
     expect(pasos).toEqual(["passkeys"]);
   });
 
-  it("no paga una comisión más alta que el tope", async () => {
+  it("does not pay a fee above the cap", async () => {
     const { red, pasos } = redDePrueba({ simular: async () => ({ ok: true, comision: 90_000_000, datos: {} }) });
     expect(await pedir(red)).toMatchObject({ estado: 400, cuerpo: { code: "FEE_LIMIT_EXCEEDED" } });
     expect(pasos).not.toContain("enviar");
   });
 
-  it("si se acaba un cupo, frena; si la base no contesta, tampoco paga", async () => {
+  it("if a quota runs out it stops, and if the database does not answer it does not pay either", async () => {
     const enviados: string[] = [];
     const enviar: Red["enviar"] = async () => (enviados.push("x"), { ok: true, hash: HASH });
     expect(await pedir(redDePrueba({ enviar, permitir: async (c) => c.clave !== "passkeys-total" }).red)).toMatchObject({ estado: 429, cuerpo: { error: expect.stringMatching(/Por hoy se terminó/) } });
@@ -262,7 +262,7 @@ describe("el camino completo de un pedido", () => {
     expect(enviados).toEqual([]);
   });
 
-  it("tiene un tope de plata por día: reserva la comisión simulada y, si no entra, no envía", async () => {
+  it("has a daily money cap, it reserves the simulated fee and does not send if it does not fit", async () => {
     const pedidas: number[][] = [];
     const { red, pasos } = redDePrueba({ reservar: async (...r) => (pedidas.push(r), false) });
     expect(await pedir(red)).toMatchObject({ estado: 429, cuerpo: { code: "FEE_LIMIT_EXCEEDED", error: expect.stringMatching(/Por hoy se terminó/) } });
@@ -277,7 +277,7 @@ describe("el camino completo de un pedido", () => {
     expect(sinCupo.pasos).not.toContain("reservar");
   });
 
-  it("una moneda que se cruzó con otra se prepara y se manda de nuevo, con su comisión apartada", async () => {
+  it("a seal that crossed with another is prepared and sent again, with its fee set aside", async () => {
     let veces = 0;
     let sims = 0;
     const mandado: unknown[] = [];
@@ -293,7 +293,7 @@ describe("el camino completo de un pedido", () => {
     expect(pasos.filter((p) => p === "reservar")).toHaveLength(3);
   });
 
-  it("lo que costó un cruce se descuenta de lo apartado, sin apartar otra comisión entera", async () => {
+  it("what a crossing cost comes out of what was set aside, without setting aside another whole fee", async () => {
     const cruzar = (cobrado: number) => {
       let veces = 0;
       const apartados: number[] = [];
@@ -324,21 +324,21 @@ describe("el camino completo de un pedido", () => {
     expect(apartados).toEqual([1000, 5000, 5000]);
   });
 
-  it("una duda después de un cruce no se manda de nuevo", async () => {
+  it("a doubt after a crossing is not sent again", async () => {
     const respuestas = [{ ok: false as const, error: "no", cruzada: true }, { ok: false as const, error: "No la repitas", duda: true }, { ok: true as const, hash: HASH }];
     const r = redDePrueba({ enviar: async () => (r.pasos.push("enviar"), respuestas[r.pasos.filter((p) => p === "enviar").length - 1]) });
     expect(await pedir(r.red)).toMatchObject({ estado: 504, cuerpo: { code: "UNCONFIRMED" } });
     expect(r.pasos.filter((p) => p === "enviar")).toHaveLength(2);
   });
 
-  it("el envío recibe hasta cuándo puede esperar a la red", async () => {
+  it("the send is told until when it can wait for the network", async () => {
     const hasta: (number | undefined)[] = [];
     const r = redDePrueba({ ahora: () => 1000, enviar: async (_f, _a, _d, h) => (hasta.push(h), { ok: true, hash: HASH }) });
     await pedir(r.red);
     expect(hasta).toEqual([1000 + PLAZO_PEDIDO]);
   });
 
-  it("la sigue mandando hasta que se acaba el tiempo y ahí pide tocar de nuevo", async () => {
+  it("it keeps sending until time runs out and then asks to tap again", async () => {
     let t = 0;
     const siempre = redDePrueba({ ahora: () => t, pausa: async () => void (t += 10_000), enviar: async () => (siempre.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
     expect(await pedir(siempre.red)).toMatchObject({ estado: 503, cuerpo: { code: "POOL_CAPACITY", error: "Hay mucha gente a la vez. Tocá de nuevo en unos segundos." } });
@@ -351,7 +351,7 @@ describe("el camino completo de un pedido", () => {
     expect(quieto.pasos.filter((p) => p === "enviar")).toHaveLength(21);
   });
 
-  it("si al prepararla de nuevo ya no se puede, contesta con ese motivo", async () => {
+  it("if it is no longer possible when prepared again, it answers with that reason", async () => {
     const cruzada = async () => ({ ok: false as const, error: "no", cruzada: true });
     // The coin arrived through another request of the same person: the network's reason reaches the phone.
     let sims = 0;
@@ -373,38 +373,38 @@ describe("el camino completo de un pedido", () => {
     expect(await pedir(masCara.red)).toMatchObject({ estado: 400, cuerpo: { code: "FEE_LIMIT_EXCEEDED" } });
   });
 
-  it("un rechazo que no es un cruce no se manda de nuevo", async () => {
+  it("a rejection that is not a crossing is not sent again", async () => {
     const { red, pasos } = redDePrueba({ enviar: async () => (pasos.push("enviar"), { ok: false, error: "no" }) });
     expect((await pedir(red)).estado).toBe(422);
     expect(pasos.filter((p) => p === "enviar")).toHaveLength(1);
   });
 
-  it("avisa cuando no se sabe si salió, para que nadie pague dos veces", async () => {
+  it("says when it is not known whether it went out, so nobody pays twice", async () => {
     const { red } = redDePrueba({ enviar: async () => ({ ok: false, error: "No la repitas", duda: true }) });
     expect(await pedir(red)).toMatchObject({ estado: 504, cuerpo: { code: "UNCONFIRMED" } });
   });
 });
 
-describe("el envío con varias cuentas", () => {
+describe("sending with several accounts", () => {
   const con = (...r: Intento[]) => {
     const usados: number[] = [];
     return { usados, intentar: async (i: number) => (usados.push(i), r[usados.length - 1]) };
   };
   const ok = { estado: "PENDING", hash: "cd".repeat(32) };
 
-  it("si una cuenta está ocupada, sigue con la próxima", async () => {
+  it("if one account is busy, it goes on with the next", async () => {
     const p = con({ estado: "TRY_AGAIN_LATER", hash: "" }, { estado: "ERROR", hash: "", error: { result: { type: "txBadSeq" } } }, ok);
     expect(await enviarConPool(3, p.intentar, () => 0.99)).toEqual({ ok: true, hash: ok.hash });
     expect(p.usados).toEqual([2, 0, 1]);
   });
 
-  it("si todas están ocupadas, lo dice", async () => {
+  it("if all are busy, it says so", async () => {
     const p = con({ estado: "TRY_AGAIN_LATER", hash: "" }, { estado: "TRY_AGAIN_LATER", hash: "" });
     // Nothing went out and nothing was charged, so the request waits a little and tries again (atender.ts).
     expect(await enviarConPool(2, p.intentar, () => 0)).toMatchObject({ ok: false, ocupada: true, cruzada: true, cobrado: 0 });
   });
 
-  it("lee lo que la red cobró por una acción rechazada", () => {
+  it("reads what the network charged for a rejected action", () => {
     const r = new xdr.TransactionResult({ feeCharged: 17_000n, result: xdr.TransactionResultResult.txFailed([]), ext: xdr.TransactionResultExt.v0() });
     const leido = xdr.TransactionResult.fromXDR(r.toXDR("base64"), "base64");
     expect(cobradoEn({ status: "FAILED", resultXdr: leido })).toBe(17_000);
@@ -413,7 +413,7 @@ describe("el envío con varias cuentas", () => {
     expect(cobradoEn(null)).toBeUndefined();
   });
 
-  it("solo se siguen hasta el final la moneda y la cuenta nueva, no una huella paga", () => {
+  it("only the seal and the new account are followed to the end, not a paid stamp", () => {
     const huellaPaga = pedidoHuella();
     expect(seSigue(huellaPaga)).toBe(false);
     if (huellaPaga.tipo !== "llamar") throw new Error("no es una llamada");
@@ -422,7 +422,7 @@ describe("el envío con varias cuentas", () => {
     expect(seSigue({ tipo: "otro" })).toBe(false);
   });
 
-  it("ante un rechazo o una duda no prueba de nuevo", async () => {
+  it("after a rejection or a doubt it does not try again", async () => {
     const r = con({ estado: "ERROR", hash: "", error: { result: { type: "txInsufficientBalance" } } }, ok);
     expect(await enviarConPool(2, r.intentar, () => 0)).toMatchObject({ ok: false });
     expect(r.usados).toHaveLength(1);
@@ -431,7 +431,7 @@ describe("el envío con varias cuentas", () => {
     expect(d.usados).toHaveLength(1);
   });
 
-  it("reconoce el número usado en la respuesta real de la red", () => {
+  it("recognizes the used number in the network's real answer", () => {
     // Result of a fee bump whose inner transaction failed with txBAD_SEQ, the way the SDK reads it.
     const interno = new xdr.InnerTransactionResult({ feeCharged: 0n, result: xdr.InnerTransactionResultResult.txBadSeq(), ext: xdr.InnerTransactionResultExt.v0() });
     const r = new xdr.TransactionResult({
@@ -443,7 +443,7 @@ describe("el envío con varias cuentas", () => {
     expect(numeroUsado(undefined)).toBe(false);
   });
 
-  it("si otra acción espera con el mismo número de la cuenta, sigue con la próxima", async () => {
+  it("if another action is waiting with the same account number, it goes on with the next", async () => {
     // Two actions took the same sending account in the same ledger: the network says the fee does not reach to take
     // the other one's place. Nothing went out.
     const r = new xdr.TransactionResult({ feeCharged: 200n, result: xdr.TransactionResultResult.txInsufficientFee(), ext: xdr.TransactionResultExt.v0() });
@@ -460,7 +460,7 @@ describe("el envío con varias cuentas", () => {
     return { ahora: () => t, dormir: async (ms: number) => void (t += ms) };
   };
 
-  it("con OpenZeppelin Channels manda el mismo pedido y lee su respuesta", async () => {
+  it("with OpenZeppelin Channels it sends the same request and reads its answer", async () => {
     let visto: { url: string; cuerpo: unknown; clave: string | null } | null = null;
     const contesta = (estado: number, cuerpo: unknown) =>
       (async (url: string, o: RequestInit) => {
@@ -482,7 +482,7 @@ describe("el envío con varias cuentas", () => {
     return v;
   };
 
-  it("con el relayer propio usa la dirección tal cual y dice en nombre de quién gasta", async () => {
+  it("with our own relayer it uses the address as it is and says on whose behalf it spends", async () => {
     let visto: [string, string | null] | null = null;
     const propio = "https://r.test/api/v1/plugins/channels/call";
     const pedir = (async (u: string, o: RequestInit) => ((visto = [u, new Headers(o.headers).get("x-api-key")]), new Response("{}"))) as unknown as typeof fetch;
@@ -490,7 +490,7 @@ describe("el envío con varias cuentas", () => {
     expect(visto).toEqual([propio, "umbral-web"]);
   });
 
-  it("si no se sabe si la acción salió, es una duda y no se manda de nuevo", async () => {
+  it("if it is not known whether the action went out, it is a doubt and is not sent again", async () => {
     for (const codigo of ["WAIT_TIMEOUT", "PLUGIN_ERROR", undefined]) {
       const r = contestaEnOrden(codigo);
       expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: r.pedir, ...reloj() })).toMatchObject({ duda: true });
@@ -498,13 +498,13 @@ describe("el envío con varias cuentas", () => {
     }
   });
 
-  it("si otra moneda está saliendo, espera su turno", async () => {
+  it("if another seal is going out, it waits its turn", async () => {
     const r = contestaEnOrden("POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", true);
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: r.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
     expect(r.veces).toBe(5);
   });
 
-  it("una moneda que se cruzó con otra se manda de nuevo, dos veces como máximo, y una huella nunca", async () => {
+  it("a seal that crossed with another is sent again, twice at most, and a stamp never", async () => {
     const una = contestaEnOrden("ONCHAIN_FAILED", true), siempre = contestaEnOrden("ONCHAIN_FAILED"), huella = contestaEnOrden("ONCHAIN_FAILED", true);
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: una.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: siempre.pedir, ...reloj() })).toMatchObject({ ok: false });

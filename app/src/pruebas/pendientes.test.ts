@@ -33,27 +33,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("pendientes", () => {
-  it("anotar guarda id, comprobante y fecha", () => {
+describe("pending stamps", () => {
+  it("noting saves the id, the receipt and the date", () => {
     anotar(ID1, H1);
     expect(guardado()).toEqual([{ id: ID1, hash: H1, desde: Date.now() }]);
   });
 
-  it("anotar el mismo id dos veces no lo duplica y se queda con el último comprobante", () => {
+  it("noting the same id twice does not duplicate it and keeps the last receipt", () => {
     anotar(ID1, H1);
     anotar(ID1, H2);
     expect(guardado()).toHaveLength(1);
     expect(guardado()[0].hash).toBe(H2);
   });
 
-  it("quitar saca solo el id pedido", () => {
+  it("removing takes out only the requested id", () => {
     anotar(ID1, H1);
     anotar(ID2, H2);
     quitar(ID1);
     expect(guardado().map((p) => p.id)).toEqual([ID2]);
   });
 
-  it("si publicar sale bien, lo quita y cuenta la huella", async () => {
+  it("if publishing goes well, it is removed and the stamp counts", async () => {
     anotar(ID1, H1);
     publicarMock.mockResolvedValue(undefined as never);
     expect(await reintentarPendientes()).toBe(1);
@@ -61,14 +61,14 @@ describe("pendientes", () => {
     expect(guardado()).toEqual([]);
   });
 
-  it("si publicar falla, la huella sigue anotada y no cuenta", async () => {
+  it("if publishing fails, the stamp stays noted and does not count", async () => {
     anotar(ID1, H1);
     publicarMock.mockRejectedValue(new Error("sin red"));
     expect(await reintentarPendientes()).toBe(0);
     expect(guardado().map((p) => p.id)).toEqual([ID1]);
   });
 
-  it("un fallo no frena a las demás", async () => {
+  it("one failure does not stop the others", async () => {
     anotar(ID1, H1);
     anotar(ID2, H2);
     publicarMock.mockRejectedValueOnce(new Error("sin red")).mockResolvedValueOnce(undefined as never);
@@ -76,7 +76,7 @@ describe("pendientes", () => {
     expect(guardado().map((p) => p.id)).toEqual([ID1]);
   });
 
-  it("si el comprobante guardado no sirve, publica sin comprobante", async () => {
+  it("if the saved receipt is not valid, it publishes with no receipt", async () => {
     // A second attempt the network rejected overwrote the receipt of the good payment.
     anotar(ID1, H2);
     publicarMock.mockRejectedValueOnce(new Error("El pago quedó hecho, pero no se pudo publicar: Ese comprobante no es el de esta huella.")).mockResolvedValueOnce(null);
@@ -86,14 +86,14 @@ describe("pendientes", () => {
     expect(guardado()).toEqual([]);
   });
 
-  it("si falla por otra cosa, no insiste sin comprobante", async () => {
+  it("if it fails for another reason, it does not insist with no receipt", async () => {
     anotar(ID1, H1);
     publicarMock.mockRejectedValue(new Error("sin red"));
     expect(await reintentarPendientes()).toBe(0);
     expect(publicarMock).toHaveBeenCalledTimes(1);
   });
 
-  it("anotarSiFalta guarda una huella pagada sin comprobante y no pisa uno que ya estaba", async () => {
+  it("anotarSiFalta saves a paid stamp with no receipt and does not overwrite one that was there", async () => {
     anotarSiFalta(ID1);
     expect(guardado()).toEqual([{ id: ID1, hash: "", desde: Date.now() }]);
     anotar(ID2, H2);
@@ -104,14 +104,14 @@ describe("pendientes", () => {
     expect(publicarMock).toHaveBeenCalledWith(ID1, "");
   });
 
-  it("a los 7 días exactos todavía se reintenta", async () => {
+  it("at exactly 7 days it is still tried again", async () => {
     anotar(ID1, H1);
     vi.advanceTimersByTime(7 * 24 * HORA);
     publicarMock.mockResolvedValue(undefined as never);
     expect(await reintentarPendientes()).toBe(1);
   });
 
-  it("pasados los 7 días se descarta sin intentar publicar", async () => {
+  it("past 7 days it is dropped without trying to publish", async () => {
     anotar(ID1, H1);
     vi.advanceTimersByTime(7 * 24 * HORA + 1);
     expect(await reintentarPendientes()).toBe(0);
@@ -119,14 +119,14 @@ describe("pendientes", () => {
     expect(guardado()).toEqual([]);
   });
 
-  it("un almacenamiento con basura se trata como vacío", async () => {
+  it("storage with garbage is treated as empty", async () => {
     almacen.set(CLAVE, "{no es json");
     expect(await reintentarPendientes()).toBe(0);
     almacen.set(CLAVE, '{"a":1}');
     expect(await reintentarPendientes()).toBe(0);
   });
 
-  it("sin localStorage disponible no revienta", () => {
+  it("with no localStorage available it does not break", () => {
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("bloqueado");

@@ -5,8 +5,8 @@ import type { Huella } from "../base";
 const h = (autor: string, nombre: string | null, creado: string, estado: Huella["estado"] = "publicada") =>
   ({ autor, nombre, creado, estado } as Huella);
 
-describe("Acompañaron esta obra", () => {
-  it("lista una vez a cada cuenta, en orden de llegada, sin la autora ni las retiradas", () => {
+describe("who accompanied this work", () => {
+  it("lists each account once, in order of arrival, without the author or the withdrawn ones", () => {
     const huellas = [
       h("GBETO000000000000000000000000000000000000000000000000ABCD", "Beto", "2026-11-28T10:00:00Z"),
       h("GANA0000000000000000000000000000000000000000000000000WXYZ", "Ana", "2026-11-28T09:00:00Z"),
@@ -16,7 +16,7 @@ describe("Acompañaron esta obra", () => {
     ];
     expect(quienesAcompanaron(huellas, "GAUTORA00000000000000000000000000000000000000000000000001")).toEqual(["Ana", "Beto"]);
   });
-  it("arma la lista corta", () => {
+  it("builds the short list", () => {
     expect(listaCorta(["Ana"], 3)).toBe("Ana");
     expect(listaCorta(["Ana", "Beto"], 3)).toBe("Ana y Beto");
     expect(listaCorta(["Ana", "Beto", "Carla", "Dani"], 2)).toBe("Ana, Beto y 2 personas más");

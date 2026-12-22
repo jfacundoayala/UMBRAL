@@ -26,14 +26,14 @@ function red(o: Partial<Red> = {}): Red & { registrar: ReturnType<typeof vi.fn> 
   } as never;
 }
 
-describe("puerta de demostración", () => {
-  it("registra a quien llega", async () => {
+describe("demo door", () => {
+  it("registers whoever arrives", async () => {
     const r = red();
     expect(await registrar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { registrada: true, hash: "ab" } });
     expect(r.registrar).toHaveBeenCalledWith(CUENTA);
   });
 
-  it("si ya estaba registrada, no manda otra transacción", async () => {
+  it("if they were already registered, it sends no other transaction", async () => {
     const r = red({ registrada: async () => true });
     expect(await registrar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { registrada: true, hash: null } });
     expect(r.registrar).not.toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe("puerta de demostración", () => {
     expect(r.registrar).not.toHaveBeenCalled();
   });
 
-  it("tiene tope por cuenta y para todos", async () => {
+  it("has a limit per account and for everyone", async () => {
     const r = red();
     const estados = [];
     for (let i = 0; i < 6; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
@@ -65,7 +65,7 @@ describe("puerta de demostración", () => {
     expect(todos.at(-1)).toBe(429);
   });
 
-  it("si se perdió la respuesta, mira la red antes de dar un error", async () => {
+  it("if the answer was lost, it looks at the network before giving an error", async () => {
     let salio = false;
     const perdida = red({ registrada: async () => salio, registrar: async () => ((salio = true), { ok: false as const, duda: true }) });
     expect((await registrar({ cuenta: CUENTA }, "1", perdida, A)).estado).toBe(200);
@@ -73,7 +73,7 @@ describe("puerta de demostración", () => {
     expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false }) }), A)).estado).toBe(502);
   });
 
-  it("un registro que no llegó a salir no le saca el lugar a otra persona", async () => {
+  it("a registration that never went out does not take anyone else's place", async () => {
     const otra = `C${"B".repeat(55)}`;
     const uno = { ...A, porDia: 1 };
     const r = red({ registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true }) });
@@ -95,14 +95,14 @@ describe("puerta de demostración", () => {
     expect((await registrar({ cuenta: otra }, "1", cara, uno)).estado).toBe(429);
   });
 
-  it("a quien le falló la primera vez no le dice que ya está registrada", async () => {
+  it("whoever failed the first time is not told they are already registered", async () => {
     let veces = 0;
     const r = red({ registrar: async () => (++veces === 1 ? { ok: false as const } : { ok: true as const, hash: "ab" }) });
     expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(502);
     expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(200);
   });
 
-  it("la dirección corta lleva a esa sala", () => {
+  it("the short address leads to that room", () => {
     expect(rutaDe("/demo")).toEqual({ pantalla: "codigo", sala: SALA_DEMO });
   });
 });

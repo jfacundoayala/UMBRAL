@@ -3,8 +3,8 @@ import { aMinimas, aTexto, funcionParaMonto, leerMonto, repartirMonto } from "..
 
 const CINCO = 50_000_000n; // 5 USDC with 7 decimals, the price read from the contract on the test network
 
-describe("monto de una huella", () => {
-  it("lee montos con coma o punto, hasta 7 decimales", () => {
+describe("amount of a stamp", () => {
+  it("reads amounts with a comma or a dot, up to 7 decimals", () => {
     expect(aMinimas("5")).toBe(CINCO);
     expect(aMinimas("5,01")).toBe(50_100_000n);
     expect(aMinimas("5.10")).toBe(51_000_000n);
@@ -14,19 +14,19 @@ describe("monto de una huella", () => {
     expect(aMinimas(" 7,5 ")).toBe(75_000_000n);
   });
 
-  it("rechaza lo que no es un número simple", () => {
+  it("rejects what is not a plain number", () => {
     for (const malo of ["", "abc", "-5", "5,00000001", "1.000,50", "5e3", "5 USDC", "+6"]) {
       expect(aMinimas(malo)).toBeNull();
     }
   });
 
-  it("acepta el mínimo y cualquier monto mayor, sin tope", () => {
+  it("accepts the minimum and any larger amount, with no cap", () => {
     expect(leerMonto("5", CINCO, "5 USDC")).toEqual({ ok: true, minimas: CINCO });
     expect(leerMonto("5,01", CINCO, "5 USDC")).toEqual({ ok: true, minimas: 50_100_000n });
     expect(leerMonto("1000000", CINCO, "5 USDC").ok).toBe(true);
   });
 
-  it("no deja menos que el mínimo", () => {
+  it("does not allow less than the minimum", () => {
     const r = leerMonto("4,99", CINCO, "5 USDC");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.motivo).toMatch(/mínimo es 5 USDC/);
@@ -34,13 +34,13 @@ describe("monto de una huella", () => {
     expect(leerMonto("", CINCO, "5 USDC").ok).toBe(false);
   });
 
-  it("muestra el monto en el campo sin ceros de más", () => {
+  it("shows the amount in the field with no extra zeros", () => {
     expect(aTexto(CINCO)).toBe("5");
     expect(aTexto(51_000_000n)).toBe("5,1");
     expect(aTexto(50_100_000n)).toBe("5,01");
   });
 
-  it("reparte como el contrato: cada parte para abajo y el resto a UMBRAL", () => {
+  it("splits like the contract, each share rounded down and the rest to UMBRAL", () => {
     // In an exhibition: 35% artist, 35% room, 30% UMBRAL.
     const r = repartirMonto(600_000_000n, { artista: 35, institucion: 35, umbral: 30 });
     expect(r).toEqual({ artista: 210_000_000n, institucion: 210_000_000n, umbral: 180_000_000n });
@@ -51,7 +51,7 @@ describe("monto de una huella", () => {
     expect(f.artista + f.institucion + f.umbral).toBe(50_100_001n);
   });
 
-  it("con el monto justo usa comentar; con más, comentar_con_monto", () => {
+  it("with the exact amount it uses comentar, with more it uses comentar_con_monto", () => {
     expect(funcionParaMonto(CINCO, CINCO)).toBe("comentar");
     expect(funcionParaMonto(50_000_001n, CINCO)).toBe("comentar_con_monto");
   });

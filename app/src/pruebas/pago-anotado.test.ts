@@ -32,8 +32,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("el pago se anota apenas sale", () => {
-  it("queda guardado antes de que la red conteste (pestaña cerrada en la espera)", async () => {
+describe("the payment is noted as soon as it goes out", () => {
+  it("it is saved before the network answers (tab closed while waiting)", async () => {
     let alSalir = () => {};
     const salio = new Promise<void>((r) => (alSalir = r));
     // The payment goes out and the network's answer never arrives: as if the tab were closed.
@@ -50,14 +50,14 @@ describe("el pago se anota apenas sale", () => {
     expect(guardado()).toMatchObject([{ id: ID, hash: H1 }]);
   });
 
-  it("si todo sale bien, publica con ese comprobante y borra la nota", async () => {
+  it("if all goes well, it publishes with that receipt and deletes the note", async () => {
     publicarMock.mockResolvedValue(H1 as never);
     await pagarYPublicar(ID, async (alEnviar) => (alEnviar(H1), recibo(H1)), () => {});
     expect(publicarMock).toHaveBeenCalledWith(ID, H1);
     expect(guardado()).toEqual([]);
   });
 
-  it("si la red la rechaza, no deja la nota de este intento", async () => {
+  it("if the network rejects it, the note of this attempt is not kept", async () => {
     const pago = pagarYPublicar(
       ID,
       async (alEnviar) => {
@@ -70,7 +70,7 @@ describe("el pago se anota apenas sale", () => {
     expect(guardado()).toEqual([]);
   });
 
-  it("un rechazo no borra la nota de un intento anterior que pudo haberse pagado", async () => {
+  it("a rejection does not delete the note of an earlier attempt that may have been paid", async () => {
     anotar(ID, H1);
     const pago = pagarYPublicar(
       ID,
@@ -84,13 +84,13 @@ describe("el pago se anota apenas sale", () => {
     expect(guardado().map((p) => p.id)).toEqual([ID]);
   });
 
-  it("si se cancela la firma (nada salió), no anota nada", async () => {
+  it("if the signature is cancelled (nothing went out), nothing is noted", async () => {
     const pago = pagarYPublicar(ID, async () => Promise.reject(new Error("Cancelaste la firma en tu billetera. No se cobró nada.")), () => {});
     await expect(pago).rejects.toThrow(/Cancelaste/);
     expect(guardado()).toEqual([]);
   });
 
-  it("sin confirmación de la red, la nota queda para reintentar", async () => {
+  it("with no confirmation from the network, the note stays for another try", async () => {
     const pago = pagarYPublicar(
       ID,
       async (alEnviar) => {
@@ -104,7 +104,7 @@ describe("el pago se anota apenas sale", () => {
   });
 });
 
-describe("la billetera firma con la cuenta que entró", () => {
+describe("the wallet signs with the account that signed in", () => {
   const mia = Keypair.random();
   const otra = Keypair.random();
   const pedido = () =>
@@ -118,17 +118,17 @@ describe("la billetera firma con la cuenta que entró", () => {
     return tx.toXDR();
   };
 
-  it("reconoce la firma de la cuenta y la de otra", () => {
+  it("recognizes the account's signature and someone else's", () => {
     expect(firmadaPor(firmadoPor(mia), mia.publicKey())).toBe(true);
     expect(firmadaPor(firmadoPor(otra), mia.publicKey())).toBe(false);
   });
 
-  it("sin firmas o ilegible no opina: decide la red", () => {
+  it("with no signatures or an unreadable one it has no say, the network decides", () => {
     expect(firmadaPor(pedido().toXDR(), mia.publicKey())).toBe(true);
     expect(firmadaPor("no es un pedido", mia.publicKey())).toBe(true);
   });
 
-  it("le pasa la cuenta a la billetera y frena si firmó otra", async () => {
+  it("passes the account to the wallet and stops if another one signed", async () => {
     const billetera = vi.fn(async () => ({ signedTxXdr: firmadoPor(otra) }));
     const c = mia.publicKey();
     await expect(firmarComo(c, billetera)(pedido().toXDR())).rejects.toThrow(
@@ -137,7 +137,7 @@ describe("la billetera firma con la cuenta que entró", () => {
     expect(billetera).toHaveBeenCalledWith(expect.any(String), c);
   });
 
-  it("si la cuenta firmó para otra red, lo dice (y no culpa a la cuenta)", async () => {
+  it("if the account signed for another network, it says so (and does not blame the account)", async () => {
     const tx = pedido();
     const enPrincipal = TransactionBuilder.fromXDR(tx.toXDR(), Networks.PUBLIC);
     enPrincipal.sign(mia);
@@ -146,12 +146,12 @@ describe("la billetera firma con la cuenta que entró", () => {
     expect(enPalabras(new Error("Tu billetera está en otra red. Cámbiala.")).message).toBe("Tu billetera está en otra red. Cámbiala.");
   });
 
-  it("deja pasar la firma correcta", async () => {
+  it("lets the right signature through", async () => {
     const xdr = firmadoPor(mia);
     await expect(firmarComo(mia.publicKey(), async () => ({ signedTxXdr: xdr }))(pedido().toXDR())).resolves.toEqual({ signedTxXdr: xdr });
   });
 
-  it("el aviso llega entero a la pantalla", () => {
+  it("the notice reaches the screen in full", () => {
     const aviso = "Tu billetera está en otra cuenta. Cambiá a la cuenta GABC…WXYZ y probá de nuevo.";
     expect(enPalabras(new Error(aviso)).message).toBe(aviso);
     expect(enPalabras(new Error('{"errorResult":"tx_bad_auth"}')).message).toMatch(/firmó con otra cuenta/);
@@ -159,20 +159,20 @@ describe("la billetera firma con la cuenta que entró", () => {
   });
 });
 
-describe("si la red está ocupada se reenvía la misma acción", () => {
+describe("if the network is busy the same action is sent again", () => {
   const ocupada = new Error(`Sending the transaction to the network failed!
 {
   "status": "TRY_AGAIN_LATER"
 }`);
   const sinPausa = async () => {};
 
-  it("reintenta hasta que la red la toma", async () => {
+  it("tries again until the network takes it", async () => {
     const mandar = vi.fn().mockRejectedValueOnce(ocupada).mockRejectedValueOnce(ocupada).mockResolvedValue("listo");
     await expect(mandarConEspera(mandar, () => false, sinPausa)).resolves.toBe("listo");
     expect(mandar).toHaveBeenCalledTimes(3);
   });
 
-  it("espera cada vez más y se rinde a los tres reintentos", async () => {
+  it("waits longer each time and gives up after three retries", async () => {
     const pausas: number[] = [];
     const mandar = vi.fn().mockRejectedValue(ocupada);
     await expect(mandarConEspera(mandar, () => false, async (ms) => void pausas.push(ms))).rejects.toBe(ocupada);
@@ -180,7 +180,7 @@ describe("si la red está ocupada se reenvía la misma acción", () => {
     expect(mandar).toHaveBeenCalledTimes(4);
   });
 
-  it("no reenvía otros errores ni lo que ya salió", async () => {
+  it("does not resend other errors or what already went out", async () => {
     const otro = vi.fn().mockRejectedValue(new Error("Error(Contract, #14)"));
     await expect(mandarConEspera(otro, () => false, sinPausa)).rejects.toThrow("#14");
     expect(otro).toHaveBeenCalledTimes(1);

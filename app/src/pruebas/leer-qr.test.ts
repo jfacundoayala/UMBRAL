@@ -38,21 +38,21 @@ function conLienzo(texto: string | null) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("sin lector propio (iPhone), lee el código que dibuja la web", async () => {
+test("with no built-in reader (iPhone), it reads the code the web draws", async () => {
   conLienzo(CUENTA);
   const leer = await crearLector();
   expect(await leer({ videoWidth: 1080, videoHeight: 1920 } as Cuadro)).toBe(CUENTA);
   expect(LADO).toBeLessThan(1080);
 });
 
-test("sin código a la vista, o con la cámara sin imagen, no inventa nada", async () => {
+test("with no code in sight, or with a camera that gives no image, it makes nothing up", async () => {
   conLienzo(null);
   const leer = await crearLector();
   expect(await leer({ videoWidth: 640, videoHeight: 480 } as Cuadro)).toBeNull();
   expect(await leer({ videoWidth: 0, videoHeight: 0 } as Cuadro)).toBeNull();
 });
 
-test("con lector propio (Android) usa ese, y si no sabe leer QR pasa al otro", async () => {
+test("with a built-in reader (Android) it uses that one, and falls back to the other if it cannot read QR", async () => {
   const detector = (formatos: string[]) =>
     Object.assign(class { detect = async () => [{ rawValue: "del navegador" }]; }, { getSupportedFormats: async () => formatos });
   conLienzo(CUENTA);
