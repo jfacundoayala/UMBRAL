@@ -37,6 +37,9 @@ export class SalaFalsa {
     await page.evaluate((src) => (window as unknown as { mostrarACamara: (s: string) => Promise<void> }).mostrarACamara(src), `data:image/png;base64,${imagen.toString("base64")}`);
   }
 
+  /** Cameras that were opened at some point. */
+  camarasAbiertas = (page: Page) => page.evaluate(() => (window as unknown as { camarasAbiertas: () => number }).camarasAbiertas());
+
   /** Cameras still on. */
   camarasPrendidas = (page: Page) => page.evaluate(() => (window as unknown as { camarasPrendidas: () => number }).camarasPrendidas());
 
@@ -163,6 +166,7 @@ function billeteraYCamara({ cuenta, frase }: { cuenta: string; frase: string }) 
     imagen = i;
   };
   w.camarasPrendidas = () => pistas.filter((p) => p.readyState === "live").length;
+  w.camarasAbiertas = () => pistas.length;
   navigator.mediaDevices.getUserMedia = async () => {
     await w.demorarCamara;
     const flujo = lienzo.captureStream(10);

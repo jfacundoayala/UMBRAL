@@ -64,6 +64,8 @@ test("si la sala sale antes de dar permiso, la cámara no queda prendida", async
   });
   await expect(page.locator("video")).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { darPermiso: () => void }).darPermiso());
+  // The camera did open, late: it is the one that has to end up off.
+  await expect.poll(() => sala.camarasAbiertas(page)).toBe(1);
   await expect.poll(() => sala.camarasPrendidas(page)).toBe(0);
   await page.waitForTimeout(500);
   expect(await sala.camarasPrendidas(page)).toBe(0);
