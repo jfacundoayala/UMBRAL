@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-293%20web%20%C2%B7%20176%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-294%20web%20%C2%B7%20176%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -70,7 +70,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 |---|---|
 | **Live demo** | **[umbralmuseo.vercel.app](https://umbralmuseo.vercel.app)**. Home for venues → [UMBRAL ABIERTO exhibitions](https://umbralmuseo.vercel.app/umbral-abierto) → each work with its stamps → [Open books](https://umbralmuseo.vercel.app/cuentas), with the split read live from the contract. Free to browse, no account needed |
 | Contracts | **UMBRAL** [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) and **"I was there" seals** [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB), Soroban on testnet. Reproducible builds verified with SEP-58 in public runs for the [UMBRAL contract](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and the [seals](https://github.com/jfacundoayala/umbral/actions/runs/49965292148), both "Verified" on GitHub, from release [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) |
-| On-chain demo | **A full exhibition with the 35/35/30 split.** [The museum opens its room](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL opens the exhibition with 35% for the venue](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [the artist signs the split](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [exhibits the work](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [one stamp split in the same payment, 35% venue, 35% artist, 30% UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [the museum withdraws](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) and [the artist withdraws](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **Every sample exhibition is open with the 35/35/30 split**, approved by its museum and signed by each of its artists, including the demo work, *Trama de algodón*, at the Museo del Hombre Chaqueño ([UMBRAL opens it](https://stellar.expert/explorer/testnet/tx/df85b8b98a7a4fae5c0392b7f12566ef7a9179516c319219c1c1b999790b7ed5)). **The "I was there" seal.** [The event is enabled](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [the venue hands out seal No. 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01293af80a6cf509de35ff8c38048748cb0ae). **Outside an exhibition**, [a stamp split 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Every transaction is listed in [`docs/transactions.md`](docs/transactions.md) |
+| On-chain demo | **A full exhibition with the 35/35/30 split.** [The museum opens its room](https://stellar.expert/explorer/testnet/tx/6845273a101dd3a0e9811524f3e2424c2db34bdb68e9ce13ce2cc24efcd23c7c) → [UMBRAL opens the exhibition with 35% for the venue](https://stellar.expert/explorer/testnet/tx/614f8a199bb47befc397686356c474fb605f82ae4a83a5cee5e414679c772307) → [the artist signs the split](https://stellar.expert/explorer/testnet/tx/0b4cc2849c8f56b41b00ed7bded6c481b51cebb7c2bc54cfe8c1a831056f217a) → [exhibits the work](https://stellar.expert/explorer/testnet/tx/bc100a34b0cf07d2511d9447fd8c6c47b0b4b040e1e7f99b00e6ff235e4b7706) → [one stamp split in the same payment, 35% venue, 35% artist, 30% UMBRAL](https://stellar.expert/explorer/testnet/tx/a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833) → [the museum withdraws](https://stellar.expert/explorer/testnet/tx/7d27a29e1f8135cc611f15b906b6f9d5dec28e0389b357c008bc7ae1f6dad769) and [the artist withdraws](https://stellar.expert/explorer/testnet/tx/faad68eba5ce00cae9db74b1da5feee958a45945a7f7840cdb34e2323b6a6429). **Every sample exhibition is open with the 35/35/30 split**, approved by its museum and signed by each of its artists, including the demo work, *Trama de algodón*, at the Museo del Hombre Chaqueño ([UMBRAL opens it](https://stellar.expert/explorer/testnet/tx/df85b8b98a7a4fae5c0392b7f12566ef7a9179516c319219c1c1b999790b7ed5)). **The "I was there" seal.** [The event is enabled](https://stellar.expert/explorer/testnet/tx/2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403) → [the venue hands out seal No. 1](https://stellar.expert/explorer/testnet/tx/d33618b0f465f7a5030af7ac84d01294af80a6cf509de35ff8c38048748cb0ae). **Outside an exhibition**, [a stamp split 65/35](https://stellar.expert/explorer/testnet/tx/c86ca354db1c63b2bce7e77b50aadb1d32740ece669c59216bbf3ef097e8af57). Every transaction is listed in [`docs/transactions.md`](docs/transactions.md) |
 | **Repository** | **[github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral)**, open source under the MIT license |
 | A seal, no wallet needed | [Seal No. 1](https://umbralmuseo.vercel.app/sello/1) |
 | **2-minute walkthrough** | **[umbralmuseo.vercel.app/recorrido](https://umbralmuseo.vercel.app/recorrido)**. The four steps of the visit, each with its page and its public receipt |
@@ -116,7 +116,7 @@ People who cannot be there take part from their phone with a stamp or a free-amo
 - **7 UMBRAL ABIERTO exhibitions** designed for museums in Resistencia, with **29 seals** handed out, each with its receipt.
 - **All 7 exhibitions open with the 35/35/30 split**, each approved by its venue and signed by its artists, ready for anyone to try.
 - The whole visit works from the web. Browse, exhibit, leave a stamp, give, withdraw and receive the seal at the door.
-- **176 contract tests**, **293 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
+- **176 contract tests**, **294 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
 - Split, prices and receipts **read live from the contract** in [Open books](https://umbralmuseo.vercel.app/cuentas).
 - **Network fees paid by UMBRAL.** A server function sponsors every visitor action, capped at 3,000 actions a day and 60 per account. A stamp costs UMBRAL about 4 US cents.
 
@@ -216,7 +216,7 @@ Every payment is split inside the contract in the same transaction. The database
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 293 tests
+npm test           # 294 tests
 npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the browser
 ```
 
@@ -251,7 +251,7 @@ Every code or split change is proposed on-chain and applied only after the notic
 ## Quality and security
 
 - **Contracts.** 143 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 33 for the seal contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
-- **Web.** 293 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
+- **Web.** 294 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
 ## The 30-day Instawards sprint
@@ -303,7 +303,7 @@ Stage 1 is the only one with committed deliverables. The others are our long-ter
 | [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 176 contract tests, the 293 web tests and the 27 browser runs.
+Nothing ships unless it passes the 176 contract tests, the 294 web tests and the 27 browser runs.
 
 ## Team
 
