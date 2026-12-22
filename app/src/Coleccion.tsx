@@ -1,6 +1,7 @@
 // My collection, Exposiciones and each NFT's page.
 // Each in-person event has its seal, with a design of the place (sculpture, camera, fossil, painting...).
 // Everything comes from the network and the database. Nothing is written here.
+import { PedirCuenta } from "./piezas";
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
 import { usePreciosVivos } from "./preciosVivos";
@@ -93,11 +94,9 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
       </div>
 
       {!quien ? (
-        <div className="entrar-para">
-          <p className="sub">Tu colección está guardada en tu cuenta. Entrá para verla.</p>
-          <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
+        <PedirCuenta hoja sesion={sesion} texto="Tu colección está guardada en tu cuenta. Entrá para verla.">
           <p className="sub"><a href="/umbral-abierto">Ver los UMBRAL ABIERTO y sus monedas</a></p>
-        </div>
+        </PedirCuenta>
       ) : (
         <>
           <h2 className="h3">Estuve ahí</h2>

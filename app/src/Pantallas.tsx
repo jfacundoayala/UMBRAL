@@ -27,6 +27,7 @@ import { PortadaFoto } from "./PortadaFoto";
 import { CartelaEnSala } from "./Cartela";
 import { codigoCorto } from "./placa-firma";
 import { SITIO } from "./titulos";
+import { Estado, OPINAR, PedirCuenta, useAccion } from "./piezas";
 
 // What talks to the network (stellar-sdk and the wallet) downloads only when it is needed:
 // The sky and the work page are drawn without waiting for it.
@@ -45,51 +46,6 @@ const acciones = () => import("./acciones");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
 
 export type Sesion = { cuenta: string | null; moneda: Moneda; cambiarMoneda: (m: Moneda) => void; entrar: () => Promise<string | null> };
-
-/** State of an action with a payment: what is happening now, the error or the final receipt. */
-function useAccion() {
-  const [paso, setPaso] = useState("");
-  const [error, setError] = useState("");
-  const [hecho, setHecho] = useState<{ enlace: string } | null>(null);
-  const ocupado = paso !== "";
-  async function correr(f: (avance: (t: string) => void) => Promise<{ enlace: string } | void>) {
-    setError("");
-    setHecho(null);
-    setPaso("Preparando…");
-    try {
-      const r = await f(setPaso);
-      if (r) setHecho(r);
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setPaso("");
-    }
-  }
-  return { paso, error, hecho, ocupado, correr, setError };
-}
-
-/** After leaving a stamp: a small invitation to say how it went. */
-const OPINAR = <a className="opinar" href="/opinion?desde=huella">Contanos qué te pareció</a>;
-
-function Estado({ a, listo, opinar }: { a: ReturnType<typeof useAccion>; listo: string; opinar?: boolean }) {
-  return (
-    <div className="estado" role="status" aria-live="polite">
-      {a.paso && <p>{a.paso}</p>}
-      {a.error && <p className="error">{a.error}</p>}
-      {a.hecho && (
-        <p>
-          {listo}{" "}
-          {a.hecho.enlace && (
-            <a href={a.hecho.enlace} target="_blank" rel="noopener noreferrer">
-              Ver el comprobante ↗
-            </a>
-          )}
-          {opinar && <> · {OPINAR}</>}
-        </p>
-      )}
-    </div>
-  );
-}
 
 type Precios = { huella: bigint; continuar: bigint };
 
@@ -198,17 +154,6 @@ function ElegirMoneda({ sesion }: { sesion: Sesion }) {
         ))}
       </select>
     </label>
-  );
-}
-
-function BotonEntrar({ sesion, texto, boton = "Entrar" }: { sesion: Sesion; texto: string; boton?: string }) {
-  return (
-    <div className="pedir-cuenta">
-      <p>{texto}</p>
-      <button className="btn lleno" onClick={() => sesion.entrar()}>
-        {boton}
-      </button>
-    </div>
   );
 }
 
@@ -838,7 +783,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
           Firmar y pagar {elegido !== undefined ? plata(elegido, sesion.moneda.codigo) : precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}
         </button>
       ) : (
-        <BotonEntrar sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." boton="Entrar y dejar mi huella" />
+        <PedirCuenta sesion={sesion} texto="Para dejar tu huella, entrá a UMBRAL." boton="Entrar y dejar mi huella" />
       )}
       {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && elegido !== undefined && (
         <p className="sub">Para firmar, escribí al menos 3 letras, poné tu nombre y marcá el permiso.</p>
@@ -1265,7 +1210,7 @@ export function Abrir({ sesion, sala }: { sesion: Sesion; sala?: string }) {
                     {gratis ? "Firmar (sin costo)" : `Firmar y pagar ${precio !== undefined ? plata(precio, sesion.moneda.codigo) : ""}`}
                   </button>
                 ) : (
-                  <BotonEntrar sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />
+                  <PedirCuenta sesion={sesion} texto="Para subir lo tuyo, entrá a UMBRAL." />
                 )}
                 {sesion.cuenta && !listo && !a.ocupado && precio !== undefined && pista && <p className="sub">{pista}</p>}
               </div>
@@ -1366,7 +1311,7 @@ export function Cobrar({ sesion, parte }: { sesion: Sesion; parte?: boolean }) {
         <>
           {pasos}
           <div className="cobro-entrar">
-            <BotonEntrar sesion={sesion} texto="Entrá para ver tu saldo." />
+            <PedirCuenta sesion={sesion} texto="Entrá para ver tu saldo." />
           </div>
         </>
       ) : (

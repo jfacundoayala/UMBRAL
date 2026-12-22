@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
-import { corta, mensajeError, OBRA_PORTADA } from "./comun";
+import { corta, OBRA_PORTADA } from "./comun";
 import { SALA_DEMO } from "./config";
 import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
@@ -15,6 +15,7 @@ import type { Firmar } from "./umbral";
 import "./Formularios.css";
 import { Cargando } from "./Cargando";
 import { FondoDeSala } from "./FondoDeSala";
+import { PedirCuenta, useAccion } from "./piezas";
 
 const red = () => import("./umbral");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
@@ -34,15 +35,6 @@ function useQr(texto: string | null) {
     };
   }, [texto]);
   return svg;
-}
-
-function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
-  return (
-    <div className="entrar-para">
-      <p className="sub">Para {para.replace(/\.$/, "")}, entrá a UMBRAL.</p>
-      <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
-    </div>
-  );
 }
 
 /** The way out when the room's camera cannot read the code: it is sent from phone to phone. Nobody dictates or types an account. */
@@ -95,10 +87,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
         )}
       </div>
       {!sesion.cuenta ? (
-        <div className="entrar-para">
-          <p className="sub">{demo ? "Primero creá tu cuenta, con tu dedo o tu cara." : "Tu código identifica tu cuenta. Entrá para mostrarlo al llegar."}</p>
-          <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
-        </div>
+        <PedirCuenta hoja sesion={sesion} texto={demo ? "Primero creá tu cuenta, con tu dedo o tu cara." : "Tu código identifica tu cuenta. Entrá para mostrarlo al llegar."} />
       ) : (
         <>
           {sala && esDelCelular(sesion.cuenta) ? <RecibirMoneda key={sesion.cuenta} cuenta={sesion.cuenta} sala={sala}>{!demo && codigo}</RecibirMoneda> : codigo}
@@ -149,8 +138,7 @@ function PuertaDemo({ cuenta, alPedir }: { cuenta: string; alPedir: () => void }
  *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState("");
+  const { ocupado, error, correr } = useAccion();
   // Each round starts asking often again: when the person asks for it, or when they come back to the screen.
   const [ronda, setRonda] = useState(0);
   const [frenada, setFrenada] = useState(false);
@@ -188,18 +176,11 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
     };
   }, [estado, cuenta, sala, ronda, mirarDeNuevo]);
 
-  async function recibir() {
-    setOcupado(true);
-    setError("");
-    try {
+  const recibir = () =>
+    correr(async () => {
       await esperarCuenta();
       setEstado((await (await red()).recibirSello(cuenta, firmar, sala)).id);
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setOcupado(false);
-    }
-  }
+    });
 
   return (
     <>
@@ -282,9 +263,8 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const [museo, setMuseo] = useState<string | null | undefined>(undefined);
   const [texto, setTexto] = useState("");
   const [camara, setCamara] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
+  const { ocupado, error, correr } = useAccion();
   const [hecho, setHecho] = useState<Llegada | null>(null);
-  const [error, setError] = useState("");
   const qrSala = useQr(enlaceMiCodigo(sala));
 
   useEffect(() => {
@@ -311,12 +291,10 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
 
   async function registrar() {
     if (!leido || !sesion.cuenta) return;
-    setError("");
+    const yo = sesion.cuenta;
     setHecho(null);
-    setOcupado(true);
-    try {
+    await correr(async () => {
       const umbral = await red();
-      const yo = sesion.cuenta;
       // If they already have this event's seal they are not registered again (that would be another free work).
       const final = await registrarLlegada(
         {
@@ -333,11 +311,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       );
       setHecho(final);
       setTexto("");
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setOcupado(false);
-    }
+    });
   }
 
   return (
@@ -351,7 +325,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       ) : museo === null ? (
         <p className="error">Esa sala no existe.</p>
       ) : !sesion.cuenta ? (
-        <Entrar sesion={sesion} para="registrar con la cuenta que abrió la sala." />
+        <PedirCuenta hoja sesion={sesion} texto="Para registrar con la cuenta que abrió la sala, entrá a UMBRAL." />
       ) : !esLaSala ? (
         <p className="error">Esta pantalla es para la cuenta que abrió la sala ({corta(museo)}). Entraste con {corta(sesion.cuenta)}.</p>
       ) : (
