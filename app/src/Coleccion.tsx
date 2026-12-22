@@ -348,7 +348,11 @@ export function SelloPagina({ id }: { id: number }) {
       <p className="rotulo">Moneda Estuve ahí · Nº {s.id}</p>
       <h1 className="titulo">{e ? nombreDe(e.nombre) : "Un UMBRAL ABIERTO"}</h1>
       <p className="sub">
-        {e ? "El museo anfitrión" : "La sala"} la entregó el {fecha(s.momento)} a quien fue. Es única para esta persona y este museo o galería, y no se pasa a otro.
+        {e && /^Ejemplo pensado para /i.test(e.nombre) ? (
+          <>Es la moneda de una exposición de ejemplo. Se entregó el {fecha(s.momento)} en una visita de demostración. Es única para esta persona y no se pasa a otro.</>
+        ) : (
+          <>{e ? "El museo anfitrión" : "La sala"} la entregó el {fecha(s.momento)} a quien fue. Es única para esta persona y este museo o galería, y no se pasa a otro.</>
+        )}
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
       <p className="sello-botones">

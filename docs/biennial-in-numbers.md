@@ -40,7 +40,7 @@ A study by the Universidad Nacional del Nordeste measured that turnover in the s
 
 ## A city made of sculptures
 
-- **731 sculptures** in the streets of Resistencia before the 2026 edition, which adds 10 more ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/)).
+- **747 sculptures** in the streets of Resistencia as of 15 Dec 2026 ([source](https://www.diariotag.com/201630-resistencia-sumo-una-nueva-escultura-y-ya-cuenta-con-747-obras-en-su-circuito-urbano)). There were 731 before the 2026 edition ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/)).
 - The first contest was in **1988**, with 35 sculptors in Plaza 25 de Mayo.
 - The next Biennial, in **2028**, marks 40 years.
 - Resistencia is the National Capital of Sculpture under [Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm).

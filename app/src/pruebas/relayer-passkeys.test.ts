@@ -3,11 +3,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { IndexerClient } from "smart-account-kit";
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { atender, type Red } from "../../../supabase/functions/relayer-passkeys/atender.ts";
+import { atender, PLAZO_PEDIDO, type Red } from "../../../supabase/functions/relayer-passkeys/atender.ts";
 import { CREADOR, credencialPedida, datosDeCreacion, respuestaDeCuenta, type Sdk as SdkCuentas } from "../../../supabase/functions/relayer-passkeys/cuentas.ts";
-import { enviarConPool, enviarPorChannels, numeroUsado, type Intento } from "../../../supabase/functions/relayer-passkeys/enviar.ts";
+import { cobradoEn, enviarConPool, enviarPorChannels, numeroUsado, type Intento } from "../../../supabase/functions/relayer-passkeys/enviar.ts";
 import { leerPedido as leer, type Sdk } from "../../../supabase/functions/relayer-passkeys/leer.ts";
-import { cuposDe, LIMITES_POR_DEFECTO, revisarComision, revisarPedido, type Limites } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
+import { cuposDe, LIMITES_POR_DEFECTO, revisarComision, revisarPedido, seSigue, type Limites } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
 
 const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
@@ -277,6 +277,108 @@ describe("el camino completo de un pedido", () => {
     expect(sinCupo.pasos).not.toContain("reservar");
   });
 
+  it("una moneda que se cruzó con otra se prepara y se manda de nuevo, con su comisión apartada", async () => {
+    let veces = 0;
+    let sims = 0;
+    const mandado: unknown[] = [];
+    const { red, pasos } = redDePrueba({
+      simular: async () => (pasos.push("simular"), { ok: true, comision: 3_800_000, datos: { n: ++sims } }),
+      enviar: async (_f, _a, datos) => (pasos.push("enviar"), mandado.push(datos), ++veces < 3 ? { ok: false, error: "no", cruzada: true } : { ok: true, hash: HASH }),
+    });
+    expect(await pedir(red)).toEqual({ estado: 200, cuerpo: { success: true, hash: HASH } });
+    // Each time it goes out with what the network said in that new preparation, never with the first one.
+    expect(mandado).toEqual([{ n: 1 }, { n: 2 }, { n: 3 }]);
+    expect(pasos.filter((p) => p === "enviar")).toHaveLength(3);
+    expect(pasos.filter((p) => p === "simular")).toHaveLength(3);
+    expect(pasos.filter((p) => p === "reservar")).toHaveLength(3);
+  });
+
+  it("lo que costó un cruce se descuenta de lo apartado, sin apartar otra comisión entera", async () => {
+    const cruzar = (cobrado: number) => {
+      let veces = 0;
+      const apartados: number[] = [];
+      const topes = new Set<number>();
+      const r = redDePrueba({
+        reservar: async (monto, tope) => (apartados.push(monto), topes.add(tope), true),
+        enviar: async () => (++veces < 3 ? { ok: false, error: "no", cruzada: true, cobrado } : { ok: true, hash: HASH }),
+      });
+      return pedir(r.red).then((respuesta) => (expect([...topes]).toEqual([LIMITES_POR_DEFECTO.gastoPorDia]), { respuesta, apartados }));
+    };
+    // A dropped action cost nothing: the fee set aside at the start is enough.
+    const gratis = await cruzar(0);
+    expect(gratis.respuesta.estado).toBe(200);
+    expect(gratis.apartados).toEqual([3_800_000]);
+    // A rejected coin cost a little: only that is added each time.
+    expect((await cruzar(17_000)).apartados).toEqual([3_800_000, 17_000, 17_000]);
+    // When the cost is not known it counts as the whole fee of that attempt, also when the fee changes on the way.
+    const comisiones = [1000, 5000, 5000];
+    let n = 0;
+    let envios = 0;
+    const apartados: number[] = [];
+    const cambia = redDePrueba({
+      simular: async () => ({ ok: true, comision: comisiones[n++], datos: {} }),
+      reservar: async (monto) => (apartados.push(monto), true),
+      enviar: async () => (++envios < 3 ? { ok: false, error: "no", cruzada: true } : { ok: true, hash: HASH }),
+    });
+    expect((await pedir(cambia.red)).estado).toBe(200);
+    expect(apartados).toEqual([1000, 5000, 5000]);
+  });
+
+  it("una duda después de un cruce no se manda de nuevo", async () => {
+    const respuestas = [{ ok: false as const, error: "no", cruzada: true }, { ok: false as const, error: "No la repitas", duda: true }, { ok: true as const, hash: HASH }];
+    const r = redDePrueba({ enviar: async () => (r.pasos.push("enviar"), respuestas[r.pasos.filter((p) => p === "enviar").length - 1]) });
+    expect(await pedir(r.red)).toMatchObject({ estado: 504, cuerpo: { code: "UNCONFIRMED" } });
+    expect(r.pasos.filter((p) => p === "enviar")).toHaveLength(2);
+  });
+
+  it("el envío recibe hasta cuándo puede esperar a la red", async () => {
+    const hasta: (number | undefined)[] = [];
+    const r = redDePrueba({ ahora: () => 1000, enviar: async (_f, _a, _d, h) => (hasta.push(h), { ok: true, hash: HASH }) });
+    await pedir(r.red);
+    expect(hasta).toEqual([1000 + PLAZO_PEDIDO]);
+  });
+
+  it("la sigue mandando hasta que se acaba el tiempo y ahí pide tocar de nuevo", async () => {
+    let t = 0;
+    const siempre = redDePrueba({ ahora: () => t, pausa: async () => void (t += 10_000), enviar: async () => (siempre.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
+    expect(await pedir(siempre.red)).toMatchObject({ estado: 503, cuerpo: { code: "POOL_CAPACITY", error: "Hay mucha gente a la vez. Tocá de nuevo en unos segundos." } });
+    // A new attempt starts only while a whole one still fits before the minute.
+    expect(PLAZO_PEDIDO).toBe(60_000);
+    expect(siempre.pasos.filter((p) => p === "enviar")).toHaveLength(6);
+    // With a clock that does not move there is still an end.
+    const quieto = redDePrueba({ ahora: () => 0, enviar: async () => (quieto.pasos.push("enviar"), { ok: false, error: "no", cruzada: true }) });
+    expect((await pedir(quieto.red)).estado).toBe(503);
+    expect(quieto.pasos.filter((p) => p === "enviar")).toHaveLength(21);
+  });
+
+  it("si al prepararla de nuevo ya no se puede, contesta con ese motivo", async () => {
+    const cruzada = async () => ({ ok: false as const, error: "no", cruzada: true });
+    // The coin arrived through another request of the same person: the network's reason reaches the phone.
+    let sims = 0;
+    const yaNo = redDePrueba({ simular: async () => (++sims === 1 ? { ok: true, comision: 1, datos: {} } : { ok: false, error: "Error(Contract, #1)" }), enviar: async () => (yaNo.pasos.push("enviar"), cruzada()) });
+    expect(await pedir(yaNo.red)).toEqual({ estado: 422, cuerpo: { success: false, code: "SIMULATION_FAILED", error: "Error(Contract, #1)" } });
+    expect(yaNo.pasos.filter((p) => p === "enviar")).toHaveLength(1);
+
+    let reservas = 0;
+    const sinPlata = redDePrueba({ reservar: async () => ++reservas === 1, enviar: async () => (sinPlata.pasos.push("enviar"), cruzada()) });
+    expect(await pedir(sinPlata.red)).toMatchObject({ estado: 429, cuerpo: { code: "FEE_LIMIT_EXCEEDED" } });
+    expect(sinPlata.pasos.filter((p) => p === "enviar")).toHaveLength(1);
+
+    reservas = 0;
+    const sinBase = redDePrueba({ reservar: async () => (++reservas === 1 ? true : null), enviar: cruzada });
+    expect(await pedir(sinBase.red)).toMatchObject({ estado: 503, cuerpo: { code: "UNAVAILABLE" } });
+
+    sims = 0;
+    const masCara = redDePrueba({ simular: async () => ({ ok: true, comision: ++sims === 1 ? 1 : LIMITES_POR_DEFECTO.comisionMax + 1, datos: {} }), enviar: cruzada });
+    expect(await pedir(masCara.red)).toMatchObject({ estado: 400, cuerpo: { code: "FEE_LIMIT_EXCEEDED" } });
+  });
+
+  it("un rechazo que no es un cruce no se manda de nuevo", async () => {
+    const { red, pasos } = redDePrueba({ enviar: async () => (pasos.push("enviar"), { ok: false, error: "no" }) });
+    expect((await pedir(red)).estado).toBe(422);
+    expect(pasos.filter((p) => p === "enviar")).toHaveLength(1);
+  });
+
   it("avisa cuando no se sabe si salió, para que nadie pague dos veces", async () => {
     const { red } = redDePrueba({ enviar: async () => ({ ok: false, error: "No la repitas", duda: true }) });
     expect(await pedir(red)).toMatchObject({ estado: 504, cuerpo: { code: "UNCONFIRMED" } });
@@ -298,7 +400,26 @@ describe("el envío con varias cuentas", () => {
 
   it("si todas están ocupadas, lo dice", async () => {
     const p = con({ estado: "TRY_AGAIN_LATER", hash: "" }, { estado: "TRY_AGAIN_LATER", hash: "" });
-    expect(await enviarConPool(2, p.intentar, () => 0)).toMatchObject({ ok: false, ocupada: true });
+    // Nothing went out and nothing was charged, so the request waits a little and tries again (atender.ts).
+    expect(await enviarConPool(2, p.intentar, () => 0)).toMatchObject({ ok: false, ocupada: true, cruzada: true, cobrado: 0 });
+  });
+
+  it("lee lo que la red cobró por una acción rechazada", () => {
+    const r = new xdr.TransactionResult({ feeCharged: 17_000n, result: xdr.TransactionResultResult.txFailed([]), ext: xdr.TransactionResultExt.v0() });
+    const leido = xdr.TransactionResult.fromXDR(r.toXDR("base64"), "base64");
+    expect(cobradoEn({ status: "FAILED", resultXdr: leido })).toBe(17_000);
+    expect(cobradoEn({ status: "SUCCESS", resultXdr: leido })).toBeUndefined();
+    expect(cobradoEn({ status: "FAILED" })).toBeUndefined();
+    expect(cobradoEn(null)).toBeUndefined();
+  });
+
+  it("solo se siguen hasta el final la moneda y la cuenta nueva, no una huella paga", () => {
+    const huellaPaga = pedidoHuella();
+    expect(seSigue(huellaPaga)).toBe(false);
+    if (huellaPaga.tipo !== "llamar") throw new Error("no es una llamada");
+    expect(seSigue({ ...huellaPaga, llamada: { ...huellaPaga.llamada, funcion: "recibir" } })).toBe(true);
+    expect(seSigue({ tipo: "crear_cuenta", codigo: CODIGO, auth: [] })).toBe(true);
+    expect(seSigue({ tipo: "otro" })).toBe(false);
   });
 
   it("ante un rechazo o una duda no prueba de nuevo", async () => {
@@ -320,6 +441,17 @@ describe("el envío con varias cuentas", () => {
     });
     expect(numeroUsado(xdr.TransactionResult.fromXDR(r.toXDR("base64"), "base64"))).toBe(true);
     expect(numeroUsado(undefined)).toBe(false);
+  });
+
+  it("si otra acción espera con el mismo número de la cuenta, sigue con la próxima", async () => {
+    // Two actions took the same sending account in the same ledger: the network says the fee does not reach to take
+    // the other one's place. Nothing went out.
+    const r = new xdr.TransactionResult({ feeCharged: 200n, result: xdr.TransactionResultResult.txInsufficientFee(), ext: xdr.TransactionResultExt.v0() });
+    const leido = xdr.TransactionResult.fromXDR(r.toXDR("base64"), "base64");
+    expect(numeroUsado(leido)).toBe(true);
+    const p = con({ estado: "ERROR", hash: "", error: leido }, ok);
+    expect(await enviarConPool(2, p.intentar, () => 0)).toEqual({ ok: true, hash: ok.hash });
+    expect(p.usados).toEqual([0, 1]);
   });
 
   /** A clock that moves only when the function waits. */

@@ -36,7 +36,10 @@ export function datos(origen: string, id: number, s: Sello, e: Encuentro | null)
   const momento = Number(s.momento);
   return {
     name: `Estuve ahí · ${encuentro}`,
-    description: `Moneda de UMBRAL que prueba que esta cuenta estuvo en ${encuentro}. La entregó el museo en persona y no se puede vender ni transferir.`,
+    // The sample exhibitions were not held by any institution: their coins come from demonstration visits.
+    description: /^Ejemplo pensado para /i.test(encuentro)
+      ? `Moneda de UMBRAL de una exposición de ejemplo, ${encuentro}. Se entregó en una visita de demostración y no se puede vender ni transferir.`
+      : `Moneda de UMBRAL que prueba que esta cuenta estuvo en ${encuentro}. La entregó el museo en persona y no se puede vender ni transferir.`,
     image: CON_IMAGEN.has(tema) ? `${origen}/monedas/${tema}.webp` : `${origen}/og.png`,
     external_url: `${origen}/sello/${id}`,
     attributes: [

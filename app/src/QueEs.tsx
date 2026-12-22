@@ -34,10 +34,10 @@ const PROBLEMA = [
     url: "https://artishockrevista.com/2021/01/11/avaa-avances-y-proyectos-para-el-2021",
   },
   {
-    cifra: "+600",
+    cifra: "+700",
     texto: "esculturas en las calles de Resistencia. Sus autores cobraron una sola vez.",
-    fuente: "Bienal del Chaco",
-    url: "https://bienaldelchaco.org/2026/en-el-dia-del-escultor-chaqueno-presentaron-museo-a-cielo-abierto-la-nueva-plataforma-digital-del-patrimonio-escultorico-de-resistencia/",
+    fuente: "Diario TAG",
+    url: "https://www.diariotag.com/201630-resistencia-sumo-una-nueva-escultura-y-ya-cuenta-con-747-obras-en-su-circuito-urbano",
   },
   {
     cifra: "+1,6 millones",
@@ -273,7 +273,7 @@ export function QueEs() {
         <ul className="qe-cifras qe-cifras-chicas qe-cifras-4">
           <li>
             <b>{PRECIO_HUELLA_USD} USDC</b>
-            <span>cada huella. Por ejemplo, {R.artista}% al artista, {R.institucion}% al museo y {R.umbral}% a UMBRAL</span>
+            <span>como mínimo, cada huella. Por ejemplo, {R.artista}% al artista, {R.institucion}% al museo y {R.umbral}% a UMBRAL</span>
           </li>
           <li>
             <b>El museo</b>

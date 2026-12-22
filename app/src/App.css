@@ -35,7 +35,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--petroleo); }
 button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--petroleo); outline-offset: 2px; }
-.error { color: var(--error); }
+.error { color: var(--error); overflow-wrap: anywhere; }
 
 .aviso { background: var(--tinta); color: var(--marfil); font-size: 15.5px; letter-spacing: .04em; padding: 8px var(--margen); }
 .aviso-progreso { margin: 0; padding: 10px var(--margen); color: var(--petroleo); border-bottom: 1px solid var(--mineral); }

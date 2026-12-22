@@ -11,8 +11,8 @@ import "./Portada.css";
 const OBRA_DEMO = "/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e";
 
 const DEMO = [
-  "Abrí la obra y tocá “Entrar y dejar mi huella”. Si no tenés billetera, elegí Albedo: anda en el navegador.",
-  "Si tu cuenta es nueva, tocá “Cargar saldo gratis”. Después elegí “Saldo de prueba (gratis)”, escribí lo que sentiste y confirmá.",
+  "Abrí la obra y tocá “Entrar y dejar mi huella”. Creá tu cuenta con tu dedo o tu cara, sin instalar nada. Si ya tenés billetera, también podés entrar con ella.",
+  "Si tu cuenta es nueva, tocá “Cargar saldo gratis”. Con billetera, elegí además “Saldo de prueba (gratis)”. Después escribí lo que sentiste y confirmá.",
   "Tocá “Ver el comprobante público”: el pago quedó repartido en Stellar, 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL.",
 ] as const;
 
@@ -27,7 +27,7 @@ const ESTAMPAS = [
 const PASOS = [
   ["Vas", "Entrás gratis a la exposición de un museo o una galería.", "Entrada libre"],
   ["Te llevás la moneda", "La sala la escanea en la puerta. Es única, numerada y prueba que estuviste.", "Gratis"],
-  ["Dejás tu huella", `Frente a la obra que te movió: unas palabras y ${PRECIO_HUELLA_USD} USDC.`, `${PRECIO_HUELLA_USD} USDC`],
+  ["Dejás tu huella", `Frente a la obra que te movió: unas palabras y ${PRECIO_HUELLA_USD} USDC o más.`, `Desde ${PRECIO_HUELLA_USD} USDC`],
   ["Se reparte solo", "En el mismo pago: el artista, la institución y UMBRAL. Con comprobante público.", "Al instante"],
 ] as const;
 
@@ -58,7 +58,7 @@ export default function Portada() {
           <h1>
             Andá al museo. Dejá tu huella. <em>El artista cobra.</em>
           </h1>
-          <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} USDC. Le llegan al artista y al museo en el mismo momento.</p>
+          <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} USDC o más. Le llegan al artista y al museo en el mismo momento.</p>
           <div className="cat-botones">
             <a className="cat-btn oscuro" href="/exposiciones">Ver exposiciones</a>
             <a className="cat-btn terracota" href={OBRA_DEMO}>
@@ -82,7 +82,7 @@ export default function Portada() {
       <section className="cat-seccion cat-manifiesto" aria-label="Por qué">
         <p className="cat-punto">(01) Por qué</p>
         <p className="cat-grande">
-          El arte se mira, se aplaude y se olvida. En Resistencia hay más de 600 esculturas en la calle y quien las hizo <span>cobró una sola vez.</span> Con
+          El arte se mira, se aplaude y se olvida. En Resistencia hay más de 700 esculturas en la calle y quien las hizo <span>cobró una sola vez.</span> Con
           UMBRAL cada visita deja algo: <b>una huella</b> que le paga a quien hizo la obra.
         </p>
       </section>
@@ -133,7 +133,7 @@ export default function Portada() {
           <p className="cat-punto">(04) La moneda</p>
           <h2 id="cat-moneda">Estuve ahí. Una por persona, por exposición.</h2>
           <div className="cat-datos izq">
-            <div><b>Nº 0001</b><span>Numerada. La primera persona que llega se lleva la uno.</span></div>
+            <div><b>Nº 0001</b><span>Numerada. Cada moneda lleva su número y no se repite.</span></div>
             <div><b>A tu nombre</b><span>No se vende ni se pasa. Es tuya porque fuiste.</span></div>
           </div>
           <img className="cat-moneda" src="/monedas/grande/pintura.webp" srcSet="/monedas/pintura.webp 400w, /monedas/grande/pintura.webp 1000w" sizes="(max-width: 640px) 70vw, 420px" alt="La moneda Estuve ahí del Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />

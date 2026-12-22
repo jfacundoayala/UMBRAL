@@ -79,6 +79,16 @@ describe("puerta de demostración", () => {
     const r = red({ registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true }) });
     expect((await registrar({ cuenta: CUENTA }, "1", r, uno)).estado).toBe(502);
     expect((await registrar({ cuenta: otra }, "1", r, uno)).estado).toBe(200);
+    // Also when the second look finds them registered by another request of theirs: the place was not used.
+    let veces = 0;
+    const doble = red({ registrada: async () => ++veces === 2, registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true }) });
+    expect(await registrar({ cuenta: CUENTA }, "1", doble, uno)).toEqual({ estado: 200, cuerpo: { registrada: true, hash: null } });
+    expect((await registrar({ cuenta: otra }, "1", doble, uno)).estado).toBe(200);
+    // The same when the second look at the network fails.
+    let miradas = 0;
+    const sinRed = red({ registrada: async () => (++miradas % 2 === 0 ? Promise.reject(new Error("sin red")) : false), registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", sinRed, uno)).estado).toBe(502);
+    expect((await registrar({ cuenta: otra }, "1", sinRed, uno)).estado).toBe(200);
     // One that failed on the network did cost a fee, so its place stays used.
     const cara = red({ registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false }) });
     expect((await registrar({ cuenta: CUENTA }, "1", cara, uno)).estado).toBe(502);

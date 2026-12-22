@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
 import { corta, OBRA_PORTADA } from "./comun";
-import { SALA_DEMO } from "./config";
+import { FIRMADA, SALA_DEMO } from "./config";
 import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
 import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
@@ -16,8 +16,12 @@ import "./Formularios.css";
 import { Cargando } from "./Cargando";
 import { FondoDeSala } from "./FondoDeSala";
 import { PedirCuenta, useAccion } from "./piezas";
+import { PagoSinConfirmar } from "./sin-red";
 
 const red = () => import("./umbral");
+/** After an error the coin is looked for again at these waits, about a minute and a half in all. */
+const BUSCAR_MONEDA = [4000, 6000, 10_000, 20_000, 20_000, 30_000];
+const EN_CAMINO = "Tu moneda puede estar en camino. La buscamos acá mismo en un momento.";
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
 
 /** A QR in SVG, built in the browser (qrcode is downloaded only here). */
@@ -93,7 +97,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
           {sala && esDelCelular(sesion.cuenta) ? <RecibirMoneda key={sesion.cuenta} cuenta={sesion.cuenta} sala={sala}>{!demo && codigo}</RecibirMoneda> : codigo}
           {sala && !esDelCelular(sesion.cuenta) && (
             <p>
-              <a className="btn lleno" href={`/abrir?sala=${sala}`}>La sala ya me registró: dejar mi obra</a>
+              <a className="btn lleno" href="/exposiciones">La sala ya me registró: ver las obras y dejar mi huella</a>
             </p>
           )}
         </>
@@ -138,7 +142,52 @@ function PuertaDemo({ cuenta, alPedir }: { cuenta: string; alPedir: () => void }
  *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
-  const { ocupado, error, correr } = useAccion();
+  const { ocupado, error, correr, setError } = useAccion();
+  // The phone already signed: from here on the wait is UMBRAL's, and with many people at once it can take a while.
+  const [firmada, setFirmada] = useState(false);
+  useEffect(() => {
+    const alFirmar = () => setFirmada(true);
+    window.addEventListener(FIRMADA, alFirmar);
+    return () => window.removeEventListener(FIRMADA, alFirmar);
+  }, []);
+  // Receiving failed, but the coin may have arrived all the same, through this request or another one of the same
+  // person. It is looked for a few more times, and again when the person comes back to the screen.
+  const [buscar, setBuscar] = useState(0);
+  useEffect(() => {
+    if (estado !== "lista" || buscar === 0) return;
+    let vivo = true;
+    let vuelta = 0;
+    let n = 0;
+    // Only the answer of the latest look counts, so two looks never run one on top of the other.
+    let turno = 0;
+    const mirar = async () => {
+      const mio = ++turno;
+      // With the screen out of view nothing is asked and no wait is used up: it starts again on the way back.
+      if (document.hidden) return;
+      const tiene = await red().then((u) => u.selloEn(sala, cuenta)).catch(() => null);
+      if (!vivo || mio !== turno) return;
+      if (tiene !== null) {
+        setError("");
+        return setEstado(tiene);
+      }
+      if (n < BUSCAR_MONEDA.length) vuelta = window.setTimeout(mirar, BUSCAR_MONEDA[n++]);
+      // The search is over: the promise to keep looking is taken down, and tapping again is safe.
+      else setError((e) => (e === EN_CAMINO ? "Todavía no llegó tu moneda. Tocá «Recibir mi moneda» de nuevo." : e));
+    };
+    const alVolver = () => {
+      if (document.hidden) return;
+      clearTimeout(vuelta);
+      n = 0;
+      void mirar();
+    };
+    vuelta = window.setTimeout(mirar, BUSCAR_MONEDA[n++]);
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      vivo = false;
+      clearTimeout(vuelta);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, [estado, buscar, cuenta, sala, setError]);
   // Each round starts asking often again: when the person asks for it, or when they come back to the screen.
   const [ronda, setRonda] = useState(0);
   const [frenada, setFrenada] = useState(false);
@@ -178,8 +227,19 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
 
   const recibir = () =>
     correr(async () => {
-      await esperarCuenta();
-      setEstado((await (await red()).recibirSello(cuenta, firmar, sala)).id);
+      try {
+        await esperarCuenta();
+        setEstado((await (await red()).recibirSello(cuenta, firmar, sala)).id);
+      } catch (e) {
+        // The coin may be there all the same, through this request or another one of the same person: then there is
+        // no error to show.
+        const tiene = await red().then((u) => u.selloEn(sala, cuenta)).catch(() => null);
+        if (tiene !== null) return setEstado(tiene);
+        setBuscar((n) => n + 1);
+        throw e instanceof PagoSinConfirmar ? new Error(EN_CAMINO) : e;
+      } finally {
+        setFirmada(false);
+      }
     });
 
   return (
@@ -198,8 +258,9 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
         <>
           <p className="estado publicada">La sala ya te registró. Solo falta que recibas tu moneda.</p>
           <p>
-            <button className="btn lleno encuentro-paso" disabled={ocupado} onClick={recibir}>{ocupado ? "Confirmá con tu dedo o tu cara…" : "Recibir mi moneda"}</button>
+            <button className="btn lleno encuentro-paso" disabled={ocupado} onClick={recibir}>{!ocupado ? "Recibir mi moneda" : firmada ? "Entregando tu moneda…" : "Confirmá con tu dedo o tu cara…"}</button>
           </p>
+          {ocupado && firmada && <p className="sub">Puede tardar hasta un minuto. No cierres esta pantalla.</p>}
         </>
       ) : (
         <>
@@ -214,7 +275,7 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
           )}
         </>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && typeof estado !== "number" && <p className="error">{error}</p>}
     </div>
     {estado === "espera" && children}
     </>
@@ -350,7 +411,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 </p>
               ) : hecho && (
                 <p className="estado publicada">
-                  Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
+                  Registrada. Quedó anotada la llegada de {corta(hecho.cuenta)}.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
                   {hecho.laRecibe && <> Su moneda la está esperando en su celular. </>}
                   {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}

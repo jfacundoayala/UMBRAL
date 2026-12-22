@@ -37,3 +37,5 @@ export const SUPABASE_CLAVE_PUBLICA = import.meta.env.VITE_SUPABASE_CLAVE_PUBLIC
 
 /** Event of the page: an action went out or failed, so whoever shows the balance reads it again (Fondos.tsx). */
 export const SALDO_CAMBIO = "umbral:saldo";
+/** Event of the page: the phone already signed the action, and from here on the wait is UMBRAL's (Encuentro.tsx). */
+export const FIRMADA = "umbral:firmada";

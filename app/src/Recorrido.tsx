@@ -11,7 +11,7 @@ const OBRA = "/obra/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb
 const PASOS: { titulo: string; texto: string; ver: [string, string]; prueba: [string, string] }[] = [
   {
     titulo: "Un museo abre su exposición",
-    texto: "Cada museo, galería o la Bienal arma su UMBRAL ABIERTO, con sus obras y su propia moneda. Entrar y mirar es gratis.",
+    texto: "Cada museo o galería arma su UMBRAL ABIERTO, con sus obras y su propia moneda. Entrar y mirar es gratis.",
     ver: ["Ver los UMBRAL ABIERTO", "/umbral-abierto"],
     prueba: ["Se abre una exposición", TX("2771629a365a0afa120431d5d1bc885609632a9b0044f0452d20d17391684403")],
   },
@@ -23,7 +23,7 @@ const PASOS: { titulo: string; texto: string; ver: [string, string]; prueba: [st
   },
   {
     titulo: "Frente a la obra, deja su huella",
-    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} USDC, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición: 65% al artista y 35% a UMBRAL.`,
+    texto: `Unas palabras sobre lo que sintió y ${PRECIO_HUELLA_USD} USDC o más, que se reparten en el mismo pago. En la exposición de un museo: ${R.artista}% al artista, ${R.institucion}% al museo y ${R.umbral}% a UMBRAL. Fuera de una exposición: 65% al artista y 35% a UMBRAL.`,
     ver: ["Ver una obra y su hilo de huellas", OBRA],
     prueba: ["Una huella en la exposición de un museo, repartida 35/35/30", TX("a890895a31404dbdbafe3e9efcd2e178347096e165a73ab0d599c1378a15d833")],
   },

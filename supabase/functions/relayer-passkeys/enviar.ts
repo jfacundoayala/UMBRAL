@@ -10,10 +10,11 @@ const DUDA: Envio = { ok: false, error: "No pudimos confirmar si la acción sali
 /** What the network answered to one attempt. `SIN_RESPUESTA`: it was sent and the connection dropped. */
 export type Intento = { estado: string; hash: string; error?: unknown };
 
-/** The account's number was already used: nothing was charged, and it can be sent again from another account. */
+/** The account's number was already used, or another action is waiting with that same number (the network answers
+ *  that the fee is not enough to take its place). Nothing was charged, and it can be sent again from another account. */
 export function numeroUsado(error: unknown): boolean {
   try {
-    return /bad_?seq/i.test(JSON.stringify(error, (_k, v) => (typeof v === "bigint" ? v.toString() : v)) ?? "");
+    return /bad_?seq|insufficient_?fee/i.test(JSON.stringify(error, (_k, v) => (typeof v === "bigint" ? v.toString() : v)) ?? "");
   } catch {
     return false;
   }
@@ -29,7 +30,20 @@ export async function enviarConPool(cuantas: number, intentar: (canal: number) =
     if (r.estado === "TRY_AGAIN_LATER" || numeroUsado(r.error)) continue;
     return { ok: false, error: "La red rechazó la acción." };
   }
-  return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true };
+  // Every account is taken by someone else's action. Nothing went out and nothing was charged, so it can be tried again.
+  return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true, cruzada: true, cobrado: 0 };
+}
+
+/** What the network charged for a transaction it rejected, in stroops, read from what a node answers about it.
+ *  `undefined` when it cannot be read: then it counts as a whole fee (atender.ts). */
+export function cobradoEn(respuesta: unknown): number | undefined {
+  try {
+    const resultado = (respuesta as { status?: string; resultXdr?: { feeCharged?: unknown } } | null)?.resultXdr;
+    const cobrado = (respuesta as { status?: string } | null)?.status === "FAILED" && resultado?.feeCharged != null ? Number(String(resultado.feeCharged)) : NaN;
+    return Number.isFinite(cobrado) && cobrado >= 0 ? cobrado : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** What OpenZeppelin Channels answers when it is certain that the action did not happen. After any other error it may

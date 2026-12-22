@@ -1,6 +1,6 @@
 # Terms of use of UMBRAL
 
-Test version, 5 Dec 2026. UMBRAL is a prototype that runs on the Stellar testnet: the money that moves is test money and has no real value.
+Test version, 22 Dec 2026. UMBRAL is a prototype that runs on the Stellar testnet: the money that moves is test money and has no real value.
 
 The app shows visitors the Spanish text of these terms, in `app/src/legal/terminos.md`. This file is the English text of that same version.
 
@@ -28,7 +28,7 @@ Only people 18 or older.
 
 - It is a unique, numbered digital record, on testnet. It proves that someone went in person to an UMBRAL ABIERTO.
 - The museum of the room issues it, after registering that person on arrival. There is one per person and per UMBRAL ABIERTO.
-- It is handed out only on the dates of the UMBRAL ABIERTO. The museum attests that the person was there: it signs the handout.
+- It is handed out only on the dates of the UMBRAL ABIERTO. The museum attests that the person was there, because it signs their arrival.
 - It stores the account of the person who received it, the room, the museum that issued it and the time.
 - It is not sold and it is not transferred. It is not an investment and it has no exchange value.
 - It is public. Anyone can see the seals of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account.

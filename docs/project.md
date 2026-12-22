@@ -19,7 +19,7 @@
 - **Museums open for free and keep nothing.** In the 2020 ICOM survey, 82.6% of museums expected to cut programs and 12.8% feared closing for good ([ICOM](https://icom.museum/en/?p=38553)).
 - **The public is moved and leaves.** They have no simple way to give something back to the person who made the work.
 
-**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 600 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a stamp, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [biennial-in-numbers.md](biennial-in-numbers.md).
+**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 700 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a stamp, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [biennial-in-numbers.md](biennial-in-numbers.md).
 
 ## 2. The solution
 
@@ -32,7 +32,7 @@ UMBRAL is offered to institutions: museums, galleries and the Biennial. The inst
 | **The public** | Enters free, receives their "I was there" seal and leaves a stamp in front of the work that moved them | Their name stays next to the work, and the seal is the record that they were there |
 | **UMBRAL** | Enables each event and maintains the platform | 30% of each stamp in an exhibition. No subscriptions and no advertising |
 
-**The stamp.** A few words (text, photo or audio) and a payment of 5 USDC. The contract splits the payment in the same transaction and records it in each party's name. The content stays in the database; only its code goes to the network, and that code proves that nobody changed it.
+**The stamp.** A few words (text, photo or audio) and a payment of 5 USDC or more. The contract splits the payment in the same transaction and records it in each party's name. The content stays in the database; only its code goes to the network, and that code proves that nobody changed it.
 
 **The "I was there" seal.** A free NFT, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own seal, drawn for that place.
 
@@ -149,7 +149,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 - **The split lives in the contract.** Soroban splits each payment in the same transaction, with no intermediary holding the money.
 - **Digital dollars ready.** USDC on Stellar, and local anchors to move to pesos.
 - **A public receipt for every action.** Each museum and each artist sees on Stellar Expert what came in and to whom.
-- **Simple sign-in.** Stellar Wallets Kit connects several wallets, and Albedo works in the browser with nothing to install.
+- **Simple sign-in.** A visitor creates an account with the phone's fingerprint or face, with nothing to install. Stellar Wallets Kit connects the wallets of people who already use one.
 
 | Stellar component | What we use it for |
 |---|---|
@@ -171,7 +171,7 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 | The "I was there" seal handed out by the room's account | The attendance the exhibitions show |
 | A full exhibition at 35/35/30, with the museum and the artist withdrawing | |
 
-**Quality.** 176 contract tests and 298 web tests, which run on their own on every change, and 40 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
+**Quality.** 176 contract tests and 309 web tests, which run on their own on every change, and 40 full walkthroughs in the browser. The contracts were reviewed with Stellar Raven, the Soroban security guides and the official documentation.
 
 ## 8. Business model
 
