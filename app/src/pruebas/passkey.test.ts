@@ -101,6 +101,13 @@ describe("crear la cuenta con huella o cara", () => {
     expect(enviados).toHaveLength(2);
   });
 
+  it("si la red está llena justo después del dedo, espera un momento y la termina", async () => {
+    const { kit, tel, interno } = kitDePrueba([{ success: false, error: "preflight queue full; retry later" }, OK]);
+    interno.connectWallet = async () => ({});
+    expect(await crearCuenta(kit)).toMatch(/^C/);
+    expect(tel.veces()).toBe(1);
+  });
+
   it("si la cuenta ya estaba creada y solo se perdió la respuesta, la abre", async () => {
     const { kit, storage, interno } = kitDePrueba([{ success: false, error: "Relayer request timed out" }, { success: false, error: "contract already exists" }]);
     interno.connectWallet = async ({ credentialId }: { credentialId: string }) => ({ contractId: (await storage.get(credentialId))!.contractId });

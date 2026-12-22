@@ -1,6 +1,7 @@
 // The whole visit of someone who never used Stellar: they open their account with the fingerprint, receive the seal
 // at the door, load test dollars, and leave a stamp on a work. Nothing is sent: see red-falsa.ts.
 import { expect, test, type Page } from "@playwright/test";
+import { abrirCuenta, conHuellaDigital } from "./celular";
 import { RedFalsa, SELLOS, UMBRAL } from "./red-falsa";
 
 const SALA = "5a".repeat(32);
@@ -10,24 +11,6 @@ const OBRA = "1f98566acab64e325a9c649e54ff45503651396b42230a2855cd76c6485de493";
 test.beforeEach(({ page }) => {
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
 });
-
-/** A phone with a fingerprint reader that always says yes. */
-async function conHuellaDigital(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
-  });
-  return { cdp, authenticatorId };
-}
-
-async function abrirCuenta(page: Page) {
-  await page.getByRole("button", { name: /^Entrar( y dejar mi huella)?$/ }).first().click();
-  await page.getByRole("button", { name: "Crear mi cuenta" }).click();
-  await expect(page.locator("header .cuenta code")).toHaveAttribute("title", /^C[A-Z2-7]{55}$/);
-  // The visit goes on before this; these tests read what reached the network, so they wait for it.
-  await expect(page.getByText("Ya podés seguir")).toHaveCount(0);
-}
 
 async function escribir(page: Page, texto: string) {
   await page.getByLabel("Lo que sentiste").fill(texto);

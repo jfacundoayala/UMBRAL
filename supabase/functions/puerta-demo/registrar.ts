@@ -5,7 +5,7 @@
 // What it can give away: a seal. UMBRAL puts no money in the demo room's fund, so an arrival pays for nothing else.
 
 export type Contador = { funcion: "permitir_pedido" | "permitir_por_dia"; clave: string; tope: number };
-export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; motivo?: string };
+export type Entrega = { ok: true; hash: string } | { ok: false; duda?: boolean; sinSalir?: boolean; motivo?: string };
 
 export type Red = {
   /** Code (SHA-256, in hexadecimal) of the account's contract, or `null` if it does not exist. */
@@ -15,6 +15,8 @@ export type Red = {
   registrar: (cuenta: string) => Promise<Entrega>;
   /** `null` if the database did not answer: then nobody is registered. */
   permitir: (c: Contador) => Promise<boolean | null>;
+  /** Gives back one use of a daily counter. */
+  devolver: (clave: string) => Promise<void>;
 };
 
 export type Ajustes = { pruebas: boolean; lista: boolean; codigos: string[]; porIpDia: number; porDia: number };
@@ -42,20 +44,28 @@ export async function registrar(cuerpo: unknown, ip: string, red: Red, a: Ajuste
   if (!codigo || !a.codigos.includes(codigo)) return no(400, "Esa cuenta no es de UMBRAL.");
   if (await red.registrada(cuenta)) return { estado: 200, cuerpo: { registrada: true, hash: null } };
 
-  // From the narrowest to the widest, so one person does not use up everyone's.
+  // From the narrowest to the widest, so one person does not use up everyone's. A try that fails still counts for the
+  // account, which has a few. The places everyone shares are given back when nobody got in.
   const frenos: [Contador, string][] = [
-    [{ funcion: "permitir_por_dia", clave: `puerta-cuenta:${cuenta}`, tope: 2 }, "Ya te registramos hoy."],
+    [{ funcion: "permitir_por_dia", clave: `puerta-cuenta:${cuenta}`, tope: 5 }, "Ya probaste varias veces hoy. Volvé a probar mañana."],
     [{ funcion: "permitir_por_dia", clave: `puerta-ip:${ip}`, tope: a.porIpDia }, "Desde esta conexión ya se registró mucha gente hoy."],
     [{ funcion: "permitir_por_dia", clave: "puerta-total", tope: a.porDia }, "Por hoy se terminaron los lugares de la demostración. Probá mañana."],
   ];
-  for (const [c, motivo] of frenos) {
+  const compartidos: string[] = [];
+  const devolver = () => Promise.all(compartidos.map((clave) => red.devolver(clave).catch(() => {})));
+  for (const [i, [c, motivo]] of frenos.entries()) {
     const frenado = await contar(c, motivo);
-    if (frenado) return frenado;
+    if (i > 0 && frenado?.estado !== 503) compartidos.push(c.clave);
+    if (frenado) {
+      await devolver();
+      return frenado;
+    }
   }
 
   const r = await red.registrar(cuenta);
   if (r.ok) return { estado: 200, cuerpo: { registrada: true, hash: r.hash } };
   // Someone else registered them in between, or a lost answer had gone out.
   if (await red.registrada(cuenta)) return { estado: 200, cuerpo: { registrada: true, hash: null } };
+  if (r.sinSalir) await devolver();
   return r.duda ? no(504, "Puede tardar un minuto. Si no aparece tu moneda, probá de nuevo.") : no(502, RATO);
 }

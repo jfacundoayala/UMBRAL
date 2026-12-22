@@ -1227,6 +1227,20 @@ $$;
 revoke execute on function public.permitir_por_dia(text, integer) from public, anon, authenticated;
 grant execute on function public.permitir_por_dia(text, integer) to service_role;
 
+-- Gives back one use of a daily counter (22 Dec 2026). The demo helpers count before they send, and a send that
+-- never reached the network must not use up the person's day.
+create or replace function public.devolver_por_dia(p_clave text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update privado.pedidos_dia set cantidad = greatest(cantidad - 1, 0)
+  where clave = p_clave and dia = (pg_catalog.now() at time zone 'utc')::date;
+$$;
+revoke execute on function public.devolver_por_dia(text) from public, anon, authenticated;
+grant execute on function public.devolver_por_dia(text) to service_role;
+
 -- ---------------------------------------------------------------------------
 -- Cap on inserts into opiniones and contactos (6 Dec 2026): 10 per minute and 200
 -- per day from the same origin. Without this, anyone could fill those tables.

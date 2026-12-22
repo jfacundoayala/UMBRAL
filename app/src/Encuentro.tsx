@@ -5,9 +5,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
-import { corta, mensajeError, OBRA_PORTADA } from "./comun";
+import { corta, OBRA_PORTADA } from "./comun";
 import { SALA_DEMO } from "./config";
-import { cuentaDeCodigo, enlaceMiCodigo, registrarLlegada, type Llegada } from "./codigo-encuentro";
+import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
 import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
 import type { Sesion } from "./Pantallas";
@@ -15,6 +15,7 @@ import type { Firmar } from "./umbral";
 import "./Formularios.css";
 import { Cargando } from "./Cargando";
 import { FondoDeSala } from "./FondoDeSala";
+import { PedirCuenta, useAccion } from "./piezas";
 
 const red = () => import("./umbral");
 const firmar: Firmar = async (xdr, cuenta) => (await import("./billetera")).firmar(xdr, cuenta);
@@ -34,15 +35,6 @@ function useQr(texto: string | null) {
     };
   }, [texto]);
   return svg;
-}
-
-function Entrar({ sesion, para }: { sesion: Sesion; para: string }) {
-  return (
-    <div className="entrar-para">
-      <p className="sub">Para {para.replace(/\.$/, "")}, entrá a UMBRAL.</p>
-      <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
-    </div>
-  );
 }
 
 /** The way out when the room's camera cannot read the code: it is sent from phone to phone. Nobody dictates or types an account. */
@@ -95,10 +87,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
         )}
       </div>
       {!sesion.cuenta ? (
-        <div className="entrar-para">
-          <p className="sub">{demo ? "Primero creá tu cuenta, con tu dedo o tu cara." : "Tu código identifica tu cuenta. Entrá para mostrarlo al llegar."}</p>
-          <button className="btn lleno" onClick={sesion.entrar}>Entrar</button>
-        </div>
+        <PedirCuenta hoja sesion={sesion} texto={demo ? "Primero creá tu cuenta, con tu dedo o tu cara." : "Tu código identifica tu cuenta. Entrá para mostrarlo al llegar."} />
       ) : (
         <>
           {sala && esDelCelular(sesion.cuenta) ? <RecibirMoneda key={sesion.cuenta} cuenta={sesion.cuenta} sala={sala}>{!demo && codigo}</RecibirMoneda> : codigo}
@@ -114,7 +103,7 @@ export function MiCodigo({ sesion, sala }: { sesion: Sesion; sala?: string }) {
 }
 
 /** The demo has nobody at the door: whoever walks through it alone asks to be registered. */
-function PuertaDemo({ cuenta }: { cuenta: string }) {
+function PuertaDemo({ cuenta, alPedir }: { cuenta: string; alPedir: () => void }) {
   const [estado, setEstado] = useState<"" | "pidiendo" | "pedida">("");
   const [error, setError] = useState("");
   async function pedir() {
@@ -122,7 +111,10 @@ function PuertaDemo({ cuenta }: { cuenta: string }) {
     setError("");
     try {
       const r = await pedirAyuda("puerta-demo", cuenta);
-      if (r.ok) return setEstado("pedida");
+      if (r.ok) {
+        alPedir();
+        return setEstado("pedida");
+      }
       setError(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No pudimos registrarte ahora. Probá de nuevo en un rato.");
     } catch {
       setError("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.");
@@ -141,16 +133,24 @@ function PuertaDemo({ cuenta }: { cuenta: string }) {
 }
 
 /** While the visitor shows their code, it asks the network whether the room already registered them; when it did,
- *  they receive their seal with the fingerprint or face. It is asked every 4 seconds and only with the screen in view.
+ *  they receive their seal with the fingerprint or face. It is asked only with the screen in view, less often as time goes by,
+ *  and in the end it stops (pausaDeEspera): a phone forgotten on a table does not keep asking all day.
  *  The code (`children`) is shown only while it is needed: afterwards, the next step takes its place. */
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState("");
+  const { ocupado, error, correr } = useAccion();
+  // Each round starts asking often again: when the person asks for it, or when they come back to the screen.
+  const [ronda, setRonda] = useState(0);
+  const [frenada, setFrenada] = useState(false);
+  const mirarDeNuevo = useCallback(() => {
+    setFrenada(false);
+    setRonda((n) => n + 1);
+  }, []);
   useEffect(() => {
     if (estado !== "espera") return;
     let vivo = true;
     let vuelta = 0;
+    let veces = 0;
     const mirar = async () => {
       if (!document.hidden) {
         const u = await red().catch(() => null);
@@ -159,33 +159,41 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
         if (tiene !== null) return setEstado(tiene);
         if (u && (await u.puedeRecibir(sala, cuenta))) return void (vivo && setEstado("lista"));
       }
-      if (vivo) vuelta = window.setTimeout(mirar, 4000);
+      if (!vivo) return;
+      const pausa = pausaDeEspera(document.hidden ? veces : ++veces);
+      if (pausa === null) return setFrenada(true);
+      vuelta = window.setTimeout(mirar, pausa);
+    };
+    const alVolver = () => {
+      if (!document.hidden) mirarDeNuevo();
     };
     void mirar();
+    document.addEventListener("visibilitychange", alVolver);
     return () => {
       vivo = false;
       clearTimeout(vuelta);
+      document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [estado, cuenta, sala]);
+  }, [estado, cuenta, sala, ronda, mirarDeNuevo]);
 
-  async function recibir() {
-    setOcupado(true);
-    setError("");
-    try {
+  const recibir = () =>
+    correr(async () => {
       await esperarCuenta();
       setEstado((await (await red()).recibirSello(cuenta, firmar, sala)).id);
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setOcupado(false);
-    }
-  }
+    });
 
   return (
     <>
     <div role="status" aria-live="polite">
       {estado === "espera" ? (
-        sala === SALA_DEMO ? <PuertaDemo cuenta={cuenta} /> : <p className="encuentro-espera">Cuando la sala te escanee, acá aparece tu moneda.</p>
+        <>
+          {sala === SALA_DEMO ? <PuertaDemo cuenta={cuenta} alPedir={mirarDeNuevo} /> : <p className="encuentro-espera">Cuando la sala te escanee, acá aparece tu moneda.</p>}
+          {frenada && (
+            <p className="encuentro-espera">
+              ¿Ya te escanearon? <button type="button" className="btn" onClick={mirarDeNuevo}>Buscar mi moneda</button>
+            </p>
+          )}
+        </>
       ) : estado === "lista" ? (
         <>
           <p className="estado publicada">La sala ya te registró. Solo falta que recibas tu moneda.</p>
@@ -224,7 +232,8 @@ function Camara({ alLeer }: { alLeer: (texto: string) => void }) {
     (async () => {
       try {
         flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (!vivo || !video.current) return;
+        // Closed while the phone was still asking for permission: the camera opened anyway, and nobody else turns it off.
+        if (!vivo || !video.current) return flujo.getTracks().forEach((t) => t.stop());
         video.current.srcObject = flujo;
         await video.current.play();
         const leer = await crearLector();
@@ -254,9 +263,8 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
   const [museo, setMuseo] = useState<string | null | undefined>(undefined);
   const [texto, setTexto] = useState("");
   const [camara, setCamara] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
+  const { ocupado, error, correr } = useAccion();
   const [hecho, setHecho] = useState<Llegada | null>(null);
-  const [error, setError] = useState("");
   const qrSala = useQr(enlaceMiCodigo(sala));
 
   useEffect(() => {
@@ -283,12 +291,10 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
 
   async function registrar() {
     if (!leido || !sesion.cuenta) return;
-    setError("");
+    const yo = sesion.cuenta;
     setHecho(null);
-    setOcupado(true);
-    try {
+    await correr(async () => {
       const umbral = await red();
-      const yo = sesion.cuenta;
       // If they already have this event's seal they are not registered again (that would be another free work).
       const final = await registrarLlegada(
         {
@@ -305,11 +311,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       );
       setHecho(final);
       setTexto("");
-    } catch (e) {
-      setError(mensajeError(e));
-    } finally {
-      setOcupado(false);
-    }
+    });
   }
 
   return (
@@ -323,7 +325,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
       ) : museo === null ? (
         <p className="error">Esa sala no existe.</p>
       ) : !sesion.cuenta ? (
-        <Entrar sesion={sesion} para="registrar con la cuenta que abrió la sala." />
+        <PedirCuenta hoja sesion={sesion} texto="Para registrar con la cuenta que abrió la sala, entrá a UMBRAL." />
       ) : !esLaSala ? (
         <p className="error">Esta pantalla es para la cuenta que abrió la sala ({corta(museo)}). Entraste con {corta(sesion.cuenta)}.</p>
       ) : (
@@ -350,7 +352,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
                 <p className="estado publicada">
                   Registrada: {corta(hecho.cuenta)} ya puede dejar su huella con el sello.{" "}
                   {hecho.enlace && <a href={hecho.enlace} target="_blank" rel="noopener noreferrer">Ver el comprobante ↗</a>}
-                  {hecho.laRecibe && <>Su moneda la está esperando en su celular. </>}
+                  {hecho.laRecibe && <> Su moneda la está esperando en su celular. </>}
                   {hecho.nft !== null && <> · {hecho.yaLoTenia ? "Ya tenía su moneda de este UMBRAL ABIERTO," : "Recibió la moneda"} <a href={`/sello/${hecho.nft}`}>Estuve ahí #{hecho.nft}</a>.</>}
                 </p>
               )}

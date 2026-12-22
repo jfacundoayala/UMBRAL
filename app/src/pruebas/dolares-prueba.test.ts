@@ -16,6 +16,10 @@ function red(o: Partial<Red> = {}): Red & { entregar: ReturnType<typeof vi.fn> }
       cuentas.set(c.funcion + c.clave, n);
       return n <= c.tope;
     },
+    devolver: async (clave: string) => {
+      const k = "permitir_por_dia" + clave;
+      cuentas.set(k, Math.max((cuentas.get(k) ?? 0) - 1, 0));
+    },
     entregar: vi.fn(async () => ({ ok: true as const, hash: "ab" })),
     ...o,
   } as never;
@@ -43,6 +47,32 @@ describe("dólares de prueba", () => {
     const r = red(o);
     expect((await dar(cuerpo, "1", r, { ...A, ...a })).estado).toBe(estado);
     expect(r.entregar).not.toHaveBeenCalled();
+  });
+
+  it("una carga que no llegó a salir no gasta la del día", async () => {
+    const entregar = vi.fn<Red["entregar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true });
+    const r = red({ entregar });
+    expect((await dar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(502);
+    expect(await dar({ cuenta: CUENTA }, "1", r, A)).toEqual({ estado: 200, cuerpo: { hash: "ab" } });
+    expect((await dar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(429);
+  });
+
+  it("una carga en duda o que falló en la red sí cuenta", async () => {
+    for (const falla of [{ ok: false as const, duda: true }, { ok: false as const }]) {
+      const r = red({ entregar: vi.fn(async () => falla) });
+      await dar({ cuenta: CUENTA }, "1", r, A);
+      expect((await dar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(429);
+      expect(r.entregar).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("a quien frenó el tope de la conexión no se le gasta su carga", async () => {
+    const r = red();
+    const otra = `C${"B".repeat(55)}`;
+    const uno = { ...A, porIpDia: 1 };
+    expect((await dar({ cuenta: CUENTA }, "1", r, uno)).estado).toBe(200);
+    expect((await dar({ cuenta: otra }, "1", r, uno)).estado).toBe(429);
+    expect((await dar({ cuenta: otra }, "2", r, uno)).estado).toBe(200);
   });
 
   it("si la red no contesta claro, avisa que puede tardar", async () => {

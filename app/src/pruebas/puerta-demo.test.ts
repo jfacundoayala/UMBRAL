@@ -17,6 +17,10 @@ function red(o: Partial<Red> = {}): Red & { registrar: ReturnType<typeof vi.fn> 
       cuentas.set(c.funcion + c.clave, n);
       return n <= c.tope;
     },
+    devolver: async (clave: string) => {
+      const k = "permitir_por_dia" + clave;
+      cuentas.set(k, Math.max((cuentas.get(k) ?? 0) - 1, 0));
+    },
     registrar: vi.fn(async () => ({ ok: true as const, hash: "ab" })),
     ...o,
   } as never;
@@ -51,8 +55,8 @@ describe("puerta de demostración", () => {
   it("tiene tope por cuenta y para todos", async () => {
     const r = red();
     const estados = [];
-    for (let i = 0; i < 3; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
-    expect(estados).toEqual([200, 200, 429]);
+    for (let i = 0; i < 6; i++) estados.push((await registrar({ cuenta: CUENTA }, "1", r, A)).estado);
+    expect(estados).toEqual([200, 200, 200, 200, 200, 429]);
     const otra = red();
     const letras = "ABCDEFGHIJ";
     const todos = [];
@@ -67,6 +71,25 @@ describe("puerta de demostración", () => {
     expect((await registrar({ cuenta: CUENTA }, "1", perdida, A)).estado).toBe(200);
     expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false, duda: true }) }), A)).estado).toBe(504);
     expect((await registrar({ cuenta: CUENTA }, "1", red({ registrar: async () => ({ ok: false }) }), A)).estado).toBe(502);
+  });
+
+  it("un registro que no llegó a salir no le saca el lugar a otra persona", async () => {
+    const otra = `C${"B".repeat(55)}`;
+    const uno = { ...A, porDia: 1 };
+    const r = red({ registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false, sinSalir: true }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", r, uno)).estado).toBe(502);
+    expect((await registrar({ cuenta: otra }, "1", r, uno)).estado).toBe(200);
+    // One that failed on the network did cost a fee, so its place stays used.
+    const cara = red({ registrar: vi.fn<Red["registrar"]>(async () => ({ ok: true, hash: "ab" })).mockResolvedValueOnce({ ok: false }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", cara, uno)).estado).toBe(502);
+    expect((await registrar({ cuenta: otra }, "1", cara, uno)).estado).toBe(429);
+  });
+
+  it("a quien le falló la primera vez no le dice que ya está registrada", async () => {
+    let veces = 0;
+    const r = red({ registrar: async () => (++veces === 1 ? { ok: false as const } : { ok: true as const, hash: "ab" }) });
+    expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(502);
+    expect((await registrar({ cuenta: CUENTA }, "1", r, A)).estado).toBe(200);
   });
 
   it("la dirección corta lleva a esa sala", () => {

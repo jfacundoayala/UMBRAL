@@ -7,7 +7,7 @@
   <a href="docs/instaward-sow.md"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72"><img alt="Contract on Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-D6CDB7?style=for-the-badge&labelColor=3B3D28" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts" src="https://img.shields.io/badge/Soroban-2%20contracts-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-281%20web%20%C2%B7%20176%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-298%20web%20%C2%B7%20176%20contracts%20%C2%B7%2027%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -55,10 +55,12 @@
 
 ## Try the demo in one minute
 
-1. Open [the demo work](https://umbralmuseo.vercel.app/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e). It sits in an exhibition that is open on testnet with a 35/35/30 split.
-2. Tap "Entrar y dejar mi huella" (sign in and leave my stamp). With no wallet, pick Albedo, which runs in the browser. A new account gets free test funds with one tap.
-3. Write a few words, pick "Saldo de prueba (gratis)" (free test balance) and confirm.
-4. Tap "Ver el comprobante público" (see the public receipt). One transaction paid 35% to the artist, 35% to the venue and 30% to UMBRAL.
+1. On your phone, open [the demo](https://umbralmuseo.vercel.app/demo). It is a room open on testnet, and everything in it uses test funds.
+2. Tap "Entrar" (sign in) and then "Crear mi cuenta" (create my account). Your fingerprint or your face creates a Stellar account, with no wallet, no seed phrase and no XLM.
+3. Tap "Llegué a la sala" (I arrived) and then "Recibir mi moneda" (receive my seal).
+4. Tap "Ver la obra" (see the work) and "Cargar saldo gratis" (load free test balance), write a few words and tap "Firmar y pagar" (sign and pay). The public receipt shows one transaction that paid the artist, the venue and UMBRAL.
+
+**With a wallet.** Open [the demo work](https://umbralmuseo.vercel.app/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e) and tap "Entrar y dejar mi huella" (sign in and leave my stamp). Albedo runs in the browser, and a new account gets free test funds with one tap. This work sits in an exhibition with a 35/35/30 split.
 
 The app speaks Spanish because its first users are museums and visitors in Argentina. The home page has the same guide under "Probá la demo".
 
@@ -91,7 +93,7 @@ The app speaks Spanish because its first users are museums and visitors in Argen
 | [A work with its stamps](https://umbralmuseo.vercel.app/obra/ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e) | One work, its thread of stamps and the split read live from the contract |
 | [The artwork label with its QR](https://umbralmuseo.vercel.app/placa/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3) | The label that hangs next to the work in the room |
 | [Exhibit a work](https://umbralmuseo.vercel.app/abrir) | An artist uploads a work |
-| [Sign in](https://umbralmuseo.vercel.app/entrar) | Connect a wallet and see your UMBRAL |
+| [Sign in](https://umbralmuseo.vercel.app/entrar) | Sign in with your fingerprint or a wallet and see your UMBRAL |
 | [My earnings](https://umbralmuseo.vercel.app/cobrar) | The artist withdraws what they earned |
 | [My collection](https://umbralmuseo.vercel.app/coleccion) | Each person's "I was there" seals |
 | [Seal No. 1](https://umbralmuseo.vercel.app/sello/1) | One seal, no wallet needed |
@@ -116,7 +118,7 @@ People who cannot be there take part from their phone with a stamp or a free-amo
 - **7 UMBRAL ABIERTO exhibitions** designed for museums in Resistencia, with **29 seals** handed out, each with its receipt.
 - **All 7 exhibitions open with the 35/35/30 split**, each approved by its venue and signed by its artists, ready for anyone to try.
 - The whole visit works from the web. Browse, exhibit, leave a stamp, give, withdraw and receive the seal at the door.
-- **176 contract tests**, **281 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
+- **176 contract tests**, **298 web tests** and **27 end-to-end runs** in the browser, on phone and desktop.
 - Split, prices and receipts **read live from the contract** in [Open books](https://umbralmuseo.vercel.app/cuentas).
 - **Network fees paid by UMBRAL.** A server function sponsors every visitor action, capped at 3,000 actions a day and 60 per account. A stamp costs UMBRAL about 4 US cents.
 
@@ -140,7 +142,7 @@ We chose it because it is the stablecoin people on Stellar already know. It is t
 ### What UMBRAL brings to Stellar
 
 - **Real USDC volume, not speculation.** Every stamp is a dollar payment made by someone outside crypto. One Biennial at 1% is 16,000 payments and 80,000 USDC.
-- **New users from the museum door.** Every "I was there" seal lives in a Stellar account and UMBRAL already pays the network fee. With passkeys, part of the Instawards sprint, every visitor leaves with a Stellar account without ever seeing a seed phrase.
+- **New users from the museum door.** Every "I was there" seal lives in a Stellar account and UMBRAL already pays the network fee. With passkeys, built in the Instawards sprint, every visitor leaves with a Stellar account without ever seeing a seed phrase.
 - **Balances that stay on the network.** Artists and venues hold USDC in the contract and cash out through an anchor when they choose. More anchor use in Argentina and the region.
 - **A reusable payment split.** An open-source Soroban contract that pays three parties in one transaction, ready for any builder to fork.
 - **A model every city can copy.** Museums, galleries, fairs and festivals, each with its own seal and its own people. Resistencia first, then Latin America.
@@ -216,7 +218,7 @@ Every payment is split inside the contract in the same transaction. The database
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 281 tests
+npm test           # 298 tests
 npx playwright install chromium && npm run e2e:web   # 27 end-to-end runs in the browser
 ```
 
@@ -251,7 +253,7 @@ Every code or split change is proposed on-chain and applied only after the notic
 ## Quality and security
 
 - **Contracts.** 143 tests for the main contract (splits, the artist's floor, exhibitions, signatures, edge amounts, moderation, two-step changes) and 33 for the seal contract. [Static analysis](docs/audits/static-analysis.md) with Clippy and Scout: no warnings and no critical alerts.
-- **Web.** 281 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
+- **Web.** 298 tests and 27 end-to-end runs in the browser. The browser cannot publish without paying, and cannot change or delete anything in the database.
 - **Security review** of both contracts and the web with Stellar Raven, the Soroban security guides and the official docs, plus a read-only review by Devin on 5 Dec 2026. Findings were fixed in the code, and the mainnet items are in the plan.
 
 ## The 30-day Instawards sprint
@@ -280,6 +282,16 @@ Whatever was small and ready to ship, we shipped, at no cost to the sprint. It i
 | A release verified byte for byte | [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10), [main contract run](https://github.com/jfacundoayala/umbral/actions/runs/49965275665) and [seal contract run](https://github.com/jfacundoayala/umbral/actions/runs/49965292148) |
 | Security review, static analysis and threat model | [Review](docs/audits/week-1-review.md), [static analysis](docs/audits/static-analysis.md) and [STRIDE with its data-flow diagram](docs/audits/threat-model.md) |
 
+### Deliverable 2, the evidence
+
+| What we promised | Where to check it |
+|---|---|
+| Sign up and sign in with a fingerprint or a face, no seed phrase | [Live on the demo](https://umbralmuseo.vercel.app/demo) and described in [Passkey accounts](docs/passkeys-model.md) |
+| An account that never held XLM, with the fee paid by UMBRAL | A phone account [created](https://stellar.expert/explorer/testnet/tx/da17db0a77565388c2d5ba054e2decbfb9f5bb701b6f76317f9ee8540e9d5d37), its [seal](https://stellar.expert/explorer/testnet/tx/19771b4df58320aa4250f581766dbeca49691897803cf41737bf88fd14b14dc9) and its [5 USDC stamp](https://stellar.expert/explorer/testnet/tx/b50d2f36069bee426ce1b3a59cc9cc1b51ba4d25750ff0b5b28bc1f8cb402760) |
+| OpenZeppelin Relayer with Stellar Channels | [UMBRAL's own relayer](relayer/README.md) and [its receipts of 21 Dec 2026](docs/transactions.md#openzeppelin-relayer-with-channels-21-dec-2026), with five visitors at the same moment |
+| Limits per connection, per account and per day | [The relayer rules](docs/passkeys-model.md#the-relayer-umbral-pays-how-not-to-lose-money) and their tests in [`app/src/pruebas`](app/src/pruebas) |
+| The whole visit with a phone account in CI | [The workflow](.github/workflows/ci.yml), job "Browser walkthroughs (desktop and phone)" |
+
 ## What comes next
 
 Stage 1 is the only one with committed deliverables. The others are our long-term direction, and each will have its own plan and funding.
@@ -303,7 +315,7 @@ Stage 1 is the only one with committed deliverables. The others are our long-ter
 | [Devin](https://devin.ai) | A read-only review of the contracts, the server functions and the docs on 5 Dec 2026. Its findings were fixed in the code |
 | [Stellar Raven](https://raven.stellar.org) | With us from the idea to the audit. Splitting the payment inside the contract in one transaction came from there, along with charging small USDC amounts and signing messages with SEP-53. We also used it to study similar projects funded by the Stellar Community Fund and to review the security of both contracts |
 
-Nothing ships unless it passes the 176 contract tests, the 281 web tests and the 27 browser runs.
+Nothing ships unless it passes the 176 contract tests, the 298 web tests and the 27 browser runs.
 
 ## Team
 
