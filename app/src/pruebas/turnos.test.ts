@@ -58,7 +58,7 @@ describe("llegadas a la vez", () => {
     const { reloj, correr } = relojFalso();
     const pedido = porTurno(async () => "ocupada", PLAZO, reloj);
     await correr(pedido);
-    expect(await pedido).toEqual({ ok: false, motivo: "busy" });
+    expect(await pedido).toEqual({ ok: false, sinSalir: true, motivo: "busy" });
     expect(reloj.ahora()).toBeLessThan(PLAZO);
   });
 
