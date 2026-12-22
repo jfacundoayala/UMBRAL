@@ -30,7 +30,7 @@ const CLIENTES = [
 const PASOS = [
   ["La entrada es libre", "La gente entra gratis, como siempre. Nadie paga por mirar."],
   ["La moneda en la puerta", "Quien llega muestra su código en el celular, la sala lo escanea y se lleva la moneda Estuve ahí, única y numerada, con el diseño de tu institución."],
-  ["Un QR en la etiqueta de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 USDC. Puede dejar una en cada obra."],
+  ["Un QR en la etiqueta de cada obra", "Si una obra le mueve algo, deja su huella, unas palabras y 5 USDC o más. Puede dejar una en cada obra."],
   ["Cada uno tiene su parte al instante", "El pago se reparte solo entre el artista, la institución y UMBRAL. Cada uno retira lo suyo cuando quiere y queda un comprobante público."],
 ] as const;
 
@@ -61,7 +61,7 @@ function PanelEjemplo() {
       <div className="inst-panel-cabeza">
         <Moneda tema="camara" {...identidad("camara")} chico />
         <div>
-          <p className="rotulo">{a?.lugar} · {a?.fecha}</p>
+          <p className="rotulo">{a?.lugar}{a?.fecha ? ` · ${a.fecha}` : ""}</p>
           <h3>{a?.titulo}</h3>
         </div>
       </div>

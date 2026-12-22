@@ -32,7 +32,7 @@ const TITULOS: Partial<Record<Ruta["pantalla"], string>> = {
 };
 
 const DESCRIPCION_PORTADA =
-  "Andá al museo y dejá tu huella en el arte. Exposiciones presenciales que arman museos, galerías y la Bienal en Resistencia, con entrada gratis y una moneda que prueba que estuviste.";
+  "Andá al museo y dejá tu huella en el arte. Exposiciones presenciales que arman museos y galerías en Resistencia, con entrada gratis y una moneda que prueba que estuviste.";
 
 /** What Google and social sites show under the title. */
 const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
@@ -40,9 +40,9 @@ const DESCRIPCIONES: Partial<Record<Ruta["pantalla"], string>> = {
   cielo: "Las obras que artistas dejaron en UMBRAL. Mirá cada una y, si te mueve, dejale tu huella. Una parte va directo a quien la hizo.",
   "que-es": "Qué es UMBRAL. Exposiciones presenciales con entrada gratis, una moneda que prueba que estuviste y huellas que le pagan al artista.",
   encuentros: "Exposiciones de ejemplo de UMBRAL ABIERTO. Cuánta gente fue, qué obras se vieron y las monedas Estuve ahí que se llevaron.",
-  exposiciones: "Así se ve una exposición con UMBRAL en museos de Resistencia y en la Bienal, cada una con su moneda y sus obras.",
+  exposiciones: "Así se ve una exposición con UMBRAL en museos de Resistencia, cada una con su moneda y sus obras.",
   instituciones: "Para museos, galerías y encuentros artísticos. Abrí una exposición con UMBRAL, llevá más gente a la sala y sostené a tus artistas.",
-  cuentas: "Las cuentas de UMBRAL a la vista. Cuánto se pagó, cuánto cobró cada artista y a dónde va cada parte.",
+  cuentas: "Las cuentas de UMBRAL a la vista. Cuánto cuesta cada cosa, cómo se reparte cada pago y qué cambios hay anunciados.",
   terminos: "Los términos de uso de UMBRAL.",
   privacidad: "Qué datos guarda UMBRAL y para qué.",
   recorrido: "UMBRAL en 2 minutos: del museo que abre su exposición al artista que cobra, con el comprobante público de cada paso.",

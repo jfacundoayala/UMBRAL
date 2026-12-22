@@ -16,7 +16,7 @@ const usdc = (x: number) =>
 const aNumero = (minimas: bigint) => Number(minimas) / Number(UNIDAD);
 
 export function Cuentas() {
-  const [autor, setAutor] = useState(80);
+  const [autor, setAutor] = useState(65);
   const [tesoro, setTesoro] = useState<string | null>(null);
   const [precio, setPrecio] = useState({ huella: PRECIO_HUELLA_USD, exponer: PRECIO_EXPONER_USD });
   const [prueba, setPrueba] = useState<{ huella: bigint; exponer: bigint } | null>(null);
@@ -96,7 +96,7 @@ export function Cuentas() {
           <p className="cuentas-rol">Si vas a mirar</p>
           <b className="cuentas-cifra">Gratis</b>
           <p>Entrar, mirar y llevarte la moneda Estuve ahí.</p>
-          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella: unas palabras y {usdc(h)}.</p>
+          <p className="cuentas-chico">Si una obra te mueve algo, dejás tu huella, unas palabras y {usdc(h)} o más.</p>
         </li>
         <li>
           <p className="cuentas-rol">Si sos un museo</p>

@@ -56,7 +56,7 @@ export function SelloVivo({ chico = false, className = "" }: { chico?: boolean; 
       <svg
         viewBox="-160 -160 320 320"
         role="img"
-        aria-label="Sello Estuve ahí, presencial, de UMBRAL ABIERTO"
+        aria-label="Moneda Estuve ahí, presencial, de UMBRAL ABIERTO"
         onClick={latir}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && latir()}
         tabIndex={chico ? -1 : 0}

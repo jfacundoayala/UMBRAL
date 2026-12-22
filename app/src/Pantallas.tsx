@@ -178,7 +178,7 @@ export function Cielo() {
     <section className="hoja">
       <p className="rotulo">La colección</p>
       <h1 className="titulo">Obras expuestas</h1>
-      <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo, una galería o la Bienal. Tocá una para verla y dejarle tu huella.</p>
+      <p className="sub">Cada obra está en un UMBRAL ABIERTO, la exposición que arma un museo o una galería. Tocá una para verla y dejarle tu huella.</p>
       <p>
         <a className="btn" href="/umbral-abierto">Ver los UMBRAL ABIERTO</a>
       </p>
