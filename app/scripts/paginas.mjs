@@ -31,7 +31,7 @@ const escapar = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>
 
 /** Changes the value of a tag that is already in index.html. If it is not there, it stops: better to fail than to publish wrong. */
 function reemplazar(html, patron, nueva) {
-  if (!patron.test(html)) throw new Error(`paginas.mjs: no encontré ${patron} en dist/index.html`);
+  if (!patron.test(html)) throw new Error(`paginas.mjs: ${patron} not found in dist/index.html`);
   return html.replace(patron, nueva);
 }
 
@@ -51,7 +51,7 @@ function conDatos(base, { titulo, descripcion, url }) {
 }
 
 const base = readFileSync(join(dist, "index.html"), "utf8");
-if (base.includes('rel="canonical"')) throw new Error("paginas.mjs: dist/index.html ya tiene canonical (¿se corrió dos veces?)");
+if (base.includes('rel="canonical"')) throw new Error("paginas.mjs: dist/index.html already has a canonical link (was this run twice?)");
 
 writeFileSync(join(dist, "app.html"), base);
 writeFileSync(join(dist, "privada.html"), base.replace("</head>", `    <meta name="robots" content="noindex" />\n  </head>`));
@@ -101,7 +101,7 @@ writeFileSync(
 `,
 );
 
-console.log(`paginas.mjs: ${hechas.length} páginas (${hechas.join(" ")}), app.html, privada.html y 404.html`);
+console.log(`paginas.mjs: ${hechas.length} pages (${hechas.join(" ")}), app.html, privada.html and 404.html`);
 
 // The security policy (vercel.json) has to allow querying the network the site uses. If the
 // network is changed (for example, to mainnet) and it is not added here, the published site could not read anything:
@@ -114,6 +114,6 @@ const faltan = [config.RED.rpcUrl, config.RED.horizonUrl, config.RED.friendbot]
   .map((u) => new URL(u).origin)
   .filter((o) => !conectar.includes(o));
 if (faltan.length) {
-  throw new Error(`paginas.mjs: la política de seguridad de vercel.json no deja conectar con ${faltan.join(", ")}. Agrégalo a connect-src.`);
+  throw new Error(`paginas.mjs: the security policy in vercel.json does not allow connecting to ${faltan.join(", ")}. Add it to connect-src.`);
 }
-console.log(`paginas.mjs: la política de seguridad deja conectar con la red (${new URL(config.RED.rpcUrl).host}).`);
+console.log(`paginas.mjs: the security policy allows connecting to the network (${new URL(config.RED.rpcUrl).host}).`);

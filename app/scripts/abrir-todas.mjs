@@ -57,11 +57,11 @@ for (const e of expos) {
     try {
       h = valor((await lector.obtener({ id: Buffer.from(o.id, "hex") })).result);
     } catch (err) {
-      console.log(`  ${o.titulo}: no está en el contrato (${String(err.message).slice(0, 60)})`);
+      console.log(`  ${o.titulo}: not in the contract (${String(err.message).slice(0, 60)})`);
       continue;
     }
     if (!h.sala) {
-      console.log(`  ${o.titulo} (${o.de}): sin sala`);
+      console.log(`  ${o.titulo} (${o.de}): no room`);
       continue;
     }
     const hex = Buffer.from(h.sala).toString("hex");
@@ -73,29 +73,29 @@ for (const e of expos) {
     const museo = valor((await lector.museo_de({ sala })).result);
     const kpMuseo = porCuenta.get(museo);
     let m = (await lector.muestra({ sala })).result;
-    console.log(`  sala ${hex.slice(0, 8)} · museo ${corto(museo)}${kpMuseo ? "" : " (SIN LLAVE)"} · muestra: ${m ? `Nº ${m.numero}, ${m.parte_sala_bps / 100}%` : "ninguna"}`);
+    console.log(`  room ${hex.slice(0, 8)} · museum ${corto(museo)}${kpMuseo ? "" : " (NO KEY)"} · exhibition: ${m ? `No. ${m.numero}, ${m.parte_sala_bps / 100}%` : "none"}`);
     if (!m && firmar) {
       const desde = Math.floor(Date.now() / 1000);
       const hasta = desde + DIAS * 86400;
       const out = execFileSync("stellar", ["contract", "invoke", "--id", CONTRATO, "--network", "testnet", "--source-account", "umbral-admin", "--",
         "abrir_muestra", "--sala", hex, "--desde", String(desde), "--hasta", String(hasta), "--parte_sala_bps", String(PARTE_SALA_BPS)], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
       m = (await lector.muestra({ sala })).result;
-      console.log(`  UMBRAL abre la muestra Nº ${m?.numero} ${out.trim()}`);
+      console.log(`  UMBRAL opens exhibition No. ${m?.numero} ${out.trim()}`);
     }
     for (const o of obras) {
       const yo = o.autor === museo;
       const ok = !m ? false : yo || (await lector.acepto_muestra({ sala, artista: o.autor })).result;
       const kp = porCuenta.get(o.autor);
-      console.log(`    ${o.titulo} (${o.de}) · ${corto(o.autor)}${kp ? "" : " SIN LLAVE"}${yo ? " · es el museo" : ""} · ${ok ? "ya firmó" : "falta firmar"}`);
+      console.log(`    ${o.titulo} (${o.de}) · ${corto(o.autor)}${kp ? "" : " NO KEY"}${yo ? " · is the museum" : ""} · ${ok ? "already signed" : "signature missing"}`);
       if (ok || !firmar || yo || !kp || !kpMuseo || !m) continue;
       const cm = await clienteDe(museo, kpMuseo);
       if (!(await cm.aprobado({ sala, artista: o.autor })).result) {
         const r = await (await cm.aprobar_artista({ sala, artista: o.autor })).signAndSend();
-        console.log(`      museo aprueba: ${r.sendTransactionResponse?.hash}`);
+        console.log(`      museum approves: ${r.sendTransactionResponse?.hash}`);
       }
       const ca = await clienteDe(o.autor, kp);
       const r = await (await ca.aceptar_muestra({ artista: o.autor, sala, numero: m.numero, desde: m.desde, hasta: m.hasta, parte_sala_bps: m.parte_sala_bps })).signAndSend();
-      console.log(`      artista acepta: ${r.sendTransactionResponse?.hash}`);
+      console.log(`      artist accepts: ${r.sendTransactionResponse?.hash}`);
     }
   }
 }

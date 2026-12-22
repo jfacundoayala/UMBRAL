@@ -48,7 +48,7 @@ const SOLO = opcion("solo", 0);
 const A_LA_VEZ = Math.max(1, opcion("a-la-vez", 5));
 const CONTRATO = process.env.UMBRAL_CONTRATO ?? "";
 if (!ENSAYO && !/^C[A-Z2-7]{55}$/.test(CONTRATO)) {
-  console.error("Falta UMBRAL_CONTRATO (el id del contrato nuevo). Para probar sin enviar nada: --ensayo");
+  console.error("UMBRAL_CONTRATO is missing (the id of the new contract). To rehearse without sending anything: --ensayo");
   process.exit(1);
 }
 // The app reads the contract from VITE_CONTRATO_ID: the new one is passed before its code is loaded.
@@ -87,7 +87,7 @@ async function reintentar(que, hacer, veces = 4) {
       ultimo = e;
       if (e instanceof umbral.PagoSinConfirmar) throw e;
       if (!/red de pruebas|fetch|network|timeout|ECONN|502|503|504|No pudimos hablar|No se pudo consultar/i.test(String(e?.message ?? e))) throw e;
-      console.log(`    … ${que}: falló (${String(e?.message ?? e).slice(0, 80)}), reintento ${i + 1}/${veces - 1}`);
+      console.log(`    … ${que}: failed (${String(e?.message ?? e).slice(0, 80)}), retry ${i + 1}/${veces - 1}`);
       await dormir(3000 * (i + 1));
     }
   }
@@ -105,13 +105,13 @@ const tipoPorRuta = (ruta) => {
 async function bajar(url, ruta) {
   const r = await reintentar(`bajar ${ruta}`, async () => {
     const x = await fetch(url);
-    if (!x.ok) throw new Error(`No se pudo bajar ${ruta} (${x.status})`);
+    if (!x.ok) throw new Error(`Could not download ${ruta} (${x.status})`);
     return x;
   });
   return new File([await r.arrayBuffer()], ruta.split("/").pop(), { type: tipoPorRuta(ruta) });
 }
 
-console.log(`Red: ${RED.nombre}. Contrato: ${CONTRATO_ID}${ENSAYO ? "  (ENSAYO: no se crea ni se envía nada)" : ""}`);
+console.log(`Network: ${RED.nombre}. Contract: ${CONTRATO_ID}${ENSAYO ? "  (REHEARSAL: nothing is created or sent)" : ""}`);
 // What an earlier run already seeded is also in the database: it is not the old collection, it is not seeded again.
 const yaSembradas = new Set(Object.values(leerJson(ARCHIVO_MAPA)).map((v) => v.nuevo));
 const todas = (await base.obras("nuevas")).filter((o) => !yaSembradas.has(o.id)).sort((a, b) => a.recibido.localeCompare(b.recibido));
@@ -122,9 +122,9 @@ if (SOLO) obras = obras.slice(0, SOLO);
 /** Each work with its stamps in order: parents before children. */
 const arboles = [];
 for (const obra of obras) {
-  const { huellas } = await reintentar("leer constelación", () => base.constelacion(obra.id));
+  const { huellas } = await reintentar("read the stamps", () => base.constelacion(obra.id));
   // Each stamp's salt (part of the signed document) is in the public view, but the app does not request it: it is read separately.
-  const sales = await reintentar("leer sal", async () => {
+  const sales = await reintentar("read the salt", async () => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/huellas_publicas?select=id,sal,enlace&or=(id.eq.${obra.id},raiz.eq.${obra.id})`, { headers: { apikey: SUPABASE_CLAVE_PUBLICA, Authorization: `Bearer ${SUPABASE_CLAVE_PUBLICA}` } });
     if (!r.ok) throw new Error(`fetch sal ${r.status}`);
     return new Map((await r.json()).map((f) => [f.id, f]));
@@ -132,7 +132,7 @@ for (const obra of obras) {
   for (const h of [obra, ...huellas]) {
     h.sal = sales.get(h.id)?.sal;
     h.enlace = sales.get(h.id)?.enlace ?? null;
-    if (!h.sal) throw new Error(`La huella ${h.id.slice(0, 8)} no tiene sal en la base.`);
+    if (!h.sal) throw new Error(`Stamp ${h.id.slice(0, 8)} has no salt in the database.`);
   }
   const vivas = new Set([obra.id]);
   const lista = [];
@@ -160,9 +160,9 @@ if (CON_FICHAS) {
   for (const f of fichas) {
     const id = `ficha:${f.slug}`;
     const falta = [f.archivo, f.audio].filter((r) => r && !existsSync(join(RAIZ, r)));
-    if (!f.archivo && !f.audio) falta.push("(la ficha no nombra foto ni audio)");
+    if (!f.archivo && !f.audio) falta.push("(the entry names no photo or audio)");
     if (falta.length) {
-      avisos.push(`Ficha "${f.titulo}": no se siembra, falta ${falta.join(" y ")}.`);
+      avisos.push(`Entry "${f.titulo}": not seeded, missing ${falta.join(" and ")}.`);
       continue;
     }
     const obra = { id, autor: id, estado: "publicada", padre: null, sala: null, enlace: null, texto: "", titulo: f.titulo, nombre: f.nombre, descripcion: `${f.descripcion} ${f.credito}`, creado: f.creado, sal: salDe(id), ficha: f };
@@ -190,7 +190,7 @@ if (MEZCLAR) {
 
 const total = arboles.reduce((s, a) => s + 1 + a.huellas.length, 0);
 const autores = new Set(arboles.flatMap((a) => [a.obra.autor, ...a.huellas.map((h) => h.autor)]));
-console.log(`\n${arboles.length} obras y ${total - arboles.length} huellas (${total} en total) de ${autores.size} cuentas.`);
+console.log(`\n${arboles.length} works and ${total - arboles.length} stamps (${total} in total) from ${autores.size} accounts.`);
 
 // ---------------------------------------------------------------- 2. Build each document and check it against the original
 
@@ -205,9 +205,9 @@ for (const { obra, huellas } of arboles) {
   const ficha = obra.ficha;
   const rutaFoto = cambio?.foto ?? ficha?.archivo;
   const foto = rutaFoto ? deDisco(rutaFoto) : obra.foto_ruta ? await bajar(base.urlFoto(obra.foto_ruta), obra.foto_ruta) : null;
-  if (foto && !(foto.type in EXTENSION)) throw new Error(`La foto de "${obra.titulo}" no es jpg, png ni webp.`);
+  if (foto && !(foto.type in EXTENSION)) throw new Error(`The photo of "${obra.titulo}" is not jpg, png or webp.`);
   const audio = ficha?.audio ? deDisco(ficha.audio) : obra.audio_ruta ? await bajar(base.urlAudio(obra.audio_ruta), obra.audio_ruta) : null;
-  if (audio && (!(audio.type in EXTENSION_AUDIO) || audio.size > 5 * 1024 * 1024)) throw new Error(`El audio de "${obra.titulo}" tiene que ser mp3, m4a, webm u ogg y pesar hasta 5 MB.`);
+  if (audio && (!(audio.type in EXTENSION_AUDIO) || audio.size > 5 * 1024 * 1024)) throw new Error(`The audio of "${obra.titulo}" has to be mp3, m4a, webm or ogg and up to 5 MB.`);
   const a = { foto, audio, codigoFoto: foto ? await umbral.codigoDeArchivo(foto) : undefined, codigoAudio: audio ? await umbral.codigoDeArchivo(audio) : undefined };
   archivos.set(obra.id, a);
   // The same content as the original: the same texts, the same date, the same salt and the same files.
@@ -218,54 +218,54 @@ for (const { obra, huellas } of arboles) {
   for (const d of ficha ? [] : DERECHOS) {
     if ((await umbral.codigoDe({ ...conArchivos, derechos: d })).toString("hex") === obra.digest) derechos = d;
   }
-  if (obra.enlace) avisos.push(`"${obra.titulo}": tenía un enlace; no se siembra (la app ya no guarda enlaces).`);
+  if (obra.enlace) avisos.push(`"${obra.titulo}": it had a link, not seeded (the app no longer keeps links).`);
   if (ficha) {
-    if (!DERECHOS.includes(derechos)) throw new Error(`Ficha "${obra.titulo}": derechos "${derechos}" no existe.`);
+    if (!DERECHOS.includes(derechos)) throw new Error(`Entry "${obra.titulo}": rights "${derechos}" do not exist.`);
   } else if (cambio) {
     derechos = cambio.derechos ?? derechos ?? "autoria";
-    avisos.push(`"${obra.titulo}": se siembra con cambios pedidos (${Object.keys(cambio).join(", ")}).`);
+    avisos.push(`"${obra.titulo}": seeded with requested changes (${Object.keys(cambio).join(", ")}).`);
   } else if (!derechos) {
     derechos = "autoria";
-    avisos.push(`"${obra.titulo}": el código original no se pudo reproducir (documento de una versión anterior); se siembra con derechos "autoria".`);
+    avisos.push(`"${obra.titulo}": the original code could not be reproduced (document from an earlier version), seeded with rights "autoria".`);
   }
   documentos.set(obra.id, { ...conArchivos, derechos });
 
   for (const h of huellas) {
     const doc = { texto: h.texto ?? "", nombre: h.nombre ?? "", creado: h.creado, sal: h.sal };
-    if (!h.ficha && (await umbral.codigoDe(doc)).toString("hex") !== h.digest) avisos.push(`Huella ${h.id.slice(0, 8)} de "${obra.titulo}": el código original no se pudo reproducir; se siembra igual con su texto.`);
+    if (!h.ficha && (await umbral.codigoDe(doc)).toString("hex") !== h.digest) avisos.push(`Stamp ${h.id.slice(0, 8)} on "${obra.titulo}": the original code could not be reproduced, seeded with its text anyway.`);
     documentos.set(h.id, doc);
   }
 }
 
 // ---------------------------------------------------------------- 3. Show the plan
 
-const precios = await reintentar("leer precios", () => umbral.preciosVigentes(XLM_ID));
+const precios = await reintentar("read the prices", () => umbral.preciosVigentes(XLM_ID));
 const gasto = new Map();
 for (const { obra, huellas } of arboles) {
   gasto.set(obra.autor, (gasto.get(obra.autor) ?? 0n) + precios.huella);
   for (const h of huellas) gasto.set(h.autor, (gasto.get(h.autor) ?? 0n) + precios.continuar);
 }
 
-console.log(`Precios en el contrato: exponer ${xlm(precios.huella)}, continuar ${xlm(precios.continuar)}.\n`);
+console.log(`Prices in the contract: exhibit ${xlm(precios.huella)}, stamp ${xlm(precios.continuar)}.\n`);
 for (const { obra, huellas, saltadas } of arboles) {
   const d = documentos.get(obra.id);
-  console.log(`● ${obra.titulo} — ${obra.nombre} [${obra.id.slice(0, 8)}] cuenta ${corta(obra.autor)} · ${d.derechos}${archivos.get(obra.id).foto ? " · foto" : ""}${archivos.get(obra.id).audio ? " · audio" : ""}${obra.sala ? " · SALA" : ""}${obra.ficha ? " · NUEVA (ficha)" : ""}`);
+  console.log(`● ${obra.titulo} — ${obra.nombre} [${obra.id.slice(0, 8)}] account ${corta(obra.autor)} · ${d.derechos}${archivos.get(obra.id).foto ? " · photo" : ""}${archivos.get(obra.id).audio ? " · audio" : ""}${obra.sala ? " · ROOM" : ""}${obra.ficha ? " · NEW (entry)" : ""}`);
   const hijos = (padre, nivel) => {
     for (const h of huellas.filter((x) => x.padre === padre)) {
-      console.log(`${"   ".repeat(nivel)}└ ${h.nombre} [${h.id.slice(0, 8)}] cuenta ${corta(h.autor)}: ${(h.texto ?? "").slice(0, 60).replace(/\s+/g, " ")}${(h.texto ?? "").length > 60 ? "…" : ""}`);
+      console.log(`${"   ".repeat(nivel)}└ ${h.nombre} [${h.id.slice(0, 8)}] account ${corta(h.autor)}: ${(h.texto ?? "").slice(0, 60).replace(/\s+/g, " ")}${(h.texto ?? "").length > 60 ? "…" : ""}`);
       hijos(h.id, nivel + 1);
     }
   };
   hijos(obra.id, 1);
-  if (saltadas.length) console.log(`   (no se rehacen ${saltadas.length}: retiradas o colgadas de una retirada)`);
+  if (saltadas.length) console.log(`   (${saltadas.length} not redone: withdrawn, or replies to a withdrawn one)`);
 }
-if (aparte.length) console.log(`\nQuedan aparte, para el circuito de sala: ${aparte.map((o) => `"${o.titulo}" [${o.id.slice(0, 8)}]`).join(", ")}`);
+if (aparte.length) console.log(`\nSet aside, for the room flow: ${aparte.map((o) => `"${o.titulo}" [${o.id.slice(0, 8)}]`).join(", ")}`);
 const maximo = [...gasto.values()].reduce((m, v) => (v > m ? v : m), 0n);
-console.log(`\nGasto total en la red de pruebas: ${xlm([...gasto.values()].reduce((s, v) => s + v, 0n))}. La cuenta que más paga: ${xlm(maximo)} (friendbot da 10.000 XLM por cuenta).`);
-if (avisos.length) console.log(`\nAvisos (${avisos.length}):\n${avisos.map((a) => `  - ${a}`).join("\n")}`);
+console.log(`\nTotal spent on testnet: ${xlm([...gasto.values()].reduce((s, v) => s + v, 0n))}. The account that pays the most: ${xlm(maximo)} (friendbot gives 10,000 XLM per account).`);
+if (avisos.length) console.log(`\nNotices (${avisos.length}):\n${avisos.map((a) => `  - ${a}`).join("\n")}`);
 
 if (ENSAYO) {
-  console.log("\nEnsayo terminado: no se creó ninguna cuenta ni se envió nada.");
+  console.log("\nRehearsal finished: no account was created and nothing was sent.");
   await vite.close();
   process.exit(0);
 }
@@ -282,7 +282,7 @@ for (const vieja of autores) {
   nuevas++;
 }
 if (nuevas) guardarJson(ARCHIVO_LLAVES, llaves);
-console.log(`\nCuentas: ${autores.size} (${nuevas} nuevas). Las llaves quedan en privado/siembra/llaves.json y no se muestran.`);
+console.log(`\nAccounts: ${autores.size} (${nuevas} new). The keys stay in privado/siembra/llaves.json and are not shown.`);
 
 // Each old room has its new museum account.
 for (const sala of new Set(arboles.map((a) => a.obra.sala).filter(Boolean))) {
@@ -341,7 +341,7 @@ async function mandar(que, armar) {
   return reintentar(que, async () => {
     const enviado = await (await armar()).signAndSend();
     const estado = enviado.getTransactionResponse?.status;
-    if (estado !== "SUCCESS") throw new Error(`${que}: la red de pruebas respondió ${estado ?? "sin estado"}`);
+    if (estado !== "SUCCESS") throw new Error(`${que}: testnet answered ${estado ?? "no status"}`);
     return enviado.sendTransactionResponse?.hash;
   });
 }
@@ -353,22 +353,22 @@ async function prepararSala(vieja, invitada) {
     await fondear(clave);
     const museo = cuentaDe(clave).publicKey();
     const c = new Client({ contractId: CONTRATO_ID, rpcUrl: RED.rpcUrl, networkPassphrase: RED.frase, publicKey: museo, signTransaction: firmante(clave) });
-    if (typeof c.id_sala !== "function") throw new Error("El cliente del contrato no tiene id_sala: falta regenerarlo para el contrato nuevo.");
+    if (typeof c.id_sala !== "function") throw new Error("The contract client has no id_sala. Generate it again for the new contract.");
     if (!mapa[clave]?.semilla) anotar(clave, { semilla: randomBytes(32).toString("hex"), cuenta: museo });
     const semilla = Buffer.from(mapa[clave].semilla, "hex");
     // The contract computes the room's id from the museum's account and the seed.
     const nuevo = Buffer.from((await c.id_sala({ museo, semilla })).result).toString("hex");
     anotar(clave, { nuevo });
     if (!(await umbral.museoDe(nuevo))) {
-      const tx = await mandar("abrir sala", () => c.abrir_sala({ museo, semilla }));
+      const tx = await mandar("open the room", () => c.abrir_sala({ museo, semilla }));
       anotar(clave, { tx });
-      console.log(`  ✓ sala nueva ${nuevo.slice(0, 8)} (reemplaza a ${vieja.slice(0, 8)}) · ${RED.explorador}/tx/${tx}`);
+      console.log(`  ✓ new room ${nuevo.slice(0, 8)} (replaces ${vieja.slice(0, 8)}) · ${RED.explorador}/tx/${tx}`);
     }
     const estado = await umbral.invitacion(nuevo, invitada, XLM_ID);
-    if (estado.fondo < precios.huella) await mandar("poner fondo", () => c.patrocinar({ quien: museo, sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, monto: precios.huella - estado.fondo }));
+    if (estado.fondo < precios.huella) await mandar("load the fund", () => c.patrocinar({ quien: museo, sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, monto: precios.huella - estado.fondo }));
     // The fund pays nothing until the museum signs its cap (since contrato-10).
-    if ((await c.tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID })).result === 0n) await mandar("firmar el tope", () => c.fijar_tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, tope: precios.continuar }));
-    if (!estado.invitada) await reintentar("registrar llegada", () => umbral.registrarLlegada(museo, firmante(clave), nuevo, invitada));
+    if ((await c.tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID })).result === 0n) await mandar("sign the cap", () => c.fijar_tope_fondo({ sala: Buffer.from(nuevo, "hex"), moneda: XLM_ID, tope: precios.continuar }));
+    if (!estado.invitada) await reintentar("register the arrival", () => umbral.registrarLlegada(museo, firmante(clave), nuevo, invitada));
     return nuevo;
   });
 }
@@ -395,7 +395,7 @@ async function pagarYPublicar(viejo, id, pagar) {
 
 async function sembrar(viejo, etiqueta, hacer) {
   if (mapa[viejo]?.publicada) {
-    console.log(`  = ${etiqueta}: ya estaba (${mapa[viejo].nuevo.slice(0, 8)})`);
+    console.log(`  = ${etiqueta}: already there (${mapa[viejo].nuevo.slice(0, 8)})`);
     return;
   }
   await hacer();
@@ -410,7 +410,7 @@ const fallo = (etiqueta, e) => {
 };
 
 // Works first, one by one and in their order.
-console.log("\nObras:");
+console.log("\nWorks:");
 for (const { obra } of arboles) {
   const etiqueta = `"${obra.titulo}" — ${obra.nombre}`;
   try {
@@ -427,8 +427,8 @@ for (const { obra } of arboles) {
         const foto_ruta = foto ? `${id}/foto.${EXTENSION[foto.type]}` : null;
         const audio_ruta = audio ? `${id}/audio.${EXTENSION_AUDIO[audio.type]}` : null;
         await reintentar("borrador", () => base.guardarBorrador({ id, digest: digest.toString("hex"), autor: cuenta, artista: cuenta, moneda: XLM_ID, padre: null, sala, foto_ruta, audio_ruta }, doc));
-        if (foto) await reintentar("subir foto", () => base.subirArchivo("obras", foto_ruta, foto));
-        if (audio) await reintentar("subir audio", () => base.subirArchivo("audios", audio_ruta, audio));
+        if (foto) await reintentar("upload the photo", () => base.subirArchivo("obras", foto_ruta, foto));
+        if (audio) await reintentar("upload the audio", () => base.subirArchivo("audios", audio_ruta, audio));
         await pagarYPublicar(obra.id, id, () => umbral.dejarHuella(cuenta, firmante(obra.autor), doc, precios.huella, XLM_ID, sala ?? undefined));
       }),
     );
@@ -439,7 +439,7 @@ for (const { obra } of arboles) {
 }
 
 // Then the stamps: each work in its order, several works at once.
-console.log(`\nHuellas (${A_LA_VEZ} obras a la vez):`);
+console.log(`\nStamps (${A_LA_VEZ} works at a time):`);
 await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
   if (!mapa[obra.id]?.publicada) return;
   const artista = mapa[obra.id].cuenta;
@@ -452,7 +452,7 @@ await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
           const cuenta = cuentaDe(h.autor).publicKey();
           const doc = documentos.get(h.id);
           const padre = mapa[h.padre]?.nuevo;
-          if (!padre || !mapa[h.padre].publicada) throw new Error("su huella anterior todavía no está publicada");
+          if (!padre || !mapa[h.padre].publicada) throw new Error("its previous stamp is not published yet");
           const digest = await umbral.codigoDe(doc);
           const id = (await umbral.idDe(cuenta, digest)).toString("hex");
           anotar(h.id, { nuevo: id, cuenta });
@@ -469,7 +469,7 @@ await deATantos(arboles, A_LA_VEZ, async ({ obra, huellas }) => {
   }
 });
 
-console.log(`\n${fallas.length ? "Incompleto" : "Listo"}: ${hechas} de ${total} sembradas en ${CONTRATO_ID}. El mapa id viejo → id nuevo quedó en privado/siembra/.`);
-if (fallas.length) console.log(`Fallaron ${fallas.length} (vuelve a correr el mismo comando: sigue donde quedó):\n${fallas.map((f) => `  - ${f}`).join("\n")}`);
+console.log(`\n${fallas.length ? "Incomplete" : "Done"}: ${hechas} of ${total} seeded on ${CONTRATO_ID}. The map from old id to new id is in privado/siembra/.`);
+if (fallas.length) console.log(`${fallas.length} failed (run the same command again, it goes on where it stopped):\n${fallas.map((f) => `  - ${f}`).join("\n")}`);
 await vite.close();
 process.exit(fallas.length ? 1 : 0);
