@@ -26,12 +26,12 @@ const CANDIDATOS = [
   "/usr/bin/chromium",
 ].filter(Boolean);
 const EDGE = CANDIDATOS.find((r) => existsSync(r));
-if (!EDGE) throw new Error("No encontré Edge ni Chrome: indica la ruta en UMBRAL_NAVEGADOR.");
+if (!EDGE) throw new Error("Edge or Chrome not found. Set the path in UMBRAL_NAVEGADOR.");
 const PERFIL = join(tmpdir(), "umbral-e2e-perfil");
 rmSync(PERFIL, { recursive: true, force: true });
 const PUERTO = Number(process.env.UMBRAL_PUERTO_CDP ?? 9333);
 const URL0 = process.env.UMBRAL_URL ?? "http://localhost:5173/?prueba#/";
-if (!new URL(URL0).search.includes("prueba")) throw new Error("UMBRAL_URL tiene que llevar ?prueba (firmante de prueba).");
+if (!new URL(URL0).search.includes("prueba")) throw new Error("UMBRAL_URL needs ?prueba (test signer).");
 const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${PERFIL}`, "--window-size=1440,900", "--no-first-run", "--disable-extensions", URL0], { stdio: "ignore" });
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +66,7 @@ async function esperar(expr, ms = 120000, que = expr) {
     if (v) return v;
     await dormir(700);
   }
-  throw new Error(`Se agotó la espera: ${que}`);
+  throw new Error(`Timed out waiting for: ${que}`);
 }
 
 const AYUDAS = `
@@ -83,7 +83,7 @@ async function entrarComo(nombre, crear) {
   await dormir(300);
   const cuenta = await js(crear ? `return await umbralPrueba.crear(${JSON.stringify(nombre)})` : `return umbralPrueba.usar(${JSON.stringify(nombre)})`);
   await js(`boton('Entrar con billetera', document.querySelector('header')).click();`);
-  await esperar(`return document.querySelector('.cuenta code')?.title === ${JSON.stringify(cuenta)}`, 10000, "entrar");
+  await esperar(`return document.querySelector('.cuenta code')?.title === ${JSON.stringify(cuenta)}`, 10000, "sign in");
   anotar("cuenta", { nombre, cuenta });
   return cuenta;
 }
@@ -95,14 +95,14 @@ try {
     await dormir(500);
     try { pagina = (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).find((t) => t.type === "page"); } catch { /* not yet */ }
   }
-  if (!pagina) throw new Error("Edge no abrió");
+  if (!pagina) throw new Error("Edge did not open");
   ws = new WebSocket(pagina.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r));
   ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && pendientes.has(m.id)) { const p = pendientes.get(m.id); pendientes.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); } });
   await cdp("Runtime.enable");
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: URL0 });
-  await esperar(`return !!window.umbralPrueba && !!document.querySelector('.portada')`, 30000, "carga");
+  await esperar(`return !!window.umbralPrueba && !!document.querySelector('.portada')`, 30000, "page load");
   await dormir(3500); // home-page animations
   await captura("01-portada");
 
@@ -115,7 +115,7 @@ try {
   const artista = await entrarComo("artista", true);
   await js(`poner(document.querySelector('header select'), $$('header option').find(o => o.textContent === 'XLM').value)`);
   await js(`location.hash = '/abrir'`);
-  await esperar(`return document.querySelector('.precio')?.innerText.includes('20 XLM')`, 30000, "precio abrir");
+  await esperar(`return document.querySelector('.precio')?.innerText.includes('20 XLM')`, 30000, "price to exhibit");
   await js(`
     poner(campo('Título'), 'Prueba de punta a punta');
     poner(campo('Descripción'), 'Obra de prueba para la demo. Una escultura en una vereda de Resistencia, entre árboles y colectivos.');
@@ -132,52 +132,52 @@ try {
   await js(`$$('input[name=derechos]')[0].click(); $$('form .check input[type=checkbox]').forEach(i => { if (!i.checked) i.click(); });`);
   await captura("03-abrir");
   await js(`boton('Firmar y pagar').click()`);
-  const abrir = await esperar(`const f = document.querySelector('form'); const e = estado(f); if (e.includes('Listo') || f.querySelector('.estado .error')) return { e, enlaces: enlaces(f) };`, 180000, "abrir obra");
+  const abrir = await esperar(`const f = document.querySelector('form'); const e = estado(f); if (e.includes('Listo') || f.querySelector('.estado .error')) return { e, enlaces: enlaces(f) };`, 180000, "exhibit the work");
   anotar("abrir", abrir);
-  if (!abrir.e.includes("Listo")) throw new Error("Falló abrir: " + abrir.e);
+  if (!abrir.e.includes("Listo")) throw new Error("Exhibiting failed: " + abrir.e);
   await captura("04-obra-abierta");
   await js(`boton('Ver mi obra').click()`);
-  const idObra = await esperar(`return location.hash.startsWith('#/obra/') && document.querySelector('.lectura') && location.hash.slice(7)`, 30000, "ficha");
+  const idObra = await esperar(`return location.hash.startsWith('#/obra/') && document.querySelector('.lectura') && location.hash.slice(7)`, 30000, "work page");
   anotar("obra", { id: idObra });
   await captura("05-ficha");
 
   // 3. Someone from the public continues (10 XLM)
   const publico = await entrarComo("publico", true);
-  await esperar(`return document.querySelector('aside form .precio')?.innerText.includes('10 XLM')`, 30000, "precio continuar");
+  await esperar(`return document.querySelector('aside form .precio')?.innerText.includes('10 XLM')`, 30000, "price of a stamp");
   await js(`const f = $$('aside form')[0];
     poner(f.querySelector('textarea'), 'Prueba: me hizo acordar a la plaza de mi barrio, cuando era chica.');
     poner(campo('Tu nombre', f), 'Visitante de prueba');
     f.querySelector('.check input').click();`);
   await captura("06-continuar");
   await js(`boton('Firmar y pagar', $$('aside form')[0]).click()`);
-  const cont = await esperar(`const p = document.querySelector('.estado.publicada'); if (p) return { e: p.innerText, enlaces: [p.querySelector('a').href] }; const f = $$('aside form')[0]; if (f?.querySelector('.estado .error')) return { e: estado(f), enlaces: [] };`, 180000, "continuar");
+  const cont = await esperar(`const p = document.querySelector('.estado.publicada'); if (p) return { e: p.innerText, enlaces: [p.querySelector('a').href] }; const f = $$('aside form')[0]; if (f?.querySelector('.estado .error')) return { e: estado(f), enlaces: [] };`, 180000, "leave a stamp");
   anotar("continuar", cont);
-  if (!cont.e.includes("Listo")) throw new Error("Falló continuar: " + cont.e);
-  await esperar(`return document.querySelectorAll('.punto').length >= 2`, 30000, "huella en la constelación");
+  if (!cont.e.includes("Listo")) throw new Error("Leaving a stamp failed: " + cont.e);
+  await esperar(`return document.querySelectorAll('.punto').length >= 2`, 30000, "stamp on the map");
   const idHuella = await js(`return document.querySelector('.punto.sel') ? location.hash : null`);
   await captura("07-huella-publicada");
 
   // 4. Support of 5 XLM
   await js(`const f = $$('aside form')[1]; poner(f.querySelector('.monto input'), '5');`);
   await js(`boton('Firmar y apoyar').click()`);
-  const apoyo = await esperar(`const f = $$('aside form')[1]; const e = estado(f); if (e.includes('Gracias') || f.querySelector('.estado .error')) return { e, enlaces: enlaces(f) };`, 180000, "apoyar");
+  const apoyo = await esperar(`const f = $$('aside form')[1]; const e = estado(f); if (e.includes('Gracias') || f.querySelector('.estado .error')) return { e, enlaces: enlaces(f) };`, 180000, "send a gift");
   anotar("apoyar", apoyo);
   await captura("08-apoyo");
 
   // 5. Favorite (message signature, free)
   await js(`document.querySelector('.favorito button').click()`);
-  const fav = await esperar(`const b = document.querySelector('.favorito button'); const e = document.querySelector('.favorito .error'); if (b?.textContent === '★' || e) return { boton: b?.textContent, error: e?.textContent ?? null };`, 30000, "favorito");
+  const fav = await esperar(`const b = document.querySelector('.favorito button'); const e = document.querySelector('.favorito .error'); if (b?.textContent === '★' || e) return { boton: b?.textContent, error: e?.textContent ?? null };`, 30000, "favorite");
   anotar("favorito", fav);
 
   // 6. The artist collects
   await entrarComo("artista", false);
   await js(`location.hash = '/cobrar'`);
-  await esperar(`return document.querySelectorAll('.saldos-tarjetas li').length === 2`, 30000, "saldos");
+  await esperar(`return document.querySelectorAll('.saldos-tarjetas li').length === 2`, 30000, "balances");
   const saldos = await js(`return $$('.saldos-tarjetas li .cifra').map(x => x.textContent)`);
   anotar("saldos-antes", { saldos });
   await captura("09-cobrar");
   await js(`$$('.saldos-tarjetas li').find(l => l.innerText.includes('XLM')).querySelector('button').click()`);
-  const cobro = await esperar(`const s = document.querySelector('.cobro-resultado') ?? document.querySelector('main'); const e = estado(s); if (e.includes('Listo') || s.querySelector('.estado .error')) return { e, enlaces: enlaces(s) };`, 180000, "cobrar");
+  const cobro = await esperar(`const s = document.querySelector('.cobro-resultado') ?? document.querySelector('main'); const e = estado(s); if (e.includes('Listo') || s.querySelector('.estado .error')) return { e, enlaces: enlaces(s) };`, 180000, "collect");
   anotar("cobrar", cobro);
   await dormir(3000);
   anotar("saldos-despues", { saldos: await js(`return $$('.saldos-tarjetas li .cifra').map(x => x.textContent)`) });
@@ -185,7 +185,7 @@ try {
 
   // 7. The sky after
   await js(`location.hash = '/cielo'`);
-  await esperar(`return document.querySelectorAll('.obras li').length > 0`, 20000, "cielo con obras");
+  await esperar(`return document.querySelectorAll('.obras li').length > 0`, 20000, "collection with works");
   await dormir(1500);
   await captura("11-cielo-despues");
   anotar("fin", { artista, publico, idObra, idHuella });
