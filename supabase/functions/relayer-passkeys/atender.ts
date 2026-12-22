@@ -6,8 +6,10 @@ import { cupoDeConexion, cuposDe, revisarComision, revisarPedido, type Cupo, typ
 
 /** What the simulation says: the fee in stroops, or why the network would reject the action. */
 export type Simulacion = { ok: true; comision: number; datos: unknown } | { ok: false; error: string };
-/** `duda`: the network did not answer clearly and the action may have gone through. It must not be sent again. */
-export type Envio = { ok: true; hash: string } | { ok: false; error: string; ocupada?: boolean; duda?: boolean };
+/** `duda`: the network did not answer clearly and the action may have gone through. It must not be sent again.
+ *  `cruzada`: the network rejected it because someone else's crossed it. It did not happen and its signature is still
+ *  good, so it can be prepared and sent again. */
+export type Envio = { ok: true; hash: string } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; cruzada?: boolean };
 
 export type Red = {
   leer: (func: string, auth: string[]) => Pedido;
@@ -19,6 +21,8 @@ export type Red = {
   reservar: (comision: number, tope: number) => Promise<boolean | null>;
   /** Notes which transaction created an account, so the person can come back in from another phone (cuentas.ts). */
   anotar: (func: string, hash: string) => Promise<void>;
+  /** A short random wait before sending a crossed action again, so they do not all come back together. */
+  pausa?: () => Promise<unknown>;
 };
 
 export type Respuesta = { estado: number; cuerpo: { success: true; hash: string } | { success: false; error: string; code: string } };
@@ -26,6 +30,8 @@ export type Respuesta = { estado: number; cuerpo: { success: true; hash: string 
 const no = (estado: number, code: string, error: string): Respuesta => ({ estado, cuerpo: { success: false, error, code } });
 /** Real requests are around 3 KB (creating an account, the largest). */
 const LARGO_MAX = 20_000;
+/** How many times a crossed coin is sent again. With five people at the same moment, the last one needs four. */
+const VUELTAS = 4;
 
 export async function atender(cuerpo: unknown, ip: string, red: Red, reglas: Reglas, limites: Limites): Promise<Respuesta> {
   if (limites.pausado) return no(503, "PAUSED", "Por ahora UMBRAL no está pagando comisiones. Probá más tarde.");
@@ -67,7 +73,16 @@ export async function atender(cuerpo: unknown, ip: string, red: Red, reglas: Reg
   if (entra === null) return no(503, "UNAVAILABLE", "No se pudo pagar la comisión ahora.");
   if (!entra) return no(429, "FEE_LIMIT_EXCEEDED", "Por hoy se terminó lo que UMBRAL paga en comisiones.");
 
-  const envio = await red.enviar(func, auth, sim.datos);
+  let envio = await red.enviar(func, auth, sim.datos);
+  // Coins are numbered one after another: two prepared at the same moment ask for the same number and the network
+  // rejects one. That one is prepared and sent again, each time with its fee checked and set aside.
+  for (let n = 0; !envio.ok && envio.cruzada && n < VUELTAS; n++) {
+    await red.pausa?.();
+    const otra = await red.simular(func, auth);
+    if (!otra.ok || revisarComision(otra.comision, limites)) break;
+    if (!(await red.reservar(otra.comision, limites.gastoPorDia))) break;
+    envio = await red.enviar(func, auth, otra.datos);
+  }
   // The account already exists: a note that fails does not turn it into an error.
   if (envio.ok && pedido.tipo === "crear_cuenta") await red.anotar(func, envio.hash).catch((e) => console.error("account not noted", envio.hash, e));
   if (envio.ok) return { estado: 200, cuerpo: { success: true, hash: envio.hash } };

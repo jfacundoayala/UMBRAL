@@ -130,7 +130,7 @@ const RED: Red = {
   async enviar(func, auth, simulacion) {
     if (CHANNELS_CLAVE) return enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth, { reintentar: esMoneda(func, auth) });
     const paga = await cuentaQuePaga();
-    return enviarConPool(CANALES, async (i) => {
+    const envio = await enviarConPool(CANALES, async (i) => {
       const k = await canal(i);
       const tx = rpc.assembleTransaction(await armar(k, func, auth), simulacion as rpc.Api.SimulateTransactionSuccessResponse).build();
       tx.sign(k);
@@ -147,7 +147,13 @@ const RED: Red = {
       if (r.status === "ERROR") console.error("rejected", JSON.stringify(r.errorResult, (_k, v) => (typeof v === "bigint" ? String(v) : v)));
       return { estado: r.status, hash: firmada, error: r.errorResult };
     });
+    // A coin waits for its result here: if another one crossed it, it is sent again (atender.ts).
+    if (!envio.ok || !esMoneda(func, auth)) return envio;
+    const fin = await red.pollTransaction(envio.hash, { attempts: 25 }).catch(() => null);
+    return fin?.status === "FAILED" ? { ok: false, error: "La red rechazó la acción.", cruzada: true } : envio;
   },
+
+  pausa: () => new Promise((listo) => setTimeout(listo, 300 + Math.random() * 2700)),
 
   async permitir(c: Cupo) {
     const args = c.funcion === "permitir_pedido" ? { p_clave: await sha256(c.clave), p_tope: c.tope, p_interno: null } : { p_clave: await sha256(c.clave), p_tope: c.tope };
