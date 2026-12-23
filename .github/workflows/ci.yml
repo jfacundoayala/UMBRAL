@@ -44,7 +44,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       # The published walkthroughs: they only read, without signing or paying.
       - run: npm run e2e:web
       # The whole visit with a phone account, against a simulated network.
