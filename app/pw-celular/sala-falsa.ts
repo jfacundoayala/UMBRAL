@@ -181,7 +181,6 @@ function billeteraYCamara({ cuenta, frase }: { cuenta: string; frase: string }) 
   w.camarasAbiertas = () => pistas.length;
   // Safari's test engine cannot play a video from a canvas, and what it has changes with the system. There the video element
   // shows the canvas directly, and what is tested is reading the code: the frame, its pixels and jsQR.
-  if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: {} });
   if (/iPhone/.test(navigator.userAgent)) {
     const pista = () => {
       const p = { readyState: "live", stop: () => void (p.readyState = "ended") };
@@ -204,10 +203,12 @@ function billeteraYCamara({ cuenta, frase }: { cuenta: string; frase: string }) 
       dibujar.call(this, que instanceof HTMLVideoElement ? lienzo : que, ...resto);
     } as never;
   }
-  navigator.mediaDevices.getUserMedia = async () => {
+  // The whole object is replaced: a function set on the browser's own one can be lost, and then the real camera answers.
+  const getUserMedia = async () => {
     await w.demorarCamara;
     const flujo = lienzo.captureStream(10);
     pistas.push(...flujo.getTracks());
     return flujo;
   };
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
 }
