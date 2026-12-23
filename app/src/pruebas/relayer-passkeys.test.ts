@@ -542,6 +542,23 @@ describe("sending with several accounts", () => {
     }
   });
 
+  it("if our relayer is off, it says so and the action can go out another way", async () => {
+    const responde = (codigo: string, estado: number) => (async () => new Response("<!DOCTYPE html>", { status: estado, headers: codigo ? { "ngrok-error-code": codigo } : {} })) as unknown as typeof fetch;
+    const propio = "https://r.test/api/v1/plugins/channels/call";
+    for (const [codigo, estado] of [["ERR_NGROK_3200", 404], ["ERR_NGROK_8012", 502], ["ERR_NGROK_727", 403]] as const)
+      expect(await enviarPorChannels(propio, "k", "F", [], { pedir: responde(codigo, estado) })).toMatchObject({ ok: false, apagado: true });
+  });
+
+  it("if the relayer may have got it, it stays a doubt and does not go out another way", async () => {
+    const propio = "https://r.test/api/v1/plugins/channels/call";
+    const casos = [new Response("x", { status: 502 }), new Response("x", { status: 502, headers: { "ngrok-error-code": "ERR_NGROK_3004" } })];
+    for (const r of casos) {
+      const envio = await enviarPorChannels(propio, "k", "F", [], { pedir: (async () => r) as unknown as typeof fetch });
+      expect(envio).toMatchObject({ ok: false, duda: true });
+      expect(envio).not.toHaveProperty("apagado");
+    }
+  });
+
   it("if another seal is going out, it waits its turn", async () => {
     const r = contestaEnOrden("POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", true);
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: r.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash, confirmada: true });
