@@ -14,9 +14,11 @@ const accounts = (await ask("/relayers?per_page=50")).data.map((r) => [r.id, r.a
 for (const [id, address] of accounts) {
   let r = await fetch(`${HORIZON}/accounts/${address}`);
   if (r.status === 404) {
-    await fetch(`https://friendbot.stellar.org/?addr=${address}`);
+    const f = await fetch(`https://friendbot.stellar.org/?addr=${address}`);
+    if (!f.ok) throw new Error(`Friendbot did not fund ${id} (${address}), it answered ${f.status}. Run this again in a minute.`);
     r = await fetch(`${HORIZON}/accounts/${address}`);
   }
+  if (!r.ok) throw new Error(`Horizon answered ${r.status} about ${id} (${address}). Run this again in a minute.`);
   const xlm = (await r.json()).balances?.find((b) => b.asset_type === "native")?.balance;
   console.log(id, address, `${xlm} XLM`);
 }
