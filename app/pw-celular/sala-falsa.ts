@@ -179,10 +179,10 @@ function billeteraYCamara({ cuenta, frase }: { cuenta: string; frase: string }) 
   };
   w.camarasPrendidas = () => pistas.filter((p) => p.readyState === "live").length;
   w.camarasAbiertas = () => pistas.length;
-  // Safari's test engine comes with no camera and no video from a canvas on some systems. There the video element
+  // Safari's test engine cannot play a video from a canvas, and what it has changes with the system. There the video element
   // shows the canvas directly, and what is tested is reading the code: the frame, its pixels and jsQR.
   if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: {} });
-  if (!lienzo.captureStream) {
+  if (/iPhone/.test(navigator.userAgent)) {
     const pista = () => {
       const p = { readyState: "live", stop: () => void (p.readyState = "ended") };
       return p;
