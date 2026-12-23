@@ -179,7 +179,7 @@ export function enPalabras(e: unknown): Error {
 
 type Enviado = {
   sendTransactionResponse?: { hash: string };
-  getTransactionResponse?: { status: string };
+  getTransactionResponse?: { status: string; returnValue?: xdr.ScVal };
 };
 
 /** Signs and sends. It returns a receipt only if the network accepted the action. */
@@ -256,12 +256,13 @@ async function mandarConCelular(tx: Armada, cuenta: string, alSalir: (hash: stri
   if (tx.simulation && rpc.Api.isSimulationError(tx.simulation)) throw new Error(tx.simulation.error);
   const hash = await (await import("./passkey")).mandarConPasskey(tx as object, cuenta);
   alSalir(hash);
-  const r = await new rpc.Server(RED.rpcUrl).pollTransaction(hash, { attempts: 30 });
-  return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
+  // It asks often at first, because almost every action is in within six seconds. In all it waits the same half a minute.
+  const r = await new rpc.Server(RED.rpcUrl).pollTransaction(hash, { attempts: 36, sleepStrategy: (n) => (n <= 12 ? 500 : 1000) });
+  return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status, returnValue: r.status === "SUCCESS" ? r.returnValue : undefined } };
 }
 
 /** `cuenta`: whoever signs, if they can be an account opened with the phone. */
-async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras, cuenta?: string): Promise<Comprobante> {
+async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traducir: (e: unknown) => Error = enPalabras, cuenta?: string): Promise<Comprobante & { valor?: xdr.ScVal }> {
   let enviado: Enviado;
   // The receipt is known as soon as the action goes out, before knowing whether it succeeded.
   let mandada = "";
@@ -304,7 +305,7 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
     throw new RechazadaPorLaRed(`La red rechazó la acción. Podés ver el detalle en ${RED.explorador}/tx/${hash}`);
   }
   if (estado !== "SUCCESS") throw new PagoSinConfirmar(hash);
-  return comprobante(hash);
+  return { ...comprobante(hash), valor: enviado.getTransactionResponse?.returnValue };
 }
 
 /** Current prices, in the currency's minimum unit. It does not ask for a signature. */
@@ -596,13 +597,18 @@ export async function puedeRecibir(salaHex: string, cuenta: string): Promise<boo
   }
 }
 
+const numeroDeSello = (v?: xdr.ScVal): number | null => (v?.type === "scvU32" ? Number(scValToNative(v)) : null);
+
 /** The visitor receives their seal. If they already had it, it returns the one they have. */
 export async function recibirSello(cuenta: string, firmar: Firmar, salaHex: string): Promise<{ id: number; enlace: string | null }> {
+  // The action is prepared while it is checked that they do not have it yet: nothing is signed until that is known.
+  const armada = sellos(cuenta, firmar).recibir({ cuenta, sala: Buffer.from(salaHex, "hex") });
+  armada.catch(() => undefined);
   const ya = await selloEn(salaHex, cuenta);
   if (ya !== null) return { id: ya, enlace: null };
-  const c = sellos(cuenta, firmar);
-  const recibo = await enviarSello(() => c.recibir({ cuenta, sala: Buffer.from(salaHex, "hex") }), cuenta, ERRORES_RECIBIR);
-  const id = await selloEn(salaHex, cuenta);
+  const recibo = await enviarSello(() => armada, cuenta, ERRORES_RECIBIR);
+  // The contract answers with the seal's number. If it did not reach us, it is read from the network.
+  const id = numeroDeSello(recibo.valor) ?? (await selloEn(salaHex, cuenta));
   if (id === null) throw new Error("La moneda todavía no aparece. Revisá en un minuto.");
   return { id, enlace: recibo.enlace };
 }

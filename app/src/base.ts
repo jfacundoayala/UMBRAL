@@ -239,6 +239,9 @@ export async function subirArchivo(deposito: "obras" | "audios", ruta: string, a
   );
 }
 
+/** `publicar` sleeps when nobody uses it and takes most of a second to start: it is woken up while the person signs. */
+export const despertarPublicar = () => void fetch(`${SUPABASE_URL}/functions/v1/publicar`, { method: "OPTIONS" }).catch(() => undefined);
+
 /** Asks the server to publish: the server looks at the network and only then shows it.
  *  The network can take a few seconds to show the payment, so it retries. */
 /** Publishes a paid draft. Without a receipt, the server looks for it on the network. Returns the receipt if there is one. */

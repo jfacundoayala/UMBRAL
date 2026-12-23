@@ -118,8 +118,29 @@ export async function salirDePasskey(k: SmartAccountKit = elKit()): Promise<void
 }
 
 /** What the contract client returns: an action already simulated, whose authorizations can be signed. */
-export type PorFirmar = { built?: { operations: readonly unknown[] } };
+export type PorFirmar = { built?: { operations: readonly unknown[] }; simulation?: object };
 type ConXdr = { toXDR: (formato: "base64") => string };
+
+/** How long a signature is valid, about an hour: the same as the kit's own. */
+const VIGENCIA = 720;
+type Invocacion = { subInvocations: readonly Invocacion[] };
+const cuantas = (i: Invocacion): number => 1 + i.subInvocations.reduce((n, x) => n + cuantas(x), 0);
+
+/** Every UMBRAL account is born with one rule, number 0, that covers all its actions. Saying so, and taking the date from
+ *  the simulation just made, saves the kit seven queries in a row before asking for the finger. The kit still reads that
+ *  rule and checks the key in it, and the network checks the signature: an account with other rules takes the long way. */
+async function firmarRapido(k: SmartAccountKit, tx: PorFirmar): Promise<PorFirmar> {
+  const visto = (tx.simulation as { latestLedger?: number } | undefined)?.latestLedger;
+  const firmar = (o?: Parameters<SmartAccountKit["sign"]>[1]) => k.sign(tx as Parameters<SmartAccountKit["sign"]>[0], o) as Promise<unknown> as Promise<PorFirmar>;
+  if (!visto) return firmar();
+  try {
+    return await firmar({ expiration: visto + VIGENCIA, resolveContextRuleIds: async (e) => Array<number>(cuantas(e.rootInvocation)).fill(0) });
+  } catch (e) {
+    // It fails here before the phone asks for anything, so the person still gives the finger once.
+    if (e instanceof Error && /No signer found|Failed to fetch context rule/.test(e.message)) return firmar();
+    throw e;
+  }
+}
 
 /** Asks the phone to sign an action and gives it to the server, which sends it and pays the network fee.
  *  It returns the receipt as soon as the action goes out; the caller waits for the network.
@@ -134,7 +155,7 @@ export async function mandarConPasskey(tx: PorFirmar, cuenta: string, k: SmartAc
   }
   let firmada: PorFirmar;
   try {
-    firmada = (await k.sign(tx as Parameters<SmartAccountKit["sign"]>[0])) as unknown as PorFirmar;
+    firmada = await firmarRapido(k, tx);
   } catch (e) {
     const x = enPalabrasPasskey(e);
     if (x instanceof Cancelada) throw new Error("Cancelaste la confirmación. No se cobró nada.");

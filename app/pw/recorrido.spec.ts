@@ -199,6 +199,8 @@ test("the label with a QR is offered only for works that exist in the world", as
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
   await expect(placa.filter({ visible: true })).toHaveAttribute("href", `/placa/${ENTRE_RAICES}`);
+  // Safari's engine reports as an error whatever was still loading when the page changes: the first work finishes first.
+  await page.waitForLoadState("networkidle");
   // Estuve en la puerta is a photo of a memory: there is nothing beside it to stick the label on.
   await page.goto(`/#/obra/${CON_SELLO}`);
   await expect(page.getByRole("heading", { name: "Estuve en la puerta" }).first()).toBeVisible();

@@ -1,6 +1,6 @@
 // The full steps of each action that involves a payment: draft → signature and payment → publish.
 import { Buffer } from "buffer";
-import { guardarBorrador, publicar, subirArchivo, type Huella } from "./base";
+import { despertarPublicar, guardarBorrador, publicar, subirArchivo, type Huella } from "./base";
 import { firmar, firmarMensaje } from "./billetera";
 import { codigoDe, codigoDeArchivo, continuar, dejarHuella, idDe, PagoSinConfirmar, RechazadaPorLaRed, type AlEnviar, type Comprobante, type Documento } from "./umbral";
 import { anotar, anotarSiFalta, estaAnotada, quitar } from "./pendientes";
@@ -67,6 +67,7 @@ async function idYCodigo(cuenta: string, doc: Documento) {
 export async function continuarHuella(cuenta: string, obra: Huella, padre: string, doc: Documento, precio: bigint, moneda: string, avance: Avance, monto?: bigint) {
   const { id, digest } = await idYCodigo(cuenta, doc);
   avance("Guardando tu texto…");
+  despertarPublicar();
   // The stamp inherits the work's room (if the work arrived invited by a room, the database requires it).
   await guardarBorrador({ id, digest, autor: cuenta, artista: obra.artista, moneda, padre, sala: obra.sala ?? null }, doc);
   avance(esDelCelular(cuenta) ? "Confirmá con tu dedo o tu cara…" : "Firmá en tu billetera…");

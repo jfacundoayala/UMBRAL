@@ -70,6 +70,8 @@ export class RedFalsa {
       return r.fulfill({ json: { registrada: true, hash: "cd".repeat(32) } });
     });
     await page.route("**/functions/v1/publicar", (r) => {
+      // The web wakes it up while the person signs.
+      if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, body: "ok" });
       const c = r.request().postDataJSON() as { id: string; tx_hash: string };
       this.publicadas.push(c);
       return r.fulfill({ json: { ok: true, tx_hash: c.tx_hash } });
