@@ -7,7 +7,7 @@ At least five people who are not on the team do the whole visit on their own pho
 - The web open at [umbralmuseo.vercel.app](https://umbralmuseo.vercel.app), on testnet. Everything uses test funds with no real value.
 - Each person uses their own phone, with the screen lock on (fingerprint, face or code), in Chrome or Safari. The browsers inside WhatsApp or Instagram cannot create the account, so the link is opened in the phone's browser.
 - Nobody needs a wallet, an app or XLM.
-- UMBRAL's test fund gives each account 10 test USDC a day, enough for two stamps. Before a round, check on the [demo helper](https://nznearthcpgbeyyeuhyy.supabase.co/functions/v1/dolares-prueba) that the fund has enough for everyone.
+- UMBRAL's test fund gives each account 10 test USDC a day, enough for two stamps. Before a round, check on the [demo helper](https://nznearthcpgbeyyeuhyy.supabase.co/functions/v1/dolares-prueba) that the fund has enough for everyone. It answers `quedan` in units of 0.0000001 USDC, and each person takes 100000000. For example, 1500000000 is enough for 15 people.
 
 ## The visit (for the person testing)
 
@@ -39,7 +39,7 @@ In a real exhibition the museum registers each arrival. Testing it needs the wal
 
 - **Does not explain and does not help**, only watches and takes notes. If the person gets stuck for more than a minute, only then they give a hint, and they write it down.
 - They ask the person to think out loud: "tell me what you are thinking as you go".
-- They write down the account each person created. With it, the seal and the stamp are found on Stellar Expert for the results table.
+- At the end, on the same phone, they open [umbralmuseo.vercel.app/codigo](https://umbralmuseo.vercel.app/codigo), tap **"Mandá tu código por mensaje"** and send it to the team. That is the whole account. The one at the top of the screen is shortened and is not enough.
 
 ## If something fails
 
@@ -49,11 +49,13 @@ In a real exhibition the museum registers each arrival. Testing it needs the wal
 | "Cancelaste la confirmación. No se cobró nada." | The fingerprint window was closed. Nothing was charged. Try again |
 | The seal does not appear after tapping "Llegué a la sala" | Wait a minute. If the screen offers **"Buscar mi moneda"**, tap it |
 | "Ya cargaste saldo de prueba hoy" | That account already received its test balance today |
+| "La red está ocupada", "Hay mucha gente a la vez" or "No pudimos registrarte ahora" | Usually several people tapped at the same moment. Nothing was charged. Wait a few seconds and tap again |
+| A message that includes "no pudimos confirmar si salió" after signing a stamp | Do not repeat the stamp yet. Wait a minute and open UMBRAL again. If it went out, it is published on its own |
 | "No pudimos conectarnos" | It is the connection or the test network. Wait a minute and try again |
 
 ## With a wallet (optional)
 
-Artists and museums use a Stellar wallet, and a visitor who already has one can use it too. On the sign-in window, tap **"Entrá con ella"** or **"Elegir mi billetera"**. Varial (the new name of Freighter), xBull, Albedo, LOBSTR, Hana and Rabet work. The wallet has to be on **Testnet**. If it is not, the web says "Tu billetera está en otra red" before signing. With no wallet at all, **"Creá una con Albedo"** opens one in the browser.
+Artists and museums use a Stellar wallet, and a visitor who already has one can use it too. On the sign-in window, tap **"Entrá con ella"** or **"Elegir mi billetera"**. Varial (the new name of Freighter), xBull, Albedo, LOBSTR, Hana and Rabet work. The wallet has to be on **Testnet**. If it is not, the web says "Tu billetera está en otra red" before signing. With no wallet at all, choose **Albedo** in that window. It opens one in the browser, with nothing to install.
 
 With a wallet a person can also exhibit: tap **"Subí lo tuyo"** and publish a photo of your own. Before signing, tell us how much it costs and what share of each stamp will reach you.
 
@@ -68,6 +70,8 @@ With a wallet a person can also exhibit: tap **"Subí lo tuyo"** and publish a p
 | 5 | | | | | | | |
 
 The Seal and Stamp columns carry the link to each transaction on Stellar Expert.
+
+To get both links, save only the accounts in a text file, one per line and with no names, and run `node scripts/check-guests.mjs guests.txt` from `app/`. Run it the same day, and within 7 days at most. After that the network's public server no longer lists the event with the seal's receipt.
 
 ## After the round
 

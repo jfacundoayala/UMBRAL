@@ -11,10 +11,11 @@ export const ACCIONES_UMBRAL = ["dejar_huella", "comentar", "comentar_con_monto"
 export const ACCIONES_SELLOS = ["emitir", "recibir"];
 
 /** Maximum fee UMBRAL pays per operation, in stroops (1 XLM = 10,000,000).
- *  A stamp paid 0.30 to 0.38 XLM on the test network. */
+ *  A stamp has paid 0.15 to 1.07 XLM on the test network (docs/costs.md). */
 export const TOPE_POR_DEFECTO = 20_000_000;
 
-/** What UMBRAL spends in a day on wallet signatures, in stroops: 150 XLM, some 230 stamps. */
+/** What UMBRAL spends in a day on wallet signatures, in stroops: 150 XLM, some 120 stamps at the highest
+ *  price measured (it counts the most the network can charge, not the final fee). */
 export const GASTO_POR_DEFECTO = 1_500_000_000;
 /** The day's ceiling from the settings. Anything that is not a number falls back to the default, never to "no ceiling". */
 export function gastoPorDia(ajuste: string | undefined): number {

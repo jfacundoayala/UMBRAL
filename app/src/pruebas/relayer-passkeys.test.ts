@@ -542,6 +542,12 @@ describe("sending with several accounts", () => {
     }
   });
 
+  it("if the wait runs out but it says which transaction it sent, the doubt carries it, so a new account can be opened later", async () => {
+    const responde = (hash: unknown) => (async () => new Response(JSON.stringify({ success: false, data: { code: "WAIT_TIMEOUT", details: { hash } } }))) as unknown as typeof fetch;
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: responde(ok.hash) })).toMatchObject({ ok: false, duda: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: responde("x") })).not.toHaveProperty("hash");
+  });
+
   it("if our relayer is off, it says so and the action can go out another way", async () => {
     const responde = (codigo: string, estado: number) => (async () => new Response("<!DOCTYPE html>", { status: estado, headers: codigo ? { "ngrok-error-code": codigo } : {} })) as unknown as typeof fetch;
     const propio = "https://r.test/api/v1/plugins/channels/call";

@@ -71,10 +71,14 @@ export async function crearCuenta(k: SmartAccountKit = elKit(), alTenerla?: (cue
   }
 }
 
-type ConLlave = { credentialId: string; contractId: string };
+type ConLlave = { credentialId: string; contractId: string; createdAt: number };
+/** The server may still be writing down which transaction created the account. */
+const NOTA_EN_CAMINO = 120_000;
+/** When this browser last sent a creation whose answer it did not get. */
+const ULTIMO_ENVIO = "umbral-ultimo-envio";
 
 /** Finishes creating the account of a key that the phone already has. */
-async function terminar(k: SmartAccountKit, { credentialId, contractId }: ConLlave): Promise<string> {
+async function terminar(k: SmartAccountKit, { credentialId, contractId, createdAt }: ConLlave): Promise<string> {
   let error: unknown;
   try {
     const r = await k.credentials.deploy(credentialId, { autoSubmit: true });
@@ -82,10 +86,23 @@ async function terminar(k: SmartAccountKit, { credentialId, contractId }: ConLla
   } catch (e) {
     error = e;
   }
+  // The network refuses to create an account that is already there. Any other failure may have been sent just now.
+  const yaEstaba = /ExistingValue/.test(String((error as Error | undefined)?.message));
+  if (error && !yaEstaba) localStorage.setItem(ULTIMO_ENVIO, String(Date.now()));
   // The kit does not keep the session when it finishes a pending account: it is opened here. If the network refused to
   // create it because it was already there (only the answer had been lost), it opens just the same.
-  const abierta = await k.connectWallet({ credentialId }).catch((e: unknown) => (error ??= e, null));
-  if (error && abierta?.contractId !== contractId) throw enPalabrasPasskey(error);
+  let alAbrir: unknown;
+  const abierta = await k.connectWallet({ credentialId }).catch((e: unknown) => ((alAbrir = e), null));
+  error ??= alAbrir;
+  if (error && abierta?.contractId !== contractId) {
+    // The account is on the network, but nobody wrote down which transaction created it. It is empty and cannot be opened,
+    // so its key is let go and the next tap opens a new account. Without this, this browser could never get in again.
+    const enviada = Math.max(createdAt, Number(localStorage.getItem(ULTIMO_ENVIO)) || 0);
+    if (yaEstaba && Date.now() - enviada > NOTA_EN_CAMINO && /No immutable birth claim/.test(String((alAbrir as Error | undefined)?.message))) {
+      await k.credentials.delete(credentialId).catch(() => undefined);
+    }
+    throw enPalabrasPasskey(error);
+  }
   return recordar(contractId);
 }
 
@@ -195,8 +212,11 @@ export function enPalabrasPasskey(e: unknown): Error {
   if (nombre || /NotAllowedError|not allowed|ceremony was sent an abort/i.test(t)) return new Cancelada("cancelada");
   const delServidor = t.match(/(Demasiados pedidos seguidos|Desde esta conexión ya se crearon|Por hoy se terminó|Por ahora UMBRAL no está pagando|La red está ocupada|No pudimos confirmar)[^.]*\.( [^.]+\.)*/);
   if (delServidor) return new Error(delServidor[0]);
+  // The lookup itself failed. Saying that there is no account would push the person to open a second one.
+  if (/Indexer request (failed|timed out)/i.test(t)) return new SeCorto("No pudimos buscar tu cuenta ahora. Probá de nuevo en un momento.");
   if (/not found on-chain|no account|birth claim|indexer/i.test(t)) return new Error("No encontramos una cuenta de UMBRAL con esa llave. Si es tu primera vez, tocá «Crear mi cuenta».");
+  // Safari says "Load failed" or "appears to be offline" when the connection drops.
   // "queue full": the network is busy and took nothing. It is the same for the person, and the same retry works.
-  if (/timed out|TIMEOUT|fetch|network|queue full|retry later/i.test(t)) return new SeCorto("Se cortó la conexión. Probá de nuevo: si tu cuenta quedó a medias, la terminamos sin empezar otra.");
+  if (/timed out|TIMEOUT|fetch|network|load failed|offline|queue full|retry later/i.test(t)) return new SeCorto("Se cortó la conexión. Probá de nuevo: si tu cuenta quedó a medias, la terminamos sin empezar otra.");
   return new Error("No se pudo entrar ahora. Probá de nuevo en un momento.");
 }

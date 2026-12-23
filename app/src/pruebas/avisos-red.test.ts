@@ -9,7 +9,8 @@ describe("announced changes", () => {
   it("explains a change of admin that can already be applied", () => {
     const t = textoCambio({ contrato: "umbral", tipo: "Admin", valor: MULTIFIRMA, desde: 100, hasta: 200 }, 150);
     expect(t).toMatch(/pasar la administración del registro de huellas a la cuenta GAEE…K5F7/);
-    expect(t).toMatch(/Ya se puede aplicar/);
+    // The date shows even when the change can already be applied: 100 seconds after 1 Jan 1970, in Argentina.
+    expect(t).toMatch(/Ya se puede aplicar, desde el 31 de diciembre de 1969/);
   });
 
   it("explains the artist's share and when it can be applied", () => {

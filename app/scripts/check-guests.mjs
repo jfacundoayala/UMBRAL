@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { Account, Address, BASE_FEE, Contract, Networks, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 
 const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
-const STAMPS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
+const SEALS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
 const READER = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 const EXPLORER = "https://stellar.expert/explorer/testnet";
 // The project's public address and key, the same ones the browser uses.
@@ -31,11 +31,11 @@ async function read(contract, name, ...values) {
 }
 
 /** The receipt of each seal handed out lately, by number. */
-async function stampReceipts() {
+async function sealReceipts() {
   const found = new Map();
   const { sequence } = await net.getLatestLedger();
   const { oldestLedger } = await net.getHealth();
-  const filters = [{ type: "contract", contractIds: [STAMPS] }];
+  const filters = [{ type: "contract", contractIds: [SEALS] }];
   let page = { startLedger: Math.max(oldestLedger + 10, sequence - 120_000), filters, limit: 1000 };
   for (let i = 0; i < 50; i++) {
     const e = await net.getEvents(page);
@@ -47,7 +47,7 @@ async function stampReceipts() {
 }
 
 /** The stamps this account left, the newest first, if the contract confirms that they are theirs. */
-async function marksOf(account) {
+async function stampsOf(account) {
   const q = await fetch(`${DB}/rest/v1/huellas_publicas?select=id,tx_hash&autor=eq.${account}&padre=not.is.null&order=recibido.desc&limit=20`, { headers: { apikey: PUBLIC_KEY } });
   if (!q.ok) throw new Error(`The database did not answer (${q.status}).`);
   const good = [];
@@ -57,26 +57,28 @@ async function marksOf(account) {
       throw e;
     });
     if (!h || h.autor !== account || !m.tx_hash) continue;
+    if (room && (!h.sala || Buffer.from(h.sala).toString("hex") !== room)) continue; // left on a work of another room
     const t = await fetch(`https://horizon-testnet.stellar.org/transactions/${m.tx_hash}`);
-    if (t.ok && (await t.json()).successful) good.push(m);
+    if (t.ok && (await t.json()).successful) good.push({ ...m, removed: !h.activa });
   }
   return good;
 }
 
-const receipts = await stampReceipts();
+const receipts = await sealReceipts();
 const link = (h) => `[${h.slice(0, 8)}…](${EXPLORER}/tx/${h})`;
-console.log("| Guest | Account | Stamp | Stamp receipt | Mark receipt | Complete |\n|---|---|---|---|---|---|");
+console.log("| Guest | Account | Seal | Seal receipt | Stamp receipt | Complete |\n|---|---|---|---|---|---|");
 let complete = 0;
 for (const [i, g] of guests.entries()) {
   const account = new Address(g).toScVal();
-  const stamp = room
-    ? await read(STAMPS, "sello_en", xdr.ScVal.scvBytes(Buffer.from(room, "hex")), account)
-    : (await read(STAMPS, "sellos_de", account)).at(-1);
-  const [mark] = await marksOf(g);
-  const has = stamp != null;
-  const receipt = has ? receipts.get(Number(stamp)) : null;
-  if (has && mark) complete++;
-  console.log(`| ${i + 1} | [${g.slice(0, 4)}…${g.slice(-4)}](${EXPLORER}/${g[0] === "C" ? "contract" : "account"}/${g}) | ${has ? `No. ${stamp}` : "missing"} | ${receipt ? link(receipt) : has ? "older than 7 days" : "missing"} | ${mark ? link(mark.tx_hash) : "missing"} | ${has && mark ? "yes" : "NO"} |`);
+  const seal = room
+    ? await read(SEALS, "sello_en", xdr.ScVal.scvBytes(Buffer.from(room, "hex")), account)
+    : (await read(SEALS, "sellos_de", account)).at(-1);
+  const stamps = await stampsOf(g);
+  const stamp = stamps.find((s) => !s.removed) ?? stamps[0];
+  const has = seal != null;
+  const receipt = has ? receipts.get(Number(seal)) : null;
+  if (has && stamp) complete++;
+  console.log(`| ${i + 1} | [${g.slice(0, 4)}…${g.slice(-4)}](${EXPLORER}/${g[0] === "C" ? "contract" : "account"}/${g}) | ${has ? `No. ${seal}` : "missing"} | ${receipt ? link(receipt) : has ? "older than 7 days" : "missing"} | ${stamp ? link(stamp.tx_hash) + (stamp.removed ? " (removed later)" : "") : "missing"} | ${has && stamp ? "yes" : "NO"} |`);
 }
-console.log(`\n${complete} of ${guests.length} guests with a stamp and a mark.`);
+console.log(`\n${complete} of ${guests.length} guests with a seal and a stamp.`);
 process.exitCode = complete === guests.length ? 0 : 1;

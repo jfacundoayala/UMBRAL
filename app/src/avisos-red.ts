@@ -23,7 +23,7 @@ export function textoCambio(c: CambioPendiente, ahora = Date.now() / 1000): stri
         : c.tipo === "Codigo"
           ? `actualizar el código ${donde} (versión ${corta(c.valor)})`
           : `que la parte del artista fuera de una exposición pase a ${c.valor}% para las obras que se expongan desde ese momento`;
-  const cuando = c.desde <= ahora ? "Ya se puede aplicar" : `Se puede aplicar desde el ${fecha(c.desde)}`;
+  const cuando = c.desde <= ahora ? `Ya se puede aplicar, desde el ${fecha(c.desde)}` : `Se puede aplicar desde el ${fecha(c.desde)}`;
   const vence = c.hasta !== undefined ? ` y vence el ${fecha(c.hasta)}` : "";
   return `Propuesto: ${que}. ${cuando}${vence}.`;
 }
