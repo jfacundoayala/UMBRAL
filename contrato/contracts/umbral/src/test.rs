@@ -613,6 +613,7 @@ fn anyone_can_extend_the_life_of_a_stamp() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let antes = m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101)));
+    m.env.mock_auths(&[]);
     m.c.renovar(&m.c.id_de(&m.ana, &h(&m.env, 101)));
     assert_eq!(m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101))), antes);
     assert_eq!(m.c.try_renovar(&h(&m.env, 9)), Err(Ok(Error::NoExiste)));
@@ -4659,6 +4660,104 @@ fn every_function_requires_the_right_signature() {
     si("proponer_actualizacion", (hash,).into_val(e), &m.beto);
     esperar(&m, PLAZO);
     si("aplicar_actualizacion", nada(), &m.beto);
+}
+
+/// H-21: the five functions that take a payment. They fail with another account's signature,
+/// and also when the payer signed only the transfer and not the call itself.
+#[test]
+fn every_payment_requires_the_payers_signature() {
+    use soroban_sdk::{
+        testutils::{MockAuth, MockAuthInvoke},
+        IntoVal, Symbol,
+    };
+    let m = mundo();
+    let e = &m.env;
+    let (_museo, sala) = sala_con_fondo(&m, 0);
+    m.c.dejar_huella(&m.ana, &h(e, 1), &true, &m.moneda, &MAX, &None);
+    let obra = m.c.id_de(&m.ana, &h(e, 1));
+    let paga = m.caro.clone();
+    let yo = &m.c.address;
+    let moneda = m.moneda.clone();
+    let mas = 2 * P_COMENTARIO;
+    let sin_sala: Option<BytesN<32>> = None;
+    let casos: [(&str, soroban_sdk::Vec<Val>, i128); 5] = [
+        (
+            "dejar_huella",
+            (paga.clone(), h(e, 2), true, moneda.clone(), MAX, sin_sala).into_val(e),
+            P_HUELLA,
+        ),
+        (
+            "comentar",
+            (
+                paga.clone(),
+                h(e, 3),
+                obra.clone(),
+                true,
+                moneda.clone(),
+                MAX,
+            )
+                .into_val(e),
+            P_COMENTARIO,
+        ),
+        (
+            "comentar_con_monto",
+            (
+                paga.clone(),
+                h(e, 4),
+                obra.clone(),
+                true,
+                moneda.clone(),
+                mas,
+            )
+                .into_val(e),
+            mas,
+        ),
+        (
+            "apoyar",
+            (paga.clone(), obra.clone(), moneda.clone(), APOYO).into_val(e),
+            APOYO,
+        ),
+        (
+            "patrocinar",
+            (paga.clone(), sala.clone(), moneda.clone(), XLM).into_val(e),
+            XLM,
+        ),
+    ];
+    for (funcion, args, monto) in casos {
+        let transferencia = [MockAuthInvoke {
+            contract: &moneda,
+            fn_name: "transfer",
+            args: (paga.clone(), yo.clone(), monto).into_val(e),
+            sub_invokes: &[],
+        }];
+        let entera = MockAuthInvoke {
+            contract: yo,
+            fn_name: funcion,
+            args: args.clone(),
+            sub_invokes: &transferencia,
+        };
+        let llamar = |firma: &Address, invoke: &MockAuthInvoke| {
+            e.mock_auths(&[MockAuth {
+                address: firma,
+                invoke,
+            }]);
+            e.try_invoke_contract::<Val, soroban_sdk::Error>(
+                yo,
+                &Symbol::new(e, funcion),
+                args.clone(),
+            )
+            .is_ok()
+        };
+        let antes = m.tk.balance(&paga);
+        assert!(!llamar(&m.beto, &entera), "{funcion} signed by another");
+        assert!(
+            !llamar(&paga, &transferencia[0]),
+            "{funcion} with only the transfer signed"
+        );
+        assert_eq!(m.tk.balance(&paga), antes);
+        assert!(llamar(&paga, &entera), "{funcion} with its signature");
+        assert_eq!(m.tk.balance(&paga), antes - monto);
+    }
 }
 
 /// Random operations on two rooms: after each one the contract holds exactly what it

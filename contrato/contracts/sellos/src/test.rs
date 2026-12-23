@@ -3,7 +3,7 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Ledger as _, MockAuth, MockAuthInvoke},
+    testutils::{storage::Persistent as _, Address as _, Ledger as _, MockAuth, MockAuthInvoke},
     vec, Address, Bytes, BytesN, Env, IntoVal, String,
 };
 use umbral::{Umbral as ContratoUmbral, UmbralClient as ClienteUmbral};
@@ -384,7 +384,16 @@ fn seals_cannot_be_transferred_or_approved() {
 fn anyone_can_extend_the_life_of_a_seal() {
     let m = mundo();
     registrar_y_emitir(&m, &m.ana);
+    let ttl = || {
+        m.env.as_contract(&m.c.address, || {
+            m.env.storage().persistent().get_ttl(&Clave::Sello(1))
+        })
+    };
+    m.env.ledger().with_mut(|l| l.sequence_number += 60 * DIA);
+    assert!(ttl() < VIDA);
+    m.env.mock_auths(&[]);
     m.c.renovar(&1);
+    assert_eq!(ttl(), VIDA);
     assert_eq!(m.c.try_renovar(&9), Err(Ok(Error::NoExiste)));
 }
 
