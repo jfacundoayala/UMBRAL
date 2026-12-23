@@ -12,7 +12,11 @@ export default defineConfig({
   expect: { timeout: 20_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
-  use: { ...devices["Pixel 7"], baseURL: URL_BASE, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: { baseURL: URL_BASE, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  projects: [
+    { name: "android", testIgnore: "iphone.spec.ts", use: { ...devices["Pixel 7"] } },
+    { name: "iphone", testMatch: "iphone.spec.ts", use: { ...devices["iPhone 13"] } },
+  ],
   webServer: {
     command: `npx vite build --outDir ${SALIDA} --emptyOutDir && npx vite preview --outDir ${SALIDA} --port 4181 --strictPort`,
     env: { VITE_PASSKEYS: "si" },

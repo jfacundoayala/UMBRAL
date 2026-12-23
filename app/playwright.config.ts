@@ -15,6 +15,7 @@ export default defineConfig({
   projects: [
     { name: "escritorio", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 860 } } },
     { name: "celular", use: { ...devices["Pixel 7"] } },
+    { name: "iphone", use: { ...devices["iPhone 13"] } },
   ],
   webServer: process.env.UMBRAL_URL
     ? undefined

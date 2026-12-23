@@ -2,7 +2,7 @@
 // appears on the visitor's phone. Nothing is sent: see red-falsa.ts and sala-falsa.ts.
 import { expect, test } from "@playwright/test";
 import { abrirCuenta, conHuellaDigital } from "./celular";
-import { RedFalsa } from "./red-falsa";
+import { RedFalsa, SELLOS } from "./red-falsa";
 import { SalaFalsa } from "./sala-falsa";
 
 const SALA = "5a".repeat(32);
@@ -45,6 +45,49 @@ test("the room scans the code with its camera and the seal shows up on the other
   await registrar.click();
   await expect(puerta.getByText("No se la registra de nuevo")).toBeVisible();
   expect(sala.registradas).toHaveLength(1);
+});
+
+test("two phones at the door register the same person at the same moment", async ({ browser }) => {
+  const sala = new SalaFalsa(SALA);
+  sala.juntar = 2;
+  const cuenta = SELLOS; // any valid C… account
+  const puertas = await Promise.all([1, 2].map(async () => {
+    const p = await (await browser.newContext()).newPage();
+    await sala.instalar(p);
+    await p.goto(`/puerta/${SALA}`);
+    await p.getByLabel("Cuenta de quien llegó").fill(cuenta);
+    return p;
+  }));
+  await Promise.all(puertas.map((p) => p.getByRole("button", { name: /^Registrar a C/ }).click()));
+  // For both it is done, and nobody reads an error about dollars.
+  for (const p of puertas) {
+    await expect(p.getByText("Su moneda la está esperando en su celular")).toBeVisible();
+    await expect(p.locator(".error")).toHaveCount(0);
+  }
+  expect(sala.registradas).toEqual([cuenta]);
+});
+
+test("two people arrive at the same moment, each at one phone of the door", async ({ browser }) => {
+  const redes = [new RedFalsa(), new RedFalsa()];
+  const sala = new SalaFalsa(SALA, ...redes);
+  sala.juntar = 2;
+  await Promise.all(redes.map(async (red) => {
+    const visitante = await (await browser.newContext()).newPage();
+    await red.instalar(visitante);
+    await conHuellaDigital(visitante);
+    await visitante.goto(`/codigo?sala=${SALA}`);
+    await abrirCuenta(visitante);
+    const puerta = await (await browser.newContext()).newPage();
+    await sala.instalar(puerta);
+    await puerta.goto(`/puerta/${SALA}`);
+    await puerta.getByLabel("Cuenta de quien llegó").fill(red.cuenta);
+    await puerta.getByRole("button", { name: /^Registrar a C/ }).click();
+    await expect(puerta.getByText("Su moneda la está esperando en su celular")).toBeVisible();
+    await visitante.getByRole("button", { name: "Recibir mi moneda" }).click();
+    await expect(visitante.getByText("Ya tenés tu moneda")).toBeVisible();
+  }));
+  expect(new Set(sala.registradas)).toEqual(new Set(redes.map((r) => r.cuenta)));
+  expect(sala.registradas).toHaveLength(2);
 });
 
 test("if the room leaves before giving permission, the camera does not stay on", async ({ page }) => {
