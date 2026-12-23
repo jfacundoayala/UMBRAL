@@ -7,9 +7,10 @@ import { cupoDeConexion, cuposDe, revisarComision, revisarPedido, type Cupo, typ
 /** What the simulation says: the fee in stroops, or why the network would reject the action. */
 export type Simulacion = { ok: true; comision: number; datos: unknown } | { ok: false; error: string };
 /** `duda`: the network did not answer clearly and the action may have gone through. It must not be sent again.
+ *  `hash`: with a doubt, the receipt it would have if it went through, when it is known.
  *  `cruzada`: someone else's action crossed it and it surely did not happen. Its signature is still good, so it can be
  *  prepared and sent again. `cobrado`: what the network charged for that crossed attempt, in stroops, when it is known. */
-export type Envio = { ok: true; hash: string } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; cruzada?: boolean; cobrado?: number };
+export type Envio = { ok: true; hash: string } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; hash?: string; cruzada?: boolean; cobrado?: number };
 
 export type Red = {
   leer: (func: string, auth: string[]) => Pedido;
@@ -119,8 +120,12 @@ export async function atender(cuerpo: unknown, ip: string, red: Red, reglas: Reg
     ultima = otra.comision;
     envio = await red.enviar(func, auth, otra.datos, limite);
   }
-  // The account already exists: a note that fails does not turn it into an error.
-  if (envio.ok && pedido.tipo === "crear_cuenta") await red.anotar(func, envio.hash).catch((e) => console.error("account not noted", envio.hash, e));
+  // The account already exists: a note that fails is tried once more and does not turn it into an error.
+  // With a doubt it is noted too. Whoever looks it up checks that the transaction is on the network (index.ts, buscar).
+  const { hash } = envio;
+  if (hash && (envio.ok || envio.duda) && pedido.tipo === "crear_cuenta") {
+    await red.anotar(func, hash).catch(() => red.anotar(func, hash)).catch((e) => console.error("account not noted", hash, e));
+  }
   if (envio.ok) return { estado: 200, cuerpo: { success: true, hash: envio.hash } };
   if (envio.duda) return no(504, "UNCONFIRMED", envio.error);
   if (corte) return corte;
