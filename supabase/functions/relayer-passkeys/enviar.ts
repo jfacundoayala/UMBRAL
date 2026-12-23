@@ -61,6 +61,11 @@ export function cobradoEn(respuesta: unknown): number | undefined {
  *  still go out, so it is a doubt. Codes read from @openzeppelin/relayer-plugin-channels 0.21.1. */
 const NO_PASO = /^(ACCOUNT_NOT_FOUND|API_KEY_REQUIRED|ASSEMBLY_FAILED|AUTH_EXPIRY_TOO_SHORT|CONFIG_\w+|FAILED_TO_GET_SEQUENCE|FEE_\w+|INVALID_\w+|NO_CHANNELS_CONFIGURED|ONCHAIN_FAILED|SIMULATION_\w+|TIMEBOUNDS_\w+|UNAUTHORIZED|UNSUPPORTED_NETWORK)$/;
 
+/** What ngrok, the public address of our relayer, answers when the request never got to it: the relayer's computer is off
+ *  (3200), the relayer is stopped (8012) or the address used up its month (725, 727). Nothing went out, so the action can
+ *  be sent another way. https://ngrok.com/docs/errors */
+const APAGADO = /^ERR_NGROK_(3200|8012|725|727)$/;
+
 /** How long a request waits for its turn before telling the person to try again. */
 const ESPERA_MAX = 60_000;
 export type Opciones = { reintentar?: boolean; pedir?: typeof fetch; ahora?: () => number; dormir?: (ms: number) => Promise<void> };
@@ -71,7 +76,8 @@ export type Opciones = { reintentar?: boolean; pedir?: typeof fetch; ahora?: () 
  *  Coins are numbered one after another, so our relayer hands them out one at a time (LIMITED_CONTRACTS in
  *  relayer/compose.yaml). Whoever finds it taken gets POOL_CAPACITY, nothing went out, and the request waits its turn.
  *  `reintentar`: if even so two coins cross, the network rejects one. That one did not happen and its signature is
- *  still good, so it is sent again. */
+ *  still good, so it is sent again.
+ *  `apagado` in the answer: our relayer is off and did not get the request (index.ts sends it from the pool). */
 export async function enviarPorChannels(url: string, clave: string, func: string, auth: string[], o: Opciones = {}): Promise<Envio> {
   const { reintentar = false, pedir = fetch, ahora = Date.now, dormir = (ms) => new Promise((ok) => setTimeout(ok, ms)) } = o;
   // Our own relayer has the plugin's full address. The hosted service is a folder.
@@ -91,6 +97,11 @@ export async function enviarPorChannels(url: string, clave: string, func: string
     } catch (e) {
       console.error("no answer from Channels", e);
       return DUDA;
+    }
+    const aviso = r.headers.get("ngrok-error-code") ?? "";
+    if (propio && APAGADO.test(aviso)) {
+      console.error("our relayer is off", aviso);
+      return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true, apagado: true };
     }
     const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string } } | null;
     if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash!, confirmada: true };

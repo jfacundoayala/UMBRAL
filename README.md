@@ -6,7 +6,7 @@
   <a href="https://umbralmuseo.vercel.app/demo"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-3B3D28?style=for-the-badge" /></a>
   <a href="#the-30-day-instawards-sprint"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
   <a href="#contracts-on-testnet"><img alt="Two Soroban contracts on Stellar testnet" src="https://img.shields.io/badge/Soroban-2%20contracts%20on%20testnet-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-326%20web%20%C2%B7%20176%20contracts%20%C2%B7%2056%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-328%20web%20%C2%B7%20176%20contracts%20%C2%B7%2056%20e2e-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
@@ -191,7 +191,7 @@ Both run [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/cont
 ## Quality and security
 
 - **Contracts.** 176 tests, 143 for the main contract and 33 for the seals, with property tests on the split.
-- **Web.** 326 tests and 56 end-to-end runs in the browser, 40 of the site on desktop, Android and Safari's engine, and 16 of the whole visit with a phone account. All of it runs in [CI](.github/workflows/ci.yml).
+- **Web.** 328 tests and 56 end-to-end runs in the browser, 40 of the site on desktop, Android and Safari's engine, and 16 of the whole visit with a phone account. All of it runs in [CI](.github/workflows/ci.yml).
 - **Security.** Two written reviews with every finding and what was done about it, static analysis with Clippy and Scout, and a STRIDE threat model, all in [docs/audits](docs/audits/README.md). They are our own reviews. An external audit comes before real money.
 
 ## Live today and sample content
@@ -210,7 +210,7 @@ Both run [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/cont
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 326 tests
+npm test           # 328 tests
 npx playwright install chromium webkit && npm run e2e:web   # 40 end-to-end runs of the site
 npx playwright test -c playwright.celular.config.ts         # 16 of the whole visit with a phone account
 ```

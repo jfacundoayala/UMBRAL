@@ -1,0 +1,8 @@
+# Only the address the web uses goes through. The rest of the relayer stays closed to the outside.
+on_http_request:
+  - expressions:
+      - "req.url.path != '/api/v1/plugins/channels/call' || req.method != 'POST'"
+    actions:
+      - type: deny
+        config:
+          status_code: 404

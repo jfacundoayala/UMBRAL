@@ -138,7 +138,11 @@ const RED: Red = {
   },
 
   async enviar(func, auth, simulacion, hasta) {
-    if (CHANNELS_CLAVE) return enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth, { reintentar: esMoneda(func, auth) });
+    if (CHANNELS_CLAVE) {
+      const envio = await enviarPorChannels(CHANNELS_URL, CHANNELS_CLAVE, func, auth, { reintentar: esMoneda(func, auth) });
+      // If our relayer is off, the visit goes on: the action goes out from the accounts below, and UMBRAL pays all the same.
+      if (envio.ok || !envio.apagado) return envio;
+    }
     const paga = await cuentaQuePaga();
     let salio: { k: Keypair; numero: bigint } | null = null;
     const envio = await enviarConPool(CANALES, async (i) => {
