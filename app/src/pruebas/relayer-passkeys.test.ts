@@ -215,6 +215,14 @@ describe("the full path of a request", () => {
     const callar = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await pedir(redDePrueba({ ...crear, anotar: async () => Promise.reject(new Error("sin base")) }).red)).toEqual({ estado: 200, cuerpo: { success: true, hash: HASH } });
     callar.mockRestore();
+    // One failure of the database is not enough to lose the note.
+    let veces = 0;
+    await pedir(redDePrueba({ ...crear, anotar: async () => (veces++ ? undefined : Promise.reject(new Error("sin base"))) }).red);
+    expect(veces).toBe(2);
+    // If the network's answer was lost, the account may exist: it is noted anyway.
+    const dudosa = redDePrueba({ ...crear, enviar: async () => ({ ok: false, error: "no sabemos", duda: true, hash: HASH }) });
+    expect((await pedir(dudosa.red)).estado).toBe(504);
+    expect(dudosa.pasos).toContain("anotar");
     const fallida = redDePrueba({ ...crear, enviar: async () => ({ ok: false, error: "no" }) });
     await pedir(fallida.red);
     expect(fallida.pasos).not.toContain("anotar");
@@ -426,8 +434,8 @@ describe("sending with several accounts", () => {
     const r = con({ estado: "ERROR", hash: "", error: { result: { type: "txInsufficientBalance" } } }, ok);
     expect(await enviarConPool(2, r.intentar, () => 0)).toMatchObject({ ok: false });
     expect(r.usados).toHaveLength(1);
-    const d = con({ estado: "SIN_RESPUESTA", hash: "" }, ok);
-    expect(await enviarConPool(2, d.intentar, () => 0)).toMatchObject({ ok: false, duda: true });
+    const d = con({ estado: "SIN_RESPUESTA", hash: "cd" }, ok);
+    expect(await enviarConPool(2, d.intentar, () => 0)).toMatchObject({ ok: false, duda: true, hash: "cd" });
     expect(d.usados).toHaveLength(1);
   });
 

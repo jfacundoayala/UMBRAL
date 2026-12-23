@@ -13,9 +13,16 @@ export class SalaFalsa {
   /** Accounts the room registered on the contract, in order. */
   registradas: string[] = [];
   private tx = new Map<string, string>();
+  private visitantes: RedFalsa[];
+  /** How many registrations have to arrive before the network decides: that is how two phones cross. */
+  juntar = 1;
+  private llegaron = 0;
+  private soltar: (() => void)[] = [];
 
-  /** `visitante`: the visitor's phone, which finds out from the network that it was registered. */
-  constructor(private sala: string, private visitante: RedFalsa) {}
+  /** `visitantes`: the visitors' phones, which find out from the network that they were registered. */
+  constructor(private sala: string, ...visitantes: RedFalsa[]) {
+    this.visitantes = visitantes;
+  }
 
   async instalar(page: Page) {
     await page.exposeFunction("firmarEnLaBilletera", (sobre: string) => {
@@ -51,8 +58,11 @@ export class SalaFalsa {
     const { contrato, funcion, args } = llamada(sobre)!;
     if (contrato !== UMBRAL || funcion !== "registrar_llegada") throw new Error(`the room signed something else: ${funcion}`);
     const cuenta = String(scValToNative(args[1]));
+    if (++this.llegaron < this.juntar) await new Promise<void>((r) => this.soltar.push(r));
+    else this.soltar.splice(0).forEach((r) => r());
+    if (this.registradas.includes(cuenta)) return route.fulfill({ status: 422, json: { error: "HostError: Error(Contract, #13)" } });
     this.registradas.push(cuenta);
-    this.visitante.registrada = cuenta === this.visitante.cuenta;
+    for (const v of this.visitantes) v.registrada ||= cuenta === v.cuenta;
     const hash = Buffer.from(tx.hash()).toString("hex");
     this.tx.set(hash, sobre);
     return route.fulfill({ json: { hash } });
@@ -91,8 +101,10 @@ export class SalaFalsa {
   private leer(sobre: string): xdr.ScVal | null {
     const l = llamada(sobre);
     if (!l || !l.args.some((a) => a.type === "scvBytes" && Buffer.from(scValToNative(a)).toString("hex") === this.sala)) return null;
-    const v = this.visitante;
-    if (l.contrato === SELLOS && l.funcion === "sello_en") return v.moneda === null ? xdr.ScVal.scvVoid() : xdr.ScVal.scvU32(v.moneda);
+    if (l.contrato === SELLOS && l.funcion === "sello_en") {
+      const moneda = this.visitantes.find((v) => l.args.some((a) => a.type === "scvAddress" && scValToNative(a) === v.cuenta))?.moneda ?? null;
+      return moneda === null ? xdr.ScVal.scvVoid() : xdr.ScVal.scvU32(moneda);
+    }
     if (l.contrato !== UMBRAL) return null;
     if (l.funcion === "museo_de") return new Address(this.llave.publicKey()).toScVal();
     if (l.funcion === "invitada") return xdr.ScVal.scvBool(this.registradas.includes(String(scValToNative(l.args[1]))));
@@ -167,10 +179,36 @@ function billeteraYCamara({ cuenta, frase }: { cuenta: string; frase: string }) 
   };
   w.camarasPrendidas = () => pistas.filter((p) => p.readyState === "live").length;
   w.camarasAbiertas = () => pistas.length;
-  navigator.mediaDevices.getUserMedia = async () => {
+  // Safari's test engine cannot play a video from a canvas, and what it has changes with the system. There the video element
+  // shows the canvas directly, and what is tested is reading the code: the frame, its pixels and jsQR.
+  if (/iPhone/.test(navigator.userAgent)) {
+    const pista = () => {
+      const p = { readyState: "live", stop: () => void (p.readyState = "ended") };
+      return p;
+    };
+    lienzo.captureStream = () => {
+      const suyas = [pista()];
+      return { getTracks: () => suyas } as unknown as MediaStream;
+    };
+    const video = HTMLVideoElement.prototype;
+    Object.defineProperties(video, {
+      srcObject: { set() {}, get: () => null },
+      videoWidth: { get: () => lienzo.width },
+      videoHeight: { get: () => lienzo.height },
+      readyState: { get: () => 4 },
+      play: { value: async () => {} },
+    });
+    const dibujar = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, que: unknown, ...resto: unknown[]) {
+      dibujar.call(this, que instanceof HTMLVideoElement ? lienzo : que, ...resto);
+    } as never;
+  }
+  // The whole object is replaced: a function set on the browser's own one can be lost, and then the real camera answers.
+  const getUserMedia = async () => {
     await w.demorarCamara;
     const flujo = lienzo.captureStream(10);
     pistas.push(...flujo.getTracks());
     return flujo;
   };
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
 }

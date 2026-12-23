@@ -26,7 +26,7 @@ export async function enviarConPool(cuantas: number, intentar: (canal: number) =
   for (let i = 0; i < cuantas; i++) {
     const r = await intentar((primera + i) % cuantas);
     if (r.estado === "PENDING" || r.estado === "DUPLICATE") return { ok: true, hash: r.hash };
-    if (r.estado === "SIN_RESPUESTA") return DUDA;
+    if (r.estado === "SIN_RESPUESTA") return { ...DUDA, hash: r.hash };
     if (r.estado === "TRY_AGAIN_LATER" || numeroUsado(r.error)) continue;
     return { ok: false, error: "La red rechazó la acción." };
   }

@@ -6,10 +6,10 @@
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each stamp. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
 | "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 176 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 309 tests and 40 browser walkthroughs, published |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 315 tests and 56 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
-| Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee with a UMBRAL account (sponsored transaction); `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
-| Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done and tested on testnet |
+| Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of people who sign with a wallet (sponsored transaction); `relayer-passkeys` checks and sends the actions of accounts opened with a phone, and pays their fee; `dolares-prueba` gives test USDC and `puerta-demo` registers arrivals in the demo room, both on testnet only; `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
+| Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done and tested on testnet. Its permanent server for the public demo is being set up, and until then `relayer-passkeys` sends from its own accounts |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |
 
 ## Who uses each part
@@ -28,6 +28,7 @@ contrato/          Contracts in Rust (Soroban) and their tests.
 app/               App in React + Vite + TypeScript.
   src/config.ts      Network, contracts and currency. Nothing secret.
   src/billetera.ts   Sign-in with Stellar Wallets Kit.
+  src/passkey.ts     Sign-in with a fingerprint or a face, and the account it opens.
   src/umbral.ts      Actions: leave, continue, support, withdraw, balance, register at the event and issue the seal.
   src/contrato/      Clients generated from the contracts. Not edited by hand.
 supabase/          Database schema and server functions.
@@ -43,12 +44,12 @@ docs/              Specification, transactions, care for people, architecture an
 
 ## What happens when someone continues a stamp
 
-1. The person signs in: they pick their wallet in the Stellar Wallets Kit window.
+1. The person signs in with their fingerprint or their face, which opens a Stellar account with no wallet and no XLM. Whoever already has a wallet picks it in the Stellar Wallets Kit window.
 2. They write their stamp. The app builds a document (text, name, date and a random text) and calculates its code.
 3. The app saves the document as an invisible draft. If the text has a blocked word, it stops here, before charging.
 4. The app asks the contract to simulate the action, and shows how much it costs.
-5. The person signs with their wallet.
-6. The app sends the signed action to the `patrocinar` function, which wraps it in a sponsored transaction: a UMBRAL account pays the network fee. If the function does not answer, the person sends it anyway and pays the fee themselves.
+5. The person signs, with their fingerprint or with their wallet.
+6. UMBRAL pays the network fee. An action signed with a fingerprint goes to `relayer-passkeys`, which checks it, builds the transaction and sends it. One signed with a wallet goes to `patrocinar`, which wraps it in a sponsored transaction. If the answer of `patrocinar` is lost, the app asks the network whether the action went out, and only if it did not does the person send it and pay the fee.
 7. The contract charges 5 USDC and splits them in that same payment: in a museum exhibition, 35% for the artist, 35% for the museum and 30% for UMBRAL; outside an exhibition, 65% for the artist and 35% for UMBRAL. It records the stamp.
 8. The app sends the receipt to the `publicar` function, which reads the stamp in the contract, confirms that the receipt belongs to it and that the content yields the same code, and only then publishes it.
 9. The work's thread of stamps is drawn again with the new stamp.
@@ -58,7 +59,7 @@ docs/              Specification, transactions, care for people, architecture an
 1. The museum opens its room in the main contract (`abrir_sala`).
 2. UMBRAL enables that room's event in the NFT contract (`habilitar`), with its name and the seal's theme.
 3. At the event, whoever arrives shows the QR with their account on their phone.
-4. The museum scans it from the event screen and signs two things: that person's registration (`registrar_llegada`) and their seal (`emitir`).
+4. The museum scans it from the event screen and signs that person's registration (`registrar_llegada`). Two phones can work the same door at once. Whoever opened their account with a phone then receives the seal with their own signature (`recibir`). For a wallet account, the museum signs the seal too (`emitir`).
 5. The NFT contract checks in the main contract that the room registered that person, and that they do not already have a seal for that event.
 6. The seal appears in Mi colección and their name stays next to the works in the exhibition.
 
@@ -70,7 +71,7 @@ docs/              Specification, transactions, care for people, architecture an
 |---|---|---|
 | Contracts on Stellar | The payments, the split, each artist's and each museum's balance, the "I was there" seals and the code (hash) of each stamp | Only the contract's rules. Each one withdraws their balance with their signature; no function lets the admin move it |
 | Database (Supabase) | Texts, photos, audio, drafts and favorites | Only the server functions. The browser reads, but it cannot publish without a payment, and it cannot change or delete |
-| Browser | Nothing that has to be protected | Each person's key stays in their wallet |
+| Browser | Nothing that has to be protected | Each person's key stays in their phone or in their wallet |
 
 A stamp is shown only if its payment is on the network and its content yields the same code that was recorded. If the database went down, the payments, the balances and the seals stay on the network.
 
@@ -86,6 +87,8 @@ The `patrocinar` function receives the action already signed by the person and d
 - If the database that keeps those limits does not answer, it does not pay: the person can send the action on their own.
 - The key of the account that pays lives only on the server. `GET /functions/v1/patrocinar` says which account it is and how much balance it has left.
 
+Accounts opened with a phone go through `relayer-passkeys`, with its own list of actions and its own limits. They are in [Passkey accounts](passkeys-model.md#the-relayer-umbral-pays-how-not-to-lose-money).
+
 ## Stellar standards and tools
 
 | Standard or tool | Where UMBRAL uses it |
@@ -96,8 +99,8 @@ The `patrocinar` function receives the action already signed by the person and d
 | SEP-58 reproducible builds | A public workflow compares the published code with the code on the network, byte for byte |
 | Fee-bump transactions | UMBRAL pays the network fee of people who sign with a wallet |
 | Multisig accounts | The 2-of-3 admin account ([multisig.md](multisig.md)) |
-| Contract accounts with passkeys | Entering without a wallet, part of the [Instaward plan](instaward-sow.md) ([design](passkeys-model.md)) |
-| SEP-10, SEP-45 and SEP-24 | Sign-in and withdrawal with an anchor, part of the [Instaward plan](instaward-sow.md) |
+| Contract accounts with passkeys | Entering without a wallet, live on the [demo](https://umbralmuseo.vercel.app/demo) ([design](passkeys-model.md)) |
+| SEP-10, SEP-45 and SEP-24 | Sign-in and withdrawal with an anchor, tested against Stellar's test anchor ([steps and receipts](anchor.md)) |
 
 ## Changes with notice
 
@@ -116,8 +119,10 @@ Sensitive changes (code, the artist's share, the UMBRAL account and the admin) a
 |---|---|
 | Soroban (soroban-sdk 30) | The two contracts |
 | Stellar asset contract (USDC, XLM) | The payments |
-| Stellar Wallets Kit | Sign-in and signing |
-| Sponsored transactions (fee bump) | UMBRAL pays the network fee |
+| Smart Account Kit and OpenZeppelin Smart Account | Accounts opened with a fingerprint or a face |
+| OpenZeppelin Relayer with Channels | Sends the actions of those accounts |
+| Stellar Wallets Kit | Sign-in and signing with a wallet |
+| Sponsored transactions (fee bump) | UMBRAL pays the network fee of wallet accounts |
 | Verifiable code (SEP-58) | Check that the code on the network is the code in the repository |
 | Stellar JavaScript SDK | Build, simulate and send each request |
 | Stellar CLI | Compile, generate the clients and deploy |
