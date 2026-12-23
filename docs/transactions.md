@@ -318,7 +318,7 @@ The money stored in the contract matches exactly what is owed: balances to withd
 
 #### Made from the web
 
-The table above was made with the Stellar command line. These four were made from the app, with the end-to-end test (`npm run e2e`, see [e2e-tests.md](e2e-tests.md)), on 27 Nov 2026 at 22:52 UTC. In each one the app simulates, asks for the signature, sends the transaction and waits for the network's answer: only with "salió bien" does it publish and show the receipt.
+The table above was made with the Stellar command line. These four were made from the app, with the end-to-end test (`npm run e2e`, see [the script](../app/e2e/punta-a-punta.mjs)), on 27 Nov 2026 at 22:52 UTC. In each one the app simulates, asks for the signature, sends the transaction and waits for the network's answer: only with "salió bien" does it publish and show the receipt.
 
 They pay in XLM, with two new test accounts: an artist and a member of the public. The test work and the test stamp were deleted from the database afterwards; the receipts stay on the network.
 

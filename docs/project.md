@@ -19,7 +19,7 @@
 - **Museums open for free and keep nothing.** In the 2020 ICOM survey, 82.6% of museums expected to cut programs and 12.8% feared closing for good ([ICOM](https://icom.museum/en/?p=38553)).
 - **The public is moved and leaves.** They have no simple way to give something back to the person who made the work.
 
-**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 700 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a stamp, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Detail and sources in [biennial-in-numbers.md](biennial-in-numbers.md).
+**The case we take as an example.** Resistencia, Chaco, is the National Capital of Sculpture ([Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm)): more than 700 sculptures in the street whose authors were paid once. Its Biennial brought together [more than 1.6 million people in 2026](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/). If 1% left a stamp, that would be 80,000 dollars: 28,000 for the sculptors, 28,000 for the venue and 24,000 to run UMBRAL, split on the spot. Detail and sources in [biennial-in-numbers.md](biennial-in-numbers.md).
 
 ## 2. The solution
 
@@ -197,7 +197,7 @@ Detail, customers and scale in [business-model.md](business-model.md).
 
 ## 9. Where we are going
 
-The stages below are the same as [ROADMAP.md](ROADMAP.md). Stage 1 is the only one with committed deliverables. The others are our long-term direction, and each will have its own plan and funding. The move to mainnet is already prepared: [mainnet.md](mainnet.md).
+Stage 1 is the only one with committed deliverables. The others are our long-term direction, and each will have its own plan and funding.
 
 | Stage | What | Goal |
 |---|---|---|
@@ -217,10 +217,8 @@ The stages below are the same as [ROADMAP.md](ROADMAP.md). Stage 1 is the only o
 | | |
 |---|---|
 | [README](../README.md) | The project presentation and how to run it |
-| [ROADMAP.md](ROADMAP.md) | The roadmap, in numbered stages |
 | [architecture.md](architecture.md) | The pieces and the folders, in detail |
 | [contract.md](contract.md) | Every function of the contract, events and storage |
 | [transactions.md](transactions.md) | Every transaction on testnet, with its receipt |
 | [business-model.md](business-model.md) | Customer, prices, split and scale |
-| [mainnet.md](mainnet.md) | The move to mainnet |
 | [care.md](care.md), [terms.md](terms.md), [privacy.md](privacy.md) | How we look after people |

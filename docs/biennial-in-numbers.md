@@ -21,7 +21,7 @@ Every figure has its source.
 
 Each contest sculptor is paid a **USD 6,000** fee in 2026 (USD 5,000 in 2024), according to the [official rules](https://bienaldelchaco.org/2026/wp-content/uploads/2025/05/B26-Reglamento-Bienal-Internacional-Escultura-ES-ok.pdf). The prizes are medals, plaques and certificates, not money. After that, the work stays in the city forever and its author is not paid for it again.
 
-**That is where UMBRAL comes in.** If 1% of the audience left a 5 dollar stamp, that would be 80,000 dollars: 28,000 for the sculptors and 28,000 for the Biennial, split on their own and on the spot. Split among the 10 contest sculptors, that would be 2,800 dollars more for each one: almost half of their fee.
+**That is where UMBRAL comes in.** If 1% of the audience left a 5 dollar stamp, that would be 80,000 dollars: 28,000 for the sculptors, 28,000 for the venue and 24,000 to run UMBRAL, split on the spot. It is a model, not an agreement with the Biennial. Split among the 10 contest sculptors, that would be 2,800 dollars more for each one: almost half of their fee.
 
 ## The economy it moves (official 2024 balance)
 
