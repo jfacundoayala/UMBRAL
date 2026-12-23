@@ -37,14 +37,20 @@ node --env-file=.env scripts/start-accounts.mjs   # turns on the five sending ac
 
 ## Connect it to the web
 
-The relayer listens only on its own machine. An HTTPS proxy in front of it makes it reachable for the server function, which needs two secrets:
+The relayer listens only on its own machine. An HTTPS address in front of it makes it reachable for the server function. This folder brings one with [ngrok](https://ngrok.com), which needs no open ports and lets through only the address the web uses ([ngrok.yaml](ngrok.yaml)). Write `NGROK_AUTHTOKEN=...` in `ngrok.env`, which Git ignores, and start everything with:
+
+```sh
+docker compose -f compose.yaml -f compose.ngrok.yaml up -d
+```
+
+The server function needs two secrets:
 
 | Secret of `relayer-passkeys` | Value |
 |---|---|
 | `CHANNELS_URL` | `https://<your address>/api/v1/plugins/channels/call` |
 | `CHANNELS_API_KEY` | The `API_KEY` of `.env` |
 
-Removing `CHANNELS_API_KEY` sends the actions through the function's own accounts again.
+If the relayer is off, ngrok says that the request never got there and the function sends the action from UMBRAL's own accounts, with the same limits, so the visit goes on. When there is a chance that the relayer did get it, the action is not sent again and it is checked on the network. Removing `CHANNELS_API_KEY` sends everything through the function's own accounts.
 
 ## Proof on testnet
 

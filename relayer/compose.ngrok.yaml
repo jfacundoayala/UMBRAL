@@ -1,0 +1,11 @@
+# Public HTTPS address for the relayer, from the computer it runs on. See README.md.
+#   docker compose -f compose.yaml -f compose.ngrok.yaml up -d
+services:
+  ngrok:
+    image: ngrok/ngrok:3
+    env_file: ngrok.env # NGROK_AUTHTOKEN=... Git ignores it.
+    command: ["http", "relayer:8080", "--traffic-policy-file", "/etc/ngrok-policy.yaml", "--log", "stdout"]
+    volumes: ["./ngrok.yaml:/etc/ngrok-policy.yaml:ro"]
+    security_opt: [no-new-privileges]
+    depends_on: [relayer]
+    restart: unless-stopped
