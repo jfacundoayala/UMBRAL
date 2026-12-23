@@ -793,7 +793,7 @@ grant all on table privado.ajustes to service_role;
 
 -- Asks to publish drafts that may be paid:
 --   · recent ones (between 10 minutes and 3 hours): they paid and closed the tab;
---   · ones about to be deleted (more than 5 days): last chance.
+--   · the rest, 40 at random each time, so every draft gets its turn before the daily cleanup.
 -- `publicar` trusts nobody: it reads the contract and publishes only if the stamp
 -- is paid. If it is not, it answers no and the draft continues on its course.
 -- Returns how many requests it sent. Without the settings loaded, it does nothing.
@@ -832,8 +832,8 @@ begin
       from public.huellas as h
       where h.estado = 'pendiente'
         and h.tx_hash is null
-        and h.recibido < pg_catalog.now() - interval '5 days'
-      order by h.recibido
+        and h.recibido <= pg_catalog.now() - interval '3 hours'
+      order by pg_catalog.random()
       limit 40
     )
   loop
@@ -842,7 +842,9 @@ begin
       headers := pg_catalog.jsonb_build_object(
         'Content-Type', 'application/json',
         'apikey', v_clave,
-        'Authorization', 'Bearer ' || v_clave
+        'Authorization', 'Bearer ' || v_clave,
+        -- So these requests do not count toward the limit of `publicar`.
+        'x-umbral-interno', coalesce((select a.valor from privado.ajustes as a where a.clave = 'clave_interna'), '')
       ),
       body := pg_catalog.jsonb_build_object('id', v_id),
       timeout_milliseconds := 20000
@@ -860,8 +862,7 @@ select cron.schedule(
   $$select privado.reintentar_borradores()$$
 );
 
--- Cleanup stays the same (7 days). By then each draft has been through
--- `publicar` about 96 times: if it was paid, it is no longer a draft.
+-- `limpiar` deletes unpaid drafts after 24 hours, and asks the contract first: a paid one is published, never deleted.
 
 commit;
 
@@ -1099,23 +1100,6 @@ end;
 $$;
 revoke execute on function public.permitir_pedido(text, integer, text) from public, anon, authenticated;
 grant execute on function public.permitir_pedido(text, integer, text) to service_role;
-
--- The retry sends the internal key in the x-umbral-interno header.
-do $$
-declare
-  v_def text := pg_catalog.pg_get_functiondef('privado.reintentar_borradores()'::regprocedure);
-begin
-  if pg_catalog.strpos(v_def, 'x-umbral-interno') = 0 then
-    v_def := pg_catalog.replace(
-      v_def,
-      $r$'Authorization', 'Bearer ' || v_clave$r$,
-      $r$'Authorization', 'Bearer ' || v_clave,
-        'x-umbral-interno', coalesce((select a.valor from privado.ajustes as a where a.clave = 'clave_interna'), '')$r$
-    );
-    execute v_def;
-  end if;
-end;
-$$;
 
 -- ---------------------------------------------------------------------------
 -- `limpiar` only answers the database itself (5 Dec 2026).
