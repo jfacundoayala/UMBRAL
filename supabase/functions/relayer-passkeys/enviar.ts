@@ -103,7 +103,7 @@ export async function enviarPorChannels(url: string, clave: string, func: string
       console.error("our relayer is off", aviso);
       return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true, apagado: true };
     }
-    const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string } } | null;
+    const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string; details?: { hash?: string } } } | null;
     if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash!, confirmada: true };
     const codigo = d?.success === false ? (d.data?.code ?? "") : "";
     const hayTiempo = ahora() < hasta;
@@ -113,6 +113,9 @@ export async function enviarPorChannels(url: string, clave: string, func: string
     }
     console.error("Channels said no", r.status, codigo);
     if (codigo === "POOL_CAPACITY") return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true };
-    return NO_PASO.test(codigo) ? { ok: false, error: "La red rechazó la acción." } : DUDA;
+    if (NO_PASO.test(codigo)) return { ok: false, error: "La red rechazó la acción." };
+    // When the wait runs out, the plugin still says which transaction it sent. With it, a new account is written down and can be opened later.
+    const hash = d?.data?.details?.hash ?? "";
+    return /^[0-9a-f]{64}$/i.test(hash) ? { ...DUDA, hash } : DUDA;
   }
 }

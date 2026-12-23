@@ -116,17 +116,18 @@ export type Limites = {
   comisionMax: number;
 };
 
-/** Measured costs: creating an account, 0.05 XLM; the seal, 0.67; a stamp, 0.65. */
+/** Fees charged, from the lowest to the highest measured (docs/costs.md). Creating an account, 0.01 to 0.09 XLM. The seal,
+ *  0.17 to 1.22. A stamp, 0.15 to 1.07. The day's money counts the maximum of the simulation, some 15% more. */
 export const LIMITES_POR_DEFECTO: Limites = {
   pausado: false,
   porIpMinuto: 60,
   porCuentaMinuto: 8,
   porCuentaDia: 30,
   cuentasPorIpDia: 150,
-  // Some 50 XLM at most, a sixth of the day's money.
+  // Between 17 and 110 XLM of the day's money, at the prices measured.
   cuentasPorDia: 1000,
   porDia: 1000,
-  // 300 XLM: some 300 whole visits (0.98 XLM each, without the arrival, which the venue signs).
+  // 300 XLM: some 110 whole visits at the highest price measured and some 790 at the lowest, without the arrival, which the venue signs.
   gastoPorDia: 3_000_000_000,
   comisionMax: 20_000_000,
 };
