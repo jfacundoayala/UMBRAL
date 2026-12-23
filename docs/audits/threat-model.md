@@ -181,7 +181,7 @@ flowchart LR
 | `relayer-passkeys` → network | An action sent twice because the answer was lost | An unclear answer is never retried. The person is told to check, not to pay again |
 | `relayer-passkeys` → OpenZeppelin Relayer | Someone else asking it to pay | It listens only on its own machine, behind HTTPS, and answers only with its key. It has its own ceiling of 300 XLM a day |
 | Phone → `dolares-prueba` | Someone emptying the test money | Testnet only, only accounts with the approved code, 10 USDC per account and day, and a daily total |
-| Phone → `puerta-demo` | Arrivals in bulk to collect seals of the demo | Testnet only, only that room, only accounts with the approved code, two per account and day, and a daily total. One seal per account, as in any event |
+| Phone → `puerta-demo` | Arrivals in bulk to collect seals of the demo | Testnet only, only that room, only accounts with the approved code, five tries per account and day, and a daily total. One seal per account, as in any event |
 
 ### The new secret
 
