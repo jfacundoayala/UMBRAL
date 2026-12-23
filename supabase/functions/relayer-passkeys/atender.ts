@@ -11,7 +11,7 @@ export type Simulacion = { ok: true; comision: number; datos: unknown } | { ok: 
  *  `cruzada`: someone else's action crossed it and it surely did not happen. Its signature is still good, so it can be
  *  prepared and sent again. `cobrado`: what the network charged for that crossed attempt, in stroops, when it is known.
  *  `confirmada`: the network already has the action inside, with success. Without it, it only went out. */
-export type Envio = { ok: true; hash: string; confirmada?: boolean } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; hash?: string; cruzada?: boolean; cobrado?: number };
+export type Envio = { ok: true; hash: string; confirmada?: boolean } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; hash?: string; cruzada?: boolean; cobrado?: number; apagado?: boolean };
 
 export type Red = {
   leer: (func: string, auth: string[]) => Pedido;
