@@ -5,7 +5,7 @@ import { IndexerClient } from "smart-account-kit";
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { atender, PLAZO_PEDIDO, type Red } from "../../../supabase/functions/relayer-passkeys/atender.ts";
 import { CREADOR, credencialPedida, datosDeCreacion, respuestaDeCuenta, type Sdk as SdkCuentas } from "../../../supabase/functions/relayer-passkeys/cuentas.ts";
-import { cobradoEn, enviarConPool, enviarPorChannels, numeroUsado, type Intento } from "../../../supabase/functions/relayer-passkeys/enviar.ts";
+import { cobradoEn, desenlace, enviarConPool, enviarPorChannels, numeroUsado, type Intento } from "../../../supabase/functions/relayer-passkeys/enviar.ts";
 import { leerPedido as leer, type Sdk } from "../../../supabase/functions/relayer-passkeys/leer.ts";
 import { cuposDe, LIMITES_POR_DEFECTO, revisarComision, revisarPedido, seSigue, type Limites } from "../../../supabase/functions/relayer-passkeys/reglas.ts";
 
@@ -143,7 +143,10 @@ describe("limits", () => {
 
   it("creating accounts has its own limit per connection, with room for a full venue on the same Wi-Fi", () => {
     const c = cuposDe({ tipo: "crear_cuenta", codigo: CODIGO, auth: [] }, "1.2.3.4", L);
-    expect(c.map((x) => x.clave)).toEqual(["passkeys-crear:1.2.3.4", "passkeys-total"]);
+    expect(c.map((x) => x.clave)).toEqual(["passkeys-crear:1.2.3.4", "passkeys-crear-total"]);
+    // Opening accounts, which is free, never uses up the day of whoever leaves a stamp, nor most of its money.
+    expect(cuposDe(pedidoHuella(), "1.2.3.4", L).map((x) => x.clave)).not.toContain("passkeys-crear-total");
+    expect(L.cuentasPorDia * 500_000).toBeLessThan(L.gastoPorDia / 5);
     expect(c[0].tope).toBeGreaterThanOrEqual(100);
     expect(L.porIpMinuto).toBeGreaterThanOrEqual(30);
   });
@@ -226,6 +229,30 @@ describe("the full path of a request", () => {
     const fallida = redDePrueba({ ...crear, enviar: async () => ({ ok: false, error: "no" }) });
     await pedir(fallida.red);
     expect(fallida.pasos).not.toContain("anotar");
+  });
+
+  it("the note says whether the network confirmed the account", async () => {
+    const notas: boolean[] = [];
+    const crear = { leer: () => ({ tipo: "crear_cuenta" as const, codigo: CODIGO, auth: [{ tipo: "direccion" as const, direccion: OTRA, raiz: { codigo: CODIGO, adentro: [] } }] }), anotar: async (_f: string, _h: string, segura: boolean) => void notas.push(segura) };
+    await pedir(redDePrueba({ ...crear, enviar: async () => ({ ok: true, hash: HASH, confirmada: true }) }).red);
+    await pedir(redDePrueba({ ...crear, enviar: async () => ({ ok: true, hash: HASH }) }).red);
+    await pedir(redDePrueba({ ...crear, enviar: async () => ({ ok: false, error: "no sabemos", duda: true, hash: HASH }) }).red);
+    expect(notas).toEqual([true, false, false]);
+  });
+
+  it("the second of two creations of the same account does not take the place of the first in the note", async () => {
+    const notas: string[] = [];
+    const BUENA = "11".repeat(32);
+    const FALLIDA = "22".repeat(32);
+    const con = (hash: string, fin: "SUCCESS" | "FAILED") =>
+      redDePrueba({
+        leer: () => ({ tipo: "crear_cuenta" as const, codigo: CODIGO, auth: [{ tipo: "direccion" as const, direccion: OTRA, raiz: { codigo: CODIGO, adentro: [] } }] }),
+        enviar: async () => desenlace({ ok: true, hash }, fin, false),
+        anotar: async (_f, h) => void notas.push(h),
+      }).red;
+    expect((await pedir(con(BUENA, "SUCCESS"))).estado).toBe(200);
+    expect(await pedir(con(FALLIDA, "FAILED"))).toMatchObject({ estado: 422, cuerpo: { code: "ONCHAIN_FAILED" } });
+    expect(notas).toEqual([BUENA]);
   });
 
   it("with the brake on it does nothing", async () => {
@@ -412,6 +439,15 @@ describe("sending with several accounts", () => {
     expect(await enviarConPool(2, p.intentar, () => 0)).toMatchObject({ ok: false, ocupada: true, cruzada: true, cobrado: 0 });
   });
 
+  it("a coin that crossed is sent again, a rejected account is not", () => {
+    const envio = { ok: true as const, hash: ok.hash };
+    expect(desenlace(envio, "SUCCESS", true)).toEqual({ ...envio, confirmada: true });
+    expect(desenlace(envio, "duda", false)).toEqual({ ...envio, confirmada: false });
+    expect(desenlace(envio, "perdida", false)).toMatchObject({ ok: false, cruzada: true, cobrado: 0 });
+    expect(desenlace(envio, "FAILED", true, 17_000)).toMatchObject({ ok: false, cruzada: true, cobrado: 17_000 });
+    expect(desenlace(envio, "FAILED", false)).toEqual({ ok: false, error: "La red rechazó la acción." });
+  });
+
   it("reads what the network charged for a rejected action", () => {
     const r = new xdr.TransactionResult({ feeCharged: 17_000n, result: xdr.TransactionResultResult.txFailed([]), ext: xdr.TransactionResultExt.v0() });
     const leido = xdr.TransactionResult.fromXDR(r.toXDR("base64"), "base64");
@@ -475,7 +511,7 @@ describe("sending with several accounts", () => {
         visto = { url, cuerpo: JSON.parse(String(o.body)), clave: new Headers(o.headers).get("Authorization") };
         return new Response(JSON.stringify(cuerpo), { status: estado });
       }) as unknown as typeof fetch;
-    expect(await enviarPorChannels("https://x.test/testnet", "k", "F", ["A"], { pedir: contesta(200, { success: true, data: { hash: ok.hash } }) })).toEqual({ ok: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test/testnet", "k", "F", ["A"], { pedir: contesta(200, { success: true, data: { hash: ok.hash } }) })).toEqual({ ok: true, hash: ok.hash, confirmada: true });
     expect(visto).toEqual({ url: "https://x.test/testnet/", cuerpo: { params: { func: "F", auth: ["A"] } }, clave: "Bearer k" });
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: contesta(503, { success: false, data: { code: "POOL_CAPACITY" } }), ...reloj() })).toMatchObject({ ocupada: true });
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: contesta(502, "nada") })).toMatchObject({ duda: true });
@@ -508,13 +544,13 @@ describe("sending with several accounts", () => {
 
   it("if another seal is going out, it waits its turn", async () => {
     const r = contestaEnOrden("POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", "POOL_CAPACITY", true);
-    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: r.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: r.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash, confirmada: true });
     expect(r.veces).toBe(5);
   });
 
   it("a seal that crossed with another is sent again, twice at most, and a stamp never", async () => {
     const una = contestaEnOrden("ONCHAIN_FAILED", true), siempre = contestaEnOrden("ONCHAIN_FAILED"), huella = contestaEnOrden("ONCHAIN_FAILED", true);
-    expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: una.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash });
+    expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: una.pedir, ...reloj() })).toEqual({ ok: true, hash: ok.hash, confirmada: true });
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { reintentar: true, pedir: siempre.pedir, ...reloj() })).toMatchObject({ ok: false });
     expect(siempre.veces).toBe(3);
     expect(await enviarPorChannels("https://x.test", "k", "F", [], { pedir: huella.pedir, ...reloj() })).toMatchObject({ ok: false });

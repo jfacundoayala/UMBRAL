@@ -214,14 +214,19 @@ type Armada = {
   simulation?: rpc.Api.SimulateTransactionResponse;
 };
 
+type EsperarRed = (hash: string, intentos?: number) => Promise<{ status: string }>;
+const preguntarALaRed: EsperarRed = (h, attempts = 30) => new rpc.Server(RED.rpcUrl).pollTransaction(h, { attempts });
+
 /** Signs (once) and asks UMBRAL to pay the fee. If UMBRAL sent it, it waits for the network.
  *  `null` if UMBRAL could not: then the person sends it and pays the fee.
- *  If UMBRAL's answer was lost, the action may already be on its way, so the network is asked before sending it again. */
+ *  If UMBRAL's answer was lost, the action may already be on its way, so the network is asked before sending it again.
+ *  `alDudar`: the network does not have it yet, but it may still arrive (mandarConBilletera). */
 export async function mandarConPatrocinio(
   tx: Armada,
   alSalir: (hash: string) => void,
   mandar: (firmada: string) => Promise<string | null> = mandarPatrocinada,
-  esperarRed: (hash: string, intentos?: number) => Promise<{ status: string }> = (h, attempts = 30) => new rpc.Server(RED.rpcUrl).pollTransaction(h, { attempts }),
+  esperarRed: EsperarRed = preguntarALaRed,
+  alDudar?: () => void,
 ): Promise<Enviado | null> {
   if (!PATROCINIO || !tx.sign) return null;
   if (!tx.signed) await tx.sign();
@@ -237,7 +242,10 @@ export async function mandarConPatrocinio(
       alSalir(propio); // the network does not answer either: it stays as unconfirmed, not as failed
       throw sinRed;
     });
-    if (r.status === "NOT_FOUND") return null;
+    if (r.status === "NOT_FOUND") {
+      alDudar?.();
+      return null;
+    }
     alSalir(propio);
     return { sendTransactionResponse: { hash: propio }, getTransactionResponse: { status: r.status } };
   }
@@ -245,6 +253,44 @@ export async function mandarConPatrocinio(
   alSalir(hash);
   const r = await esperarRed(hash);
   return { sendTransactionResponse: { hash }, getTransactionResponse: { status: r.status } };
+}
+
+/** The way of whoever signs with a wallet: UMBRAL pays the network fee and, if it cannot, the person sends it.
+ *  If the network is busy it is resent: signAndSend does not ask for the signature again if it is already signed.
+ *
+ *  When UMBRAL's answer was lost, what it sent may get in while the person's own sending is on its way. The network then
+ *  refuses the second one, and the action did happen. So after a doubt, no failure is reported without asking the
+ *  network for the signed action: a gift shown as failed would be paid twice. */
+export async function mandarConBilletera(
+  tx: Armada,
+  alSalir: (hash: string) => void,
+  mandar?: (firmada: string) => Promise<string | null>,
+  esperarRed: EsperarRed = preguntarALaRed,
+  pausa?: (ms: number) => Promise<unknown>,
+): Promise<Enviado> {
+  let salio = false;
+  let duda = false;
+  const anotar = (hash: string) => {
+    salio = true;
+    alSalir(hash);
+  };
+  try {
+    return await mandarConEspera(
+      async () =>
+        (await mandarConPatrocinio(tx, anotar, mandar, esperarRed, () => (duda = true))) ??
+        tx.signAndSend({ watcher: { onSubmitted: (r) => r?.hash && anotar(r.hash) } }),
+      () => salio,
+      pausa,
+    );
+  } catch (e) {
+    if (!duda || salio || !tx.signed?.hash) throw e;
+    const propio = Buffer.from(tx.signed.hash()).toString("hex");
+    const r = await esperarRed(propio, 8).catch(() => null);
+    if (r?.status === "NOT_FOUND") throw e;
+    alSalir(propio);
+    if (!r) throw e; // the network does not answer: it stays as unconfirmed, not as failed
+    return { sendTransactionResponse: { hash: propio }, getTransactionResponse: { status: r.status } };
+  }
 }
 
 const avisarSaldo = () => typeof window !== "undefined" && window.dispatchEvent(new Event(SALDO_CAMBIO));
@@ -272,21 +318,7 @@ async function enviar(armar: () => Promise<Armada>, alEnviar?: AlEnviar, traduci
   };
   try {
     const tx = await armar(); // simulated here: if the contract is going to reject it, it fails before signing
-    // UMBRAL pays the network fee; if it cannot, the person sends it.
-    // If the network is busy it is resent: signAndSend does not ask for the signature again if it is already signed.
-    enviado = cuenta && esDelCelular(cuenta) ? await mandarConCelular(tx, cuenta, salio) : await mandarConEspera(
-      async () =>
-        (await mandarConPatrocinio(tx, salio)) ??
-        tx.signAndSend({
-          watcher: {
-            onSubmitted: (r) => {
-              mandada = r?.hash ?? "";
-              if (mandada) alEnviar?.(mandada);
-            },
-          },
-        }),
-      () => mandada !== "",
-    );
+    enviado = cuenta && esDelCelular(cuenta) ? await mandarConCelular(tx, cuenta, salio) : await mandarConBilletera(tx, salio);
   } catch (e) {
     // If it was already sent, any error while waiting (connection dropped, "Load failed" in Safari, 503…)
     // is not a rejection: it may have been charged. It is recorded so the stamp is not lost.

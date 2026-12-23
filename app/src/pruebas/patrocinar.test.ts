@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { ACCIONES_SELLOS, ACCIONES_UMBRAL, GASTO_POR_DEFECTO, gastoPorDia, maximoACobrar, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
 import { mandarPatrocinada, SinRespuesta } from "../patrocinio";
-import { mandarConPatrocinio } from "../umbral";
+import { mandarConBilletera, mandarConPatrocinio } from "../umbral";
 
 const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 const SELLOS = "CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB";
@@ -147,6 +147,50 @@ describe("the web asks UMBRAL to pay", () => {
       const anotado: string[] = [];
       await expect(mandarConPatrocinio(tx(), (h) => anotado.push(h), cortada, async () => Promise.reject(new Error("Failed to fetch")))).rejects.toThrow(/fetch/);
       expect(anotado).toEqual([PROPIO]);
+    });
+  });
+
+  describe("when the lost action arrives while the person sends it", () => {
+    const PROPIO = "ab".repeat(32);
+    const YA_USADO = new Error('Sending the transaction to the network failed!\n{"status":"ERROR","errorResult":{"result":{"type":"txBadSeq"}}}');
+    const cortada = async () => Promise.reject(new SinRespuesta("corte"));
+    const armar = (signAndSend = vi.fn(async () => Promise.reject(YA_USADO))) => ({ signAndSend, signed: { toXDR: () => "firmada", hash: () => Buffer.from(PROPIO, "hex") }, sign: vi.fn() });
+    /** What the network answers each time it is asked. */
+    const red = (...estados: string[]) => vi.fn(async (_h: string) => ({ status: estados.shift() ?? "NOT_FOUND" }));
+
+    it("it is shown as done, so nobody pays a gift twice", async () => {
+      const anotado: string[] = [];
+      const r = await mandarConBilletera(armar(), (h) => anotado.push(h), cortada, red("NOT_FOUND", "SUCCESS"));
+      expect(r).toEqual({ sendTransactionResponse: { hash: PROPIO }, getTransactionResponse: { status: "SUCCESS" } });
+      expect(anotado).toEqual([PROPIO]);
+    });
+
+    it("also when the network was busy and UMBRAL refuses the second try", async () => {
+      const ocupada = vi.fn(async () => Promise.reject(new Error('{"status": "TRY_AGAIN_LATER"}')));
+      let veces = 0;
+      const mandar = async () => Promise.reject(veces++ ? new Error("La red rechazó la acción.") : new SinRespuesta("corte"));
+      const r = await mandarConBilletera(armar(ocupada), () => {}, mandar, red("NOT_FOUND", "SUCCESS"), async () => {});
+      expect(r.getTransactionResponse?.status).toBe("SUCCESS");
+    });
+
+    it("if the network never had it, the failure is told as it is", async () => {
+      const anotado: string[] = [];
+      await expect(mandarConBilletera(armar(), (h) => anotado.push(h), cortada, red())).rejects.toBe(YA_USADO);
+      expect(anotado).toEqual([]);
+    });
+
+    it("if the network does not answer, it stays as unconfirmed", async () => {
+      const anotado: string[] = [];
+      let veces = 0;
+      const sinRed = async () => (veces++ ? Promise.reject(new Error("Failed to fetch")) : { status: "NOT_FOUND" });
+      await expect(mandarConBilletera(armar(), (h) => anotado.push(h), cortada, sinRed)).rejects.toBe(YA_USADO);
+      expect(anotado).toEqual([PROPIO]);
+    });
+
+    it("without a doubt before, the network is not asked", async () => {
+      const preguntar = red("SUCCESS");
+      await expect(mandarConBilletera(armar(), () => {}, async () => null, preguntar)).rejects.toBe(YA_USADO);
+      expect(preguntar).not.toHaveBeenCalled();
     });
   });
 

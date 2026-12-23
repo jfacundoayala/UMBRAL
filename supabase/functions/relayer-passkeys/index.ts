@@ -11,7 +11,7 @@ import { Address, BASE_FEE, hash, Keypair, Operation, rpc, scValToNative, StrKey
 import { Buffer } from "node:buffer";
 import { atender, type Red } from "./atender.ts";
 import { credencialPedida, datosDeCreacion, respuestaDeCuenta, type Cuenta, type Sdk as SdkCuentas } from "./cuentas.ts";
-import { cobradoEn, enviarConPool, enviarPorChannels } from "./enviar.ts";
+import { cobradoEn, desenlace, enviarConPool, enviarPorChannels } from "./enviar.ts";
 import { leerPedido, type Sdk } from "./leer.ts";
 import { cupoDeConexion, LIMITES_POR_DEFECTO, seSigue, type Cupo, type Limites, type Reglas } from "./reglas.ts";
 import { seguir } from "../_shared/turnos.ts";
@@ -41,6 +41,7 @@ const LIMITES: Limites = {
   porCuentaMinuto: numero("UMBRAL_PASSKEYS_CUENTA_MINUTO", D.porCuentaMinuto),
   porCuentaDia: numero("UMBRAL_PASSKEYS_CUENTA_DIA", D.porCuentaDia),
   cuentasPorIpDia: numero("UMBRAL_PASSKEYS_CREAR_IP_DIA", D.cuentasPorIpDia),
+  cuentasPorDia: numero("UMBRAL_PASSKEYS_CREAR_DIA", D.cuentasPorDia),
   porDia: numero("UMBRAL_PASSKEYS_DIA", D.porDia),
   gastoPorDia: numero("UMBRAL_PASSKEYS_GASTO_DIA", D.gastoPorDia),
   comisionMax: numero("UMBRAL_TOPE_COMISION", D.comisionMax),
@@ -167,13 +168,10 @@ const RED: Red = {
     let vista: unknown = null;
     const plazo = Math.max(3000, Math.min(25_000, (hasta ?? Infinity) - Date.now()));
     const fin = await seguir({ transaccion: async () => (vista = await red.getTransaction(envio.hash)), cuenta: () => numeroDe(k) }, numero, plazo);
-    if (fin === "perdida") return { ok: false, error: "La red rechazó la acción.", cruzada: true, cobrado: 0 };
-    if (fin === "FAILED" && esMoneda(func, auth)) {
-      const cobrado = cobradoEn(vista);
-      if (cobrado === undefined) console.error("cost of a crossed coin not read", envio.hash);
-      return { ok: false, error: "La red rechazó la acción.", cruzada: true, cobrado };
-    }
-    return envio;
+    const moneda = esMoneda(func, auth);
+    const cobrado = cobradoEn(vista);
+    if (fin === "FAILED" && moneda && cobrado === undefined) console.error("cost of a crossed coin not read", envio.hash);
+    return desenlace(envio, fin, moneda, cobrado);
   },
 
   pausa: () => new Promise((listo) => setTimeout(listo, 300 + Math.random() * 3700)),
@@ -190,7 +188,7 @@ const RED: Red = {
     return error || data == null ? null : data === true;
   },
 
-  async anotar(func, txHash) {
+  async anotar(func, txHash, segura) {
     const c = datosDeCreacion({ xdr, Address } as unknown as SdkCuentas, func);
     if (!c) return;
     const id = hash(Buffer.from(xdr.HashIdPreimage.envelopeTypeContractId(new xdr.HashIdPreimageContractId({ networkId: hash(Buffer.from(FRASE)), contractIdPreimage: c.origen })).toXDR()));
@@ -199,6 +197,7 @@ const RED: Red = {
       p_contrato: StrKey.encodeContract(id),
       p_codigo: c.codigo,
       p_tx: txHash,
+      p_segura: segura,
     });
     if (error) throw error;
   },

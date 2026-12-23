@@ -55,7 +55,7 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 | Make the relayer account "authorize" something (authorization of the account that sends) | Any authorization that is not from an address (the person's account) is rejected. |
 | The signature hides something else inside (a payment somewhere else) | What is authorized has to be exactly the action sent, and inside only `transfer` of the accepted currencies (USDC) is accepted. |
 | Someone other than the author pays | The signer has to be the author of the stamp, or whoever receives the seal. |
-| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of 150 accounts per IP per day (generous, because a whole venue shares one Wi-Fi), within the daily XLM ceiling. |
+| Create thousands of accounts (each one costs a fee and space on the network) | It is the cheapest abuse, because creating an account costs the attacker nothing. A limit of 150 accounts per IP per day (generous, because a whole venue shares one Wi-Fi) and 1,000 per day in total, counted apart from the visits, so opening accounts never stops the people who are leaving a stamp. All of it within the daily XLM ceiling. |
 | Leave many stamps to spend our fees | Each stamp costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
 | Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
@@ -90,7 +90,7 @@ Note: that number (about 8.1 XLM) is the maximum the simulation asks for with th
 | Relayer | `supabase/functions/relayer-passkeys` | Reads the request, applies the rules, simulates, pays the fee and sends. Five sending accounts, so that people do not wait for each other |
 | OpenZeppelin Relayer | `relayer/` | OpenZeppelin Relayer with the Channels plugin, run and funded by UMBRAL. It simulates, signs, pays and confirms what the function passes to it |
 | What it pays for | `relayer-passkeys/reglas.ts` | Creating an account, `comentar`, `comentar_con_monto`, `retirar` and `recibir`. Nothing else |
-| Daily ceiling | `supabase/esquema.sql` | 300 XLM and 1,000 requests a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
+| Daily ceiling | `supabase/esquema.sql` | 300 XLM, 1,000 visit actions and 1,000 new accounts a day, plus limits per connection and per account. If the database does not answer, nothing is paid |
 | Test balance | `supabase/functions/dolares-prueba` | 10 test USDC per account and day, on testnet only, so a reviewer can leave a stamp without looking for a faucet |
 | The demo entrance | `supabase/functions/puerta-demo` | At [/demo](https://umbralmuseo.vercel.app/demo) a reviewer goes through the visit on their own: this function registers their arrival in the demo room, on testnet only, with limits per connection and per account |
 | The whole visit, tested | `app/pw-celular` | A simulated phone opens an account, receives its seal, loads a balance, leaves a stamp and removes it. The door is walked with two phones, and the room's camera reads the visitor's code. What would be sent is answered by the test itself |

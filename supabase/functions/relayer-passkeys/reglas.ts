@@ -105,7 +105,10 @@ export type Limites = {
   porCuentaDia: number;
   /** Generous on purpose: everyone in a venue goes out through the same Wi-Fi, so they share one IP. */
   cuentasPorIpDia: number;
-  /** Requests per day, for everyone together. */
+  /** New accounts per day, for everyone together. Apart from the visits: opening an account costs nothing to whoever
+   *  asks for it, so opening many must not leave the people inside a museum without their stamps and coins. */
+  cuentasPorDia: number;
+  /** Stamps, coins and withdrawals per day, for everyone together. */
   porDia: number;
   /** The most UMBRAL spends on fees in a day, in stroops. */
   gastoPorDia: number;
@@ -120,6 +123,8 @@ export const LIMITES_POR_DEFECTO: Limites = {
   porCuentaMinuto: 8,
   porCuentaDia: 30,
   cuentasPorIpDia: 150,
+  // Some 50 XLM at most, a sixth of the day's money.
+  cuentasPorDia: 1000,
   porDia: 1000,
   // 300 XLM: some 300 whole visits (0.98 XLM each, without the arrival, which the venue signs).
   gastoPorDia: 3_000_000_000,
@@ -149,7 +154,8 @@ export const cupoDeConexion = (ip: string, l: Limites): Cupo => ({
 export function cuposDe(p: Pedido, ip: string, l: Limites): Cupo[] {
   const total: Cupo = { funcion: "permitir_por_dia", clave: "passkeys-total", tope: l.porDia, motivo: "Por hoy se terminó lo que UMBRAL paga en comisiones." };
   if (p.tipo === "crear_cuenta") {
-    return [{ funcion: "permitir_por_dia", clave: `passkeys-crear:${ip}`, tope: l.cuentasPorIpDia, motivo: "Desde esta conexión ya se crearon muchas cuentas hoy." }, total];
+    return [{ funcion: "permitir_por_dia", clave: `passkeys-crear:${ip}`, tope: l.cuentasPorIpDia, motivo: "Desde esta conexión ya se crearon muchas cuentas hoy." },
+      { funcion: "permitir_por_dia", clave: "passkeys-crear-total", tope: l.cuentasPorDia, motivo: "Por hoy se terminó lo que UMBRAL paga en comisiones." }];
   }
   if (p.tipo === "otro") return [total];
   const cuenta = String(p.llamada.args[0]);

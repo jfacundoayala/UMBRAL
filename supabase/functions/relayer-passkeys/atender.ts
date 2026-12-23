@@ -9,8 +9,9 @@ export type Simulacion = { ok: true; comision: number; datos: unknown } | { ok: 
 /** `duda`: the network did not answer clearly and the action may have gone through. It must not be sent again.
  *  `hash`: with a doubt, the receipt it would have if it went through, when it is known.
  *  `cruzada`: someone else's action crossed it and it surely did not happen. Its signature is still good, so it can be
- *  prepared and sent again. `cobrado`: what the network charged for that crossed attempt, in stroops, when it is known. */
-export type Envio = { ok: true; hash: string } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; hash?: string; cruzada?: boolean; cobrado?: number };
+ *  prepared and sent again. `cobrado`: what the network charged for that crossed attempt, in stroops, when it is known.
+ *  `confirmada`: the network already has the action inside, with success. Without it, it only went out. */
+export type Envio = { ok: true; hash: string; confirmada?: boolean } | { ok: false; error: string; ocupada?: boolean; duda?: boolean; hash?: string; cruzada?: boolean; cobrado?: number };
 
 export type Red = {
   leer: (func: string, auth: string[]) => Pedido;
@@ -21,8 +22,9 @@ export type Red = {
   permitir: (c: Cupo) => Promise<boolean | null>;
   /** Sets the fee aside from the day's money. `false` if it does not fit; `null` as above. */
   reservar: (comision: number, tope: number) => Promise<boolean | null>;
-  /** Notes which transaction created an account, so the person can come back in from another phone (cuentas.ts). */
-  anotar: (func: string, hash: string) => Promise<void>;
+  /** Notes which transaction created an account, so the person can come back in from another phone (cuentas.ts).
+   *  `segura`: the network confirmed it. A note that is not sure never takes the place of one that is. */
+  anotar: (func: string, hash: string, segura: boolean) => Promise<void>;
   /** A short random wait before sending a crossed action again, so they do not all come back together. */
   pausa?: () => Promise<unknown>;
   ahora?: () => number;
@@ -124,7 +126,8 @@ export async function atender(cuerpo: unknown, ip: string, red: Red, reglas: Reg
   // With a doubt it is noted too. Whoever looks it up checks that the transaction is on the network (index.ts, buscar).
   const { hash } = envio;
   if (hash && (envio.ok || envio.duda) && pedido.tipo === "crear_cuenta") {
-    await red.anotar(func, hash).catch(() => red.anotar(func, hash)).catch((e) => console.error("account not noted", hash, e));
+    const segura = envio.ok && envio.confirmada === true;
+    await red.anotar(func, hash, segura).catch(() => red.anotar(func, hash, segura)).catch((e) => console.error("account not noted", hash, e));
   }
   if (envio.ok) return { estado: 200, cuerpo: { success: true, hash: envio.hash } };
   if (envio.duda) return no(504, "UNCONFIRMED", envio.error);
