@@ -55,7 +55,7 @@ The server uses `HuellaDejada` to confirm that a receipt is the one for that sta
 
 ## Tests
 
-176 automated tests (`cd contrato && cargo test`), 143 of the main contract and 33 of the seal contract. The main contract's tests cover who can sign each action, splits, the artist's floor, shows and signatures, invitations and funds, charges (including a token that rejects the payment), absurd amounts, prices that rise, units that are not lost, updates and lifetime. The seal contract's tests run against the real main contract and cover that a seal is issued only at enabled events and on the date, only the museum signs it, only to whoever the room registered, one per person and event, that it is not transferred and not approved to third parties, and that a change of admin or of code waits for the notice period.
+177 automated tests (`cd contrato && cargo test`), 144 of the main contract and 33 of the seal contract. The main contract's tests cover who can sign each action, splits, the artist's floor, shows and signatures, invitations and funds, charges (including a token that rejects the payment), absurd amounts, prices that rise, units that are not lost, updates and lifetime. The seal contract's tests run against the real main contract and cover that a seal is issued only at enabled events and on the date, only the museum signs it, only to whoever the room registered, one per person and event, that it is not transferred and not approved to third parties, and that a change of admin or of code waits for the notice period.
 
 ## The "I was there" NFT contract
 

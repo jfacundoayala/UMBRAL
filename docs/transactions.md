@@ -118,24 +118,40 @@ Proposed on 5 Dec 2026 and applied the next day, when the notice period had pass
 |---|---|---|
 | UMBRAL contract: a room's fund only pays prices the museum saw ([contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); code uploaded in [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7 Dec 2026, 19:39 UTC |
 
+### The visit goes on with the relayer off (23 Dec 2026)
+
+On [the public demo](https://umbralmuseo.vercel.app/demo), UMBRAL's OpenZeppelin Relayer was turned off on purpose in the middle of a visit and turned on again before the end. The visit went on to the end and every step was confirmed. While it was off, the server function sent the actions and [UMBRAL's other account](https://stellar.expert/explorer/testnet/account/GBSDWSLPMHFFN3DOE25TX4ZHKCDT52KDZBS7K6RTAZZIRJQJN7IJVIE7) paid the fee.
+
+| What | Relayer | Receipt |
+|---|---|---|
+| A phone account is created | On | [6fbc3a48…](https://stellar.expert/explorer/testnet/tx/6fbc3a48c5d05e96cfef8c329cebd09d9541666c34001b4f80f36b60a31985bb) |
+| The door registers the arrival | Not used, the room signs | [0f7f7f51…](https://stellar.expert/explorer/testnet/tx/0f7f7f51d16bad46b6630653a56f3f47f13a6e03b369a34967d27a8569852b3f) |
+| The visitor receives their seal | **Off** | [d1b849dc…](https://stellar.expert/explorer/testnet/tx/d1b849dc919bdd4f95fdea16c4f0396e042036daaffd270095d8bb625d6ad423) |
+| The visitor leaves a stamp of 5 USDC | **Off** | [d1c2a89f…](https://stellar.expert/explorer/testnet/tx/d1c2a89f55d7ec483aeb978b116dfbc6568273aa078b8e08bb72397d3f03acb5) |
+| The visitor removes their stamp | On again | [76006161…](https://stellar.expert/explorer/testnet/tx/76006161787f4dc44479f91fd5d5b607c815c8ab582b9e34458817ebf1264db7) |
+
+A whole visit of 22 Dec 2026, used in [What a visit costs](costs.md). UMBRAL's other account paid the fee to create the phone account ([222be079…](https://stellar.expert/explorer/testnet/tx/222be079cea2a1f3715d9615b25a022be9246f4e2f0fd8fe1a55e8b88c07bfda)), receive the seal ([d99e7f2c…](https://stellar.expert/explorer/testnet/tx/d99e7f2caaa77ea628b521bc95bffa9a84ebab74e6c5f137aba0a6e4dfb190bd)) and leave the stamp ([e5262e58…](https://stellar.expert/explorer/testnet/tx/e5262e58f166ce6ac03ed4e9c35402d9dda559655dc7c89d58b6971500a883b7)). The room signed and paid for the arrival ([f7937541…](https://stellar.expert/explorer/testnet/tx/f79375413e633b27b0a19483cd014fbea94f59750ab27ef2091d3c41aac02335)).
+
 ### OpenZeppelin Relayer on the public demo (23 Dec 2026)
 
-The same visit, this time on [the public demo](https://umbralmuseo.vercel.app/demo), with the web connected to [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor had no XLM. In the four transactions the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
+The same visit, this time on [the public demo](https://umbralmuseo.vercel.app/demo), with the web connected to [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor had no XLM. In the four transactions of the visitor the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
 
 | What | Function | Receipt |
 |---|---|---|
 | A phone account is created | `create contract` | [f71876e2…](https://stellar.expert/explorer/testnet/tx/f71876e258b3a0553e86e1e7744805122b2fce90919b6f06014e78134e806b11) |
+| The door registers the arrival | `registrar_llegada` | [ea8a8a20…](https://stellar.expert/explorer/testnet/tx/ea8a8a206615c357e36bd0d293bc13ca39148d5261c971a36e760a780158038e) |
 | The visitor receives their seal | `recibir` | [d3c045b4…](https://stellar.expert/explorer/testnet/tx/d3c045b4bcf69a91e2ac6964d2a2f85967871ee8ef0e36338cb7df3191fd9ea9) |
 | The visitor leaves a stamp of 5 USDC | `comentar` | [426db342…](https://stellar.expert/explorer/testnet/tx/426db3428773e508ffb6692f5434cd5271dc93b294ec2e94f7cd312282e5ced1) |
 | The visitor removes their stamp | `retirar` | [84021fa3…](https://stellar.expert/explorer/testnet/tx/84021fa3e16a93a348048576b9235f2f5cc7431f0234edaeb7c938b534888850) |
 
 ### OpenZeppelin Relayer with Channels (21 Dec 2026)
 
-A whole visit with a phone account, from the web to the network through [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor signed with their passkey and had no XLM. In the four transactions the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
+A whole visit with a phone account, from the web to the network through [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor signed with their passkey and had no XLM. In the four transactions of the visitor the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
 
 | What | Function | Receipt |
 |---|---|---|
 | A phone account is created | `create contract` | [da17db0a…](https://stellar.expert/explorer/testnet/tx/da17db0a77565388c2d5ba054e2decbfb9f5bb701b6f76317f9ee8540e9d5d37) |
+| The door registers the arrival | `registrar_llegada` | [b8c65c76…](https://stellar.expert/explorer/testnet/tx/b8c65c769afa43c311566c70ad2d2b5b73d96890c7b6dfbf2274a673b14f97c9) |
 | The visitor receives their seal | `recibir` | [19771b4d…](https://stellar.expert/explorer/testnet/tx/19771b4df58320aa4250f581766dbeca49691897803cf41737bf88fd14b14dc9) |
 | The visitor leaves a stamp of 5 USDC | `comentar` | [b50d2f36…](https://stellar.expert/explorer/testnet/tx/b50d2f36069bee426ce1b3a59cc9cc1b51ba4d25750ff0b5b28bc1f8cb402760) |
 | The visitor removes their stamp | `retirar` | [adf470ee…](https://stellar.expert/explorer/testnet/tx/adf470ee2a68768aa90a60f4b2ef695f2e89cc4216db9f14a7352e3680f4b2b2) |

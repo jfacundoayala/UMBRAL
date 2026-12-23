@@ -38,7 +38,7 @@ The table below is what the contract charges today. On 5 Dec 2026 a full exhibit
 
 One person can leave several stamps, one for each work that moves them.
 
-**A sample account.** A room with 30 works that collect 300 stamps in a month: inside an exhibition, 525 USDC for the institution, 525 USDC for the artists and 450 USDC for UMBRAL. Outside an exhibition, 975 USDC for the artists and 525 USDC for UMBRAL, plus 300 USDC for exhibiting the 30 works. Today the fixed costs are almost zero (database and web on free plans, and a stamp costs under 10 US cents in network fees, which UMBRAL pays). The first customers to look for are the museums of Resistencia, and then the art galleries, with their own UMBRAL ABIERTO. The Biennial is the long-term goal. The public provides the volume with their stamps and the institution provides the room, the works and the call.
+**A sample account.** A room with 30 works that collect 300 stamps in a month: inside an exhibition, 525 USDC for the institution, 525 USDC for the artists and 450 USDC for UMBRAL. Outside an exhibition, 975 USDC for the artists and 525 USDC for UMBRAL, plus 300 USDC for exhibiting the 30 works. Today the fixed costs are almost zero (database and web on free plans, and UMBRAL pays between 2 and 12 US cents in network fees for each stamp, as measured in [What a visit costs](costs.md)). The first customers to look for are the museums of Resistencia, and then the art galleries, with their own UMBRAL ABIERTO. The Biennial is the long-term goal. The public provides the volume with their stamps and the institution provides the room, the works and the call.
 
 ## What the museum sees
 

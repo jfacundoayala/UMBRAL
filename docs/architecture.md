@@ -5,8 +5,8 @@
 | Piece | Where it is | What it does | Status |
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each stamp. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
-| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 176 tests |
-| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 328 tests and 56 browser walkthroughs, published |
+| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 177 tests |
+| App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 340 tests and 56 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of people who sign with a wallet (sponsored transaction); `relayer-passkeys` checks and sends the actions of accounts opened with a phone, and pays their fee; `dolares-prueba` gives test USDC and `puerta-demo` registers arrivals in the demo room, both on testnet only; `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
 | Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done on testnet and connected to the public demo since 23 Dec 2026. If it is off, `relayer-passkeys` sends from its own accounts and the visit goes on |
@@ -83,7 +83,7 @@ The `patrocinar` function receives the action already signed by the person and d
 - It simulates before paying: if the network is going to reject it, it does not spend and it returns the reason to the person.
 - It checks that the signature belongs to the account that claims to sign.
 - It compares what the action declares it will use of the network with what the simulation returned: if data is missing or it brings inflated resources, it does not pay. That way it does not spend on actions built to fail.
-- It has a fee cap per action (2 XLM on testnet), limits per minute (20 requests per IP address, 8 per account and 120 in total) and daily caps (60 actions per account and 3,000 in total), which set the most it can spend in a day.
+- It has a fee cap per action (2 XLM on testnet), limits per minute (20 requests per IP address, 8 per account and 120 in total) and daily caps (60 actions per account, 3,000 in total and 150 XLM in fees), which set the most it can spend in a day.
 - If the database that keeps those limits does not answer, it does not pay: the person can send the action on their own.
 - The key of the account that pays lives only on the server. `GET /functions/v1/patrocinar` says which account it is and how much balance it has left.
 

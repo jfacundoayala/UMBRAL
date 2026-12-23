@@ -10,6 +10,8 @@ The project presentation is in the [main README](../README.md). The detail is he
 | [architecture.md](architecture.md) | The pieces (contract, app, database and server), how they talk to each other and what happens when someone leaves a stamp. |
 | [business-model.md](business-model.md) | Who pays what, the split, and what the museum sees. |
 | [contract.md](contract.md) | The Soroban contract: functions, the split, a room's exhibitions and rules not even the admin can skip. |
+| [costs.md](costs.md) | What a visit costs UMBRAL in network fees, measured on testnet, and what 100 visitors leave to each side. |
+| [builder-guide.md](builder-guide.md) | How to reuse the split contract and the sign-in with a fingerprint, step by step. |
 | [multisig.md](multisig.md) | How the team signs a change with two of three signatures, and what to do if a key is lost. |
 | [glossary.md](glossary.md) | What each UMBRAL word means: work, stamp, room, exhibition and the "I was there" seal. |
 
@@ -17,6 +19,7 @@ The project presentation is in the [main README](../README.md). The detail is he
 
 | Document | What it has |
 |---|---|
+| [verification.md](verification.md) | **Start here to review the Instaward.** What to open and what to look at for each deliverable, with no code. |
 | [transactions.md](transactions.md) | Every transaction on Stellar testnet, with its receipt. |
 | [test-guide.md](test-guide.md) | A guide for people outside the team to test the app. |
 | [anchor.md](anchor.md) | Withdrawing to a bank account with Stellar's test anchor: SEP-1, SEP-10, SEP-45 and SEP-24, step by step with its receipt. |
