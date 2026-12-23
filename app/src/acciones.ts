@@ -2,6 +2,7 @@
 import { Buffer } from "buffer";
 import { despertarPublicar, guardarBorrador, publicar, subirArchivo, type Huella } from "./base";
 import { firmar, firmarMensaje } from "./billetera";
+import { FIRMADA } from "./config";
 import { codigoDe, codigoDeArchivo, continuar, dejarHuella, idDe, PagoSinConfirmar, RechazadaPorLaRed, type AlEnviar, type Comprobante, type Documento } from "./umbral";
 import { anotar, anotarSiFalta, estaAnotada, quitar } from "./pendientes";
 import { enlaceTx } from "./comun";
@@ -22,6 +23,12 @@ export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (
   // If an earlier attempt was recorded, it may be paid: that note is not erased by a rejection of this one.
   const yaAnotada = estaAnotada(id);
   let salio = false;
+  // The phone has signed and the server is sending: from here on it may be paid, even if the tab closes before the receipt arrives.
+  const alFirmar = () => {
+    anotarSiFalta(id);
+    avance("Dejando tu huella… No cierres esta pantalla.");
+  };
+  if (typeof window !== "undefined") window.addEventListener(FIRMADA, alFirmar);
   try {
     recibo = await pagar((hash) => {
       salio = true;
@@ -29,8 +36,8 @@ export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (
     });
   } catch (e) {
     if (e instanceof PagoSinConfirmar) anotar(id, e.hash);
-    // The network rejected it: it was not charged. The note this attempt left is removed.
-    if (e instanceof RechazadaPorLaRed && salio && !yaAnotada) quitar(id);
+    // It was not charged, because the network rejected it or it never went out. The note this attempt left is removed.
+    if (!yaAnotada && (e instanceof RechazadaPorLaRed || (!salio && !(e instanceof PagoSinConfirmar)))) quitar(id);
 // "Ya dejaste esta huella": it was paid in an earlier attempt that never got published.
 // The contract already has it, so it is published without paying again.
     if (e instanceof Error && e.message === YA_PAGADA) {
@@ -42,6 +49,8 @@ export async function pagarYPublicar<T extends Comprobante>(id: string, pagar: (
       return { hash: hash ?? "", enlace: hash ? enlaceTx(hash) : "" } as T;
     }
     throw e;
+  } finally {
+    if (typeof window !== "undefined") window.removeEventListener(FIRMADA, alFirmar);
   }
   anotar(id, recibo.hash);
   avance("Pago hecho. Publicando…");

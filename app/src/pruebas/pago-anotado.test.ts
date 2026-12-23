@@ -8,6 +8,7 @@ vi.mock("../achicar", () => ({ achicarFoto: vi.fn() }));
 
 import { publicar } from "../base";
 import { pagarYPublicar } from "../acciones";
+import { FIRMADA } from "../config";
 import { anotar } from "../pendientes";
 import { enPalabras, firmadaPor, firmarComo, mandarConEspera, PagoSinConfirmar, RechazadaPorLaRed } from "../umbral";
 
@@ -101,6 +102,40 @@ describe("the payment is noted as soon as it goes out", () => {
     );
     await expect(pago).rejects.toBeInstanceOf(PagoSinConfirmar);
     expect(guardado()).toMatchObject([{ id: ID, hash: H1 }]);
+  });
+});
+
+describe("with a phone account, the note is made when the phone signs", () => {
+  beforeEach(() => vi.stubGlobal("window", new EventTarget()));
+  const firmo = () => window.dispatchEvent(new Event(FIRMADA));
+
+  it("it is saved before the server answers, and the screen says to wait", async () => {
+    const textos: string[] = [];
+    void pagarYPublicar(ID, () => (firmo(), new Promise<never>(() => {})), (t) => textos.push(t));
+    expect(guardado()).toMatchObject([{ id: ID, hash: "" }]);
+    expect(textos).toEqual(["Dejando tu huella… No cierres esta pantalla."]);
+  });
+
+  it("if the server says it did not go out, the note is removed", async () => {
+    await expect(pagarYPublicar(ID, async () => (firmo(), Promise.reject(new Error("La red está ocupada."))), () => {})).rejects.toThrow(/ocupada/);
+    expect(guardado()).toEqual([]);
+  });
+
+  it("if it is not known, the note stays", async () => {
+    await expect(pagarYPublicar(ID, async () => (firmo(), Promise.reject(new PagoSinConfirmar(""))), () => {})).rejects.toBeInstanceOf(PagoSinConfirmar);
+    expect(guardado()).toMatchObject([{ id: ID, hash: "" }]);
+  });
+
+  it("an unexpected error after it went out keeps the note", async () => {
+    await expect(pagarYPublicar(ID, async (alEnviar) => (firmo(), alEnviar(H1), Promise.reject(new Error("x"))), () => {})).rejects.toThrow("x");
+    expect(guardado()).toMatchObject([{ id: ID, hash: H1 }]);
+  });
+
+  it("once it ends, another signature on the page notes nothing", async () => {
+    publicarMock.mockResolvedValue(H1 as never);
+    await pagarYPublicar(ID, async () => (firmo(), recibo(H1)), () => {});
+    firmo();
+    expect(guardado()).toEqual([]);
   });
 });
 

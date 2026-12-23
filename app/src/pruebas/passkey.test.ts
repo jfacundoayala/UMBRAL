@@ -1,7 +1,7 @@
 // Account opened with the phone's fingerprint or face. The kit is real and the "phone" is made up here;
 // the network and the server function are replaced, so nothing goes out.
 import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryStorage } from "smart-account-kit";
 import { Cancelada, CODIGO_CUENTA, crearCuenta, cuentaDePasskey, enPalabrasPasskey, entrarConPasskey, nuevoKit, salirDePasskey } from "../passkey";
 import { anotarEnCamino, esperarCuenta } from "../cuenta-en-camino";
@@ -59,6 +59,8 @@ function kitDePrueba(resultados: Resultado[]) {
   // Only what is needed to keep going: the payload itself is tested against the network by scripts/measure-passkey-account.mjs.
   const interno = kit as unknown as Record<string, unknown>;
   interno.buildDeployTransaction = async () => ({ kind: "auth-entry", func: { type: "hostFunctionTypeCreateContractV2", createContractV2: { executable: { type: "contractExecutableWasm", wasmHash: { toBytes: () => Buffer.from(CODIGO_CUENTA, "hex") } }, constructorArgs: [] }, toXdr: () => "F" }, auth: [] });
+  // Letting go of a key first asks the network whether the account is there. Here it always is.
+  kit.rpc.getContractData = async () => ({}) as never;
   const enviados: string[] = [];
   interno.submitDeploymentTx = async (_tx: unknown, id: string) => {
     enviados.push(id);
@@ -93,8 +95,8 @@ describe("creating the account with a fingerprint or face", () => {
     expect(enviados[0]).toBe(enviados[1]);
   });
 
-  it("if it drops once, it finishes on its own and does not ask for the fingerprint again", async () => {
-    const { kit, tel, enviados, interno } = kitDePrueba([{ success: false, error: "Relayer request timed out" }, OK]);
+  it.each(["Relayer request timed out", "Load failed", "The Internet connection appears to be offline."])("if it drops once (%s), it finishes on its own and does not ask for the fingerprint again", async (error) => {
+    const { kit, tel, enviados, interno } = kitDePrueba([{ success: false, error }, OK]);
     interno.connectWallet = async () => ({});
     expect(await crearCuenta(kit)).toMatch(/^C/);
     expect(tel.veces()).toBe(1);
@@ -114,6 +116,54 @@ describe("creating the account with a fingerprint or face", () => {
     let vista = "";
     expect(await crearCuenta(kit, (c) => (vista = c))).toBe(vista);
     expect(guardado.get(CLAVE_PASSKEY)).toBe("si");
+  });
+
+  describe("the account is on the network but nobody wrote down which transaction created it", () => {
+    const yaEsta = (): Resultado => ({ success: false, error: "HostError: Error(Storage, ExistingValue)" });
+    const sinNota = async () => Promise.reject(new Error("No immutable birth claim matches this address"));
+    afterEach(() => vi.useRealTimers());
+
+    it("two minutes later it lets go of that key, and the next tap opens a new account", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { kit, tel, storage, interno } = kitDePrueba([{ success: false, error: "No pudimos confirmar si la acción salió." }, yaEsta(), OK]);
+      interno.connectWallet = sinNota;
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      vi.setSystemTime(Date.now() + 121_000);
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      expect(await storage.getAll()).toHaveLength(0);
+      expect(await crearCuenta(kit)).toMatch(/^C/);
+      expect(tel.veces()).toBe(2);
+    });
+
+    it("before that it keeps the key, because the server may still be writing it down", async () => {
+      const { kit, tel, storage, interno } = kitDePrueba([{ success: false, error: "No pudimos confirmar si la acción salió." }, yaEsta()]);
+      interno.connectWallet = sinNota;
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      expect(await storage.getAll()).toHaveLength(1);
+      expect(tel.veces()).toBe(1);
+    });
+
+    it("it keeps the key if it was sent again just now, even when the key is older than that", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { kit, storage, interno } = kitDePrueba([{ success: false, error: "La red está ocupada. Probá de nuevo." }, { success: false, error: "Load failed" }, yaEsta()]);
+      interno.connectWallet = sinNota;
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      vi.setSystemTime(Date.now() + 121_000);
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      expect(await storage.getAll()).toHaveLength(1);
+    });
+
+    it("a bad answer when looking it up never lets go of the key", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const { kit, storage, interno } = kitDePrueba([{ success: false, error: "No pudimos confirmar si la acción salió." }, yaEsta()]);
+      interno.connectWallet = async () => Promise.reject(new Error("The indexer did not return one complete schema-2 birth claim"));
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      vi.setSystemTime(Date.now() + 600_000);
+      await expect(crearCuenta(kit)).rejects.toThrow();
+      expect(await storage.getAll()).toHaveLength(1);
+    });
   });
 
   it("gives the address right after the fingerprint, also if the creation fails and is resumed", async () => {
@@ -169,6 +219,7 @@ describe("errors, in plain words", () => {
   it("with no jargon", () => {
     expect(enPalabrasPasskey(new Error("Smart account contract not found on-chain for credential x")).message).toMatch(/Crear mi cuenta/);
     expect(enPalabrasPasskey(new Error("envuelto", { cause: Object.assign(new Error("x"), { name: "NotAllowedError" }) }))).toBeInstanceOf(Cancelada);
+    for (const corte of ["Indexer request failed: Load failed", "Indexer request timed out", "Indexer request failed: 503 Service Unavailable"]) expect(enPalabrasPasskey(new Error(corte)).message).toMatch(/No pudimos buscar tu cuenta/);
     for (const raro of [undefined, null, 3, new Error("HostError: Error(Auth, InvalidAction)")]) expect(enPalabrasPasskey(raro).message).toMatch(/No se pudo entrar ahora/);
   });
 
