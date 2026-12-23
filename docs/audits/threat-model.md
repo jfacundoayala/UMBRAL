@@ -106,7 +106,7 @@ flowchart LR
 | Secret | Where it lives | What it could do if it leaked |
 |---|---|---|
 | Each person's key | Their wallet. UMBRAL never sees it | Act as that person |
-| The three admin keys | Three devices, one each | One alone, nothing |
+| The three admin keys | With each signer, under the [signing rules](../multisig.md#rules-for-the-three-signers) | One alone, nothing |
 | Key of the account that pays fees | The private part of the database, only for the server | Spend that account's balance. It has no permission in the contracts |
 | Supabase service key | Supabase, only for the functions | Read the contacts and the fee account's key, and change the texts and photos shown. It cannot touch payments or balances, and a changed text would not match the code on the network |
 
@@ -206,7 +206,7 @@ flowchart LR
 | I | The fingerprint or the face leaks | They never leave the phone: UMBRAL and the network only see a signature. The sign-in screen says so | — |
 | D | Empty the account that pays fees | The limits above, up to 300 XLM a day, and a pause switch that needs no deploy | — |
 | D | Many visitors behind one Wi-Fi are blocked | Generous limits per connection and five sending accounts | Measure it in the closed test |
-| D | A very expensive renewal falls on one visitor | UMBRAL extends both contracts to the maximum when it installs them, and every two months | — |
+| D | A very expensive renewal falls on one visitor | UMBRAL extends both contracts to the maximum when it uploads new code, and every two months | — |
 | E | Make the server authorize something as itself | No authorization from the sending account is ever accepted | — |
 | E | Use the signature for something more than the stamp | Inside it there can only be transfers of accepted currencies | — |
 

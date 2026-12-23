@@ -8,6 +8,8 @@
 | Clippy warnings | 8 | 0 |
 | Scout, critical | 12 | 0 |
 | Scout, medium | 15 | 2, both reviewed below |
+| Scout, minor | 8 | 8, reviewed below |
+| Scout, enhancement | 39 | 43, reviewed below |
 
 ## The 12 critical alerts
 
@@ -40,7 +42,14 @@ The property tests on the split (200 random cases each, inside and outside an ex
 
 ## The rest
 
-Minor and enhancement alerts are suggestions with no effect on security: functions that always return the same result on purpose (a seal is never transferred), events for every storage change, and the type of `name`.
+The 51 minor and enhancement alerts are suggestions, and none of them affects security. Each one was read on the contrato-11 code.
+
+| Alert | Level | How many | Where | Result |
+|---|---|---|---|---|
+| Storage change events | Enhancement | 38 | 29 functions of `umbral` and 9 of `sellos` | Nothing to change. All 38 already publish an event, in the function itself or in the internal one it calls. Scout reads one function at a time and does not follow the call |
+| Assert violation | Enhancement | 4 | The tests | An assert is how a test fails. No contract function uses one |
+| Token interface inference | Enhancement | 1 | `name` in `sellos` | The seal follows SEP-50, the standard for unique tokens, and not the one for currencies |
+| Unused return enum | Minor | 8 | 4 functions that change a setting, and `transfer_from`, `approve`, `approve_for_all` and `get_approved` | The first four fail earlier, through the check they call. Of the others, three always fail on purpose, because a seal cannot be passed on, and `get_approved` always answers that nobody is approved |
 
 ## How to repeat it
 
