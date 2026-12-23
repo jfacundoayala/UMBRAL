@@ -118,6 +118,17 @@ Proposed on 5 Dec 2026 and applied the next day, when the notice period had pass
 |---|---|---|
 | UMBRAL contract: a room's fund only pays prices the museum saw ([contrato-8 release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-8); code uploaded in [0509fb20…](https://stellar.expert/explorer/testnet/tx/0509fb20f8fad85d7888e23e2ecea27c1f8be6753bbcd15e69d127939377ef90); "Verified" in [run 47691627870](https://github.com/jfacundoayala/umbral/actions/runs/47691627870)) | [d91e9340…](https://stellar.expert/explorer/testnet/tx/d91e9340ebefb15355a8e246e5bef3990d5add166e23c32d9e55666f485be047) | 7 Dec 2026, 19:39 UTC |
 
+### OpenZeppelin Relayer on the public demo (23 Dec 2026)
+
+The same visit, this time on [the public demo](https://umbralmuseo.vercel.app/demo), with the web connected to [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor had no XLM. In the four transactions the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).
+
+| What | Function | Receipt |
+|---|---|---|
+| A phone account is created | `create contract` | [f71876e2…](https://stellar.expert/explorer/testnet/tx/f71876e258b3a0553e86e1e7744805122b2fce90919b6f06014e78134e806b11) |
+| The visitor receives their seal | `recibir` | [d3c045b4…](https://stellar.expert/explorer/testnet/tx/d3c045b4bcf69a91e2ac6964d2a2f85967871ee8ef0e36338cb7df3191fd9ea9) |
+| The visitor leaves a stamp of 5 USDC | `comentar` | [426db342…](https://stellar.expert/explorer/testnet/tx/426db3428773e508ffb6692f5434cd5271dc93b294ec2e94f7cd312282e5ced1) |
+| The visitor removes their stamp | `retirar` | [84021fa3…](https://stellar.expert/explorer/testnet/tx/84021fa3e16a93a348048576b9235f2f5cc7431f0234edaeb7c938b534888850) |
+
 ### OpenZeppelin Relayer with Channels (21 Dec 2026)
 
 A whole visit with a phone account, from the web to the network through [UMBRAL's own OpenZeppelin Relayer](../relayer/README.md). The visitor signed with their passkey and had no XLM. In the four transactions the fee was paid by the relayer's fund account, [GDMJXGOZ…S3I3](https://stellar.expert/explorer/testnet/account/GDMJXGOZ2C4QHZRKB3O4IBGF3QNIOAQS26557CSBRUZGJV2GMXW4S3I3).

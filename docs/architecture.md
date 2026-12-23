@@ -9,7 +9,7 @@
 | App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 328 tests and 56 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of people who sign with a wallet (sponsored transaction); `relayer-passkeys` checks and sends the actions of accounts opened with a phone, and pays their fee; `dolares-prueba` gives test USDC and `puerta-demo` registers arrivals in the demo room, both on testnet only; `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
-| Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done and tested on testnet. Its permanent server for the public demo is being set up, and until then `relayer-passkeys` sends from its own accounts |
+| Relayer | `relayer/` | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account | Done on testnet and connected to the public demo since 23 Dec 2026. If it is off, `relayer-passkeys` sends from its own accounts and the visit goes on |
 | Documents | `README.md`, `docs/` | Presentation, specification, evidence, care | Up to date |
 
 ## Who uses each part
