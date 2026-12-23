@@ -2,7 +2,7 @@
 # Deploys the UMBRAL contract on a Stellar network (mainnet or testnet), sets prices in XLM and USDC
 # and leaves a small test: 1 exhibit, 1 continue and 1 withdraw, with cents.
 #
-# Full guide: docs/mainnet.md. It runs on WSL, from the repo folder:
+# It runs on WSL, from the repo folder:
 #   SIMULAR=1 RED=mainnet ADMIN=G... ./contrato/mainnet.sh   # first: simulates, sends nothing
 #   RED=mainnet ADMIN=G... ./contrato/mainnet.sh             # then: stops and asks for SI before each step that spends
 #
@@ -26,7 +26,7 @@ FIRMANTES="${FIRMANTES:-}"
 FIRMAS_NECESARIAS="${FIRMAS_NECESARIAS:-2}"
 
 # Prices in the minimum unit of each currency (7 decimals: 1 XLM = 10,000,000).
-# By default, cents for the test. The real prices are set afterwards (see docs/mainnet.md).
+# By default, cents for the test. The real prices are set afterwards.
 PRECIO_XLM_HUELLA="${PRECIO_XLM_HUELLA:-500000}"       # 0.05 XLM
 PRECIO_XLM_COMENTARIO="${PRECIO_XLM_COMENTARIO:-200000}" # 0.02 XLM
 PRECIO_USDC_HUELLA="${PRECIO_USDC_HUELLA:-500000}"     # 0.05 USDC
