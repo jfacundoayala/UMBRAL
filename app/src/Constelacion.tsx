@@ -618,10 +618,12 @@ export default function Constelacion({ obra, huellas, elegida, elegir, invitada 
         const c = cercania((z + pa.z) / 2);
         return <line key={`l${p.id}`} className="linea" x1={pa.sx} y1={pa.sy} x2={sx} y2={sy} opacity={0.25 + 0.7 * c} style={{ strokeWidth: 0.6 + 1.2 * c }} />;
       })}
-      {resto.filter((v) => v.z < 0).map((v) => dibujarPunto(v))}
+      {/* Withdrawn stamps go at the back, so they never cover one that can be read and continued. */}
+      {resto.filter((v) => porId.get(v.p.id)?.estado === "retirada").map((v) => dibujarPunto(v))}
+      {resto.filter((v) => v.z < 0 && porId.get(v.p.id)?.estado !== "retirada").map((v) => dibujarPunto(v))}
       <circle className="brillo" r={92 * k} fill={`url(#${uid}-brillo)`} aria-hidden="true" />
       {dibujarPunto(centro)}
-      {resto.filter((v) => v.z >= 0).map((v) => dibujarPunto(v))}
+      {resto.filter((v) => v.z >= 0 && porId.get(v.p.id)?.estado !== "retirada").map((v) => dibujarPunto(v))}
       {rotulo}
       <text className="pista" x={0} y={alcance - 10 * k} style={{ fontSize: 9.5 * k }} aria-hidden="true">
         Arrastrá para girar

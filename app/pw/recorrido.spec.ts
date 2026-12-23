@@ -166,8 +166,8 @@ test("the work page shows the work, its thread of stamps and the photo that flip
     await expect.poll(angulo).toBe(180);
     await expect(page.locator(".movible-vuelta:not(.vuelta-moneda) .cara-dorso")).toContainText("Entre raíces");
   }
-  // Tapping a stamp opens its text so it can be continued.
-  await mapa.locator("[role=button][aria-label^='Huella de']").first().click({ force: true });
+  // Tapping a stamp opens its text so it can be continued. Withdrawn stamps have no text to continue.
+  await mapa.locator("[role=button][aria-label^='Huella de']:not([aria-label='Huella de Retirada'])").first().click({ force: true });
   await expect(page.getByText(/Dejá tu huella sobre esta/i)).toBeVisible();
   await sinDesborde(page);
   expect(errores).toEqual([]);
