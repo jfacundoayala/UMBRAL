@@ -239,7 +239,7 @@ We do not launch a tradable token and we do not sell fractions of works.
 
 All of UMBRAL was built for this project. The first commit is from 27 Nov 2026, during FLAT 2026, and every change since then is in the public history. The open-source libraries it uses are listed in `app/package.json` and `contrato/Cargo.toml`.
 
-We used three AI tools, and we review every change. [Claude Code](https://claude.com/claude-code) is our main coding partner for the web, the contracts, the tests and the docs. [Devin](https://devin.ai) did a read-only review on 5 Dec 2026. [Stellar Raven](https://raven.stellar.org) helped us with Stellar research, from splitting the payment inside the contract to reviewing its security.
+We work with paid subscriptions to AI tools from several companies and choose the best one for each task, and we review every change. For the Instawards deliverables we use [Claude Code](https://claude.com/claude-code), [Codex](https://openai.com/codex) and [Grokbot](https://grok.com). [Stellar Raven](https://raven.stellar.org) helps us with Stellar research. [Devin](https://devin.ai) did a read-only review on 5 Dec 2026, before the sprint.
 
 ## Team
 
