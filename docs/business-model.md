@@ -80,6 +80,15 @@ UMBRAL is not a marketplace or a virtual museum to look at. **It does not sell w
 | What the artist receives | A sale | Nothing | Tips | **65% of each stamp and of each support, on the spot** (35% if it is in a museum exhibition; never under 30%) |
 | What remains of whoever takes part | An owner | A visit | A payment | **Their words, signed and joined to the work** |
 
+Next to what a museum may already use:
+
+| | What it offers | What it lacks next to UMBRAL |
+|---|---|---|
+| **Smartify, Bloomberg Connects** | Museum guides for visitors | No income for the artist |
+| **QR or card donations** | Visitors donate in the room | The money goes to the institution, the artist is not paid and the donor is not named |
+| **POAP and similar** | Attendance badges | No payment and no split, neither the artist nor the venue earns |
+| **Art NFT platforms** | Sales of digital works | They sell the work. UMBRAL sells neither the work nor the seal |
+
 1. **Street art starts to get paid.** A sculpture in a square has no buyer. With the **artwork label** and its QR stuck beside it, whoever stands in front of it scans, leaves their stamp from their phone and 65% goes to the person who made it.
 2. **The label cannot be faked.** The person who exhibited the work creates it and signs it with their wallet. When it is scanned, UMBRAL checks the signature and shows a code that has to match the one on the label. If someone sticks up a fake label, the page warns that it is not signed. And even if they copy the code, the contract always pays the work's registered account.
 3. **The work shows what it makes people feel.** Each stamp comes out of the one it continues and a thread of stamps forms around the work. The artist sees what their work generated, not a count of likes.
