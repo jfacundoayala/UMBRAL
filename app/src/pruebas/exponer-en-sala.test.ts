@@ -3,16 +3,16 @@ import { quienPagaExponer, salaParaElContrato } from "../exponer-en-sala";
 
 const SALA = "ab".repeat(32);
 
-describe("quién paga al exponer una obra", () => {
-  it("en un UMBRAL ABIERTO presencial (museo o artista que firmó la muestra) no paga nadie", () => {
+describe("who pays when a work is exhibited", () => {
+  it("in an in-person UMBRAL ABIERTO (museum, or artist who signed the exhibition) nobody pays", () => {
     expect(quienPagaExponer(true)).toBe("nadie");
   });
 
-  it("en cualquier otro caso paga la persona: el fondo de la sala no paga obras", () => {
+  it("in any other case the person pays, the room fund does not pay for works", () => {
     expect(quienPagaExponer(false)).toBe("persona");
   });
 
-  it("la sala viaja al contrato solo si no paga la persona: exponer en la web va sin sala", () => {
+  it("the room goes to the contract only if the person does not pay, exhibiting on the web goes with no room", () => {
     expect(salaParaElContrato("nadie", SALA)).toBe(SALA);
     expect(salaParaElContrato("persona", SALA)).toBeUndefined();
     expect(salaParaElContrato("persona", undefined)).toBeUndefined();

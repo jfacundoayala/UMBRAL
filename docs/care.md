@@ -34,7 +34,7 @@ Do not include sensitive data about yourself or about other people: health, docu
 - You can withdraw your stamp whenever you want. We delete the content from our database.
 - What stayed on the network (code, account and date) cannot be deleted. We tell you so before you publish.
 - The money you have collected is still yours: withdrawing or moderating a stamp does not block the withdrawal.
-- What you paid to exhibit a work or leave a stamp is split at that moment, inside the network, and we cannot return it from there. Before operating with real money we will define how the right of withdrawal applies (see below).
+- What you paid to exhibit a work or leave a stamp is split at that moment, inside the network, and we cannot return it from there. How the right of withdrawal applies is defined before operating with real money.
 
 ## Your rights over your data
 
@@ -81,18 +81,3 @@ An admin can hide a stamp. A public record remains that they did so.
 - The record on the network stays there: which account left each stamp, which work it belongs to and when.
 - The content would be lost with our database. The plan is to offer a download of your stamps.
 - Balances still to be withdrawn can be taken directly from the contract, without going through our page.
-
----
-
-## Before moving to real money
-
-This is settled with legal advice before leaving testnet:
-
-1. **Register the database** with the Agency of Access to Public Information (Law 25,326, art. 21).
-2. **Data on servers abroad** (art. 12): confirm that consent is enough, or add contractual clauses with the provider.
-3. **Photos of works in the public street:** Law 11,723 has no general exception for reproducing them. They are published with permission from the author or from whoever administers the work.
-4. **Consumer right of withdrawal** (Law 24,240, art. 34, and Resolution 424/2020): define how it is met when the payment has already been split on the network, with the withdrawal button the rule requires.
-5. **Virtual-asset service provider** (Law 27,739 and CNV rules): confirm that UMBRAL stays outside because it does not custody or transfer third-party funds. The admin cannot touch anyone's balances. They can update the contract code, set prices and moderate, which is why on mainnet that key moves to several signatures.
-6. **That it does not look like an investment:** whoever pays to take part never gets paid, not even if others continue them. No text presents it as a way to make money.
-7. **Taxes:** what UMBRAL collects is invoiced and declared as income.
-8. **Works exhibited by an institution in an artist's name:** the artist's authorization is required (rights of authorship and of the integrity of the work).

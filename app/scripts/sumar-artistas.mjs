@@ -13,11 +13,11 @@ const FRASE = "Test SDF Network ; September 2015";
 const CONTRATO = process.env.UMBRAL_CONTRATO ?? "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
 
 const [salaHex, claveMuseo, ...viejas] = process.argv.slice(2);
-if (!salaHex || !claveMuseo || viejas.length === 0) throw new Error("Faltan argumentos.");
+if (!salaHex || !claveMuseo || viejas.length === 0) throw new Error("Missing arguments.");
 const aqui = dirname(fileURLToPath(import.meta.url));
 const llaves = JSON.parse(readFileSync(join(aqui, "..", "..", "privado", "siembra", "llaves.json"), "utf8"));
 const par = (clave) => {
-  if (!llaves[clave]) throw new Error(`No hay llave para ${clave.slice(0, 12)}…`);
+  if (!llaves[clave]) throw new Error(`No key for ${clave.slice(0, 12)}…`);
   return Keypair.fromSecret(llaves[clave]);
 };
 
@@ -34,8 +34,8 @@ const sala = Buffer.from(salaHex, "hex");
 const museo = par(claveMuseo);
 const cm = await clienteDe(museo);
 const m = (await cm.muestra({ sala })).result;
-if (!m) throw new Error("La sala no tiene muestra abierta.");
-console.log(`Muestra Nº ${m.numero}: ${m.parte_sala_bps / 100}% para la sala, hasta ${new Date(Number(m.hasta) * 1000).toISOString().slice(0, 10)}.`);
+if (!m) throw new Error("The room has no open exhibition.");
+console.log(`Exhibition No. ${m.numero}: ${m.parte_sala_bps / 100}% for the room, until ${new Date(Number(m.hasta) * 1000).toISOString().slice(0, 10)}.`);
 
 for (const vieja of viejas) {
   const artista = par(vieja);
@@ -43,11 +43,11 @@ for (const vieja of viejas) {
   if (!(await cm.aprobado({ sala, artista: cuenta })).result) {
     const tx = await cm.aprobar_artista({ sala, artista: cuenta });
     const r = await tx.signAndSend();
-    console.log(`Museo aprueba a ${cuenta.slice(0, 6)}: ${r.sendTransactionResponse?.hash}`);
+    console.log(`Museum approves ${cuenta.slice(0, 6)}: ${r.sendTransactionResponse?.hash}`);
   }
   const ca = await clienteDe(artista);
   if ((await ca.acepto_muestra({ sala, artista: cuenta })).result) {
-    console.log(`${cuenta.slice(0, 6)} ya había aceptado.`);
+    console.log(`${cuenta.slice(0, 6)} had already accepted.`);
     continue;
   }
   const tx = await ca.aceptar_muestra({
@@ -59,5 +59,5 @@ for (const vieja of viejas) {
     parte_sala_bps: m.parte_sala_bps,
   });
   const r = await tx.signAndSend();
-  console.log(`${cuenta.slice(0, 6)} acepta: ${r.sendTransactionResponse?.hash}`);
+  console.log(`${cuenta.slice(0, 6)} accepts: ${r.sendTransactionResponse?.hash}`);
 }

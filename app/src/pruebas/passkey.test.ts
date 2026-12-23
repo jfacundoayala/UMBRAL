@@ -70,8 +70,8 @@ function kitDePrueba(resultados: Resultado[]) {
 }
 const OK: Resultado = { success: true, hash: "ab".repeat(32) };
 
-describe("crear la cuenta con huella o cara", () => {
-  it("crea la cuenta, la deja abierta y anota que se entró con el celular", async () => {
+describe("creating the account with a fingerprint or face", () => {
+  it("creates the account, leaves it open and notes that the phone was used to sign in", async () => {
     const { kit, tel } = kitDePrueba([OK]);
     const cuenta = await crearCuenta(kit);
     expect(cuenta).toMatch(/^C[A-Z2-7]{55}$/);
@@ -80,7 +80,7 @@ describe("crear la cuenta con huella o cara", () => {
     expect(guardado.get(CLAVE_PASSKEY)).toBe("si");
   });
 
-  it("si se corta después del dedo, al reintentar termina la misma cuenta y no pide otra llave", async () => {
+  it("if it drops after the fingerprint, trying again finishes the same account and asks for no other key", async () => {
     const corte = { success: false, error: "Relayer request timed out" } as Resultado;
     const { kit, tel, enviados, interno } = kitDePrueba([corte, { ...corte }, OK]);
     interno.connectWallet = async () => Promise.reject(new Error("not found on-chain"));
@@ -93,7 +93,7 @@ describe("crear la cuenta con huella o cara", () => {
     expect(enviados[0]).toBe(enviados[1]);
   });
 
-  it("si se corta una vez, la termina sola y no vuelve a pedir el dedo", async () => {
+  it("if it drops once, it finishes on its own and does not ask for the fingerprint again", async () => {
     const { kit, tel, enviados, interno } = kitDePrueba([{ success: false, error: "Relayer request timed out" }, OK]);
     interno.connectWallet = async () => ({});
     expect(await crearCuenta(kit)).toMatch(/^C/);
@@ -101,14 +101,14 @@ describe("crear la cuenta con huella o cara", () => {
     expect(enviados).toHaveLength(2);
   });
 
-  it("si la red está llena justo después del dedo, espera un momento y la termina", async () => {
+  it("if the network is full right after the fingerprint, it waits a moment and finishes", async () => {
     const { kit, tel, interno } = kitDePrueba([{ success: false, error: "preflight queue full; retry later" }, OK]);
     interno.connectWallet = async () => ({});
     expect(await crearCuenta(kit)).toMatch(/^C/);
     expect(tel.veces()).toBe(1);
   });
 
-  it("si la cuenta ya estaba creada y solo se perdió la respuesta, la abre", async () => {
+  it("if the account was already created and only the answer was lost, it opens it", async () => {
     const { kit, storage, interno } = kitDePrueba([{ success: false, error: "Relayer request timed out" }, { success: false, error: "contract already exists" }]);
     interno.connectWallet = async ({ credentialId }: { credentialId: string }) => ({ contractId: (await storage.get(credentialId))!.contractId });
     let vista = "";
@@ -116,7 +116,7 @@ describe("crear la cuenta con huella o cara", () => {
     expect(guardado.get(CLAVE_PASSKEY)).toBe("si");
   });
 
-  it("da la dirección apenas se pone el dedo, también si la creación falla y se retoma", async () => {
+  it("gives the address right after the fingerprint, also if the creation fails and is resumed", async () => {
     const { kit, interno } = kitDePrueba([{ success: false, error: "La red está ocupada. Probá de nuevo." }, OK]);
     const vistas: string[] = [];
     await expect(crearCuenta(kit, (c) => vistas.push(c))).rejects.toThrow();
@@ -126,7 +126,7 @@ describe("crear la cuenta con huella o cara", () => {
     expect(vistas[1]).toBe(vistas[0]);
   });
 
-  it("lo que necesita la cuenta creada espera, y sigue aunque la creación falle", async () => {
+  it("what needs the created account waits, and goes on even if the creation fails", async () => {
     let fallar!: (e: Error) => void;
     anotarEnCamino(new Promise((_, no) => (fallar = no)));
     let siguio = false;
@@ -138,24 +138,24 @@ describe("crear la cuenta con huella o cara", () => {
     await esperarCuenta();
   });
 
-  it("los avisos del servidor llegan con sus palabras", async () => {
+  it("the server's notices arrive in its own words", async () => {
     const { kit } = kitDePrueba([{ success: false, error: "Por hoy se terminó lo que UMBRAL paga en comisiones." }]);
     await expect(crearCuenta(kit)).rejects.toThrow("Por hoy se terminó lo que UMBRAL paga en comisiones.");
   });
 });
 
-describe("entrar, volver y salir", () => {
-  it("cerrar la ventana del celular no es un error", async () => {
+describe("signing in, coming back and signing out", () => {
+  it("closing the phone's window is not an error", async () => {
     await expect(entrarConPasskey(kitDePrueba([]).kit)).rejects.toBeInstanceOf(Cancelada);
   });
 
-  it("sin sesión guardada no hay cuenta, y se borra la marca", async () => {
+  it("with no saved session there is no account, and the mark is deleted", async () => {
     guardado.set(CLAVE_PASSKEY, "si");
     expect(await cuentaDePasskey(kitDePrueba([]).kit)).toBeNull();
     expect(guardado.has(CLAVE_PASSKEY)).toBe(false);
   });
 
-  it("salir cierra la sesión pero no borra la cuenta del celular", async () => {
+  it("signing out closes the session but does not delete the phone's account", async () => {
     const { kit, storage } = kitDePrueba([OK]);
     await crearCuenta(kit);
     await salirDePasskey(kit);
@@ -165,14 +165,14 @@ describe("entrar, volver y salir", () => {
   });
 });
 
-describe("los errores, en palabras", () => {
-  it("sin jerga", () => {
+describe("errors, in plain words", () => {
+  it("with no jargon", () => {
     expect(enPalabrasPasskey(new Error("Smart account contract not found on-chain for credential x")).message).toMatch(/Crear mi cuenta/);
     expect(enPalabrasPasskey(new Error("envuelto", { cause: Object.assign(new Error("x"), { name: "NotAllowedError" }) }))).toBeInstanceOf(Cancelada);
     for (const raro of [undefined, null, 3, new Error("HostError: Error(Auth, InvalidAction)")]) expect(enPalabrasPasskey(raro).message).toMatch(/No se pudo entrar ahora/);
   });
 
-  it("no se ofrece donde el navegador no puede", async () => {
+  it("it is not offered where the browser cannot do it", async () => {
     expect(await puedeUsarPasskey()).toBe(false);
     expect(await estadoPasskey()).toBe("navegador");
     vi.stubGlobal("PublicKeyCredential", { isUserVerifyingPlatformAuthenticatorAvailable: async () => false });

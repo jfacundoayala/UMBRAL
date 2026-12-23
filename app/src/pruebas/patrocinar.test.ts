@@ -24,8 +24,8 @@ function pedido(contrato: string, accion: string, { fee = "3800000", firmar = tr
   return TransactionBuilder.fromXDR(tx.toXDR(), Networks.TESTNET);
 }
 
-describe("qué paga UMBRAL", () => {
-  it("paga dejar una huella, cobrar y emitir un sello", () => {
+describe("what UMBRAL pays for", () => {
+  it("pays for leaving a stamp, collecting and issuing a seal", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella") as never, contratoDe, REGLAS)).toBeNull();
     // The stamp with a higher amount: the fee does not depend on the amount, so it is paid the same.
     expect(revisar(pedido(UMBRAL, "comentar_con_monto") as never, contratoDe, REGLAS)).toBeNull();
@@ -34,21 +34,21 @@ describe("qué paga UMBRAL", () => {
     expect(revisar(pedido(SELLOS, "recibir") as never, contratoDe, REGLAS)).toBeNull();
   });
 
-  it("no paga acciones de otros contratos ni acciones de administración", () => {
+  it("does not pay for actions of other contracts or for admin actions", () => {
     expect(revisar(pedido(OTRO, "transfer") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
     expect(revisar(pedido(UMBRAL, "actualizar") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
     expect(revisar(pedido(SELLOS, "dejar_huella") as never, contratoDe, REGLAS)).toMatch(/Solo se pagan acciones de UMBRAL/);
   });
 
-  it("no paga una comisión por encima del tope", () => {
+  it("does not pay a fee above the cap", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella", { fee: String(TOPE_POR_DEFECTO + 1) }) as never, contratoDe, REGLAS)).toMatch(/más alta/);
   });
 
-  it("no paga sin la firma de la persona", () => {
+  it("does not pay without the person's signature", () => {
     expect(revisar(pedido(UMBRAL, "dejar_huella", { firmar: false }) as never, contratoDe, REGLAS)).toMatch(/Falta la firma/);
   });
 
-  it("no paga operaciones que no son de un contrato", () => {
+  it("does not pay for operations that are not contract calls", () => {
     const otra = new TransactionBuilder(new Account(persona.publicKey(), "1"), { fee: "100", networkPassphrase: Networks.TESTNET })
       .addOperation(Operation.bumpSequence({ bumpTo: "5" }))
       .setTimeout(30)
@@ -58,43 +58,43 @@ describe("qué paga UMBRAL", () => {
   });
 });
 
-describe("UMBRAL no paga por recursos que la acción no necesita", () => {
+describe("UMBRAL does not pay for resources the action does not need", () => {
   const simulado: Recursos = { lee: ["contrato", "codigo"], escribe: ["huella", "saldo"], instrucciones: 3_000_000, bytesLeidos: 1_000, bytesEscritos: 800, comision: 3_500_000 };
 
-  it("paga lo que arma la web: lo mismo que dio la simulación, o apenas distinto", () => {
+  it("pays for what the web builds, the same as the simulation gave or barely different", () => {
     expect(revisarRecursos(simulado, simulado)).toBeNull();
     expect(revisarRecursos({ ...simulado, instrucciones: 3_300_000, comision: 3_700_000 }, simulado)).toBeNull();
   });
 
-  it("no paga si faltan datos que la acción toca: la red la rechazaría y cobraría igual", () => {
+  it("does not pay if data the action touches is missing, the network would reject it and charge anyway", () => {
     expect(revisarRecursos({ ...simulado, escribe: ["huella"] }, simulado)).toMatch(/cambió/);
     expect(revisarRecursos({ ...simulado, lee: ["contrato"] }, simulado)).toMatch(/cambió/);
     // A piece of data that is written is not covered by declaring it read-only.
     expect(revisarRecursos({ ...simulado, lee: [...simulado.lee, "saldo"], escribe: ["huella"] }, simulado)).toMatch(/cambió/);
   });
 
-  it("no paga recursos ni comisión inflados", () => {
+  it("does not pay inflated resources or fees", () => {
     expect(revisarRecursos({ ...simulado, comision: 15_000_000 }, simulado)).toMatch(/cambió/);
     expect(revisarRecursos({ ...simulado, instrucciones: 90_000_000 }, simulado)).toMatch(/cambió/);
     expect(revisarRecursos({ ...simulado, bytesEscritos: 60_000 }, simulado)).toMatch(/cambió/);
     expect(revisarRecursos({ ...simulado, lee: [...simulado.lee, "a", "b", "c"] }, simulado)).toMatch(/cambió/);
   });
 
-  it("no paga una acción sin recursos declarados", () => {
+  it("does not pay for an action with no declared resources", () => {
     expect(revisarRecursos(null, simulado)).toMatch(/cambió/);
   });
 });
 
 const respuesta = (estado: number, cuerpo: unknown) => vi.fn(async () => new Response(JSON.stringify(cuerpo), { status: estado })) as unknown as typeof fetch;
 
-describe("la web pide que UMBRAL pague", () => {
+describe("the web asks UMBRAL to pay", () => {
   const HASH = "c".repeat(64);
 
-  it("devuelve el comprobante cuando UMBRAL la mandó", async () => {
+  it("returns the receipt when UMBRAL sent it", async () => {
     await expect(mandarPatrocinada("xdr", respuesta(200, { hash: HASH }))).resolves.toBe(HASH);
   });
 
-  it("si UMBRAL no puede (límite, servidor caído), la manda la persona", async () => {
+  it("if UMBRAL cannot (limit, server down), the person sends it", async () => {
     await expect(mandarPatrocinada("xdr", respuesta(429, { error: "Demasiados" }))).resolves.toBeNull();
     await expect(mandarPatrocinada("xdr", respuesta(503, { error: "No se pudo" }))).resolves.toBeNull();
     const sinRed = vi.fn(async () => {
@@ -103,15 +103,15 @@ describe("la web pide que UMBRAL pague", () => {
     await expect(mandarPatrocinada("xdr", sinRed)).resolves.toBeNull();
   });
 
-  it("si la red va a rechazar, lo dice en vez de mandarla igual", async () => {
+  it("if the network is going to reject it, it says so instead of sending it anyway", async () => {
     await expect(mandarPatrocinada("xdr", respuesta(422, { error: "HostError: Error(Contract, #1)" }))).rejects.toThrow(/#1/);
   });
 
-  it("red ocupada: avisa con el texto que reconoce el reintento", async () => {
+  it("busy network, it answers with the text the retry recognizes", async () => {
     await expect(mandarPatrocinada("xdr", respuesta(503, { status: "TRY_AGAIN_LATER" }))).rejects.toThrow(/"status":"TRY_AGAIN_LATER"/);
   });
 
-  it("firma una sola vez, anota el comprobante y espera a la red", async () => {
+  it("signs only once, notes the receipt and waits for the network", async () => {
     const firmada = { toXDR: () => "firmada" };
     const tx = { signAndSend: vi.fn(), signed: undefined as typeof firmada | undefined, sign: vi.fn(async () => void (tx.signed = firmada)) };
     const anotado: string[] = [];
@@ -122,7 +122,7 @@ describe("la web pide que UMBRAL pague", () => {
     expect(r).toEqual({ sendTransactionResponse: { hash: HASH }, getTransactionResponse: { status: "SUCCESS" } });
   });
 
-  it("si UMBRAL no puede pagar, no anota nada y deja la acción firmada para mandarla", async () => {
+  it("if UMBRAL cannot pay, it notes nothing and leaves the action signed to be sent", async () => {
     const tx = { signAndSend: vi.fn(), signed: { toXDR: () => "firmada" }, sign: vi.fn() };
     const anotado: string[] = [];
     await expect(mandarConPatrocinio(tx, (h) => anotado.push(h), async () => null)).resolves.toBeNull();
@@ -131,12 +131,12 @@ describe("la web pide que UMBRAL pague", () => {
   });
 });
 
-describe("tope de gasto por día para quienes firman con billetera", () => {
-  it("cuenta lo máximo que la red puede cobrar, no solo los recursos", () => {
+describe("daily spending cap for those who sign with a wallet", () => {
+  it("counts the most the network can charge, not only the resources", () => {
     expect(maximoACobrar(6_500_000n, 100n)).toBe(6_500_200);
   });
 
-  it("un ajuste mal escrito nunca deja el gasto sin tope", () => {
+  it("a badly written setting never leaves the spending with no cap", () => {
     for (const malo of [undefined, "", "sin tope", "-1", "Infinity"]) expect(gastoPorDia(malo)).toBe(GASTO_POR_DEFECTO);
     expect(gastoPorDia("0")).toBe(0);
     expect(gastoPorDia("5000000")).toBe(5_000_000);

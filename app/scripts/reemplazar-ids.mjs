@@ -20,7 +20,7 @@ const RAIZ = join(APP, "..");
 const CONTRATO = process.env.UMBRAL_CONTRATO ?? "";
 const ARCHIVO_MAPA = process.argv.find((a) => a.startsWith("--mapa="))?.slice(7) ?? join(RAIZ, "privado", "siembra", `mapa-${CONTRATO}.json`);
 if (!existsSync(ARCHIVO_MAPA)) {
-  console.error(`No está el mapa de la siembra: ${ARCHIVO_MAPA}\nPasa UMBRAL_CONTRATO (el contrato sembrado) o --mapa=<ruta>.`);
+  console.error(`The seeding map is missing: ${ARCHIVO_MAPA}\nPass UMBRAL_CONTRATO (the seeded contract) or --mapa=<path>.`);
   process.exit(1);
 }
 
@@ -51,7 +51,7 @@ const rel = (ruta) => relative(RAIZ, ruta).replaceAll("\\", "/");
 
 let tocados = 0;
 const faltan = new Map(); // old id that is in the code but not in the map → files
-console.log(`Mapa: ${rel(ARCHIVO_MAPA)} (${cambios.size} ids con reemplazo)${APLICAR ? "" : "  — solo muestra; para cambiar: --aplicar"}\n`);
+console.log(`Map: ${rel(ARCHIVO_MAPA)} (${cambios.size} ids with a replacement)${APLICAR ? "" : "  (preview only, use --aplicar to make the changes)"}\n`);
 for (const ruta of CODIGO) {
   const texto = readFileSync(ruta, "utf8");
   const renglones = texto.split("\n");
@@ -63,7 +63,7 @@ for (const ruta of CODIGO) {
         hubo = true;
         console.log(`  ${String(i + 1).padStart(4)}: ${id} → ${cambios.get(id)}`);
       } else if (![...cambios.values()].includes(id)) {
-        faltan.set(id, [...(faltan.get(id) ?? []), `${rel(ruta)}:${i + 1}${sinSembrar.has(id) ? " (sembrada a medias)" : ""}`]);
+        faltan.set(id, [...(faltan.get(id) ?? []), `${rel(ruta)}:${i + 1}${sinSembrar.has(id) ? " (partly seeded)" : ""}`]);
       }
     }
   });
@@ -73,7 +73,7 @@ for (const ruta of CODIGO) {
   }
 }
 
-console.log("\nMiniaturas (public/muestra):");
+console.log("\nThumbnails (public/muestra):");
 const MUESTRA = join(APP, "public", "muestra");
 let renombradas = 0;
 for (const nombre of existsSync(MUESTRA) ? readdirSync(MUESTRA) : []) {
@@ -88,12 +88,12 @@ for (const nombre of existsSync(MUESTRA) ? readdirSync(MUESTRA) : []) {
 }
 
 if (faltan.size) {
-  console.log("\nIds que siguen escritos y NO tienen reemplazo en el mapa (revisar a mano):");
+  console.log("\nIds still written that have NO replacement in the map (check by hand):");
   for (const [id, donde] of faltan) console.log(`  ${id}\n    ${donde.join("\n    ")}`);
 }
 
 const enDocs = SOLO_AVISO.map((ruta) => [rel(ruta), (readFileSync(ruta, "utf8").match(ID) ?? []).filter((id) => cambios.has(id)).length]).filter(([, n]) => n);
-if (enDocs.length) console.log(`\nEn la documentación quedan ids viejos (no se tocan): ${enDocs.map(([r, n]) => `${r} (${n})`).join(", ")}`);
+if (enDocs.length) console.log(`\nOld ids left in the documentation (not touched): ${enDocs.map(([r, n]) => `${r} (${n})`).join(", ")}`);
 
 // The date from which The sky shows the collection: one minute before the first seeded stamp.
 const env = Object.fromEntries(
@@ -109,14 +109,14 @@ if (url && clave && sembradas.length) {
     const [primera] = await r.json();
     if (primera?.recibido) {
       const desde = new Date(Math.floor((new Date(primera.recibido).getTime() - 60_000) / 60_000) * 60_000).toISOString().replace(".000Z", "Z");
-      console.log(`\nDESDE_COLECCION propuesto para base.ts: "${desde}"  (primera huella sembrada: ${primera.recibido})`);
-      console.log("Con esa fecha, MIRTA y REEMPLAZADAS ya no hacen falta: todo lo viejo queda antes y todo lo sembrado después.");
+      console.log(`\nDESDE_COLECCION suggested for base.ts: "${desde}"  (first seeded stamp: ${primera.recibido})`);
+      console.log("With that date MIRTA and REEMPLAZADAS are no longer needed. Everything old falls before it and everything seeded after it.");
     }
   } catch (e) {
-    console.log(`\nNo se pudo leer la fecha de la primera huella sembrada (${e?.message ?? e}). Se saca de la base: el menor "recibido" de los ids nuevos.`);
+    console.log(`\nCould not read the date of the first seeded stamp (${e?.message ?? e}). Take it from the database, the earliest "recibido" of the new ids.`);
   }
 } else {
-  console.log("\nDESDE_COLECCION: no se pudo proponer (sin datos de la base o sin huellas sembradas). Va un minuto antes del primer \"recibido\" de las sembradas.");
+  console.log("\nDESDE_COLECCION: could not be suggested (no database data or no seeded stamps). It goes one minute before the first \"recibido\" of the seeded ones.");
 }
 
-console.log(APLICAR ? `\nHecho: ${tocados} archivos cambiados y ${renombradas} miniaturas renombradas. Falta correr las pruebas y revisar el diff.` : `\nNada cambió. ${renombradas} miniaturas y los ids de arriba se cambian con --aplicar.`);
+console.log(APLICAR ? `\nDone: ${tocados} files changed and ${renombradas} thumbnails renamed. Run the tests and review the diff next.` : `\nNothing changed. Use --aplicar to change ${renombradas} thumbnails and the ids above.`);

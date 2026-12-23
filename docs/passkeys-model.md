@@ -1,6 +1,6 @@
 # Passkey accounts: which model to use (Instaward week 1)
 
-**Status:** model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). What was built with it is [further down](#what-was-built).
+**Status:** built and live on testnet. Model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). What was built with it is [further down](#what-was-built).
 
 ## The problem, in plain words
 
@@ -60,7 +60,7 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
 | Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
 | The relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
-| An error or an attack that keeps spending | A **kill switch** (`pausado`) that stops everything without a redeploy, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an offline (cold) account (as `docs/mainnet.md` already says). |
+| An error or an attack that keeps spending | A **kill switch** (`pausado`) that stops everything without a redeploy, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an offline (cold) account. |
 | A cap blocks a large stamp (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (stamps of 5, 100 and 1,000,000 USDC pass). |
 
 ### What creating an account costs
@@ -101,21 +101,11 @@ Note: that number (about 8.1 XLM) is the maximum the simulation asks for with th
 
 **The limit on what the passkey can sign** lives in the relayer, which only sends UMBRAL's actions. The account keeps the kit's default rule.
 
-## Open questions for the team
+## Known limits
 
-1. **Does the visitor sign for their own seal at the entrance?** Settled: yes. From contrato-10 on, the museum registers the arrival with its signature (`registrar_llegada`) and the visitor receives the seal with theirs (`recibir`). `emitir`, signed by the museum, remains available.
-2. **Where does the visitor get USDC?** A passkey account starts empty. On testnet the visitor loads it with one tap (`dolares-prueba`); for mainnet a way to buy is needed (or the museum's fund pays the first 5).
-3. **Managed service or a relayer funded by UMBRAL?** Settled: OpenZeppelin Relayer with Channels, funded by UMBRAL (see above).
-4. **How is an account recovered if the phone is lost?** With option A a second signature can be added (another device or a backup key). Which one has to be decided.
-5. **Account creation:** settled for testnet: open, with limits.
-
-## What could NOT be verified
-
-- The OpenZeppelin audit (v0.7.0) was not read in full; only its scope is known from what the kit says.
-- The WebAuthn verifier the kit publishes for testnet was checked: it exists and answers. Its code was not compared with the audited version.
-- That a contract account can hold USDC without a "trustline" is based on how the Stellar asset contract (SAC) works; confirm it in the official documentation before building.
-- The real value of the fee (see the measurement above).
-- WebAuthn was not tested on a phone: a prototype of real registration needs to create an account on testnet (a transaction), and that waits until it is authorized.
+- The Smart Account Kit has no independent audit. The OpenZeppelin contracts have one for v0.7.0, and UMBRAL uses v0.8.0. We did not compare the published WebAuthn verifier with the audited version.
+- An account is recovered through the phone's synced passkey (see [below](#coming-back-in-from-another-device)). A second signature as a backup is not built.
+- These accounts hold test funds only.
 
 ## Sources (checked on 15 Dec 2026)
 

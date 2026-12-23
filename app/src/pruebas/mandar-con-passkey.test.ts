@@ -11,33 +11,33 @@ function kit(respuesta: unknown, o: object = {}) {
   return { k: { contractId: CUENTA, sign: async (t: unknown) => t, relayer: { send }, connectWallet: async () => null, ...o } as never, send };
 }
 
-describe("mandar con el celular", () => {
-  it("devuelve el comprobante", async () => {
+describe("sending with the phone", () => {
+  it("returns the receipt", async () => {
     const { k, send } = kit({ success: true, hash: HASH });
     expect(await mandarConPasskey(tx, CUENTA, k)).toBe(HASH);
     expect(send).toHaveBeenCalledWith("F", ["A"]);
   });
 
   it.each([{ success: false, error: "Failed to fetch" }, { success: false, error: "x", errorCode: "TIMEOUT" }, { success: false, error: "x", errorCode: "UNCONFIRMED" }, { success: true }])(
-    "ante la duda no dice que falló: %o",
+    "when in doubt it does not say it failed: %o",
     async (r) => {
       await expect(mandarConPasskey(tx, CUENTA, kit(r).k)).rejects.toBeInstanceOf(PagoSinConfirmar);
     },
   );
 
-  it("si el servidor dice por qué no la mandó, muestra eso", async () => {
+  it("if the server says why it did not send it, that is what it shows", async () => {
     const e = await mandarConPasskey(tx, CUENTA, kit({ success: false, error: "Esta cuenta ya usó lo que UMBRAL paga por día.", errorCode: "FEE_LIMIT_EXCEEDED" }).k).catch((x) => x);
     expect(e).not.toBeInstanceOf(PagoSinConfirmar);
     expect(e.message).toBe("Esta cuenta ya usó lo que UMBRAL paga por día.");
   });
 
-  it("si la persona cierra la ventana del celular, no se manda nada", async () => {
+  it("if the person closes the phone's window, nothing is sent", async () => {
     const { k, send } = kit({}, { sign: async () => { throw Object.assign(new Error("The operation was not allowed"), { name: "NotAllowedError" }); } });
     await expect(mandarConPasskey(tx, CUENTA, k)).rejects.toThrow("Cancelaste la confirmación");
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("no firma con otra cuenta que la de la sesión", async () => {
+  it("does not sign with an account other than the session's", async () => {
     const { k, send } = kit({}, { contractId: undefined });
     await expect(mandarConPasskey(tx, CUENTA, k)).rejects.toThrow("Tu sesión se cerró");
     expect(send).not.toHaveBeenCalled();

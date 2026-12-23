@@ -91,7 +91,7 @@ fn h(env: &Env, n: u8) -> BytesN<32> {
 }
 
 #[test]
-fn dejar_huella_registra_y_cobra_para_el_museo() {
+fn dejar_huella_records_and_charges_for_the_museum() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
 
@@ -106,7 +106,7 @@ fn dejar_huella_registra_y_cobra_para_el_museo() {
 }
 
 #[test]
-fn comentar_reparte_entre_autor_original_y_museo() {
+fn comentar_splits_between_original_author_and_museum() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
@@ -133,7 +133,7 @@ fn comentar_reparte_entre_autor_original_y_museo() {
 }
 
 #[test]
-fn comentar_una_huella_inexistente_falla() {
+fn commenting_a_missing_stamp_fails() {
     let m = mundo();
     let r = m.c.try_comentar(
         &m.beto,
@@ -148,7 +148,7 @@ fn comentar_una_huella_inexistente_falla() {
 }
 
 #[test]
-fn comentar_una_huella_retirada_falla() {
+fn commenting_a_withdrawn_stamp_fails() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.retirar(&m.ana, &m.c.id_de(&m.ana, &h(&m.env, 101)));
@@ -165,7 +165,7 @@ fn comentar_una_huella_retirada_falla() {
 }
 
 #[test]
-fn comentar_una_huella_que_no_admite_respuestas_falla() {
+fn commenting_a_stamp_that_takes_no_replies_fails() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &false, &m.moneda, &MAX, &None);
     let r = m.c.try_comentar(
@@ -180,7 +180,7 @@ fn comentar_una_huella_que_no_admite_respuestas_falla() {
 }
 
 #[test]
-fn repetir_un_identificador_falla_y_no_cobra_dos_veces() {
+fn repeating_an_id_fails_and_does_not_charge_twice() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let r =
@@ -190,7 +190,7 @@ fn repetir_un_identificador_falla_y_no_cobra_dos_veces() {
 }
 
 #[test]
-fn apoyar_es_voluntario_y_reparte_como_una_huella_fuera_de_muestra() {
+fn gift_is_voluntary_and_splits_like_a_stamp_outside_an_exhibition() {
     let m = mundo();
     let parte = m.c.parte_autor() as i128;
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
@@ -225,7 +225,7 @@ fn apoyar_es_voluntario_y_reparte_como_una_huella_fuera_de_muestra() {
 }
 
 #[test]
-fn un_apoyo_de_cero_o_negativo_se_rechaza() {
+fn zero_or_negative_gift_is_rejected() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     assert_eq!(
@@ -240,7 +240,7 @@ fn un_apoyo_de_cero_o_negativo_se_rechaza() {
 }
 
 #[test]
-fn no_se_puede_apoyar_una_huella_inexistente_ni_con_moneda_no_aceptada() {
+fn no_gift_to_a_missing_stamp_or_in_a_token_not_accepted() {
     let m = mundo();
     assert_eq!(
         m.c.try_apoyar(&m.caro, &h(&m.env, 9), &m.moneda, &APOYO),
@@ -255,7 +255,7 @@ fn no_se_puede_apoyar_una_huella_inexistente_ni_con_moneda_no_aceptada() {
 }
 
 #[test]
-fn el_autor_cobra_lo_que_junto() {
+fn author_collects_what_they_earned() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
@@ -288,7 +288,7 @@ fn el_autor_cobra_lo_que_junto() {
 }
 
 #[test]
-fn solo_el_autor_puede_retirar_su_huella() {
+fn only_the_author_can_withdraw_their_stamp() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     assert_eq!(
@@ -317,7 +317,7 @@ fn solo_el_autor_puede_retirar_su_huella() {
 }
 
 #[test]
-fn una_moneda_sin_precios_no_se_acepta() {
+fn token_with_no_prices_is_not_accepted() {
     let m = mundo();
     let otra = nueva_moneda(&m.env, &[&m.ana]);
     let r =
@@ -326,7 +326,7 @@ fn una_moneda_sin_precios_no_se_acepta() {
 }
 
 #[test]
-fn se_puede_pagar_en_una_segunda_moneda() {
+fn second_token_can_be_used_to_pay() {
     let m = mundo();
     let usdc = nueva_moneda(&m.env, &[&m.ana, &m.beto]);
     m.c.fijar_precios(
@@ -355,7 +355,7 @@ fn se_puede_pagar_en_una_segunda_moneda() {
 }
 
 #[test]
-fn sin_firma_no_se_puede_publicar_ni_administrar() {
+fn no_publishing_or_managing_without_a_signature() {
     let m = mundo();
     m.env.set_auths(&[]);
     assert!(m
@@ -379,7 +379,7 @@ fn sin_firma_no_se_puede_publicar_ni_administrar() {
 }
 
 #[test]
-fn el_museo_puede_moderar_una_huella() {
+fn museum_can_moderate_a_stamp() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.moderar(&m.c.id_de(&m.ana, &h(&m.env, 101)));
@@ -387,7 +387,7 @@ fn el_museo_puede_moderar_una_huella() {
 }
 
 #[test]
-fn un_precio_negativo_se_rechaza() {
+fn negative_price_is_rejected() {
     let m = mundo();
     let r = m.c.try_fijar_precios(
         &m.moneda,
@@ -400,7 +400,7 @@ fn un_precio_negativo_se_rechaza() {
 }
 
 #[test]
-fn la_firma_que_se_pide_es_la_de_quien_paga() {
+fn signature_asked_for_is_the_payers() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     assert_eq!(m.env.auths()[0].0, m.ana);
@@ -465,7 +465,7 @@ fn obra_en_sala(m: &Mundo, artista: &Address, n: u8, sala: &BytesN<32>) -> Bytes
 }
 
 #[test]
-fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
+fn room_sponsors_the_first_stamp_of_each_visitor() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 2 * P_COMENTARIO);
     assert_eq!(m.c.museo_de(&sala), museo);
@@ -506,7 +506,7 @@ fn una_sala_patrocina_la_primera_huella_de_cada_visitante() {
 }
 
 #[test]
-fn una_continuacion_queda_en_la_sala_de_la_huella_original() {
+fn reply_stays_in_the_room_of_the_original_stamp() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, P_HUELLA);
     obra_en_sala(&m, &m.ana, 101, &sala);
@@ -525,7 +525,7 @@ fn una_continuacion_queda_en_la_sala_de_la_huella_original() {
 }
 
 #[test]
-fn salas_inexistentes_o_repetidas_se_rechazan() {
+fn missing_or_repeated_rooms_are_rejected() {
     let m = mundo();
     let fantasma = h(&m.env, 250);
     let r = m.c.try_dejar_huella(
@@ -554,7 +554,7 @@ fn salas_inexistentes_o_repetidas_se_rechazan() {
 }
 
 #[test]
-fn el_artista_original_cobra_en_toda_la_cadena() {
+fn original_artist_earns_along_the_whole_chain() {
     let m = mundo();
     // Ana opens the work, Beto continues it, Caro continues Beto.
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
@@ -591,7 +591,7 @@ fn el_artista_original_cobra_en_toda_la_cadena() {
 }
 
 #[test]
-fn moderar_una_huella_no_bloquea_el_cobro() {
+fn moderating_a_stamp_does_not_block_collecting() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
@@ -609,7 +609,7 @@ fn moderar_una_huella_no_bloquea_el_cobro() {
 }
 
 #[test]
-fn cualquiera_puede_renovar_la_vigencia_de_una_huella() {
+fn anyone_can_extend_the_life_of_a_stamp() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let antes = m.c.obtener(&m.c.id_de(&m.ana, &h(&m.env, 101)));
@@ -619,7 +619,7 @@ fn cualquiera_puede_renovar_la_vigencia_de_una_huella() {
 }
 
 #[test]
-fn cambiar_la_parte_del_autor_y_renovar_una_huella_inexistente() {
+fn changing_the_author_share_and_renewing_a_missing_stamp() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     m.c.comentar(
@@ -637,7 +637,7 @@ fn cambiar_la_parte_del_autor_y_renovar_una_huella_inexistente() {
 }
 
 #[test]
-fn cambiar_la_parte_general_no_toca_las_obras_ya_expuestas() {
+fn changing_the_general_share_leaves_exhibited_works_alone() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -661,7 +661,7 @@ fn cambiar_la_parte_general_no_toca_las_obras_ya_expuestas() {
 }
 
 #[test]
-fn una_obra_sin_parte_guardada_queda_con_la_de_antes_del_primer_cambio() {
+fn work_with_no_saved_share_keeps_the_one_before_the_first_change() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -678,7 +678,7 @@ fn una_obra_sin_parte_guardada_queda_con_la_de_antes_del_primer_cambio() {
 }
 
 #[test]
-fn una_huella_de_monto_mayor_se_reparte_entera() {
+fn stamp_of_a_larger_amount_is_split_in_full() {
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -703,7 +703,7 @@ fn una_huella_de_monto_mayor_se_reparte_entera() {
 }
 
 #[test]
-fn en_una_huella_mayor_el_fondo_cubre_el_precio_y_la_persona_la_diferencia() {
+fn on_a_larger_stamp_the_fund_covers_the_price_and_the_person_the_rest() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 3 * P_HUELLA);
     let obra = obra_en_sala(&m, &m.ana, 101, &sala);
@@ -719,7 +719,7 @@ fn en_una_huella_mayor_el_fondo_cubre_el_precio_y_la_persona_la_diferencia() {
 }
 
 #[test]
-fn los_avisos_del_contrato_tienen_la_forma_esperada() {
+fn contract_events_have_the_expected_shape() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
@@ -778,7 +778,7 @@ fn los_avisos_del_contrato_tienen_la_forma_esperada() {
 }
 
 #[test]
-fn renovar_extiende_la_vigencia_sin_tocar_el_dato() {
+fn renewing_extends_the_life_without_touching_the_data() {
     use soroban_sdk::testutils::{storage::Persistent as _, Ledger as _};
     let m = mundo();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
@@ -799,7 +799,7 @@ fn renovar_extiende_la_vigencia_sin_tocar_el_dato() {
 }
 
 #[test]
-fn sin_invitacion_del_museo_el_fondo_no_paga() {
+fn fund_does_not_pay_without_the_museum_invitation() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 5 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
@@ -822,7 +822,7 @@ fn sin_invitacion_del_museo_el_fondo_no_paga() {
 }
 
 #[test]
-fn la_parte_de_los_autores_tiene_un_piso() {
+fn author_share_has_a_floor() {
     let m = mundo();
     assert_eq!(
         m.c.try_proponer_parte_autor(&2_999),
@@ -838,7 +838,7 @@ fn la_parte_de_los_autores_tiene_un_piso() {
 }
 
 #[test]
-fn el_identificador_depende_del_autor_y_del_contenido() {
+fn id_depends_on_the_author_and_the_content() {
     let m = mundo();
     let d = h(&m.env, 101);
     assert_ne!(m.c.id_de(&m.ana, &d), m.c.id_de(&m.beto, &d));
@@ -868,7 +868,7 @@ fn mundo_spec() -> Mundo {
 }
 
 #[test]
-fn los_numeros_del_spec_cierran() {
+fn spec_numbers_add_up() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let respuesta = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -918,7 +918,7 @@ fn los_numeros_del_spec_cierran() {
 }
 
 #[test]
-fn si_el_precio_subio_la_accion_falla_y_no_cobra() {
+fn action_fails_and_charges_nothing_if_the_price_went_up() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     // Ana saw 2 USDC, but the price went to 3 before she signed.
@@ -956,7 +956,7 @@ fn si_el_precio_subio_la_accion_falla_y_no_cobra() {
 }
 
 #[test]
-fn un_precio_de_cero_se_rechaza() {
+fn zero_price_is_rejected() {
     let m = mundo();
     for p in [
         Precios {
@@ -976,7 +976,7 @@ fn un_precio_de_cero_se_rechaza() {
 }
 
 #[test]
-fn sin_plata_suficiente_la_huella_no_queda_guardada() {
+fn stamp_is_not_saved_without_enough_money() {
     let m = mundo_spec();
     let pobre = Address::generate(&m.env);
     assert!(m
@@ -991,7 +991,7 @@ fn sin_plata_suficiente_la_huella_no_queda_guardada() {
 }
 
 #[test]
-fn un_monto_absurdo_da_un_error_claro() {
+fn absurd_amount_gives_a_clear_error() {
     let m = mundo_spec();
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let r = m.c.try_apoyar(
@@ -1004,7 +1004,7 @@ fn un_monto_absurdo_da_un_error_claro() {
 }
 
 #[test]
-fn con_montos_impares_no_se_pierde_ni_aparece_ninguna_unidad() {
+fn odd_amounts_neither_lose_nor_create_a_unit() {
     let m = mundo();
     cambiar_parte(&m, 5_000);
     m.c.fijar_precios(
@@ -1030,7 +1030,7 @@ fn con_montos_impares_no_se_pierde_ni_aparece_ninguna_unidad() {
 }
 
 #[test]
-fn un_saldo_ya_anotado_no_cambia_si_cambia_el_porcentaje() {
+fn recorded_balance_does_not_change_with_the_percentage() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
@@ -1043,7 +1043,7 @@ fn un_saldo_ya_anotado_no_cambia_si_cambia_el_porcentaje() {
 }
 
 #[test]
-fn nadie_cobra_ni_invita_con_la_firma_de_otro() {
+fn nobody_collects_or_invites_with_the_signature_of_another() {
     use soroban_sdk::{
         testutils::{MockAuth, MockAuthInvoke},
         IntoVal,
@@ -1086,7 +1086,7 @@ fn nadie_cobra_ni_invita_con_la_firma_de_otro() {
 }
 
 #[test]
-fn los_avisos_distinguen_moderacion_de_retiro_y_muestran_el_uso_del_fondo() {
+fn events_tell_moderation_from_withdrawal_and_show_fund_use() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -1149,7 +1149,7 @@ fn los_avisos_distinguen_moderacion_de_retiro_y_muestran_el_uso_del_fondo() {
 }
 
 #[test]
-fn cobrar_y_apoyar_tambien_renuevan_la_vigencia_del_contrato() {
+fn collecting_and_gifting_also_extend_the_contract_life() {
     use soroban_sdk::testutils::{storage::Instance as _, Ledger as _};
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -1170,7 +1170,7 @@ fn cobrar_y_apoyar_tambien_renuevan_la_vigencia_del_contrato() {
 /// The app calculates the identifier in the browser before paying. This value
 /// comes from that same account built with the JavaScript SDK: they have to match.
 #[test]
-fn el_identificador_coincide_con_el_que_calcula_la_app() {
+fn id_matches_the_one_the_app_computes() {
     let m = mundo();
     let cuenta = Address::from_str(
         &m.env,
@@ -1200,7 +1200,7 @@ fn sala_con_obra() -> (Mundo, Address, BytesN<32>, BytesN<32>) {
 }
 
 #[test]
-fn durante_la_muestra_la_continuacion_reparte_50_20_30() {
+fn during_the_exhibition_a_reply_splits_50_20_30() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1232,7 +1232,7 @@ fn durante_la_muestra_la_continuacion_reparte_50_20_30() {
 }
 
 #[test]
-fn antes_y_despues_de_la_muestra_el_reparto_es_el_de_siempre() {
+fn before_and_after_the_exhibition_the_split_is_the_usual_one() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1260,7 +1260,7 @@ fn antes_y_despues_de_la_muestra_el_reparto_es_el_de_siempre() {
 }
 
 #[test]
-fn la_muestra_no_cambia_las_obras_de_afuera_ni_el_apoyo() {
+fn exhibition_does_not_change_outside_works_or_gifts() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1281,7 +1281,7 @@ fn la_muestra_no_cambia_las_obras_de_afuera_ni_el_apoyo() {
 }
 
 #[test]
-fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
+fn in_an_exhibition_umbral_keeps_30_whatever_the_author_share() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1297,7 +1297,7 @@ fn en_una_muestra_umbral_se_queda_30_sin_importar_la_parte_del_autor() {
 }
 
 #[test]
-fn sin_muestra_el_artista_se_queda_80_y_umbral_20() {
+fn with_no_exhibition_the_artist_keeps_80_and_umbral_20() {
     let m = mundo_con(8_000);
     m.c.dejar_huella(&m.ana, &h(&m.env, 101), &true, &m.moneda, &MAX, &None);
     let tesoro_antes = m.tk.balance(&m.tesoro);
@@ -1317,7 +1317,7 @@ fn sin_muestra_el_artista_se_queda_80_y_umbral_20() {
 }
 
 #[test]
-fn una_muestra_con_fechas_malas_o_superpuesta_se_rechaza() {
+fn exhibition_with_bad_or_overlapping_dates_is_rejected() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, _museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 10 * DIA_S);
@@ -1368,7 +1368,7 @@ fn una_muestra_con_fechas_malas_o_superpuesta_se_rechaza() {
 }
 
 #[test]
-fn solo_umbral_abre_una_muestra() {
+fn only_umbral_opens_an_exhibition() {
     use soroban_sdk::{
         testutils::{Ledger as _, MockAuth, MockAuthInvoke},
         IntoVal,
@@ -1414,7 +1414,7 @@ fn solo_umbral_abre_una_muestra() {
 }
 
 #[test]
-fn la_parte_de_la_sala_se_elige_en_cada_muestra_con_tope_de_40() {
+fn room_share_is_chosen_per_exhibition_with_a_cap_of_40() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1435,7 +1435,7 @@ fn la_parte_de_la_sala_se_elige_en_cada_muestra_con_tope_de_40() {
 }
 
 #[test]
-fn una_muestra_con_la_sala_al_0_es_como_no_tener_muestra() {
+fn exhibition_with_the_room_at_0_is_like_having_none() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1451,7 +1451,7 @@ fn una_muestra_con_la_sala_al_0_es_como_no_tener_muestra() {
 }
 
 #[test]
-fn sin_la_firma_del_artista_la_muestra_no_le_cambia_el_reparto() {
+fn without_the_artist_signature_the_exhibition_does_not_change_their_split() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1483,7 +1483,7 @@ fn sin_la_firma_del_artista_la_muestra_no_le_cambia_el_reparto() {
 }
 
 #[test]
-fn el_artista_acepta_solo_el_porcentaje_que_vio_y_solo_esa_muestra() {
+fn artist_accepts_only_the_percentage_they_saw_and_only_that_exhibition() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1520,7 +1520,7 @@ fn el_artista_acepta_solo_el_porcentaje_que_vio_y_solo_esa_muestra() {
 }
 
 #[test]
-fn nadie_acepta_una_muestra_por_el_artista() {
+fn nobody_accepts_an_exhibition_for_the_artist() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, _museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1534,7 +1534,7 @@ fn nadie_acepta_una_muestra_por_el_artista() {
 }
 
 #[test]
-fn una_muestra_nueva_con_la_misma_fecha_de_inicio_pide_otra_firma() {
+fn new_exhibition_with_the_same_start_date_needs_another_signature() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -1551,7 +1551,7 @@ fn una_muestra_nueva_con_la_misma_fecha_de_inicio_pide_otra_firma() {
 }
 
 #[test]
-fn el_museo_retira_lo_que_no_se_uso_del_fondo() {
+fn museum_withdraws_what_was_not_used_from_the_fund() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 3 * P_HUELLA);
     let antes = m.tk.balance(&museo);
@@ -1572,7 +1572,7 @@ fn el_museo_retira_lo_que_no_se_uso_del_fondo() {
 }
 
 #[test]
-fn solo_el_museo_retira_el_fondo_de_su_sala() {
+fn only_the_museum_withdraws_its_room_fund() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, P_HUELLA);
     m.env.set_auths(&[]);
@@ -1581,7 +1581,7 @@ fn solo_el_museo_retira_el_fondo_de_su_sala() {
 }
 
 #[test]
-fn solo_el_administrador_actualiza_el_contrato() {
+fn only_the_admin_upgrades_the_contract() {
     use soroban_sdk::{
         testutils::{MockAuth, MockAuthInvoke},
         IntoVal,
@@ -1646,7 +1646,7 @@ fn solo_el_administrador_actualiza_el_contrato() {
 // ---------- Version 3: sensitive changes in two steps ----------
 
 #[test]
-fn el_constructor_publica_su_aviso_y_guarda_el_plazo() {
+fn constructor_emits_its_event_and_saves_the_notice_period() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let env = Env::default();
@@ -1675,14 +1675,14 @@ fn el_constructor_publica_su_aviso_y_guarda_el_plazo() {
 
 #[test]
 #[should_panic(expected = "Error(Contract, #17)")]
-fn un_plazo_de_aviso_menor_a_una_hora_se_rechaza() {
+fn notice_period_under_one_hour_is_rejected() {
     let env = Env::default();
     let admin = Address::generate(&env);
     env.register(Umbral, (admin.clone(), admin, 8_000u32, 3_599u64));
 }
 
 #[test]
-fn en_la_red_de_pruebas_el_plazo_puede_ser_cero() {
+fn on_testnet_the_notice_period_can_be_zero() {
     use soroban_sdk::testutils::Ledger as _;
     let env = Env::default();
     env.mock_all_auths();
@@ -1702,14 +1702,14 @@ fn en_la_red_de_pruebas_el_plazo_puede_ser_cero() {
 
 #[test]
 #[should_panic(expected = "Error(Contract, #17)")]
-fn un_plazo_de_aviso_de_mas_de_90_dias_se_rechaza() {
+fn notice_period_over_90_days_is_rejected() {
     let env = Env::default();
     let admin = Address::generate(&env);
     env.register(Umbral, (admin.clone(), admin, 8_000u32, 91 * 86_400u64));
 }
 
 #[test]
-fn la_parte_del_autor_no_cambia_antes_del_plazo() {
+fn author_share_does_not_change_before_the_notice_period() {
     let m = mundo_spec();
     assert_eq!(
         m.c.try_aplicar_parte_autor(),
@@ -1751,7 +1751,7 @@ fn la_parte_del_autor_no_cambia_antes_del_plazo() {
 }
 
 #[test]
-fn proponer_de_nuevo_reinicia_el_plazo() {
+fn proposing_again_restarts_the_notice_period() {
     let m = mundo_spec();
     m.c.proponer_parte_autor(&5_000);
     esperar(&m, PLAZO - 10);
@@ -1767,7 +1767,7 @@ fn proponer_de_nuevo_reinicia_el_plazo() {
 }
 
 #[test]
-fn cancelar_una_propuesta_impide_aplicarla() {
+fn cancelled_proposal_cannot_be_applied() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -1806,7 +1806,7 @@ fn cancelar_una_propuesta_impide_aplicarla() {
 }
 
 #[test]
-fn el_tesoro_nuevo_recibe_los_pagos_solo_despues_del_plazo() {
+fn new_treasury_gets_the_payments_only_after_the_notice_period() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -1842,7 +1842,7 @@ fn el_tesoro_nuevo_recibe_los_pagos_solo_despues_del_plazo() {
 }
 
 #[test]
-fn el_admin_nuevo_firma_al_aplicar_y_el_viejo_deja_de_mandar() {
+fn new_admin_signs_when_applying_and_the_old_one_loses_control() {
     use soroban_sdk::{
         testutils::{MockAuth, MockAuthInvoke},
         IntoVal,
@@ -1895,7 +1895,7 @@ fn el_admin_nuevo_firma_al_aplicar_y_el_viejo_deja_de_mandar() {
 }
 
 #[test]
-fn la_actualizacion_no_se_aplica_antes_del_plazo() {
+fn upgrade_is_not_applied_before_the_notice_period() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
@@ -1928,7 +1928,7 @@ fn la_actualizacion_no_se_aplica_antes_del_plazo() {
 }
 
 #[test]
-fn sin_firma_del_admin_no_se_propone_ni_se_cancela() {
+fn nothing_is_proposed_or_cancelled_without_the_admin_signature() {
     let m = mundo();
     m.c.proponer_parte_autor(&5_000);
     m.env.set_auths(&[]);
@@ -1943,7 +1943,7 @@ fn sin_firma_del_admin_no_se_propone_ni_se_cancela() {
 // ---------- Version 3: root work ----------
 
 #[test]
-fn cada_huella_guarda_la_obra_raiz() {
+fn every_stamp_keeps_its_root_work() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -1957,7 +1957,7 @@ fn cada_huella_guarda_la_obra_raiz() {
 }
 
 #[test]
-fn moderar_la_obra_raiz_corta_comentar_y_apoyar_en_toda_la_cadena() {
+fn moderating_the_root_work_stops_replies_and_gifts_along_the_chain() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -1989,7 +1989,7 @@ fn moderar_la_obra_raiz_corta_comentar_y_apoyar_en_toda_la_cadena() {
 }
 
 #[test]
-fn si_el_autor_retira_la_obra_raiz_tambien_se_corta_la_cadena() {
+fn withdrawing_the_root_work_also_stops_the_chain() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -2007,7 +2007,7 @@ fn si_el_autor_retira_la_obra_raiz_tambien_se_corta_la_cadena() {
 }
 
 #[test]
-fn moderar_una_respuesta_no_corta_el_resto_de_la_obra() {
+fn moderating_a_reply_does_not_stop_the_rest_of_the_work() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -2025,7 +2025,7 @@ fn moderar_una_respuesta_no_corta_el_resto_de_la_obra() {
 // ---------- Version 3: shows ----------
 
 #[test]
-fn una_muestra_de_180_dias_que_empieza_dentro_de_un_ano_se_acepta() {
+fn exhibition_of_180_days_starting_within_a_year_is_accepted() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, _museo, sala, _obra) = sala_con_obra();
     let ahora = 10 * DIA_S;
@@ -2039,7 +2039,7 @@ fn una_muestra_de_180_dias_que_empieza_dentro_de_un_ano_se_acepta() {
 }
 
 #[test]
-fn el_museo_cierra_su_muestra_y_el_reparto_vuelve_al_de_siempre() {
+fn museum_closes_its_exhibition_and_the_usual_split_returns() {
     extern crate std;
     use soroban_sdk::{
         testutils::{Events as _, Ledger as _},
@@ -2080,7 +2080,7 @@ fn el_museo_cierra_su_muestra_y_el_reparto_vuelve_al_de_siempre() {
 }
 
 #[test]
-fn el_admin_cierra_una_muestra_por_empezar_y_otro_no_puede() {
+fn admin_closes_an_upcoming_exhibition_and_others_cannot() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, _museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -2120,7 +2120,7 @@ fn el_admin_cierra_una_muestra_por_empezar_y_otro_no_puede() {
 }
 
 #[test]
-fn nadie_cierra_una_muestra_sin_firmar() {
+fn nobody_closes_an_exhibition_without_signing() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, _obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -2133,7 +2133,7 @@ fn nadie_cierra_una_muestra_sin_firmar() {
 // ---------- Version 3: rooms ----------
 
 #[test]
-fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
+fn contract_computes_the_room_id() {
     let m = mundo();
     let museo = Address::generate(&m.env);
     let semilla = h(&m.env, 200);
@@ -2157,7 +2157,7 @@ fn el_identificador_de_la_sala_lo_calcula_el_contrato() {
 // ---------- Version 3: smaller cases ----------
 
 #[test]
-fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
+fn stamp_paid_by_the_fund_is_marked_as_in_person() {
     let (m, museo, sala, obra) = sala_con_obra();
     cargar_fondo(&m, &museo, &sala, 4 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
@@ -2178,7 +2178,7 @@ fn la_huella_pagada_por_el_fondo_queda_marcada_como_presencial() {
 }
 
 #[test]
-fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
+fn used_invitation_can_be_renewed_for_another_event() {
     let (m, museo, sala, obra) = sala_con_obra();
     cargar_fondo(&m, &museo, &sala, 2 * USDC);
     m.c.registrar_llegada(&sala, &m.beto);
@@ -2198,7 +2198,7 @@ fn una_invitacion_usada_se_puede_renovar_para_otro_encuentro() {
 }
 
 #[test]
-fn se_renuevan_saldos_fondos_y_salas_sin_tocar_los_datos() {
+fn balances_funds_and_rooms_are_renewed_without_touching_the_data() {
     use soroban_sdk::testutils::{storage::Persistent as _, Ledger as _};
     let m = mundo_spec();
     let (museo, sala) = sala_con_fondo(&m, 4 * USDC);
@@ -2253,7 +2253,7 @@ fn se_renuevan_saldos_fondos_y_salas_sin_tocar_los_datos() {
 }
 
 #[test]
-fn quitar_una_moneda_frena_los_pagos_nuevos_pero_no_los_cobros() {
+fn removing_a_token_stops_new_payments_but_not_collections() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -2312,7 +2312,7 @@ fn quitar_una_moneda_frena_los_pagos_nuevos_pero_no_los_cobros() {
 const VIGENCIA: u64 = 14 * DIA_S;
 
 #[test]
-fn una_propuesta_vence_a_los_14_dias_y_se_puede_volver_a_proponer() {
+fn proposal_expires_after_14_days_and_can_be_proposed_again() {
     let m = mundo_spec();
     m.c.proponer_parte_autor(&5_000);
     assert_eq!(
@@ -2354,7 +2354,7 @@ fn una_propuesta_vence_a_los_14_dias_y_se_puede_volver_a_proponer() {
 }
 
 #[test]
-fn aplicar_un_admin_nuevo_borra_las_demas_propuestas() {
+fn applying_a_new_admin_clears_the_other_proposals() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -2409,7 +2409,7 @@ fn aplicar_un_admin_nuevo_borra_las_demas_propuestas() {
 }
 
 #[test]
-fn muestra_y_acuerdo_viven_al_menos_hasta_el_fin_de_la_muestra() {
+fn exhibition_and_agreement_live_at_least_until_it_ends() {
     use soroban_sdk::testutils::{storage::Persistent as _, Ledger as _};
     let (m, _museo, sala, _obra) = sala_con_obra();
     let ahora = 1_000;
@@ -2450,7 +2450,7 @@ fn muestra_y_acuerdo_viven_al_menos_hasta_el_fin_de_la_muestra() {
 }
 
 #[test]
-fn comentar_durante_la_muestra_renueva_muestra_acuerdo_y_sala() {
+fn commenting_during_the_exhibition_renews_exhibition_agreement_and_room() {
     use soroban_sdk::testutils::{storage::Persistent as _, Ledger as _};
     let (m, _museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -2477,7 +2477,7 @@ fn comentar_durante_la_muestra_renueva_muestra_acuerdo_y_sala() {
 }
 
 #[test]
-fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
+fn reopening_an_identical_exhibition_needs_a_new_signature() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     let hasta = 1_000 + 7 * DIA_S;
@@ -2511,7 +2511,7 @@ fn reabrir_una_muestra_igual_pide_una_firma_nueva() {
 const WASM_UMBRAL: &[u8] = include_bytes!("../testdata/umbral.wasm");
 
 #[test]
-fn una_actualizacion_real_se_aplica_despues_del_plazo_y_conserva_los_datos() {
+fn real_upgrade_is_applied_after_the_notice_period_and_keeps_the_data() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -2571,7 +2571,7 @@ fn custodia_cierra(m: &Mundo, saldos: &[&Address], salas: &[&BytesN<32>]) {
 // B. A visitor's registration is for leaving marks, not for exhibiting.
 
 #[test]
-fn un_invitado_no_expone_en_la_sala_ni_gasta_su_fondo() {
+fn guest_does_not_exhibit_in_the_room_or_spend_its_fund() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 10 * P_HUELLA);
     m.c.registrar_llegada(&sala, &m.ana);
@@ -2603,7 +2603,7 @@ fn un_invitado_no_expone_en_la_sala_ni_gasta_su_fondo() {
 // A room's fund only pays prices the museum saw.
 
 #[test]
-fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
+fn fund_does_not_pay_a_price_raised_after_the_museum_loaded_it() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 100 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
@@ -2647,7 +2647,7 @@ fn el_fondo_no_paga_un_precio_que_subio_despues_de_que_el_museo_lo_cargo() {
 }
 
 #[test]
-fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
+fn museum_accepts_a_new_price_by_raising_its_fund_cap() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 10 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
@@ -2679,7 +2679,7 @@ fn el_museo_acepta_un_precio_nuevo_subiendo_el_tope_de_su_fondo() {
 }
 
 #[test]
-fn recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo() {
+fn reloading_the_fund_respects_the_pause_and_the_cap_the_museum_chose() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 2 * P_COMENTARIO);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
@@ -2711,7 +2711,7 @@ fn recargar_el_fondo_respeta_la_pausa_y_el_tope_que_eligio_el_museo() {
 }
 
 #[test]
-fn el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope() {
+fn fund_pays_nothing_until_the_museum_signs_its_cap() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
     let obra = obra_en_sala(&m, &museo, 100, &sala);
@@ -2743,7 +2743,7 @@ fn el_fondo_no_paga_nada_hasta_que_el_museo_firma_su_tope() {
 }
 
 #[test]
-fn solo_el_museo_fija_el_tope_del_fondo_de_su_sala() {
+fn only_the_museum_sets_the_cap_of_its_room_fund() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, P_HUELLA);
     m.c.fijar_tope_fondo(&sala, &m.moneda, &(3 * P_HUELLA));
@@ -2756,7 +2756,7 @@ fn solo_el_museo_fija_el_tope_del_fondo_de_su_sala() {
 }
 
 #[test]
-fn el_fondo_en_otra_moneda_no_paga() {
+fn fund_in_another_token_does_not_pay() {
     let m = mundo();
     let otra = nueva_moneda(&m.env, &[&m.ana]);
     m.c.fijar_precios(
@@ -2780,7 +2780,7 @@ fn el_fondo_en_otra_moneda_no_paga() {
 // E. Nobody claims their work belongs to a room without a real link.
 
 #[test]
-fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
+fn room_cannot_be_named_without_a_link_to_it() {
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 5 * P_HUELLA);
     let r = m.c.try_dejar_huella(
@@ -2827,7 +2827,7 @@ fn sin_vinculo_con_la_sala_no_se_puede_nombrarla() {
 }
 
 #[test]
-fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
+fn museum_and_accepted_artist_name_the_room_and_pay_themselves() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 5 * P_HUELLA);
@@ -2899,7 +2899,7 @@ fn el_museo_y_el_artista_con_muestra_aceptada_nombran_la_sala_y_pagan_ellos() {
 // D. The artist can leave a show they accepted.
 
 #[test]
-fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
+fn artist_leaves_the_exhibition_and_the_usual_split_returns() {
     extern crate std;
     use soroban_sdk::{
         testutils::{Events as _, Ledger as _},
@@ -2957,7 +2957,7 @@ fn el_artista_se_sale_de_la_muestra_y_vuelve_el_reparto_de_siempre() {
 }
 
 #[test]
-fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
+fn leaving_an_exhibition_without_agreement_or_signature_fails() {
     use soroban_sdk::{
         testutils::{Ledger as _, MockAuth, MockAuthInvoke},
         IntoVal,
@@ -3013,7 +3013,7 @@ fn salir_de_una_muestra_sin_acuerdo_o_sin_firma_falla() {
 // I. Even rounding: what is left over stays on Umbral's side.
 
 #[test]
-fn en_un_apoyo_el_redondeo_queda_del_lado_de_umbral() {
+fn on_a_gift_the_rounding_stays_with_umbral() {
     // With the artist's share at 80%, the support is split like a mark.
     let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -3032,7 +3032,7 @@ fn en_un_apoyo_el_redondeo_queda_del_lado_de_umbral() {
 }
 
 #[test]
-fn un_apoyo_de_una_sola_unidad_no_falla_y_va_entero_a_umbral() {
+fn gift_of_a_single_unit_works_and_goes_whole_to_umbral() {
     // With the artist's share at 80%, the support is split like a mark.
     let m = mundo_con(8_000);
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
@@ -3057,7 +3057,7 @@ fn un_apoyo_de_una_sola_unidad_no_falla_y_va_entero_a_umbral() {
 // A. The in-person event also pays whoever made the work.
 
 #[test]
-fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
+fn guest_comments_and_the_fund_pays_with_the_usual_split() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo_spec();
@@ -3135,7 +3135,7 @@ fn un_invitado_comenta_y_el_fondo_paga_con_el_reparto_de_siempre() {
 }
 
 #[test]
-fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
+fn accounting_adds_up_when_the_fund_pays_a_comment_in_an_exhibition() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -3188,7 +3188,7 @@ fn la_contabilidad_cierra_cuando_el_fondo_paga_un_comentario_en_muestra() {
 }
 
 #[test]
-fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
+fn guest_pays_their_comment_when_there_is_no_fund_and_keeps_the_invitation() {
     let (m, museo, sala, obra) = sala_con_obra();
     assert_eq!(m.c.fondo(&sala, &m.moneda), 0);
     m.c.registrar_llegada(&sala, &m.beto);
@@ -3218,7 +3218,7 @@ fn el_comentario_de_un_invitado_sin_fondo_lo_paga_el_y_la_invitacion_sigue() {
 }
 
 #[test]
-fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
+fn guest_commenting_their_own_work_pays_themselves() {
     let (m, museo, sala, obra) = sala_con_obra();
     // There is fund to spare and the museum registers Ana's arrival.
     cargar_fondo(&m, &museo, &sala, 3 * USDC);
@@ -3248,7 +3248,7 @@ fn un_invitado_que_comenta_su_propia_obra_paga_de_su_bolsillo() {
 }
 
 #[test]
-fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
+fn museum_with_invitation_and_no_fund_publishes_by_paying() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, P_HUELLA - 1);
@@ -3324,7 +3324,7 @@ fn el_museo_con_invitacion_y_sin_fondo_publica_pagando() {
 }
 
 #[test]
-fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
+fn without_an_invitation_to_that_room_the_comment_is_paid_as_usual() {
     let (m, museo, sala, obra) = sala_con_obra();
     cargar_fondo(&m, &museo, &sala, 3 * USDC);
 
@@ -3348,7 +3348,7 @@ fn sin_invitacion_a_esa_sala_el_comentario_se_paga_como_siempre() {
 }
 
 #[test]
-fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
+fn balance_stays_if_the_token_rejects_the_collection_and_is_collected_once() {
     use soroban_sdk::testutils::IssuerFlags;
     let m = mundo();
     // A currency whose issuer can block accounts, like USDC.
@@ -3404,7 +3404,7 @@ fn si_el_token_rechaza_el_cobro_el_saldo_queda_y_se_cobra_una_sola_vez() {
 // ---------- Fixes from the 3 Dec audit ----------
 
 #[test]
-fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
+fn moderating_a_reply_also_stops_the_replies_below_it() {
     let m = mundo_spec();
     let obra = m.c.id_de(&m.ana, &h(&m.env, 101));
     let r1 = m.c.id_de(&m.beto, &h(&m.env, 102));
@@ -3428,13 +3428,13 @@ fn moderar_una_respuesta_corta_tambien_las_respuestas_de_sus_respuestas() {
 }
 
 #[test]
-fn el_contrato_dice_su_version_de_datos() {
+fn contract_tells_its_data_version() {
     let m = mundo();
     assert_eq!(m.c.version(), 2);
 }
 
 #[test]
-fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
+fn registrada_remembers_the_invitation_even_after_use() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 2 * P_HUELLA);
     assert!(!m.c.registrada(&sala, &m.ana));
@@ -3450,7 +3450,7 @@ fn registrada_recuerda_la_invitacion_aunque_ya_se_haya_usado() {
 // A room's show: only the artist the museum approved can enter.
 
 #[test]
-fn sin_aprobacion_del_museo_no_se_acepta_la_muestra() {
+fn exhibition_is_not_accepted_without_the_museum_approval() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     let (_museo, sala) = sala_con_fondo(&m, 0);
@@ -3480,7 +3480,7 @@ fn sin_aprobacion_del_museo_no_se_acepta_la_muestra() {
 }
 
 #[test]
-fn el_museo_entra_a_su_propia_muestra_sin_aprobarse() {
+fn museum_joins_its_own_exhibition_without_approving_itself() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
@@ -3491,7 +3491,7 @@ fn el_museo_entra_a_su_propia_muestra_sin_aprobarse() {
 }
 
 #[test]
-fn solo_el_museo_de_la_sala_aprueba_artistas() {
+fn only_the_room_museum_approves_artists() {
     let m = mundo();
     let (museo, sala) = sala_con_fondo(&m, 0);
     m.c.aprobar_artista(&sala, &m.caro);
@@ -3556,7 +3556,7 @@ fn monto_al_azar(semilla: &mut u64) -> i128 {
 }
 
 #[test]
-fn propiedad_fuera_de_muestra_el_reparto_cierra_para_cualquier_monto() {
+fn property_outside_an_exhibition_the_split_adds_up_for_any_amount() {
     let mut semilla = 0x55_4D_42_52_41_4C_u64;
     for _ in 0..200 {
         let parte = PISO_AUTOR_BPS + (azar(&mut semilla) % 7_001) as u32;
@@ -3584,7 +3584,7 @@ fn propiedad_fuera_de_muestra_el_reparto_cierra_para_cualquier_monto() {
 }
 
 #[test]
-fn propiedad_en_muestra_el_reparto_cierra_para_cualquier_monto() {
+fn property_in_an_exhibition_the_split_adds_up_for_any_amount() {
     use soroban_sdk::testutils::Ledger as _;
     let mut semilla = 0x43_48_41_43_4F_u64;
     for _ in 0..200 {
@@ -3638,7 +3638,7 @@ fn sala_en_muestra() -> (Mundo, Address, BytesN<32>) {
 }
 
 #[test]
-fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
+fn exhibiting_in_an_in_person_umbral_abierto_costs_nothing() {
     let (m, museo, sala) = sala_en_muestra();
     assert!(m.c.expone_gratis(&sala, &m.ana));
     assert!(m.c.expone_gratis(&sala, &museo));
@@ -3692,7 +3692,7 @@ fn exponer_en_un_umbral_abierto_presencial_no_cuesta_nada() {
 }
 
 #[test]
-fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
+fn exhibiting_on_the_web_still_costs_even_for_an_artist_in_an_exhibition() {
     let (m, museo, sala) = sala_en_muestra();
     // With no room: it is the exhibition on the web. It costs the same as always.
     let antes = m.tk.balance(&m.ana);
@@ -3726,7 +3726,7 @@ fn exponer_en_la_web_sigue_costando_aunque_el_artista_este_en_una_muestra() {
 }
 
 #[test]
-fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
+fn nobody_uses_a_room_to_avoid_paying() {
     let (m, museo, sala) = sala_en_muestra();
     // Beto: approved by the museum but without signing the show. Caro: with no link at all.
     for (quien, n) in [(&m.beto, 110u8), (&m.caro, 111u8)] {
@@ -3774,7 +3774,7 @@ fn nadie_se_cuelga_de_una_sala_para_no_pagar() {
 }
 
 #[test]
-fn una_sala_abierta_por_cualquiera_sin_muestra_de_umbral_no_da_gratis() {
+fn room_opened_by_anyone_without_an_umbral_exhibition_is_not_free() {
     let m = mundo_spec();
     // Anyone can open a room, but without a show loaded by UMBRAL it is not an UMBRAL ABIERTO.
     let (museo, sala) = sala_con_fondo(&m, 0);
@@ -3798,7 +3798,7 @@ fn una_sala_abierta_por_cualquiera_sin_muestra_de_umbral_no_da_gratis() {
 }
 
 #[test]
-fn al_terminar_o_cerrarse_la_muestra_exponer_vuelve_a_costar() {
+fn exhibiting_costs_again_once_the_exhibition_ends_or_closes() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala) = sala_en_muestra();
     m.c.dejar_huella(
@@ -3853,7 +3853,7 @@ fn al_terminar_o_cerrarse_la_muestra_exponer_vuelve_a_costar() {
 }
 
 #[test]
-fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
+fn artist_who_leaves_the_exhibition_no_longer_exhibits_for_free() {
     let (m, _museo, sala) = sala_en_muestra();
     m.c.salir_de_muestra(&m.ana, &sala);
     assert!(!m.c.expone_gratis(&sala, &m.ana));
@@ -3864,7 +3864,7 @@ fn si_ana_sale_de_la_muestra_deja_de_exponer_gratis() {
 }
 
 #[test]
-fn con_la_muestra_vigente_el_fondo_de_la_sala_queda_intacto_si_el_museo_expone() {
+fn room_fund_stays_whole_when_the_museum_exhibits_during_its_exhibition() {
     let (m, museo, sala) = sala_en_muestra();
     // The museum registers itself (as it used to, so the fund would pay) and there is fund to spare.
     cargar_fondo(&m, &museo, &sala, 3 * USDC);
@@ -3905,7 +3905,7 @@ fn digest_n(env: &Env, n: u32) -> BytesN<32> {
 }
 
 #[test]
-fn una_cadena_no_pasa_del_largo_que_se_puede_revisar() {
+fn chain_never_exceeds_the_length_that_can_be_checked() {
     extern crate std;
     let m = mundo_spec();
     m.env.cost_estimate().budget().reset_unlimited();
@@ -3957,7 +3957,7 @@ fn una_cadena_no_pasa_del_largo_que_se_puede_revisar() {
 }
 
 #[test]
-fn una_muestra_tiene_un_tope_de_obras_gratis() {
+fn exhibition_has_a_cap_of_free_works() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala) = sala_en_muestra();
     m.env.cost_estimate().budget().reset_unlimited();
@@ -4010,7 +4010,7 @@ fn una_muestra_tiene_un_tope_de_obras_gratis() {
 }
 
 #[test]
-fn las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra() {
+fn works_go_up_for_free_from_30_days_before_the_exhibition() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo_spec();
     m.env.ledger().with_mut(|l| l.timestamp = 1_000);
@@ -4050,7 +4050,7 @@ fn las_obras_se_cuelgan_gratis_desde_30_dias_antes_de_la_muestra() {
 }
 
 #[test]
-fn en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una() {
+fn on_testnet_there_is_no_wait_even_if_created_with_one() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     // On any other network the stored period counts.
@@ -4071,7 +4071,7 @@ fn en_la_red_de_pruebas_no_hay_espera_aunque_se_haya_creado_con_una() {
 /// A registration not used yet can be repeated after a day: the arrival date changes and
 /// it is still a single invitation, so the fund pays only one mark.
 #[test]
-fn la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente() {
+fn arrival_saves_its_date_and_can_be_repeated_the_next_day() {
     use soroban_sdk::testutils::Ledger as _;
     let m = mundo();
     let (_, sala) = sala_con_fondo(&m, 100 * XLM);
@@ -4094,7 +4094,7 @@ fn la_llegada_guarda_su_fecha_y_se_puede_repetir_al_dia_siguiente() {
 // The museum can revoke the approval of an artist.
 
 #[test]
-fn el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras() {
+fn museum_revokes_and_the_artist_no_longer_joins_its_exhibitions() {
     extern crate std;
     use soroban_sdk::{
         testutils::{Events as _, Ledger as _},
@@ -4163,7 +4163,7 @@ fn el_museo_revoca_y_el_artista_ya_no_entra_a_sus_muestras() {
 }
 
 #[test]
-fn revocar_a_un_artista_no_toca_lo_ya_acreditado() {
+fn revoking_an_artist_does_not_touch_what_was_credited() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     let hasta = 1_000 + 7 * DIA_S;
@@ -4193,7 +4193,7 @@ fn revocar_a_un_artista_no_toca_lo_ya_acreditado() {
 }
 
 #[test]
-fn solo_el_museo_de_la_sala_revoca_artistas() {
+fn only_the_room_museum_revokes_artists() {
     use soroban_sdk::{
         testutils::{MockAuth, MockAuthInvoke},
         IntoVal,
@@ -4226,7 +4226,7 @@ fn solo_el_museo_de_la_sala_revoca_artistas() {
 }
 
 #[test]
-fn revocar_a_quien_no_estaba_aprobado_falla() {
+fn revoking_someone_not_approved_fails() {
     extern crate std;
     use soroban_sdk::{testutils::Events as _, Event as _};
     let m = mundo();
@@ -4262,7 +4262,7 @@ fn revocar_a_quien_no_estaba_aprobado_falla() {
 }
 
 #[test]
-fn revocar_anula_un_acuerdo_viejo_y_el_fondo_sigue_pagando_huellas_en_sus_obras() {
+fn revoking_voids_an_old_agreement_and_the_fund_keeps_paying_stamps_on_their_works() {
     use soroban_sdk::testutils::Ledger as _;
     let (m, museo, sala, obra) = sala_con_obra();
     let hasta = 1_000 + 7 * DIA_S;
@@ -4320,7 +4320,7 @@ fn muestra_con_obra_gratis() -> (Mundo, Address, BytesN<32>, BytesN<32>, u64) {
 /// H-18: leaving the show does not take the room's share away on a work that was
 /// exhibited for free in it, whether the visitor or the museum's fund pays.
 #[test]
-fn salir_de_la_muestra_no_le_saca_su_parte_al_museo_en_las_obras_gratis() {
+fn leaving_the_exhibition_does_not_take_the_museum_share_of_free_works() {
     let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
     let cada_uno = P_COMENTARIO * 35 / 100;
     m.c.salir_de_muestra(&m.ana, &sala);
@@ -4361,7 +4361,7 @@ fn salir_de_la_muestra_no_le_saca_su_parte_al_museo_en_las_obras_gratis() {
 /// paid to exhibit goes back to the usual split, and so does everything if the museum
 /// itself revokes the artist or the show is another one.
 #[test]
-fn al_salir_solo_quedan_comprometidas_las_obras_gratis_de_esa_muestra() {
+fn after_leaving_only_the_free_works_of_that_exhibition_stay_committed() {
     let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
     let pagada = obra_en_sala(&m, &m.ana, 50, &sala);
     m.c.salir_de_muestra(&m.ana, &sala);
@@ -4393,7 +4393,7 @@ fn al_salir_solo_quedan_comprometidas_las_obras_gratis_de_esa_muestra() {
 /// H-18: who left and accepts again has a normal agreement, and leaving again does not
 /// change the split either.
 #[test]
-fn salir_volver_y_salir_no_cambia_el_reparto_de_la_obra_gratis() {
+fn leaving_returning_and_leaving_does_not_change_the_free_work_split() {
     let (m, museo, sala, obra, hasta) = muestra_con_obra_gratis();
     let cada_uno = P_COMENTARIO * 35 / 100;
     m.c.salir_de_muestra(&m.ana, &sala);
@@ -4409,7 +4409,7 @@ fn salir_volver_y_salir_no_cambia_el_reparto_de_la_obra_gratis() {
 /// H-19: the fund pays a registered person up to 7 days after their arrival, to the second.
 /// Later on whoever signs pays and the mark does not say they were there.
 #[test]
-fn la_invitacion_vale_siete_dias_desde_la_llegada() {
+fn invitation_lasts_seven_days_from_the_arrival() {
     let (m, _museo, sala, obra, _) = muestra_con_obra_gratis();
     m.c.registrar_llegada(&sala, &m.beto);
     m.c.registrar_llegada(&sala, &m.caro);
@@ -4437,7 +4437,7 @@ fn la_invitacion_vale_siete_dias_desde_la_llegada() {
 /// visitor or by the fund) and supporting keep working. Umbral's share waits in the
 /// contract and is withdrawn when the account can receive again.
 #[test]
-fn el_tesoro_congelado_no_frena_a_nadie() {
+fn frozen_treasury_stops_nobody() {
     use soroban_sdk::testutils::IssuerFlags;
     let mut m = mundo();
     let sac = m
@@ -4486,7 +4486,7 @@ fn el_tesoro_congelado_no_frena_a_nadie() {
 
 /// H-20: whoever pays signs a single transfer, to the contract and for the exact amount.
 #[test]
-fn quien_paga_firma_un_solo_movimiento_por_el_monto_exacto() {
+fn payer_signs_a_single_transfer_for_the_exact_amount() {
     use soroban_sdk::{
         testutils::{AuthorizedFunction, AuthorizedInvocation},
         IntoVal, Symbol,
@@ -4549,7 +4549,7 @@ fn exige_firma(
 
 /// H-21: every function that asks for a signature, tried with another account's signature.
 #[test]
-fn cada_funcion_exige_la_firma_que_corresponde() {
+fn every_function_requires_the_right_signature() {
     use soroban_sdk::{vec, IntoVal};
     let m = mundo();
     let e = &m.env;
@@ -4664,7 +4664,7 @@ fn cada_funcion_exige_la_firma_que_corresponde() {
 /// Random operations on two rooms: after each one the contract holds exactly what it
 /// owes and no money appears or disappears.
 #[test]
-fn operaciones_al_azar_la_custodia_siempre_cierra() {
+fn random_operations_custody_always_adds_up() {
     extern crate std;
     use std::vec::Vec as V;
     let mut s: u64 = 0xA0D1_7071;

@@ -17,10 +17,10 @@ function vigilar(page: Page) {
 /** Nothing overflows the screen horizontally. */
 async function sinDesborde(page: Page) {
   const { ancho, ventana } = await page.evaluate(() => ({ ancho: document.documentElement.scrollWidth, ventana: innerWidth }));
-  expect(ancho, "la página se sale a lo ancho").toBeLessThanOrEqual(ventana);
+  expect(ancho, "the page overflows sideways").toBeLessThanOrEqual(ventana);
 }
 
-test("la portada dice qué es en una frase y abre dos puertas", async ({ page }) => {
+test("the home page says what it is in one sentence and opens two doors", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Dejá tu huella");
@@ -37,7 +37,7 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
     copia.remove();
     return n;
   });
-  expect(palabras, "la portada tiene demasiado texto").toBeLessThan(650);
+  expect(palabras, "the home page has too much text").toBeLessThan(650);
   await expect(page.getByRole("link", { name: /Probá la demo/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Sumarse no cuesta nada/ }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Ver exposiciones/ }).first()).toBeVisible();
@@ -59,7 +59,7 @@ test("la portada dice qué es en una frase y abre dos puertas", async ({ page })
   expect(errores).toEqual([]);
 });
 
-test("Ver exposiciones lleva a todos los UMBRAL ABIERTO", async ({ page }) => {
+test("Ver exposiciones leads to every UMBRAL ABIERTO", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.getByRole("link", { name: /Ver exposiciones/ }).first().click();
@@ -79,7 +79,7 @@ test("Ver exposiciones lleva a todos los UMBRAL ABIERTO", async ({ page }) => {
   expect(errores).toEqual([]);
 });
 
-test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedido", async ({ page }) => {
+test("Para instituciones shows the split and the sample panel, and sends the request", async ({ page }) => {
   const errores = vigilar(page);
   // The request is not really saved in the test: it is answered here.
   let enviado: unknown = null;
@@ -107,7 +107,7 @@ test("Para instituciones muestra el reparto, el panel de ejemplo y manda el pedi
   expect(errores).toEqual([]);
 });
 
-test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", async ({ page }) => {
+test("Entrar leads to Mi UMBRAL, which asks for the account without asking who you are", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/");
   await page.locator("header nav").getByRole("link", { name: "Entrar" }).click();
@@ -119,7 +119,7 @@ test("Entrar lleva a Mi UMBRAL, que pide la cuenta sin preguntar qué sos", asyn
   expect(errores).toEqual([]);
 });
 
-test("Todas las obras se ven completas y sin repetidas", async ({ page }) => {
+test("all the works are shown complete and with no repeats", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/obras");
   const tarjetas = page.locator("a.tarjeta");
@@ -130,12 +130,12 @@ test("Todas las obras se ven completas y sin repetidas", async ({ page }) => {
   // Each card can be read with a screen reader: the link has text (the image is decorative, empty alt).
   const sinTexto = await tarjetas.evaluateAll((as) => as.filter((a) => !a.textContent?.trim()).length);
   expect(sinTexto).toBe(0);
-  expect(await page.locator("a.tarjeta img:not([alt])").count(), "imágenes sin atributo alt").toBe(0);
+  expect(await page.locator("a.tarjeta img:not([alt])").count(), "images with no alt attribute").toBe(0);
   await sinDesborde(page);
   expect(errores).toEqual([]);
 });
 
-test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", async ({ page }, info) => {
+test("the work page shows the work, its thread of stamps and the photo that flips", async ({ page }, info) => {
   const errores = vigilar(page);
   await page.goto(`/#/obra/${ENTRE_RAICES}`);
   await expect(page.getByRole("heading", { name: "Entre raíces" }).first()).toBeVisible();
@@ -173,7 +173,7 @@ test("la ficha muestra la obra, su hilo de huellas y la foto que se da vuelta", 
   expect(errores).toEqual([]);
 });
 
-test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella, leído del contrato", async ({ page }) => {
+test("Cuentas claras shows the split inside an exhibition and outside of it, read from the contract", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/cuentas");
   await expect(page.getByText("Si sos artista", { exact: true })).toBeVisible({ timeout: 30_000 });
@@ -192,7 +192,7 @@ test("Cuentas claras muestra el reparto en una exposición y el de fuera de ella
   expect(errores).toEqual([]);
 });
 
-test("la etiqueta con QR se ofrece solo en obras que existen en el mundo", async ({ page }) => {
+test("the label with a QR is offered only for works that exist in the world", async ({ page }) => {
   const errores = vigilar(page);
   const placa = page.getByRole("link", { name: /Imprimí su etiqueta con QR/ });
   // Entre raíces is a carving in carob wood: it gets a label.
@@ -206,7 +206,7 @@ test("la etiqueta con QR se ofrece solo en obras que existen en el mundo", async
   expect(errores).toEqual([]);
 });
 
-test("Compartir la obra copia el link de su tarjeta", async ({ page, context }, info) => {
+test("sharing the work copies the link of its card", async ({ page, context }, info) => {
   // On a phone it opens the system menu, which a test cannot touch: it is tested on a computer.
   test.skip(info.project.name !== "escritorio", "el menú de compartir del celular no se puede probar");
   const errores = vigilar(page);
@@ -221,7 +221,7 @@ test("Compartir la obra copia el link de su tarjeta", async ({ page, context }, 
   expect(errores).toEqual([]);
 });
 
-test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ page }) => {
+test("a work from an in-person event carries the \"Estuve ahí\" seal", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto(`/#/obra/${CON_SELLO}`);
   await expect(page.getByRole("heading", { name: "Estuve en la puerta" }).first()).toBeVisible();
@@ -230,7 +230,7 @@ test("la obra de un encuentro en persona lleva el sello Estuve ahí", async ({ p
   expect(errores).toEqual([]);
 });
 
-test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección de quien fue", async ({ page }) => {
+test("UMBRAL ABIERTO shows the seals, and a seal leads to the collection of whoever went", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/umbral-abierto");
   await expect(page.getByRole("heading", { name: /Una visita al museo/ })).toBeVisible();
@@ -238,7 +238,7 @@ test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección 
   // Each exhibition shows what people left and how much it collected.
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".encuentro-recaudado").first()).toContainText("juntados");
-  expect(await page.locator(".encuentro-ficha").count(), "faltan exposiciones de ejemplo").toBeGreaterThanOrEqual(7);
+  expect(await page.locator(".encuentro-ficha").count(), "sample exhibitions are missing").toBeGreaterThanOrEqual(7);
   await page.locator(".encuentro-quienes a").first().click();
   await expect(page).toHaveURL(/\/sello\/\d+$/);
   await page.getByRole("link", { name: "Ver su colección" }).click();
@@ -248,7 +248,7 @@ test("UMBRAL ABIERTO muestra las monedas y desde una moneda se ve la colección 
   expect(errores).toEqual([]);
 });
 
-test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabras técnicas", async ({ page }) => {
+test("Qué es UMBRAL offers the model to museums and to the Biennial, with no technical words", async ({ page }) => {
   const errores = vigilar(page);
   await page.goto("/#/que-es");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Que cada visita deje una huella");
@@ -263,7 +263,7 @@ test("Qué es UMBRAL le ofrece el modelo a los museos y a la Bienal, sin palabra
   expect(errores).toEqual([]);
 });
 
-test("las páginas legales cargan y una ruta inventada vuelve a la portada", async ({ page }) => {
+test("the legal pages load and a made-up route goes back to the home page", async ({ page }) => {
   const errores = vigilar(page);
   for (const ruta of ["terminos", "privacidad"]) {
     await page.goto(`/#/${ruta}`);
@@ -274,7 +274,7 @@ test("las páginas legales cargan y una ruta inventada vuelve a la portada", asy
   expect(errores).toEqual([]);
 });
 
-test("se puede recorrer con teclado: todos los botones y enlaces tienen nombre", async ({ page }) => {
+test("the site can be used with a keyboard, every button and link has a name", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Sumarse no cuesta nada.", { exact: true }).scrollIntoViewIfNeeded();
   const sinNombre = await page.evaluate(() =>

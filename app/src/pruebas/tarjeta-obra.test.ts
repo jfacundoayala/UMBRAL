@@ -14,8 +14,8 @@ function base(filas: unknown[], ok = true) {
   return { leer, pedidos };
 }
 
-describe("tarjeta para compartir una obra", () => {
-  it("pone el título, la descripción y la foto de la obra, y lleva a la ficha", async () => {
+describe("card to share a work", () => {
+  it("carries the title, the description and the photo of the work, and leads to its page", async () => {
     const { leer, pedidos } = base([{ id: ID, titulo: "Entre raíces", nombre: "Julián Romero", descripcion: "Dos formas talladas.", foto_ruta: `${ID}/foto.webp` }]);
     const r = await responder(`${ORIGEN}/api/obra?id=${ID}`, leer);
     const html = await r.text();
@@ -32,7 +32,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(String((pedidos[0].init?.headers as Record<string, string>).apikey)).toMatch(/^sb_publishable_/);
   });
 
-  it("escapa el texto de la obra", async () => {
+  it("escapes the text of the work", async () => {
     const { leer } = base([{ id: ID, titulo: '"><script>alert(1)</script>', nombre: null, descripcion: "a & b", foto_ruta: null }]);
     const html = await (await responder(`${ORIGEN}/api/obra?id=${ID}`, leer)).text();
     expect(html).not.toContain("<script>");
@@ -41,13 +41,13 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).toContain(`content="${ORIGEN}/og.png"`);
   });
 
-  it("sin descripción, usa el nombre del artista", async () => {
+  it("with no description, it uses the artist's name", async () => {
     const { leer } = base([{ id: ID, titulo: "Frida", nombre: "Carla Méndez", descripcion: null, foto_ruta: null }]);
     const html = await (await responder(`${ORIGEN}/api/obra?id=${ID}`, leer)).text();
     expect(html).toContain('og:description" content="Obra de Carla Méndez en UMBRAL"');
   });
 
-  it("rechaza un id que no es de 64 hex sin consultar la base", async () => {
+  it("rejects an id that is not 64 hex without asking the database", async () => {
     const { leer, pedidos } = base([]);
     const r = await responder(`${ORIGEN}/api/obra?id=1%27%20or%201=1`, leer);
     expect(r.status).toBe(404);
@@ -58,7 +58,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).not.toContain("/obra/");
   });
 
-  it("si la base falla o no la encuentra, devuelve una tarjeta general que lleva a la ficha", async () => {
+  it("if the database fails or does not find it, it returns a general card that leads to the work page", async () => {
     const { leer } = base([], false);
     const r = await responder(`${ORIGEN}/api/obra?id=${ID}`, leer);
     const html = await r.text();
@@ -68,7 +68,7 @@ describe("tarjeta para compartir una obra", () => {
     expect(html).toContain(`${ORIGEN}/og.png`);
   });
 
-  it("recorta la descripción a 160 caracteres en una palabra entera", () => {
+  it("cuts the description to 160 characters at a whole word", () => {
     const largo = "palabra ".repeat(40);
     const r = recortar(largo);
     expect(r.length).toBeLessThanOrEqual(160);

@@ -18,7 +18,7 @@ async function escribir(page: Page, texto: string) {
   await page.getByLabel(/Doy permiso/).check();
 }
 
-test("de la puerta a la huella, sin billetera y sin XLM", async ({ page }) => {
+test("from the door to the stamp, with no wallet and no XLM", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);
   await conHuellaDigital(page);
@@ -64,7 +64,7 @@ test("de la puerta a la huella, sin billetera y sin XLM", async ({ page }) => {
   expect(red.publicadas.map((p) => p.id)).toEqual([red.borradores[0].id]);
 });
 
-test("si se corta la conexión justo al pagar, reintentar no cobra dos veces", async ({ page }) => {
+test("if the connection drops right at the payment, trying again does not charge twice", async ({ page }) => {
   const red = new RedFalsa();
   red.saldo = 1_000_000_000n;
   await red.instalar(page);
@@ -84,7 +84,7 @@ test("si se corta la conexión justo al pagar, reintentar no cobra dos veces", a
   expect(red.publicadas).toHaveLength(1);
 });
 
-test("cuando se termina el saldo de prueba, el botón para cargarlo vuelve sin recargar la página", async ({ page }) => {
+test("when the test balance runs out, the button to load it comes back without reloading the page", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);
   await conHuellaDigital(page);
@@ -104,7 +104,7 @@ test("cuando se termina el saldo de prueba, el botón para cargarlo vuelve sin r
   await expect(page.getByText("Se te terminó el saldo de prueba")).toBeVisible();
 });
 
-test("quien revisa hace sola la visita de demostración, sin nadie en la puerta", async ({ page }) => {
+test("a reviewer makes the demo visit alone, with nobody at the door", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);
   await conHuellaDigital(page);
@@ -128,7 +128,7 @@ test("quien revisa hace sola la visita de demostración, sin nadie en la puerta"
   expect(Buffer.from(red.enviadas[0].args[1] as Uint8Array).toString("hex")).toBe("24be9746171ca37d67c27bb3d1cecc3c04b8cc9c90cb5492e4c4256e358798e0");
 });
 
-test("la visita sigue apenas se pone el dedo, aunque la red tarde en crear la cuenta", async ({ page }) => {
+test("the visit goes on right after the fingerprint, even if the network is slow to create the account", async ({ page }) => {
   const red = new RedFalsa();
   red.demora = 6000;
   await red.instalar(page);
@@ -164,7 +164,7 @@ async function conHuellaPublicada(page: Page, texto: string) {
   return red;
 }
 
-test("quien dejó su huella la puede retirar con su celular", async ({ page }) => {
+test("whoever left a stamp can withdraw it from their phone", async ({ page }) => {
   const red = await conHuellaPublicada(page, "Esto después lo quiero borrar.");
   await expect(page.locator(".lectura blockquote")).toHaveText("Esto después lo quiero borrar.");
   await page.getByRole("button", { name: "Retirar mi huella" }).click();
@@ -182,7 +182,7 @@ test("quien dejó su huella la puede retirar con su celular", async ({ page }) =
   expect([...red.borradas]).toEqual([red.borradores[0].id]);
 });
 
-test("si se corta la conexión al retirar, el contenido se borra igual", async ({ page }) => {
+test("if the connection drops during the withdrawal, the content is deleted anyway", async ({ page }) => {
   const red = await conHuellaPublicada(page, "Borrame aunque se corte.");
   await page.getByRole("button", { name: "Retirar mi huella" }).click();
   red.perderRespuesta = true;
@@ -192,7 +192,7 @@ test("si se corta la conexión al retirar, el contenido se borra igual", async (
   expect(red.borradas.size).toBe(1);
 });
 
-test("cinco invitados: cada uno con su cuenta, su moneda y su huella", async ({ browser }) => {
+test("five guests, each with their own account, seal and stamp", async ({ browser }) => {
   test.setTimeout(240_000);
   const cuentas = new Set<string>();
   const huellas = new Set<unknown>();
@@ -224,7 +224,7 @@ test("cinco invitados: cada uno con su cuenta, su moneda y su huella", async ({ 
   expect(huellas.size).toBe(5);
 });
 
-test("quien ya tiene su moneda no puede recibir otra", async ({ page }) => {
+test("whoever already has their seal cannot receive another", async ({ page }) => {
   const red = new RedFalsa();
   red.registrada = true;
   red.moneda = 7;
@@ -237,7 +237,7 @@ test("quien ya tiene su moneda no puede recibir otra", async ({ page }) => {
   expect(red.enviadas).toHaveLength(0);
 });
 
-test("al salir y volver a entrar, es la misma cuenta", async ({ page }) => {
+test("after signing out and back in, it is the same account", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);
   await conHuellaDigital(page);

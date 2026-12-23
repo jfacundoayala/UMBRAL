@@ -1,6 +1,6 @@
-# Business model and roadmap
+# Business model
 
-The detail that the [README](../README.md) summarizes. The numbered project stages are in [ROADMAP.md](ROADMAP.md). What follows here is the business path.
+The detail that the [README](../README.md) summarizes. What comes next is [there too](../README.md#what-comes-next).
 
 ## Business model
 
@@ -38,7 +38,7 @@ The table below is what the contract charges today. On 5 Dec 2026 a full exhibit
 
 One person can leave several stamps, one for each work that moves them.
 
-**A sample account.** A room with 30 works that collect 300 stamps in a month: inside an exhibition, 525 USDC for the institution, 525 USDC for the artists and 450 USDC for UMBRAL. Outside an exhibition, 975 USDC for the artists and 525 USDC for UMBRAL, plus 300 USDC for exhibiting the 30 works. Today the fixed costs are almost zero (database and web on free plans, and each action pays the network a few cents, up to 4 on testnet, which UMBRAL pays). The first customers to look for are the museums of Resistencia. The big one is Fundación Urunday, with the Museo de las Esculturas Urbanas del Mundo (MUSEUM) and the Biennial. Then come the art galleries, with their own UMBRAL ABIERTO. The public provides the volume with their stamps and the institution provides the room, the works and the call.
+**A sample account.** A room with 30 works that collect 300 stamps in a month: inside an exhibition, 525 USDC for the institution, 525 USDC for the artists and 450 USDC for UMBRAL. Outside an exhibition, 975 USDC for the artists and 525 USDC for UMBRAL, plus 300 USDC for exhibiting the 30 works. Today the fixed costs are almost zero (database and web on free plans, and a stamp costs under 10 US cents in network fees, which UMBRAL pays). The first customers to look for are the museums of Resistencia, and then the art galleries, with their own UMBRAL ABIERTO. The Biennial is the long-term goal. The public provides the volume with their stamps and the institution provides the room, the works and the call.
 
 ## What the museum sees
 
@@ -57,14 +57,7 @@ In the 7 testnet examples you can see, for example, "4 personas fueron · 4 mone
 
 The public does not get paid. They take part to be part of it, and that has to be worth something concrete. We think of it in two layers.
 
-**"Estuve ahí", for whoever goes.** It is the seal of each UMBRAL ABIERTO. It is free, unique per person and per UMBRAL ABIERTO, and it is not sold and not transferred. Its value is not in a price, it is in what it gives. Today it is the record that you were there. What it can still give is not built yet and is in the [roadmap below](#what-follows), for example:
-
-- the person's name on the work's label,
-- priority for the next UMBRAL ABIERTO,
-- benefits in nearby shops,
-- a vote on which new work gets funded.
-
-**"Acompañé", for whoever is far away** (a proposal, not built yet). Most of the possible public cannot go to Resistencia. Whoever is far away contributes so that together they fund a new work, and their name stays on the label. It is patronage, not an investment. It does not promise gains.
+**"Estuve ahí", for whoever goes.** It is the seal of each UMBRAL ABIERTO. It is free, unique per person and per UMBRAL ABIERTO, and it is not sold and not transferred. Its value is not in a price, it is in what it gives. Today it is the record that you were there.
 
 **Why not an NFT to resell.** We looked at it and it does not pay off.
 
@@ -72,7 +65,7 @@ The public does not get paid. They take part to be part of it, and that has to b
 - The best-known museum case went badly. The Belvedere in Vienna put 10,000 fragments of Klimt's "The Kiss" on sale at €1,850 each. It sold about 2,415 and raised close to €4.8 million. Today they resell for about €89 ([musermeku](https://musermeku.org/museums-nft/)).
 - NFT programs based only on collecting closed. Starbucks Odyssey closed in 2024 for being complex and with little perceived value ([Econsultancy](https://econsultancy.com/starbucks-nft-loyalty-lessons)). Nike closed RTFKT in 2025 and the holders were left without what had been promised ([Crypton](https://www.cryptonnft.com/case-studies/nike-rtfkt-shutdown-case-study/)).
 - Attendance badges that work, such as POAP, are a keepsake and not an investment.
-- That is why the seal of whoever went is never sold. A collector's edition, separate and with a royalty for the artist, is left for later, with a legal review first.
+- That is why the seal of whoever went is never sold.
 
 **Why not tokenize works, for now.** Selling fractions of a work with an expectation of gain is probably a negotiable security. In Argentina the CNV regulates those who provide services with virtual assets, and the assets only if they are negotiable securities ([CNV](https://www.argentina.gob.ar/cnv/advertencia-al-publico-sobre-inversiones-en-activos-virtuales)). The tokenization regime is a one-year testing environment ([CNV, new regime](https://www.argentina.gob.ar/noticias/nuevo-regimen-de-tokenizacion)). It would need a registered intermediary and legal advice. It stays as a future stage.
 
@@ -86,6 +79,15 @@ UMBRAL is not a marketplace or a virtual museum to look at. **It does not sell w
 | Works for art that is not sold (a sculpture in the street, a mural) | No | Only to look at it | It is not tied to the work | **Yes: that is the central case** |
 | What the artist receives | A sale | Nothing | Tips | **65% of each stamp and of each support, on the spot** (35% if it is in a museum exhibition; never under 30%) |
 | What remains of whoever takes part | An owner | A visit | A payment | **Their words, signed and joined to the work** |
+
+Next to what a museum may already use:
+
+| | What it offers | What it lacks next to UMBRAL |
+|---|---|---|
+| **Smartify, Bloomberg Connects** | Museum guides for visitors | No income for the artist |
+| **QR or card donations** | Visitors donate in the room | The money goes to the institution, the artist is not paid and the donor is not named |
+| **POAP and similar** | Attendance badges | No payment and no split, neither the artist nor the venue earns |
+| **Art NFT platforms** | Sales of digital works | They sell the work. UMBRAL sells neither the work nor the seal |
 
 1. **Street art starts to get paid.** A sculpture in a square has no buyer. With the **artwork label** and its QR stuck beside it, whoever stands in front of it scans, leaves their stamp from their phone and 65% goes to the person who made it.
 2. **The label cannot be faked.** The person who exhibited the work creates it and signs it with their wallet. When it is scanned, UMBRAL checks the signature and shows a code that has to match the one on the label. If someone sticks up a fake label, the page warns that it is not signed. And even if they copy the code, the contract always pays the work's registered account.
@@ -104,24 +106,9 @@ The Biennial is the dream: a collaboration of UMBRAL with the Biennial, where on
 
 Each physical work carries its artwork label with a QR, and whoever scans it sees its thread of stamps with no account and can leave their stamp. When the show is taken down, the collection and its stamps stay in the digital museum.
 
-## Roadmap
+## What works today
 
 What works today on testnet and what is sample content is in the [README](../README.md#live-today-and-sample-content). On the home page, in addition, the people who went to each UMBRAL ABIERTO are simulated (120, 86, 143…) to show how it would look with real attendance, and the web says so. On the network only the seals we really issued remain.
-
-### What follows
-
-Each stage opens the next. These business stages sit next to the project stages in [ROADMAP.md](ROADMAP.md).
-
-| Stage | What it is |
-|---|---|
-| 1. Pilot in two museums | A small UMBRAL ABIERTO in each one, with real people and authorized works, in two museums in Resistencia, on mainnet and with caps. The Instituto de Cultura del Chaco helps us, and it works with several museums in the province. The agreement is made with each museum, which has its name, its identity and authority over its pieces. We would like to start with the MUBA, the Museo de Medios de Comunicación or the Museo del Hombre Chaqueño. |
-| 2. UMBRAL pays the fee (done) | Since 5 Dec 2026 UMBRAL pays the network fee of the public's actions and of the withdrawal (stamp, support, seal, withdraw) with a sponsored transaction (fee bump), so nobody has to buy XLM for fees. A stamp pays about 4 cents of a dollar in fees. Each person still pays for the stamp. The other half is still missing: signing in with passkeys, with no wallet. |
-| 3. Benefits of the seal | That the "I was there" seal gives something concrete, such as priority at the next UMBRAL ABIERTO, benefits in nearby shops or a vote on which work gets funded. It stays free and without a price. |
-| 4. Collector's edition | A piece separate from the seal of whoever went, which can be sold and which leaves the artist a royalty on each resale. First, a legal review, because in Argentina the CNV regulates those who provide services with virtual assets. |
-| 5. Fund a work together | "Acompañé". Whoever is far away contributes to a new work and their name stays on the label. It is patronage, not an investment. |
-| 6. The dream, the Biennial | Offer UMBRAL to Fundación Urunday for the MUSEUM and the next Bienal Internacional de Escultura del Chaco. On the days of the Biennial, people leave donations for the sculptors. |
-| 7. Real money | Stellar mainnet with a bounded pilot in two museums (a 30-day plan), with the admin key in several signatures and our own security review. The external Audit Bank audit comes before opening without caps. See [mainnet.md](mainnet.md). |
-| More cities, the country and the world | More museums and galleries in Resistencia. Then Corrientes, across the bridge, and Mendoza, where the hackathon in which UMBRAL was born takes place. Later other provinces and all of Argentina, each UMBRAL ABIERTO with the identity of its place. And why not, later, museums, galleries and biennials all over the world. |
 
 We do not launch a coin that trades and we do not sell fractions of works.
 

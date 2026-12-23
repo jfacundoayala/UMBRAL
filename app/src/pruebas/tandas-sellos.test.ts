@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { claveSellos, leerDatos, tandasDeIds } from "../umbral";
 
 describe("tandasDeIds", () => {
-  it("lee de los más nuevos a los más viejos, en tandas", () => {
+  it("reads from the newest to the oldest, in batches", () => {
     expect(tandasDeIds(5, 300, 2)).toEqual([[5, 4], [3, 2], [1]]);
   });
 
-  it("se queda con los últimos del tope", () => {
+  it("keeps the last ones up to the cap", () => {
     const t = tandasDeIds(1000);
     // Two batch queries of up to 200.
     expect(t).toHaveLength(2);
@@ -15,7 +15,7 @@ describe("tandasDeIds", () => {
     expect(t.at(-1)?.at(-1)).toBe(701);
   });
 
-  it("arma las claves del contrato de sellos y lee en lote, en orden", async () => {
+  it("builds the keys of the seal contract and reads in a batch, in order", async () => {
     const { xdr } = await import("@stellar/stellar-sdk");
     const pedidos: number[] = [];
     const servidor = {
@@ -34,7 +34,7 @@ describe("tandasDeIds", () => {
     expect(v).toHaveLength(250);
   });
 
-  it("sin NFT no lee nada", () => {
+  it("with no NFT it reads nothing", () => {
     expect(tandasDeIds(0)).toEqual([]);
   });
 });

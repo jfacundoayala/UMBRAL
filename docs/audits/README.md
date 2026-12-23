@@ -5,4 +5,4 @@
 - [static-analysis.md](static-analysis.md): what Clippy and Scout found in both contracts and what was done with each alert.
 - [threat-model.md](threat-model.md): STRIDE threat model, with its data-flow diagram.
 
-The team writes these reviews. They do not replace an external audit, which is requested before opening with real money (see [../mainnet.md](../mainnet.md)).
+The team writes these reviews. They do not replace an external audit, which is requested before opening with real money.

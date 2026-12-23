@@ -44,8 +44,8 @@ function redDeAUna(reloj: Reloj) {
   };
 }
 
-describe("llegadas a la vez", () => {
-  it.each([2, 5])("%i personas juntas quedan todas registradas, una vez cada una", async (n) => {
+describe("arrivals at the same time", () => {
+  it.each([2, 5])("%i people together all end up registered, once each", async (n) => {
     const { reloj, correr } = relojFalso();
     const red = redDeAUna(reloj);
     const todas = Promise.all(Array.from({ length: n }, () => porTurno(red.intentar, PLAZO, reloj)));
@@ -54,7 +54,7 @@ describe("llegadas a la vez", () => {
     expect(red.enviadas()).toBe(n);
   });
 
-  it("si la cuenta sigue ocupada, deja de probar a tiempo para contestar", async () => {
+  it("if the account stays busy, it stops trying in time to answer", async () => {
     const { reloj, correr } = relojFalso();
     const pedido = porTurno(async () => "ocupada", PLAZO, reloj);
     await correr(pedido);
@@ -62,14 +62,14 @@ describe("llegadas a la vez", () => {
     expect(reloj.ahora()).toBeLessThan(PLAZO);
   });
 
-  it.each([{ ok: false, duda: true }, { ok: false }, { ok: true, hash: "ab" }] as Entrega[])("con una respuesta no vuelve a mandar: %o", async (e) => {
+  it.each([{ ok: false, duda: true }, { ok: false }, { ok: true, hash: "ab" }] as Entrega[])("with an answer it does not send again: %o", async (e) => {
     const intentar = vi.fn(async () => e);
     expect(await porTurno(intentar)).toEqual(e);
     expect(intentar).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("lo que la red aceptó", () => {
+describe("what the network accepted", () => {
   /** What each read answers, in order; the last one repeats. */
   const enOrden = <T,>(...v: T[]) => async () => (v.length > 1 ? v.shift()! : v[0]);
   const nada = (latestLedger: number) => ({ status: "NOT_FOUND", latestLedger });
@@ -80,20 +80,20 @@ describe("lo que la red aceptó", () => {
     return fin;
   };
 
-  it("si otra usó su número, se perdió y se puede hacer de nuevo", async () => {
+  it("if another one used its number, it was lost and can be done again", async () => {
     expect(await ver(enOrden(nada(10), nada(10), nada(11)), enOrden({ numero: 7n, ledger: 10 }, { numero: 8n, ledger: 10 }))).toBe("perdida");
   });
 
-  it("un nodo que recién llega al mismo ledger pudo haber mirado antes de tiempo, y no alcanza", async () => {
+  it("a node that just reached the same ledger may have looked too early, and it is not enough", async () => {
     expect(await ver(enOrden(nada(10)), enOrden({ numero: 8n, ledger: 10 }))).toBe("duda");
     expect(await ver(enOrden(nada(10), nada(10), { status: "SUCCESS", latestLedger: 10 }), enOrden({ numero: 8n, ledger: 10 }))).toBe("SUCCESS");
   });
 
-  it("si el número lo usó ella misma, un nodo atrasado no la da por perdida", async () => {
+  it("if the number was used by itself, a late node does not count it as lost", async () => {
     expect(await ver(enOrden(nada(9), nada(9), nada(10), { status: "SUCCESS", latestLedger: 11 }), enOrden({ numero: 8n, ledger: 11 }))).toBe("SUCCESS");
   });
 
-  it("si nadie usó su número o la red no contesta, queda la duda", async () => {
+  it("if nobody used its number or the network does not answer, the doubt stays", async () => {
     expect(await ver(enOrden(nada(10)), enOrden({ numero: 7n, ledger: 10 }))).toBe("duda");
     expect(await ver(() => Promise.reject(new Error("503")), () => Promise.reject(new Error("503")))).toBe("duda");
   });

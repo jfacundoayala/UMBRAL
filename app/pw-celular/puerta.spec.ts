@@ -7,7 +7,7 @@ import { SalaFalsa } from "./sala-falsa";
 
 const SALA = "5a".repeat(32);
 
-test("la sala escanea el código con la cámara y la moneda aparece en el otro celular", async ({ browser }) => {
+test("the room scans the code with its camera and the seal shows up on the other phone", async ({ browser }) => {
   const red = new RedFalsa();
   const sala = new SalaFalsa(SALA, red);
   const visitante = await (await browser.newContext()).newPage();
@@ -47,7 +47,7 @@ test("la sala escanea el código con la cámara y la moneda aparece en el otro c
   expect(sala.registradas).toHaveLength(1);
 });
 
-test("si la sala sale antes de dar permiso, la cámara no queda prendida", async ({ page }) => {
+test("if the room leaves before giving permission, the camera does not stay on", async ({ page }) => {
   const sala = new SalaFalsa(SALA, new RedFalsa());
   await sala.instalar(page);
   await page.goto(`/puerta/${SALA}`);
@@ -71,7 +71,7 @@ test("si la sala sale antes de dar permiso, la cámara no queda prendida", async
   expect(await sala.camarasPrendidas(page)).toBe(0);
 });
 
-test("un celular olvidado deja de consultar, y sigue cuando la persona lo pide", async ({ page }) => {
+test("a forgotten phone stops asking the network, and goes on when the person asks", async ({ page }) => {
   const red = new RedFalsa();
   await red.instalar(page);
   await conHuellaDigital(page);

@@ -33,7 +33,7 @@ describe("esObraFisica", () => {
     expect(esObraFisica(obra(titulo, descripcion))).toBe(false);
   });
 
-  it("una obra de sonido no lleva placa aunque nombre un material", () => {
+  it("a sound work carries no label even if it names a material", () => {
     expect(esObraFisica(obra("Lluvia en el techo de chapa", "Escuchábamos la lluvia sobre la chapa de madera.", true))).toBe(false);
   });
 });

@@ -35,4 +35,4 @@ await foto("og.png", 1200, 630, compartir, 2);
 await foto("icono-512.png", 512, 512, svg(330));
 await foto("icono-180.png", 180, 180, svg(116));
 await navegador.close();
-console.log("listo");
+console.log("done");
