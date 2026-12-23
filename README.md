@@ -74,8 +74,11 @@ In progress. It closes in the last week of the sprint, 4 to 12 January 2027.
 | Door and gallery screens | Live. The [demo](https://umbralmuseo.vercel.app/demo) walks through both, and each work has [its label with a QR](https://umbralmuseo.vercel.app/placa/26f86b5afed31f2c262a0ec9257cdb4885eec337fcbc797616034ef3e4eb1ad3) |
 | A public demo with a helper that gives test USDC | [Live](https://umbralmuseo.vercel.app/demo), with 10 test USDC a day per account |
 | Anchor test with SEP-10, SEP-45 and SEP-24 | [Done and documented](docs/anchor.md), with a withdrawal completed from a passkey account |
+| Measured costs, with a simulation for 100 visitors | [What a visit costs](docs/costs.md), from five whole visits with their receipts |
+| Builder guide | [Ready](docs/builder-guide.md), to reuse the split contract and the sign-in with a fingerprint |
+| Verification guide | [Ready](docs/verification.md), with what to open and what to look at for each deliverable |
 | A closed test with at least five invited testers | Planned for January, with [its guide](docs/test-guide.md) ready |
-| Measured costs, builder guide and demo video | They follow the closed test |
+| Demo video | It follows the closed test |
 
 Other improvements shipped along the way are listed apart, outside the budget, in [Improvements beyond the approved scope](docs/beyond-the-scope.md).
 
@@ -126,7 +129,7 @@ Resistencia is Argentina's National Capital of Sculpture by law ([Law 26,157](ht
 
 ## Why Stellar
 
-A 5 USDC payment only makes sense where it costs cents and settles in seconds. Stellar has USDC [issued by Circle](https://www.circle.com/usdc) and a network of anchors to cash out into local money. A stamp costs under 10 US cents in network fees, paid by UMBRAL.
+A 5 USDC payment only makes sense where it costs cents and settles in seconds. Stellar has USDC [issued by Circle](https://www.circle.com/usdc) and a network of anchors to cash out into local money. UMBRAL pays the network fee of each stamp, between 2 and 12 US cents in the visits we measured ([What a visit costs](docs/costs.md)).
 
 | Stellar component | What for |
 |---|---|
@@ -189,8 +192,8 @@ Both run [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/cont
 
 ## Quality and security
 
-- **Contracts.** 176 tests, 143 for the main contract and 33 for the seals, with property tests on the split.
-- **Web.** 328 tests and 56 end-to-end runs in the browser, 40 of the site on desktop, Android and Safari's engine, and 16 of the whole visit with a phone account. All of it runs in [CI](.github/workflows/ci.yml).
+- **Contracts.** 177 tests, 144 for the main contract and 33 for the seals, with property tests on the split.
+- **Web.** 340 tests and 56 end-to-end runs in the browser, 40 of the site on desktop, Android and Safari's engine, and 16 of the whole visit with a phone account. All of it runs in [CI](.github/workflows/ci.yml).
 - **Security.** Two written reviews with every finding and what was done about it, static analysis with Clippy and Scout, and a STRIDE threat model, all in [docs/audits](docs/audits/README.md). They are our own reviews. An external audit comes before real money.
 
 ## Live today and sample content
@@ -209,7 +212,7 @@ Both run [contrato-10](https://github.com/jfacundoayala/umbral/releases/tag/cont
 cd app
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 328 tests
+npm test           # 340 tests
 npx playwright install chromium webkit && npm run e2e:web   # 40 end-to-end runs of the site
 npx playwright test -c playwright.celular.config.ts         # 16 of the whole visit with a phone account
 ```
@@ -218,7 +221,7 @@ npx playwright test -c playwright.celular.config.ts         # 16 of the whole vi
 
 ```bash
 cd contrato
-cargo test                     # 176 tests across both contracts
+cargo test                     # 177 tests across both contracts
 stellar contract build --locked
 ```
 
