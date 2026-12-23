@@ -34,6 +34,17 @@ export async function enviarConPool(cuantas: number, intentar: (canal: number) =
   return { ok: false, error: "La red está ocupada. Probá de nuevo en un momento.", ocupada: true, cruzada: true, cobrado: 0 };
 }
 
+/** What is answered about a coin or a new account once the network decided (`fin`, from turnos.ts).
+ *  A lost one, or a coin whose number another coin took, did not happen and can be sent again. A new account the network
+ *  rejected is not a creation: when the connection drops, the phone asks twice, the first one gets in and the second one
+ *  fails because the account is already there. Its receipt must not be noted as the account's. */
+export function desenlace(envio: { ok: true; hash: string }, fin: "SUCCESS" | "FAILED" | "perdida" | "duda", esMoneda: boolean, cobrado?: number): Envio {
+  const no = { ok: false as const, error: "La red rechazó la acción." };
+  if (fin === "perdida") return { ...no, cruzada: true, cobrado: 0 };
+  if (fin === "FAILED") return esMoneda ? { ...no, cruzada: true, cobrado } : no;
+  return { ...envio, confirmada: fin === "SUCCESS" };
+}
+
 /** What the network charged for a transaction it rejected, in stroops, read from what a node answers about it.
  *  `undefined` when it cannot be read: then it counts as a whole fee (atender.ts). */
 export function cobradoEn(respuesta: unknown): number | undefined {
@@ -82,7 +93,7 @@ export async function enviarPorChannels(url: string, clave: string, func: string
       return DUDA;
     }
     const d = (await r.json().catch(() => null)) as { success?: boolean; data?: { hash?: string; code?: string } } | null;
-    if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash! };
+    if (d?.success === true && /^[0-9a-f]{64}$/i.test(d.data?.hash ?? "")) return { ok: true, hash: d.data!.hash!, confirmada: true };
     const codigo = d?.success === false ? (d.data?.code ?? "") : "";
     const hayTiempo = ahora() < hasta;
     if (hayTiempo && (codigo === "POOL_CAPACITY" || (codigo === "ONCHAIN_FAILED" && reintentar && rechazos++ < 2))) {

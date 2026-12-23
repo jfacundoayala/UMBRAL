@@ -1298,17 +1298,24 @@ create table if not exists privado.cuentas_celular (
 );
 revoke all on privado.cuentas_celular from public, anon, authenticated;
 
-create or replace function public.anotar_cuenta_celular(p_sal text, p_contrato text, p_codigo text, p_tx text)
+-- `segura`: the network confirmed that this transaction created the account (23 Dec 2026). An account is created only
+-- once, so a sure note stays. One that is not sure can be replaced by the next one. The notes from before were checked
+-- one by one on the network: all of them are sure.
+alter table privado.cuentas_celular add column if not exists segura boolean not null default true;
+
+drop function if exists public.anotar_cuenta_celular(text, text, text, text);
+create or replace function public.anotar_cuenta_celular(p_sal text, p_contrato text, p_codigo text, p_tx text, p_segura boolean default false)
 returns void
 language sql
 security definer
 set search_path = ''
 as $$
-  insert into privado.cuentas_celular (sal, contrato, codigo, tx) values (p_sal, p_contrato, p_codigo, p_tx)
-  on conflict (sal) do update set contrato = excluded.contrato, codigo = excluded.codigo, tx = excluded.tx;
+  insert into privado.cuentas_celular as c (sal, contrato, codigo, tx, segura) values (p_sal, p_contrato, p_codigo, p_tx, p_segura)
+  on conflict (sal) do update set contrato = excluded.contrato, codigo = excluded.codigo, tx = excluded.tx, segura = excluded.segura
+  where excluded.segura or not c.segura;
 $$;
-revoke execute on function public.anotar_cuenta_celular(text, text, text, text) from public, anon, authenticated;
-grant execute on function public.anotar_cuenta_celular(text, text, text, text) to service_role;
+revoke execute on function public.anotar_cuenta_celular(text, text, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.anotar_cuenta_celular(text, text, text, text, boolean) to service_role;
 
 create or replace function public.buscar_cuenta_celular(p_sal text)
 returns json
