@@ -2,7 +2,7 @@
 // It walks through: exhibiting a work (with a photo), continuing it, supporting it, marking it as a favorite and collecting.
 //
 // NOTE: it spends testnet XLM (friendbot loads it), creates REAL works and stamps in the database and does not delete them.
-// Cleanup is manual (see docs/e2e-tests.md). It does not run with `npm test`.
+// Cleanup is manual: delete the works titled "Prueba de punta a punta" and their stamps from the database. It does not run with `npm test`.
 //
 // Requirements: the dev server running (`npm run dev`), because the test signer
 // (`?prueba`) only exists in development, and a Chromium browser (Edge or Chrome).
