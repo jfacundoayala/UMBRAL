@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { ACCIONES_SELLOS, ACCIONES_UMBRAL, GASTO_POR_DEFECTO, gastoPorDia, maximoACobrar, type Recursos, revisar, revisarRecursos, TOPE_POR_DEFECTO } from "../../../supabase/functions/patrocinar/revisar.ts";
-import { mandarPatrocinada } from "../patrocinio";
+import { mandarPatrocinada, SinRespuesta } from "../patrocinio";
 import { mandarConPatrocinio } from "../umbral";
 
 const UMBRAL = "CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72";
@@ -94,13 +94,16 @@ describe("the web asks UMBRAL to pay", () => {
     await expect(mandarPatrocinada("xdr", respuesta(200, { hash: HASH }))).resolves.toBe(HASH);
   });
 
-  it("if UMBRAL cannot (limit, server down), the person sends it", async () => {
+  it("if UMBRAL says no (a limit), the person sends it", async () => {
     await expect(mandarPatrocinada("xdr", respuesta(429, { error: "Demasiados" }))).resolves.toBeNull();
-    await expect(mandarPatrocinada("xdr", respuesta(503, { error: "No se pudo" }))).resolves.toBeNull();
+  });
+
+  it("if the answer is lost or the server fails halfway, it does not say it was not sent", async () => {
+    await expect(mandarPatrocinada("xdr", respuesta(503, { error: "No se pudo" }))).rejects.toBeInstanceOf(SinRespuesta);
     const sinRed = vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }) as unknown as typeof fetch;
-    await expect(mandarPatrocinada("xdr", sinRed)).resolves.toBeNull();
+    await expect(mandarPatrocinada("xdr", sinRed)).rejects.toBeInstanceOf(SinRespuesta);
   });
 
   it("if the network is going to reject it, it says so instead of sending it anyway", async () => {
@@ -120,6 +123,31 @@ describe("the web asks UMBRAL to pay", () => {
     expect(tx.signAndSend).not.toHaveBeenCalled();
     expect(anotado).toEqual([HASH]);
     expect(r).toEqual({ sendTransactionResponse: { hash: HASH }, getTransactionResponse: { status: "SUCCESS" } });
+  });
+
+  describe("when the answer is lost", () => {
+    const PROPIO = "ab".repeat(32);
+    const cortada = async () => Promise.reject(new SinRespuesta("corte"));
+    const tx = () => ({ signAndSend: vi.fn(), signed: { toXDR: () => "firmada", hash: () => Buffer.from(PROPIO, "hex") }, sign: vi.fn() });
+
+    it("if the network has it, it is not sent again", async () => {
+      const anotado: string[] = [];
+      const r = await mandarConPatrocinio(tx(), (h) => anotado.push(h), cortada, async (h) => ({ status: h === PROPIO ? "SUCCESS" : "NOT_FOUND" }));
+      expect(r).toEqual({ sendTransactionResponse: { hash: PROPIO }, getTransactionResponse: { status: "SUCCESS" } });
+      expect(anotado).toEqual([PROPIO]);
+    });
+
+    it("if the network does not have it, the person sends it", async () => {
+      const anotado: string[] = [];
+      await expect(mandarConPatrocinio(tx(), (h) => anotado.push(h), cortada, async () => ({ status: "NOT_FOUND" }))).resolves.toBeNull();
+      expect(anotado).toEqual([]);
+    });
+
+    it("if the network does not answer either, it stays noted as unconfirmed", async () => {
+      const anotado: string[] = [];
+      await expect(mandarConPatrocinio(tx(), (h) => anotado.push(h), cortada, async () => Promise.reject(new Error("Failed to fetch")))).rejects.toThrow(/fetch/);
+      expect(anotado).toEqual([PROPIO]);
+    });
   });
 
   it("if UMBRAL cannot pay, it notes nothing and leaves the action signed to be sent", async () => {

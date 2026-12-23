@@ -47,6 +47,19 @@ describe("registrarLlegada", () => {
     expect(l.nft).toBe(7);
   });
 
+  it("if another phone at the door registered them at the same moment, it goes on", async () => {
+    const r = red();
+    r.invitacion.mockResolvedValueOnce({ invitada: false }).mockResolvedValue({ invitada: true });
+    const l = await registrarLlegada({ ...r, registrarLlegada: async () => Promise.reject(new Error("Esa persona ya estaba registrada.")) }, SALA, G);
+    expect(l).toEqual({ cuenta: G, enlace: null, nft: 7, yaLoTenia: false });
+  });
+
+  it("if registering fails and they are not registered, it says why", async () => {
+    const r = red();
+    await expect(registrarLlegada({ ...r, registrarLlegada: async () => Promise.reject(new Error("Cancelaste la confirmación.")) }, SALA, G)).rejects.toThrow(/Cancelaste/);
+    expect(r.emitirSello).not.toHaveBeenCalled();
+  });
+
   it("room with no enabled event, it only registers", async () => {
     const r = red({ encuentro: false });
     const l = await registrarLlegada(r, SALA, G);

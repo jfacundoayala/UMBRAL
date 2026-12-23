@@ -7,7 +7,7 @@ import { Client } from "./contrato/cliente";
 import { Client as ClienteSellos } from "./contrato/sellos";
 import { CONTRATO_ID, MONEDA_ID, RED, SELLOS_ID, UNIDAD, SALDO_CAMBIO } from "./config";
 import { nuevaSal, otraCuenta, otraRed, PagoSinConfirmar, RechazadaPorLaRed } from "./sin-red";
-import { mandarPatrocinada, PATROCINIO } from "./patrocinio";
+import { mandarPatrocinada, PATROCINIO, SinRespuesta } from "./patrocinio";
 import { funcionParaMonto } from "./monto-huella";
 import type { CambioPendiente } from "./avisos-red";
 import { esDelCelular } from "./passkey-disponible";
@@ -156,9 +156,11 @@ const ERRORES: Record<number, string> = {
   22: "Esta conversación llegó a su largo máximo. Seguí desde la obra o desde una huella anterior.",
 };
 
+/** The wallet sometimes rejects with a {code, message} object instead of an Error. */
+const textoDe = (e: unknown) => (e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e));
+
 export function enPalabras(e: unknown): Error {
-  // The wallet sometimes rejects with a {code, message} object instead of an Error.
-  const texto = e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e);
+  const texto = textoDe(e);
   const m = texto.match(/Error\(Contract, #(\d+)\)/);
   if (m && ERRORES[Number(m[1])]) return new Error(ERRORES[Number(m[1])]);
   if (/^Tu billetera está en otra (cuenta|red)/.test(texto)) return e as Error;
@@ -208,22 +210,37 @@ export async function mandarConEspera<T>(mandar: () => Promise<T>, yaSalio: () =
 type Armada = {
   signAndSend: (o?: { watcher?: Vigia }) => Promise<Enviado>;
   sign?: () => Promise<void>;
-  signed?: { toXDR: () => string };
+  signed?: { toXDR: () => string; hash?: () => Uint8Array };
   simulation?: rpc.Api.SimulateTransactionResponse;
 };
 
 /** Signs (once) and asks UMBRAL to pay the fee. If UMBRAL sent it, it waits for the network.
- *  `null` if UMBRAL could not: then the person sends it and pays the fee. */
+ *  `null` if UMBRAL could not: then the person sends it and pays the fee.
+ *  If UMBRAL's answer was lost, the action may already be on its way, so the network is asked before sending it again. */
 export async function mandarConPatrocinio(
   tx: Armada,
   alSalir: (hash: string) => void,
   mandar: (firmada: string) => Promise<string | null> = mandarPatrocinada,
-  esperarRed: (hash: string) => Promise<{ status: string }> = (h) => new rpc.Server(RED.rpcUrl).pollTransaction(h, { attempts: 30 }),
+  esperarRed: (hash: string, intentos?: number) => Promise<{ status: string }> = (h, attempts = 30) => new rpc.Server(RED.rpcUrl).pollTransaction(h, { attempts }),
 ): Promise<Enviado | null> {
   if (!PATROCINIO || !tx.sign) return null;
   if (!tx.signed) await tx.sign();
   if (!tx.signed) return null;
-  const hash = await mandar(tx.signed.toXDR());
+  let hash: string | null;
+  try {
+    hash = await mandar(tx.signed.toXDR());
+  } catch (e) {
+    if (!(e instanceof SinRespuesta) || !tx.signed.hash) throw e;
+    // The network also finds a sponsored action by the hash the person signed.
+    const propio = Buffer.from(tx.signed.hash()).toString("hex");
+    const r = await esperarRed(propio, 8).catch((sinRed) => {
+      alSalir(propio); // the network does not answer either: it stays as unconfirmed, not as failed
+      throw sinRed;
+    });
+    if (r.status === "NOT_FOUND") return null;
+    alSalir(propio);
+    return { sendTransactionResponse: { hash: propio }, getTransactionResponse: { status: r.status } };
+  }
   if (!hash) return null;
   alSalir(hash);
   const r = await esperarRed(hash);
@@ -344,7 +361,7 @@ export async function cobrar(cuenta: string, firmar: Firmar, moneda: string = MO
     () => c.cobrar({ autor: cuenta, moneda }),
     undefined,
     (e) =>
-      /trustline|TrustlineMissing|#13\b/i.test(e instanceof Error ? e.message : String((e as { message?: string } | null)?.message ?? e))
+      /trustline|TrustlineMissing|#13\b/i.test(textoDe(e))
         ? new Error("Para cobrar en USDC, el dólar digital, tu cuenta primero tiene que aceptarlo. Agregalo en tu billetera y volvé a intentar.")
         : enPalabras(e),
   );
@@ -387,7 +404,12 @@ export async function museoDe(salaHex: string): Promise<string | null> {
 /** The museum that opened the room registers another account's arrival (the one that showed its QR at the door). The room signs. */
 export async function registrarLlegada(museo: string, firmar: Firmar, salaHex: string, llegada: string) {
   const c = cliente(museo, firmar);
-  return enviar(() => c.registrar_llegada({ sala: Buffer.from(salaHex, "hex"), cuenta: llegada }));
+  return enviar(
+    () => c.registrar_llegada({ sala: Buffer.from(salaHex, "hex"), cuenta: llegada }),
+    undefined,
+    // Here #13 is the room contract's: this person is already registered. Anywhere else it is the currency's, a missing trustline.
+    (e) => (/Error\(Contract, #13\)/.test(textoDe(e)) ? new Error("Esa persona ya estaba registrada.") : enPalabras(e)),
+  );
 }
 
 /** The museum sets the most its room's fund pays per stamp, in the currency's minimum unit. 0 pauses it.

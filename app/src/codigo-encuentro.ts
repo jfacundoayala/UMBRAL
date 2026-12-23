@@ -43,7 +43,15 @@ export async function registrarLlegada(r: RedEncuentro, sala: string, cuenta: st
   }
   // If they were already registered (and did not use the registration), they are not registered again: only their seal is missing.
   const ya = (await r.invitacion(sala, cuenta)).invitada;
-  const enlace = ya ? null : (await r.registrarLlegada(sala, cuenta)).enlace;
+  let enlace: string | null = null;
+  if (!ya) {
+    try {
+      enlace = (await r.registrarLlegada(sala, cuenta)).enlace;
+    } catch (e) {
+      // Two phones at the same door can scan the same person at once: only one gets in, and for the other it is done too.
+      if (!(await r.invitacion(sala, cuenta).catch(() => null))?.invitada) throw e;
+    }
+  }
   const registrada: Llegada = { cuenta, enlace, nft: null };
   alRegistrar?.(registrada);
   if (!conMoneda) return registrada;
