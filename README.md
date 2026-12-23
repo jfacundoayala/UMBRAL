@@ -3,17 +3,16 @@
 </p>
 
 <p align="center">
-  <a href="https://umbralmuseo.vercel.app/demo"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-3B3D28?style=for-the-badge" /></a>
-  <a href="#the-30-day-instawards-sprint"><img alt="Instawards 30-day sprint" src="https://img.shields.io/badge/Instawards-30--day%20sprint-A64F33?style=for-the-badge" /></a>
-  <a href="#contracts-on-testnet"><img alt="Two Soroban contracts on Stellar testnet" src="https://img.shields.io/badge/Soroban-2%20contracts%20on%20testnet-3B3D28?style=for-the-badge" /></a>
-  <a href="#quality-and-security"><img alt="Tests" src="https://img.shields.io/badge/tests-328%20web%20%C2%B7%20176%20contracts%20%C2%B7%2056%20e2e-6E6A55?style=for-the-badge" /></a>
+  <a href="https://umbralmuseo.vercel.app/demo"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-A64F33?style=for-the-badge" /></a>&nbsp;
+  <a href="#the-30-day-instawards-sprint"><img alt="Evidence by deliverable" src="https://img.shields.io/badge/Evidence_by_deliverable-3B3D28?style=for-the-badge" /></a>&nbsp;
+  <a href="docs/instaward-sow.md"><img alt="Statement of Work" src="https://img.shields.io/badge/Statement_of_Work-6E6A55?style=for-the-badge" /></a>
 </p>
 
 # UMBRAL. When a work of art moves you, its artist gets paid in seconds.
 
 A visitor stands in front of a work in a museum, writes a few words and leaves 5 USDC. A Soroban contract splits that payment in the same transaction, 1.75 for the artist, 1.75 for the museum and 1.50 for UMBRAL, with a public receipt anyone can check. The visitor signs with a fingerprint and never sees a wallet, a seed phrase or a fee.
 
-**[Try the demo](https://umbralmuseo.vercel.app/demo)** · [Website](https://umbralmuseo.vercel.app) · [Evidence by deliverable](#the-30-day-instawards-sprint) · [Every transaction](docs/transactions.md) · [Latest release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) · [Statement of Work](docs/instaward-sow.md) · [Documentation](docs/README.md)
+[Website](https://umbralmuseo.vercel.app) · [Every transaction](docs/transactions.md) · [Latest release](https://github.com/jfacundoayala/umbral/releases/tag/contrato-10) · [Documentation](docs/README.md)
 
 | Who | What they get |
 |---|---|
