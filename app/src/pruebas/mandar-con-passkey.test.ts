@@ -42,4 +42,33 @@ describe("sending with the phone", () => {
     await expect(mandarConPasskey(tx, CUENTA, k)).rejects.toThrow("Tu sesión se cerró");
     expect(send).not.toHaveBeenCalled();
   });
+
+  // A stamp authorizes two things, itself and its payment: the rule is named once for each.
+  const huella = { ...tx, simulation: { latestLedger: 1000 } };
+  const entrada = { rootInvocation: { subInvocations: [{ subInvocations: [] }] } };
+  type Opciones = { expiration: number; resolveContextRuleIds: (e: unknown) => Promise<number[]> };
+
+  it("tells the kit the account's only rule and the date, so it does not have to look for them", async () => {
+    const sign = vi.fn(async (t: unknown, _o?: Opciones) => t);
+    expect(await mandarConPasskey(huella, CUENTA, kit({ success: true, hash: HASH }, { sign }).k)).toBe(HASH);
+    expect(sign).toHaveBeenCalledTimes(1);
+    const o = sign.mock.calls[0][1]!;
+    expect(o.expiration).toBe(1720);
+    expect(await o.resolveContextRuleIds(entrada)).toEqual([0, 0]);
+  });
+
+  it("an account whose key is in another rule takes the long way", async () => {
+    const sign = vi.fn(async (t: unknown, o?: Opciones) => {
+      if (o) throw new Error("No signer found for credential ID x in context rules 0");
+      return t;
+    });
+    expect(await mandarConPasskey(huella, CUENTA, kit({ success: true, hash: HASH }, { sign }).k)).toBe(HASH);
+    expect(sign).toHaveBeenCalledTimes(2);
+  });
+
+  it("closing the phone's window does not ask for the finger a second time", async () => {
+    const sign = vi.fn(async () => { throw Object.assign(new Error("The operation was not allowed"), { name: "NotAllowedError" }); });
+    await expect(mandarConPasskey(huella, CUENTA, kit({}, { sign }).k)).rejects.toThrow("Cancelaste la confirmación");
+    expect(sign).toHaveBeenCalledTimes(1);
+  });
 });
