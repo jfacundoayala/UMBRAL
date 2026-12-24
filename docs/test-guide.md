@@ -16,10 +16,10 @@ It takes about five minutes.
 1. **Open the demo.** On your phone, open [umbralmuseo.vercel.app/demo](https://umbralmuseo.vercel.app/demo).
 2. **Create your account.** Tap **"Entrar"** and then **"Crear mi cuenta"**. Your phone asks for your fingerprint, your face or your code. Tell us what you think just happened.
 3. **Arrive.** Tap **"Llegué a la sala"**. In a real exhibition someone at the door scans your code. In this demo the button does it for you.
-4. **Receive your seal.** Tap **"Recibir mi moneda"** and confirm with your fingerprint or face. Tell us what you think that coin is.
+4. **Receive your seal.** Add your name or a pseudonym if you want to, it is optional. Tap **"Recibir mi moneda"** and confirm with your fingerprint or face. Tell us what you think that coin is.
 5. **See a work.** Tap **"Ver la obra"**. Tell us what it is about and what the dots around it are.
 6. **Load your balance.** Tap **"Cargar saldo gratis"**.
-7. **Leave your stamp.** Write what you felt under **"Lo que sentiste"**, add your name or a pseudonym and tick the permission box. Before you tap **"Firmar y pagar"**, tell us how much you are going to pay and who receives it.
+7. **Leave your stamp.** Write what you felt under **"Lo que sentiste"**, check your name or pseudonym and tick the permission box. Before you tap **"Firmar y pagar"**, tell us how much you are going to pay and who receives it.
 8. **Check it.** Open the public receipt of your stamp. Tell us what you understand from that page.
 
 At the end, one question only: "What would you use this for?"

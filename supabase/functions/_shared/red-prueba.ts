@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, Address, BASE_FEE, Contract, Keypair, rpc, scValToNative, TransactionBuilder, xdr, type Transaction } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
+import { origenValido } from "./origen.ts";
 import { porTurno, seguir, type Entrega, type Intento } from "./turnos.ts";
 
 export const RPC = Deno.env.get("UMBRAL_RPC") ?? "https://soroban-testnet.stellar.org";
@@ -97,8 +98,7 @@ async function intentar(k: Keypair, operacion: xdr.Operation): Promise<Intento> 
 }
 
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
-const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
-const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
+const origenPermitido = (o: string) => origenValido(o, ORIGENES);
 const CORS = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

@@ -1329,3 +1329,135 @@ as $$
 $$;
 revoke execute on function public.buscar_cuenta_celular(text) from public, anon, authenticated;
 grant execute on function public.buscar_cuenta_celular(text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- A switch to hide a work or a stamp (24 Dec 2026).
+-- Works are not filtered by words: a person reviews them. This is what that person uses. A hidden row leaves
+-- every public read at once (the page, the lists, the collection, the counters), and comes back by turning the
+-- switch off. Nothing is deleted and the network is not touched: withdrawing for good is still done on the contract.
+-- Only the server can turn it: the browser cannot update the table.
+--
+--   To hide a work or a stamp, with everything people left under it:
+--     select public.ocultar('<id>');
+--   To show it again:
+--     select public.ocultar('<id>', false);
+--
+-- The switch hides the row, not its files. The photo and the audio live in public storage under the id, so whoever
+-- kept the address can still open them. To take them out as well, move `<id>/foto.*` and `<id>/audio.*` out of the
+-- `obras` and `audios` buckets from the dashboard. A sample work also ships its small image with the web, in
+-- app/public/muestra.
+-- ---------------------------------------------------------------------------
+begin;
+
+alter table public.huellas add column if not exists oculta boolean not null default false;
+comment on column public.huellas.oculta is
+  'Hidden by a person after review (public.ocultar). A hidden row is not returned by any public read. Nothing is deleted, and its files stay in storage.';
+
+-- Both public views run with the permissions of whoever asks, so this one rule covers them too.
+alter policy huellas_leer_publicadas on public.huellas
+  using (estado in ('publicada', 'retirada') and not oculta);
+
+-- Nobody can reply to a hidden work or stamp.
+alter policy huellas_insertar_pendientes on public.huellas
+  with check (
+    estado = 'pendiente'
+    and tx_hash is null
+    and not oculta
+    and (padre is null or (privado.texto_permitido(nombre) and privado.texto_permitido(texto)))
+    and privado.pendientes_de(autor, origen) < 5
+    and privado.pendientes_del_origen(origen) < 40
+    and (
+      (padre is null and artista = autor and raiz is null)
+      or exists (
+        select 1
+        from public.huellas as p
+        where p.id = huellas.padre
+          and p.estado = 'publicada'
+          and not p.oculta
+          and p.artista = huellas.artista
+          and p.sala is not distinct from huellas.sala
+      )
+    )
+  );
+
+-- A draft saved before its parent was hidden is born hidden when it gets published.
+create or replace function public.huellas_heredar_oculta()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.estado = 'publicada' and old.estado is distinct from 'publicada' and new.padre is not null
+     and exists (select 1 from public.huellas as p where p.id = new.padre and p.oculta) then
+    new.oculta := true;
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.huellas_heredar_oculta() from public, anon, authenticated;
+
+drop trigger if exists huellas_heredar_oculta on public.huellas;
+create trigger huellas_heredar_oculta
+before update of estado on public.huellas
+for each row execute function public.huellas_heredar_oculta();
+
+-- The counter of a work counts the replies people can see: published and not hidden.
+create or replace function public.huellas_actualizar_conteo_respuestas()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_antes boolean := false;
+  v_ahora boolean := false;
+begin
+  if tg_op <> 'INSERT' then
+    v_antes := old.raiz is not null and old.estado = 'publicada' and not old.oculta;
+  end if;
+  if tg_op <> 'DELETE' then
+    v_ahora := new.raiz is not null and new.estado = 'publicada' and not new.oculta;
+  end if;
+  if v_antes and not v_ahora then
+    update public.huellas set respuestas_publicadas = respuestas_publicadas - 1 where id = old.raiz and padre is null;
+  elsif v_ahora and not v_antes then
+    update public.huellas set respuestas_publicadas = respuestas_publicadas + 1 where id = new.raiz and padre is null;
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists huellas_contar_respuesta_actualizada on public.huellas;
+create trigger huellas_contar_respuesta_actualizada
+after update of estado, oculta on public.huellas
+for each row execute function public.huellas_actualizar_conteo_respuestas();
+
+-- Hides or shows a row with everything under it. Returns how many rows changed.
+create or replace function public.ocultar(p_id text, p_oculta boolean default true)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_cuantas integer;
+begin
+  with recursive rama as (
+    select h.id from public.huellas as h where h.id = p_id
+    union all
+    select h.id from public.huellas as h join rama on h.padre = rama.id
+  )
+  update public.huellas as h set oculta = p_oculta
+  where h.id in (select rama.id from rama) and h.oculta is distinct from p_oculta;
+  get diagnostics v_cuantas = row_count;
+  return v_cuantas;
+end;
+$$;
+revoke execute on function public.ocultar(text, boolean) from public, anon, authenticated;
+grant execute on function public.ocultar(text, boolean) to service_role;
+
+commit;

@@ -6,6 +6,7 @@
 // What gets paid is decided in reglas.ts; the order of the checks is in atender.ts. This file connects them to
 // the network, to the database and to the keys. It is published with verify_jwt off: the kit in the browser sends
 // no session, and what protects UMBRAL's money is the signature, the closed list of actions and the limits.
+import { origenValido } from "../_shared/origen.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Address, BASE_FEE, hash, Keypair, Operation, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
@@ -53,8 +54,7 @@ const CHANNELS_CLAVE = Deno.env.get("CHANNELS_API_KEY") ?? "";
 const CHANNELS_URL = Deno.env.get("CHANNELS_URL") ?? (PRUEBAS ? "https://channels.openzeppelin.com/testnet" : "https://channels.openzeppelin.com");
 
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
-const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
-const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
+const origenPermitido = (o: string) => origenValido(o, ORIGENES);
 const CORS = {
   // The kit adds the last two to every request.
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-client-name, x-client-version",
