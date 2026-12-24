@@ -12,6 +12,8 @@ main .inst .rotulo, main .que-es .rotulo, main .salas .rotulo {
   padding-left: 15px; background: radial-gradient(circle, var(--acento) 3.5px, transparent 4px) 0 .45em / 7px 7px no-repeat;
 }
 main .inst .rotulo::before, main .que-es .rotulo::before { content: none; }
+main .que-es .qe-cuenta .rotulo { color: var(--mineral); }
+main .que-es .qe-cuenta > .rotulo::before { content: none; }
 main .inst-bloque > .rotulo::before, main .qe-bloque > .rotulo::before,
 main .inst-bloque > div > .rotulo::before, main .qe-bloque > div > .rotulo::before {
   content: "(" counter(kseccion, decimal-leading-zero) ") "; display: inline; width: auto; height: auto; background: none; margin: 0; letter-spacing: .1em;
