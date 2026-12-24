@@ -42,20 +42,23 @@ const MONEDAS = [
 /** The 2026 Biennial: 1.6 million people. If 1 in 100 leaves a single stamp. */
 const HUELLAS_BIENAL = 16_000;
 
+/** An accented "a" for the headline: the text stays "á" and the mark is drawn centred over the letter. */
+const Tilde = () => (
+  <span className="cat-tilde">
+    <span>á</span>
+  </span>
+);
+
 export default function Portada() {
   return (
     <div className="cat">
-      <div className="cat-franja" aria-hidden="true">
-        <span>Un museo vivo donde cada visita le paga al artista</span>
-        <span>Argentina</span>
-      </div>
       <p className="cat-marca" aria-hidden="true">UMBRAL</p>
 
       <section className="cat-portada">
         <div className="cat-centro">
           <p className="cat-punto">Entrada libre · moneda para quien fue</p>
           <h1>
-            Andá al museo. Dejá tu huella. <em>El artista cobra.</em>
+            And<Tilde /> al museo. Dej<Tilde /> tu huella. <em>El artista cobra.</em>
           </h1>
           <p>Frente a la obra que te movió dejás unas palabras y {PRECIO_HUELLA_USD} USDC o más. Le llegan al artista y al museo en el mismo momento.</p>
           <div className="cat-botones">
