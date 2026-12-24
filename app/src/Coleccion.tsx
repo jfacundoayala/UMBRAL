@@ -148,7 +148,11 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
 /** The name written on the network ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
  *  without the "Ejemplo pensado para…" or the colon: on the site only the title goes. */
-export const nombreDe = (n: string) => n.replace(/^Ejemplo pensado para [^:]+:\s*/i, "").replace(/:\s*/g, ". ");
+export const nombreDe = (n: string) =>
+  n
+    .replace(/^Ejemplo pensado para [^:]+:\s*/i, "")
+    .replace(/:\s*/g, ". ")
+    .replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 
 /** What each sample exhibition was about, by theme. They are proposals, not exhibitions that took place in those places. */
 const DE_QUE_TRATO: Record<string, string> = {

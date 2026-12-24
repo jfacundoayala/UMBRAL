@@ -46,6 +46,7 @@
 .cat-tilde > span { font-size: 0; }
 .cat-tilde::before { content: "a"; content: "a" / ""; }
 .cat-tilde::after { content: ""; position: absolute; left: 50%; top: .265em; width: .17em; height: .095em; margin-left: -.115em; background: currentColor; clip-path: polygon(0 100%, 100% 0, 100% 58%, 10% 100%); }
+@media (forced-colors: active) { .cat-tilde::after { background: CanvasText; forced-color-adjust: none; } }
 .cat-centro > p:not(.cat-punto) { font-size: 17px; line-height: 1.55; color: var(--tenue); margin: 20px auto 0; max-width: 30em; }
 .cat-estampa { position: absolute; z-index: 1; width: clamp(110px, 13vw, 170px); padding: 7px; background: var(--cat-papel); text-decoration: none;
   filter: drop-shadow(0 14px 16px rgba(40,30,20,.32)); transition: transform .3s;
