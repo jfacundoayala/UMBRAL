@@ -100,11 +100,22 @@ export async function obrasDe(cuenta: string): Promise<Huella[]> {
   return sinRepetidas(lista.filter(enElCielo));
 }
 
-/** The works exhibited in a room (an event). */
-export async function obrasDeSala(sala: string): Promise<Huella[]> {
+/** The works exhibited in a room (an event). `curadas` are the works a sample exhibition shows on the site:
+ *  they come first, in that order, so every page lists the same works for the same exhibition. */
+export async function obrasDeSala(sala: string, curadas: string[] = []): Promise<Huella[]> {
   if (!/^[0-9a-f]{64}$/.test(sala)) return [];
-  const lista = await leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`);
-  return lista.filter((h) => !deLasPruebas(h));
+  const ids = curadas.filter((id) => /^[0-9a-f]{64}$/.test(id));
+  const [deLaSala, elegidas] = await Promise.all([
+    leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&sala=eq.${sala}&padre=is.null&order=recibido.desc&limit=12`),
+    ids.length ? leer<Huella[]>(`huellas_publicas?select=${CAMPOS}&id=in.(${ids.join(",")})&padre=is.null`).catch(() => [] as Huella[]) : Promise.resolve([] as Huella[]),
+  ]);
+  const todas = new Map<string, Huella>();
+  for (const id of ids) {
+    const h = elegidas.find((x) => x.id === id) ?? deLaSala.find((x) => x.id === id);
+    if (h) todas.set(id, h);
+  }
+  for (const h of deLaSala) if (!todas.has(h.id)) todas.set(h.id, h);
+  return [...todas.values()].filter((h) => !deLasPruebas(h));
 }
 
 /** The stamps with text that people left on these works, from newest to oldest. */
