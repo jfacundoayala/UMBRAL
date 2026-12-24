@@ -3,7 +3,7 @@
 // the values in force today are shown.
 import { useEffect, useState } from "react";
 import { obras } from "./base";
-import { CONTRATO_ID, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
+import { CONTRATO_ID, FONDO_DE_SALA_VISIBLE, MONEDA_ID, RED, UNIDAD, XLM_ID } from "./config";
 import { plata } from "./comun";
 import { PRECIO_EXPONER_USD, PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 import { cambiosPendientes, encuentros, leerGobierno, preciosVigentes, repartoVigente, topesDeSalas } from "./umbral";
@@ -154,12 +154,12 @@ export function Cuentas() {
       <h2 className="h3">Reglas que se cumplen solas</h2>
       <ul className="cuentas-reglas">
         <li>Lo que junta un artista solo lo retira el artista, con su firma.</li>
-        <li>El fondo de una sala solo lo retira su museo.</li>
+        {FONDO_DE_SALA_VISIBLE && <li>El fondo de una sala solo lo retira su museo.</li>}
         <li>Nadie puede meter una obra en una exposición sin que el artista acepte.</li>
         <li>La parte del artista nunca baja del 30%.</li>
       </ul>
 
-      {topes && (
+      {FONDO_DE_SALA_VISIBLE && topes && (
         <>
           <h2 className="h3">El fondo de cada sala</h2>
           <p className="cuentas-chico">

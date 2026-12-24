@@ -169,7 +169,7 @@ export default function App() {
       // Closing the wallet window is not an error.
       const texto = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
       if (!/clos|cancel|reject|denied|dismiss/i.test(texto)) {
-        setAviso("No se pudo entrar. Probá de nuevo. Si usás Freighter, revisá que esté en Testnet.");
+        setAviso("No se pudo entrar. Probá de nuevo. Si usás Freighter, revisá que esté en la red de pruebas (Testnet).");
       }
       return null;
     }

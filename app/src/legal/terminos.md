@@ -1,6 +1,6 @@
 # Términos de uso de UMBRAL
 
-Versión de prueba, 22/12/2026. UMBRAL es un prototipo que funciona en la red de pruebas de Stellar: el dinero que se mueve es de prueba y no tiene valor real.
+Versión de prueba, 24/12/2026. UMBRAL es un prototipo que funciona en la red de pruebas de Stellar: el dinero que se mueve es de prueba y no tiene valor real.
 
 ## 1. Quiénes somos
 

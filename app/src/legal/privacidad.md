@@ -1,6 +1,6 @@
 # Política de privacidad de UMBRAL
 
-Versión de prueba, 22/12/2026.
+Versión de prueba, 24/12/2026.
 
 ## Quién es responsable
 
@@ -13,11 +13,11 @@ Facundo Ayala y Lucía Paz, equipo UMBRAL.
 | Tu cuenta pública de Stellar, la que creás con tu dedo o tu cara o la de tu billetera | Saber quién expuso cada obra, quién le dejó su huella o un aporte y a quién le corresponde cobrar |
 | El nombre que elegís mostrar | Mostrarlo junto a tu huella. También aparece junto a tus monedas "Estuve ahí" y en tu colección |
 | Los textos, fotos y audios que publicás | Mostrarlos en UMBRAL |
-| Tus favoritos, si entrás con tu billetera | Mostrártelos cuando volvés a entrar |
+| Tus favoritos, si entrás con tu billetera | Mostrártelos cuando volvés a entrar. Son públicos, como el resto de la actividad de tu cuenta |
 | Si creás tu cuenta con tu dedo o tu cara, un código de la llave de tu celular y el comprobante de cuándo se creó | Que puedas volver a entrar desde otro celular. Tu huella digital y tu cara nunca salen de tu celular |
 | Si un museo o una galería completa "Abrí tu exposición", lo que escribe ahí (el lugar, qué tipo de lugar es, la ciudad, el correo o teléfono y, si quiere, cuándo le gustaría y un mensaje) | Responderle |
-| Un código cifrado de la dirección desde la que creás tu cuenta, cargás saldo de prueba o hacés la visita de demostración, nunca la dirección misma | Poner un tope de pedidos y evitar abusos. Se borra solo pasada una semana |
-| Un código cifrado de la dirección desde la que guardás un borrador, nunca la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
+| Un código que sale de la dirección de tu conexión a internet (IP) cuando creás tu cuenta, cargás saldo de prueba o hacés la visita de demostración, no la dirección misma | Poner un tope de pedidos y evitar abusos. Se borra solo pasada una semana |
+| Un código que sale de la dirección de tu conexión a internet (IP) cuando guardás un borrador, no la dirección misma | Evitar que alguien llene la base de borradores a nombre de otra persona. Se borra apenas la obra se publica o se retira |
 | Tu opinión, si completás "Contanos qué te pareció" (qué sos, cómo te fue, qué cambiarías y, si querés, un apodo) | Mejorar UMBRAL. Solo si marcás la casilla, citarte en la entrega del Instaward. No se guarda tu cuenta |
 
 Para mirar, llevarte la moneda o dejar tu huella no pedimos correo, teléfono, documento ni contraseña. No usamos tus datos para publicidad ni los vendemos.
@@ -28,7 +28,7 @@ Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuen
 
 ## La moneda "Estuve ahí" y tu colección
 
-- Si vas a un encuentro presencial y el museo te da la moneda, en la red queda tu cuenta, la sala, el museo que la emitió y el momento. No guarda tu nombre ni ningún otro dato tuyo.
+- Si vas a una exposición presencial y el museo te da la moneda, en la red queda tu cuenta, la sala, el museo que la emitió y el momento. No guarda tu nombre ni ningún otro dato tuyo.
 - La moneda es pública y no se puede borrar, ni por nosotros ni por el museo. Tampoco se vende ni se transfiere.
 - Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
 - El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retirás esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
@@ -36,7 +36,7 @@ Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuen
 
 ## Dónde se guardan
 
-En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptás que tus datos se guarden ahí.
+En los servidores de Supabase, en San Pablo, Brasil. Al usar UMBRAL aceptás que tus datos se guarden ahí. La web se sirve desde Vercel, que recibe la dirección de tu conexión (IP) para mostrarte la página.
 
 ## Cuánto tiempo
 

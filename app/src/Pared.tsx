@@ -23,7 +23,7 @@ export function Pared({ obras, nObras, nHuellas }: { obras: Obra[]; nObras: numb
   return (
     <section className="pared-sala" aria-labelledby="pared-titulo">
       <div className="pared-cabeza">
-        <p className="rotulo">La muestra de hoy</p>
+        <p className="rotulo">La exposición de hoy</p>
         <h2 id="pared-titulo">
           {nObras > 0 ? (
             <>

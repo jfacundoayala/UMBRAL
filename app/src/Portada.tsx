@@ -16,7 +16,7 @@ const DEMO = [
   "Tocá “Ver el comprobante público”: el pago quedó repartido en Stellar, 35% a quien hizo la obra, 35% al museo y 30% a UMBRAL.",
 ] as const;
 
-/** Works from the sample exhibitions, like stamps around the phrase. */
+/** Works from the sample exhibitions, like stamps around the phrase. Each work page says it is an example. */
 const ESTAMPAS = [
   { id: "ce2ccaf6659922e2629a53f3c490a92ba564fef4b699db1f0b9ce8677e81437e", titulo: "Trama de algodón", de: "Rosa Benítez" },
   { id: "8d88e3bf3d9b0822168037ca71a25758595bc595cc9da5e0cc1c3d9766e53523", titulo: "Cestería de palma", de: "Ana Galarza" },
@@ -46,7 +46,6 @@ export default function Portada() {
   return (
     <div className="cat">
       <div className="cat-franja" aria-hidden="true">
-        <span>Exposiciones · 2026</span>
         <span>Un museo vivo donde cada visita le paga al artista</span>
         <span>Argentina</span>
       </div>
@@ -136,12 +135,12 @@ export default function Portada() {
             <div><b>Nº 0001</b><span>Numerada. Cada moneda lleva su número y no se repite.</span></div>
             <div><b>A tu nombre</b><span>No se vende ni se pasa. Es tuya porque fuiste.</span></div>
           </div>
-          <img className="cat-moneda" src="/monedas/grande/pintura.webp" srcSet="/monedas/pintura.webp 400w, /monedas/grande/pintura.webp 1000w" sizes="(max-width: 640px) 70vw, 420px" alt="La moneda Estuve ahí del Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />
+          <img className="cat-moneda" src="/monedas/grande/pintura.webp" srcSet="/monedas/pintura.webp 400w, /monedas/grande/pintura.webp 1000w" sizes="(max-width: 640px) 70vw, 420px" alt="Moneda Estuve ahí de ejemplo, pensada para el Museo de Bellas Artes René Brusau, en bronce, con un rostro tallado" width="420" height="420" loading="lazy" />
           <div className="cat-datos der">
             <div><b>Diseño propio</b><span>Cada museo tiene la suya, diseñada por Lucía Paz.</span></div>
             <div><b>Solo yendo</b><span>Se consigue en la sala, no por internet.</span></div>
           </div>
-          <small className="cat-pie">Moneda del Museo de Bellas Artes René Brusau · Pintura chaqueña</small>
+          <small className="cat-pie">Moneda de ejemplo, pensada para el Museo de Bellas Artes René Brusau · Pintura chaqueña</small>
         </div>
       </section>
       <div className="cat-guarda oliva" aria-hidden="true" />
@@ -149,15 +148,16 @@ export default function Portada() {
       <section className="cat-seccion" aria-labelledby="cat-monedas">
         <div className="cat-cabeza">
           <div>
-            <p className="cat-punto">(05) Las exposiciones</p>
+            <p className="cat-punto">(05) Exposiciones de ejemplo</p>
             <h2 id="cat-monedas">Cada exposición, su moneda.</h2>
+            <p className="cat-ejemplo">Son ejemplos pensados para museos de Resistencia, todavía sin confirmar.</p>
           </div>
           <a className="cat-mas" href="/exposiciones">Ver todas las exposiciones <span aria-hidden="true">→</span></a>
         </div>
         <ul className="cat-monedas">
           {MONEDAS.map((m, i) => (
             <li key={m.tema}>
-              <img src={`/monedas/${m.tema}.webp`} alt={`Moneda de ${m.lugar}`} width="210" height="210" loading="lazy" />
+              <img src={`/monedas/${m.tema}.webp`} alt={`Moneda de ejemplo pensada para el ${m.lugar}`} width="210" height="210" loading="lazy" />
               <span className="num">Nº 0{i + 1}</span>
               <b>{m.titulo}</b>
               <span>{m.lugar}</span>
@@ -180,7 +180,7 @@ export default function Portada() {
             <li><b>{R.umbral}%</b><span>para sostener UMBRAL</span></li>
           </ul>
           <div className="cat-cifras">
-            <div><small>Ejemplo · un mes</small><b>{PERSONAS_MUSEO} personas</b></div>
+            <div><small>Ejemplo · una exposición</small><b>{PERSONAS_MUSEO} personas</b></div>
             <div><small>Huellas</small><b>{HUELLAS_MUSEO}</b></div>
             <div><small>Para el museo</small><b>{usd(parte(HUELLAS_MUSEO, R.institucion))}</b></div>
             <div><small>Para los artistas</small><b>{usd(parte(HUELLAS_MUSEO, R.artista))}</b></div>

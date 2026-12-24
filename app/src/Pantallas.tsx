@@ -1,5 +1,5 @@
 // The screens, in demo order: home page → works → work page (continue, support) → open → collect.
-import { abiertoDe } from "./VitrinaAbierto";
+import { abiertoDe, lugarEnFicha } from "./VitrinaAbierto";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { audioValido, fotoValida } from "./archivos";
 import { borrarRetirada, cambiarFavorito, favoritosDe, urlAudio, urlFoto, urlTarjeta, type Huella, type Orden, enElCielo } from "./base";
@@ -328,7 +328,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
         foto={urlFoto(obra.foto_ruta!)}
         alterna={urlTarjeta(obra.id, obra.foto_ruta!)}
         volver={{ texto: "← Las obras", alTocar: () => ir("/obras") }}
-        rotulo={abierto ? <a href="/umbral-abierto">UMBRAL ABIERTO · {abierto.lugar}</a> : "La obra"}
+        rotulo={abierto ? <a href="/umbral-abierto">UMBRAL ABIERTO · {lugarEnFicha(abierto)}</a> : "La obra"}
         titulo={obra.titulo}
         bajada={obra.nombre ? `de ${obra.nombre}` : undefined}
       >
@@ -372,7 +372,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
           <div>
             {abiertoDe(obra.id) && (
               <p className="rotulo">
-                <a href="/umbral-abierto">UMBRAL ABIERTO · {abiertoDe(obra.id)!.lugar}</a>
+                <a href="/umbral-abierto">UMBRAL ABIERTO · {lugarEnFicha(abiertoDe(obra.id)!)}</a>
               </p>
             )}
             <h1 className="titulo">{obra.estado === "retirada" ? "Obra retirada" : obra.titulo}</h1>
@@ -417,7 +417,7 @@ export function Ficha({ id, sesion, desdePlaca, dejar }: { id: string; sesion: S
               foto={obra.foto_ruta ? urlTarjeta(obra.id, obra.foto_ruta) : null}
               titulo={obra.titulo ?? ""}
               autor={obra.nombre}
-              detalle={abierto?.lugar}
+              detalle={abierto && lugarEnFicha(abierto)}
               // The QR opens the same site it is shown on: from the private one it must not jump to the public one.
               enlace={`${location.origin}/obra/${obra.id}?dejar`}
               codigo={codigoCorto(obra.id)}
@@ -463,7 +463,7 @@ function Lectura({ h, esObra, sesion, alRetirar, museo, placa }: { h: Huella; es
         {!esDelCelular(sesion.cuenta) && <Favorito huella={h.id} sesion={sesion} />}
       </div>
       {museo && (
-        <div className="sello" title="La sala registró a quien la hizo y su fondo pagó la obra. Se puede ver en el comprobante.">
+        <div className="sello" title="La sala registró a quien la hizo. Se puede ver en el comprobante.">
           <SelloVivo chico className="sello-marca" />
           <span className="sello-raya" aria-hidden="true" />
           <p>
@@ -585,7 +585,7 @@ function RepartoFicha({ obra }: { obra: Huella }) {
           <p>
             <b>{pct(r.artista)}</b> para {quien}, <b>{pct(r.institucion)}</b> para la institución que la expone y <b>{pct(r.umbral)}</b> para sostener UMBRAL. Todo en el mismo pago, automático, nadie lo cambia a mano.
           </p>
-          <p className="reparto-nota">Esta obra está en una exposición abierta. La institución y quien hizo la obra firmaron este reparto en el contrato.</p>
+          <p className="reparto-nota">Esta obra está en una exposición abierta. La institución y quien hizo la obra firmaron este reparto en el registro público.</p>
         </>
       ) : (
         <>

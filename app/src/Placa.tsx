@@ -7,6 +7,7 @@ import { corta, ir, mensajeError } from "./comun";
 import type { Sesion } from "./Pantallas";
 import { codigoCorto, firmaEnHex, mensajePlaca } from "./placa-firma";
 import { Cartela } from "./Cartela";
+import { abiertoDe, lugarEnFicha } from "./VitrinaAbierto";
 import "./Placa.css";
 import { Cargando } from "./Cargando";
 
@@ -55,6 +56,7 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
   }
 
   const esSuya = sesion.cuenta === obra.autor;
+  const abierto = abiertoDe(id);
   if (!firma) {
     return (
       <section className="hoja placa-pedido">
@@ -93,6 +95,7 @@ export function Placa({ id, sesion }: { id: string; sesion: Sesion }) {
           className="cartela-papel"
           titulo={obra.titulo ?? ""}
           autor={obra.nombre}
+          detalle={abierto && lugarEnFicha(abierto)}
           enlace={enlacePlaca(id, firma)}
           codigo={codigoCorto(id)}
           pie={`firmada por ${corta(obra.autor)}`}

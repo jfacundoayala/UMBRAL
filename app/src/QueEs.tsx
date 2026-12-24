@@ -113,7 +113,7 @@ export function QueEs() {
         <p className="rotulo">UMBRAL ABIERTO</p>
         <h2 id="qe-museos">Una exposición abierta, una moneda, gente nueva.</h2>
         <p className="qe-texto">
-          UMBRAL ABIERTO es una colaboración de UMBRAL con un museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en un día o en pocos días. El
+          UMBRAL ABIERTO es la colaboración que UMBRAL le propone a cada museo de Resistencia. Una exposición presencial y corta, de al menos 5 o 6 horas, en un día o en pocos días. El
           museo pone la sala y la gente entra gratis. Cada uno paga su huella, que se reparte entre el artista, el museo y UMBRAL. El museo cobra su parte, recibe gente nueva, sabe cuántos fueron y qué sintieron, y le deja a cada visitante un recuerdo
           que no se compra.
         </p>
