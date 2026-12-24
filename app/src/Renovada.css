@@ -6,7 +6,6 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.aviso { font-size: 13px; letter-spacing: 0; padding: 6px var(--margen); text-align: center; }
 
 header { position: sticky; top: 0; z-index: 30; gap: 10px 32px; padding: 12px var(--margen); background: color-mix(in srgb, var(--marfil) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom-color: color-mix(in srgb, var(--mineral) 60%, transparent); }
 .marca { font-size: 18px; letter-spacing: .32em; }

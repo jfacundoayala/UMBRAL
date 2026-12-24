@@ -213,7 +213,6 @@ export default function App() {
 
   return (
     <>
-      <aside className="aviso" aria-label="Aviso">Es una demostración. No se usa dinero real.</aside>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header>
         <a className="marca" href="/" aria-label="UMBRAL, inicio">
@@ -273,6 +272,7 @@ export default function App() {
         <a href="/privacidad">Privacidad</a>
         <a href="/opinion">Contanos qué te pareció</a>
         <StellarMarca />
+        <p className="pie-nota">Es una demostración. No se usa dinero real.</p>
       </footer>
     </>
   );
