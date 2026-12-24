@@ -1,6 +1,6 @@
 // My collection, Exposiciones and each NFT's page.
 // Each in-person event has its seal, with a design of the place (sculpture, camera, fossil, painting...).
-// Everything comes from the network and the database. Nothing is written here.
+// Everything comes from the network and the database. Sample exhibitions take their list of works from the showcase.
 import { PedirCuenta } from "./piezas";
 import { useEffect, useState } from "react";
 import { acompanadasPor, comentariosDe, nombresDe, obrasDeSala, urlTarjeta, type Huella } from "./base";
@@ -10,6 +10,7 @@ import { RED, SELLOS_ID } from "./config";
 import { MonedaGiratoria as Moneda } from "./MonedaGiratoria";
 import "./profundidad.css";
 import { identidad } from "./anfitriones";
+import { ABIERTOS } from "./VitrinaAbierto";
 import type { Sesion } from "./Pantallas";
 import type { DatosEncuentro, SelloNft } from "./umbral";
 import "./Formularios.css";
@@ -148,6 +149,10 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
 /** The name written on the network ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
  *  without the "Ejemplo pensado para…" or the colon: on the site only the title goes. */
+/** The works a sample exhibition shows on the site, so this page lists the same ones as the exhibitions page. */
+const curadasDe = (e: { nombre: string; tema: string }) =>
+  /^Ejemplo pensado para /i.test(e.nombre) ? (ABIERTOS.find((a) => a.tema === e.tema && !a.fotos)?.obras.map((o) => o.id) ?? []) : [];
+
 export const nombreDe = (n: string) =>
   n
     .replace(/^Ejemplo pensado para [^:]+:\s*/i, "")
@@ -194,7 +199,7 @@ export function Encuentros() {
   useEffect(() => {
     if (!lista) return;
     let vivo = true;
-    Promise.all(lista.map(async (e) => [e.sala, await obrasDeSala(e.sala).catch(() => [])] as const)).then((pares) => {
+    Promise.all(lista.map(async (e) => [e.sala, await obrasDeSala(e.sala, curadasDe(e)).catch(() => [])] as const)).then((pares) => {
       if (!vivo) return;
       setObras(Object.fromEntries(pares));
       Promise.all(pares.map(async ([sala, l]) => [sala, unoPorObra(await comentariosDe(l.map((o) => o.id), 15).catch(() => []), 3)] as const)).then(
