@@ -37,7 +37,6 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--petroleo); outline-offset: 2px; }
 .error { color: var(--error); overflow-wrap: anywhere; }
 
-.aviso { background: var(--tinta); color: var(--marfil); font-size: 15.5px; letter-spacing: .04em; padding: 8px var(--margen); }
 .aviso-progreso { margin: 0; padding: 10px var(--margen); color: var(--petroleo); border-bottom: 1px solid var(--mineral); }
 .aviso-error { margin: 0; padding: 10px var(--margen); color: var(--error); border-bottom: 1px solid var(--mineral); }
 
@@ -246,6 +245,7 @@ textarea { min-height: 90px; resize: vertical; }
 .derechos small { font-size: 15px; line-height: 1.45; color: var(--tenue); }
 .pie { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 18px var(--margen); border-top: 1px solid var(--mineral); font-size: 15.5px; margin-top: 40px; }
 .pie span { flex: 1 1 auto; }
+.pie-nota { flex-basis: 100%; margin: 0; max-width: none; font-size: 14px; color: var(--tenue); }
 .legal h3, .legal h2.subtitulo { margin-top: 26px; font-size: 24px; }
 .legal li { margin-bottom: 6px; }
 .tabla { overflow-x: auto; margin: 0 0 14px; }
@@ -692,7 +692,6 @@ p, li, dd, label { max-width: 62ch; }
 /* Contemporary museum: square corners and no thick frames. */
 .rec, .tarjeta img, .obras img, .portada-obra, .hilo-cab img, .btn, .entrar, .elegir-mirar, .elegir-exponer, .hilo-boton { border-radius: 0; }
 /* Adjustments from Lucía's art direction (28 Nov). */
-.aviso { background: var(--superficie); color: var(--tenue); border-bottom: 1px solid var(--mineral); }
 .marca { color: var(--tinta); font-size: 21px; font-weight: 600; }
 .marca-iso { width: 46px; height: 46px; }
 .fondo .onda, .mapa-3d .fondo .onda { display: none; }

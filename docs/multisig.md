@@ -81,7 +81,7 @@ It is done once per contract, because each contract has its own admin. In both, 
 2. On the computer that holds the current admin key, from `app/`:
 
    ```bash
-   stellar keys secret <current-admin> | node scripts/sign-admin-handover.mjs to-sign.xdr <COIN_CONTRACT> > authorized.xdr
+   stellar keys secret <current-admin> | node scripts/sign-admin-handover.mjs to-sign.xdr <SEAL_CONTRACT> > authorized.xdr
    ```
 
    The script only signs `aplicar_admin` of that contract, and the authorization lasts about a day. The key goes through the pipe and is never shown.

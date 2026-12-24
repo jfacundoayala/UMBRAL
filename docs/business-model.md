@@ -108,7 +108,7 @@ Each physical work carries its artwork label with a QR, and whoever scans it see
 
 ## What works today
 
-What works today on testnet and what is sample content is in the [README](../README.md#live-today-and-sample-content). On the home page, in addition, the people who went to each UMBRAL ABIERTO are simulated (120, 86, 143…) to show how it would look with real attendance, and the web says so. On the network only the seals we really issued remain.
+What works today on testnet and what is sample content is in the [README](../README.md#live-today-and-sample-content). On the home page, in addition, the people who went to each UMBRAL ABIERTO are simulated (200, 86, 143…) to show how it would look with real attendance, and the web says so. On the network only the seals we really issued remain.
 
 We do not launch a coin that trades and we do not sell fractions of works.
 

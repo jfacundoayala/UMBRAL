@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { PRECIO_HUELLA_USD, REPARTO_EJEMPLO as R } from "./reparto";
 
-/** The sample exhibition: one month in a museum (simulated). */
+/** The sample exhibition: a short one in a museum (simulated). */
 export const PERSONAS_MUSEO = 200;
 /** Stamps per work in the sample exhibition, from the one that moved people most to the one that moved them least (simulated). */
 export const POR_OBRA = [105, 85, 65, 45];
@@ -54,13 +54,13 @@ function Ejemplo(p: {
   );
 }
 
-/** One month of exhibition in a museum: what is left for the institution. */
+/** A short exhibition in a museum: what is left for the institution. */
 export function EjemploMuseo({ principal, children }: { principal?: boolean; children?: ReactNode }) {
   return (
     <Ejemplo
       id="ej-museo"
       principal={principal}
-      rotulo="Ejemplo · un mes de exposición en un museo"
+      rotulo="Ejemplo · una exposición en un museo"
       titulo={<>Una exposición abierta en tu museo. <em>Esto es lo que queda.</em></>}
       cifras={[
         [num(PERSONAS_MUSEO), "personas se llevaron la moneda de tu museo"],

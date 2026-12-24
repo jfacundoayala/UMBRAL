@@ -250,7 +250,7 @@ Two people from Resistencia, Chaco, who build UMBRAL and talk to museums and art
 
 **Juan Facundo Ayala**, engineering and sales. Tier 1 Stellar Ambassador. He has competed and built across Stellar hackathons in Latin America and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco.
 
-**Lucía Paz**, design and sales. She drew the identity, every screen and every seal, and brings her own contacts in the art world.
+**Lucía Paz**, design, art and sales. She drew the identity, every screen and every seal, and brings her own contacts in the art world.
 
 UMBRAL is also on [Stellar Apex](https://stellarapex.org/projects/0d994f67-f13f-47eb-8e7d-9ab767ea9150). How we protect visitors and their data is in the [terms of use](docs/terms.md) and the [privacy policy](docs/privacy.md).
 

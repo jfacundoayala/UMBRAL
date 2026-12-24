@@ -22,7 +22,7 @@ const GANA = [
 
 const CLIENTES = [
   { tema: "camara", titulo: "Museos", texto: "Un día o pocos días con sus colecciones y artistas invitados." },
-  { tema: "pintura", titulo: "Galerías de arte", texto: "Cada muestra con su moneda y sus artistas cobrando desde el primer día." },
+  { tema: "pintura", titulo: "Galerías de arte", texto: "Cada exposición con su moneda y sus artistas cobrando desde el primer día." },
   { tema: "archivo", titulo: "Encuentros artísticos", texto: "Ferias, festivales y encuentros con muchas obras y mucho público." },
   { tema: "bienal", titulo: "La Bienal de las Esculturas", texto: "El sueño. Primero sumamos varios museos y después vamos por ella." },
 ] as const;
@@ -149,7 +149,7 @@ export function Instituciones() {
             foto={`/muestra/${CARTELA_EJEMPLO.id}.webp`}
             titulo={CARTELA_EJEMPLO.titulo}
             autor={CARTELA_EJEMPLO.de}
-            detalle="Museo del Hombre Chaqueño"
+            detalle="Ejemplo · Museo del Hombre Chaqueño"
             enlace={`${SITIO}/obra/${CARTELA_EJEMPLO.id}?dejar`}
             codigo={codigoCorto(CARTELA_EJEMPLO.id)}
             pie={SITIO.replace(/^https?:[/][/]/, "")}

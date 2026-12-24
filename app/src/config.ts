@@ -21,6 +21,9 @@ export const XLM_ID = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
  *  Whoever pays, whoever collects and the UMBRAL account must have accepted this asset first (trustline). */
 export const USDC = { codigo: "USDC", emisor: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" };
 
+/** The room fund stays in the contract but the web does not show it: every person pays for their own stamp. */
+export const FONDO_DE_SALA_VISIBLE = false;
+
 /** The room of the public demo (the demo exhibition for the Bienal). There, supabase/functions/puerta-demo registers
  *  whoever arrives: a reviewer walks through it alone, with nobody at the door to scan them. */
 export const SALA_DEMO = "24be9746171ca37d67c27bb3d1cecc3c04b8cc9c90cb5492e4c4256e358798e0";

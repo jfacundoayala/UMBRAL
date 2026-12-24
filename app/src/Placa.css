@@ -35,7 +35,7 @@
 .placa-pie { font: 500 2.1cqw var(--sans); letter-spacing: .06em; margin: auto 0 0; color: var(--tenue); }
 
 @media print {
-  .no-imprimir, body > #root > header, footer.pie, .aviso, .aviso-error, .fondos { display: none !important; }
+  .no-imprimir, body > #root > header, footer.pie, .aviso-error, .fondos { display: none !important; }
   body { background: #fff; }
   .placa-pantalla { padding: 0; }
   .placa-marco { width: 120mm; }

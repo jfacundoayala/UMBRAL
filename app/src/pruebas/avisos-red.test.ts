@@ -20,7 +20,7 @@ describe("announced changes", () => {
   });
 
   it("names the seal contract", () => {
-    expect(textoCambio({ contrato: "sellos", tipo: "Codigo", valor: "abcdef0123456789", desde: 0 }, 1)).toMatch(/contrato de las monedas/);
+    expect(textoCambio({ contrato: "sellos", tipo: "Codigo", valor: "abcdef0123456789", desde: 0 }, 1)).toMatch(/registro de las monedas/);
   });
 });
 

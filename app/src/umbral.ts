@@ -149,7 +149,7 @@ const ERRORES: Record<number, string> = {
   8: "Solo quien dejó la huella puede retirarla.",
   11: "El monto es demasiado grande.",
   12: "Esa sala no existe.",
-  15: "Esa muestra no es válida o ya cerró.",
+  15: "Esa exposición no es válida o ya cerró.",
   16: "El fondo de la sala no alcanza.",
   20: "Para exponer en esa sala, el museo te tiene que sumar a su exposición. Podés dejar tu obra sin nombrar la sala.",
   14: "El precio cambió mientras decidías. Volvé a intentar para ver el precio nuevo.",
@@ -647,20 +647,20 @@ export async function recibirSello(cuenta: string, firmar: Firmar, salaHex: stri
 
 /** The seal contract's errors, in words. They have their own numbers, different from the main contract's. */
 const ERRORES_SELLOS: Record<number, string> = {
-  1: "Esa persona ya tiene la moneda de este encuentro.",
-  4: "UMBRAL todavía no habilitó esta sala como encuentro, así que no entrega moneda. El registro sí quedó hecho.",
+  1: "Esa persona ya tiene la moneda de esta exposición.",
+  4: "UMBRAL todavía no habilitó esta sala para una exposición, así que no entrega moneda. El registro sí quedó hecho.",
   5: "Esa sala no existe.",
   6: "La sala todavía no registró a esa persona.",
-  9: "La moneda se entrega solo durante las fechas del encuentro.",
+  9: "La moneda se entrega solo durante las fechas de la exposición.",
 };
 
 /** The same errors, said to whoever is receiving their own seal. */
 const ERRORES_RECIBIR: Record<number, string> = {
-  1: "Ya tenés la moneda de este encuentro.",
-  4: "Este encuentro no entrega moneda.",
+  1: "Ya tenés la moneda de esta exposición.",
+  4: "Esta exposición no entrega moneda.",
   5: "Esa sala no existe.",
   6: "La sala todavía no te registró. Mostrá tu código en la puerta.",
-  9: "La moneda se entrega solo durante el encuentro.",
+  9: "La moneda se entrega solo durante la exposición.",
 };
 
 async function enviarSello(armar: Parameters<typeof enviar>[0], cuenta?: string, errores = ERRORES_SELLOS) {

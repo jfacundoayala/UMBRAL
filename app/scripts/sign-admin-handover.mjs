@@ -3,7 +3,7 @@
 // admin signs apart, inside the transaction, and that is all this script does.
 // It sends nothing, and it refuses to sign anything other than `aplicar_admin`.
 //
-//   stellar keys secret <current-admin> | node scripts/sign-admin-handover.mjs to-sign.xdr <COIN_CONTRACT> > signed.xdr
+//   stellar keys secret <current-admin> | node scripts/sign-admin-handover.mjs to-sign.xdr <SEAL_CONTRACT> > signed.xdr
 //
 // The key arrives through the pipe: it is never shown or saved. See docs/multisig.md.
 import { readFileSync } from "node:fs";
@@ -50,7 +50,7 @@ export async function signHandover(xdrText, admin, contract, validUntil, passphr
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [file, contract] = process.argv.slice(2);
-  if (!file || !contract) throw new Error("Usage: … | node scripts/sign-admin-handover.mjs <to-sign.xdr> <COIN_CONTRACT>");
+  if (!file || !contract) throw new Error("Usage: … | node scripts/sign-admin-handover.mjs <to-sign.xdr> <SEAL_CONTRACT>");
   const admin = Keypair.fromSecret(readFileSync(0, "utf8").trim());
   const { sequence } = await new rpc.Server(RPC).getLatestLedger();
   console.log(await signHandover(readFileSync(file, "utf8"), admin, contract, sequence + ONE_DAY));

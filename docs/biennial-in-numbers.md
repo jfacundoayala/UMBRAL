@@ -2,14 +2,12 @@
 
 The Bienal Internacional de Escultura del Chaco, organized by Fundación Urunday in Resistencia, is one of the largest live-art gatherings in Latin America. These are its numbers, each one with its source. This is the audience and the economy UMBRAL wants to add stamps to, so that each sculptor gets paid.
 
-Every figure has its source.
-
 ## The 2026 Biennial at a glance
 
 | | |
 |---|---|
 | **Audience** | **More than 1.6 million people** according to the Biennial's official press ([source](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/)). The Instituto de Cultura del Chaco speaks of more than 1.7 million ([source](https://chacodiapordia.com/en/bienal-de-esculturas-cultura-destaco-el-impacto-del-trabajo-articulado-y-el-record-de-convocatoria/)) |
-| **A single day** | More than 95,000 people on 24 July, and about 300,000 at the close according to the police |
+| **A single day** | Almost 100,000 people on the seventh day, according to the Biennial's official press ([source](https://prensa.bienaldelchaco.org/desbordo-la-bienal-casi-100-mil-personas-en-la-septima-jornada/)) |
 | **Digital reach** | 53.7 million impressions in 147 countries ([source](https://prensa.bienaldelchaco.org/el-otro-predio/)) |
 | **Applicants** | 393 applications from sculptors in 70 countries, a record ([source](https://www.tiempoar.com.ar/ta_article/bienal-de-escultura-chaco-2026-record-inscriptos/)) |
 | **Sculptors in the contest** | 10, from Argentina, Belarus, Bulgaria, Chile, Spain, Italy, Poland, Turkey, Ukraine and Uzbekistan ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-los-escultores-seleccionados-y-la-agenda-completa)) |
@@ -41,7 +39,7 @@ A study by the Universidad Nacional del Nordeste measured that turnover in the s
 ## A city made of sculptures
 
 - **747 sculptures** in the streets of Resistencia as of 15 Dec 2026 ([source](https://www.diariotag.com/201630-resistencia-sumo-una-nueva-escultura-y-ya-cuenta-con-747-obras-en-su-circuito-urbano)). There were 731 before the 2026 edition ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/)).
-- The first contest was in **1988**, with 35 sculptors in Plaza 25 de Mayo.
+- The first contest was in **1988**, with 35 sculptors in Plaza 25 de Mayo ([source](https://prensa.bienaldelchaco.org/bienal-del-chaco-2026-para-no-olvidar/), [source](https://prensa.bienaldelchaco.org/1-600-000-de-personas-en-el-corazon-del-arte/)).
 - The next Biennial, in **2028**, marks 40 years.
 - Resistencia is the National Capital of Sculpture under [Law 26,157](https://servicios.infoleg.gob.ar/infolegInternet/anexos/120000-124999/121593/norma.htm).
 

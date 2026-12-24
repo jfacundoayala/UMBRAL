@@ -1,6 +1,6 @@
 # Terms of use of UMBRAL
 
-Test version, 22 Dec 2026. UMBRAL is a prototype that runs on the Stellar testnet: the money that moves is test money and has no real value.
+Test version, 24 Dec 2026. UMBRAL is a prototype that runs on the Stellar testnet: the money that moves is test money and has no real value.
 
 The app shows visitors the Spanish text of these terms, in `app/src/legal/terminos.md`. This file is the English text of that same version.
 
@@ -10,7 +10,7 @@ UMBRAL is a project by Facundo Ayala and Lucía Paz.
 
 ## 2. What UMBRAL is
 
-UMBRAL helps museums and galleries bring in new people and support local artists. Each institution builds its UMBRAL ABIERTO, a short in-person exhibition, of one day or a few days, with works by one artist or by several. Entry is free. At the door the visitor shows their code and takes the "I was there" seal of that place. In front of each work they can leave their stamp, a few words about what they felt. Each person pays for their own stamp and the payment is split between the artist, the institution and UMBRAL. People who cannot attend also support the artists from their phone. Looking is free and needs no account. Taking the seal or leaving a stamp needs an account, and the account is free.
+UMBRAL helps museums and galleries bring in new people and support local artists. Each institution builds its UMBRAL ABIERTO, a short in-person exhibition, of one day or a few days, with works by one artist or by several. Entry is free. At the door the visitor shows their code and takes the "I was there" seal of that place. In front of each work they can leave their stamp, a few words about what they felt. Each person pays for their own stamp, and the payment is split between the artist, the institution and UMBRAL. People who cannot attend also support the artists from their phone. Looking is free and needs no account. Taking the seal or leaving a stamp needs an account, and the account is free.
 
 ## 3. Who can use it
 

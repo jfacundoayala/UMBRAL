@@ -95,7 +95,7 @@ Accounts opened with a phone go through `relayer-passkeys`, with its own list of
 |---|---|
 | SEP-41 token interface and Stellar Asset Contract | Every payment, in USDC and XLM |
 | SEP-50 non-fungible token | The "I was there" seal contract, with its standard `mint` event |
-| SEP-46, SEP-47 and SEP-48 contract metadata and interface | Both contracts declare what they are and how to call them |
+| SEP-48 contract interface, and SEP-46 and SEP-47 metadata | Both contracts publish how to call them. The seal contract also declares the standard it follows |
 | SEP-58 reproducible builds | A public workflow compares the published code with the code on the network, byte for byte |
 | Fee-bump transactions | UMBRAL pays the network fee of people who sign with a wallet |
 | Multisig accounts | The 2-of-3 admin account ([multisig.md](multisig.md)) |

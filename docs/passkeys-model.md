@@ -1,15 +1,15 @@
-# Passkey accounts: which model to use (Instaward week 1)
+# Passkey accounts: the model UMBRAL uses
 
 **Status:** built and live on testnet. Model chosen on 16 Dec 2026: **option A, OpenZeppelin Smart Account**, the one the approved [Instaward plan](instaward-sow.md) names. Creating an account was measured by simulation, with nothing sent to the network (see [below](#what-creating-an-account-costs)). What was built with it is [further down](#what-was-built).
 
 ## The problem, in plain words
 
-Today, to leave a stamp, the visitor needs a Stellar wallet (Freighter, and so on). At a museum door almost nobody has one. With a **passkey** the person creates their account and signs with the same thing they use to unlock the phone: their fingerprint, face or PIN. The key stays inside the phone and they never see it or write it down.
+Before the sprint, a visitor needed a Stellar wallet (Freighter, and so on) to leave a stamp. At a museum door almost nobody has one. With a **passkey** the person creates their account and signs with the same thing they use to unlock the phone: their fingerprint, face or PIN. The key stays inside the phone and they never see it or write it down.
 
 ## How a passkey account works on Stellar
 
 1. **The account is a contract.** Instead of an ordinary account (a G… address), the person's account is a small contract (a C… address) that knows how to check its passkey signature. Stellar can check that kind of signature (the secp256r1 curve, the one passkeys use) since Protocol 21. [Source: Stellar, Smart wallets]
-2. **A contract cannot pay its own fee.** A contract account cannot sign the whole transaction. That is why a "sponsored transaction" (fee bump), which is what UMBRAL uses today, **is not enough**: a **relayer** is needed. [Source: Stellar, Choose a fee sponsorship approach]
+2. **A contract cannot pay its own fee.** A contract account cannot sign the whole transaction. That is why a "sponsored transaction" (fee bump), which is what UMBRAL uses for wallet accounts, **is not enough**: a **relayer** is needed. [Source: Stellar, Choose a fee sponsorship approach]
 3. **What the relayer does:** the person signs only the *authorization* of their action (for example, "I leave this stamp and pay 5 USDC"). The relayer builds the transaction with its own account, pays the fee and sends it. The person is still the only one who can authorize moving their money. [Same source]
 
 ## Options compared
@@ -29,7 +29,7 @@ Today, to leave a stamp, the visitor needs a Stellar wallet (Freighter, and so o
 **Option A: OpenZeppelin Smart Account, with the Smart Account Kit on the web, and OpenZeppelin Relayer (Channels) behind a UMBRAL function of our own.**
 
 - Use the **same version** of the account contract and of the kit (the v0.8.0 the kit indicates for new accounts), and write the exact hash in the report.
-- Give each account a **rule** that only lets the passkey be used on the UMBRAL contracts (and on the USDC payment the stamp makes). That way, even if someone tricks the person into signing something else, the account does not authorize it. This is tested in week 2.
+- Keep the passkey to the UMBRAL contracts (and to the USDC payment the stamp makes). UMBRAL applies that limit in the relayer, which only sends UMBRAL's actions (see [What was built](#what-was-built)).
 - Do not keep more money than the visit needs in these accounts while the kit has no audit (the kit itself asks for this).
 
 ### Who pays the fees? Two paths
@@ -59,8 +59,8 @@ The relayer must not trust the web. Before sending anything, a UMBRAL function (
 | Leave many stamps to spend our fees | Each stamp costs the attacker **5 USDC or more**, much more than the fee UMBRAL pays. There are still limits per account and per connection. |
 | Send actions the network is going to reject (the fee is charged anyway) | Simulate before sending (Channels simulates in `func + auth` mode); repeat the resource checks that `patrocinar` already has (`revisarRecursos`) if `xdr` mode is used. |
 | Replay an old signature | The network does not let the same authorization be used twice (each one has its unique number, `nonce`). |
-| The relayer key leaks | Only in the server secrets; it can be changed without touching the web. With the managed service, a leaked key spends the fair-use quota, not money. |
-| An error or an attack that keeps spending | A **kill switch** (`pausado`) that stops everything without a redeploy, a **maximum spend per day** in XLM and a warning when the funds account drops below a minimum. A small balance in the funds account, topped up from an offline (cold) account. |
+| The relayer's access key (`CHANNELS_API_KEY`) leaks | Only in the server secrets, and it can be changed without touching the web. A leaked key can only make the relayer pay fees, up to its daily limit. |
+| An error or an attack that keeps spending | A **kill switch** (`pausado`) that stops everything without a redeploy and a **maximum spend per day** in XLM, on top of the limits per connection and per account and the short list of contracts and functions above. For mainnet the plan adds a low-balance warning and a small working balance topped up from an offline (cold) account. |
 | A cap blocks a large stamp (100 USDC or more) | **No cap looks at the amount.** The caps are on the network fee, the number of requests and the day's spend. The tests cover it (stamps of 5, 100 and 1,000,000 USDC pass). |
 
 ### What creating an account costs
@@ -80,7 +80,7 @@ The kit creates each account directly from its code, with no factory in between,
 
 To see whether a large stamp costs more in fees, `apoyar` was simulated (read only, nothing sent) on the published testnet contract with 5, 100 and 10,000 USDC. **The resource fee came out exactly the same in all three cases: 81,085,373 stroops.** It confirms what was expected: the fee depends on the network's work, not on how much money moves.
 
-Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real stamps paid (0.30 to 0.38 XLM in the first measurements on testnet). **We could not confirm why**; it may be the refundable part of the data rent or something particular to the issuer account. On 17 Dec 2026 a real stamp of 5 USDC from a passkey account was charged 1.0408 XLM ([df5eb14d…](https://stellar.expert/explorer/testnet/tx/df5eb14d6cadaed789be6f65d138dcb09c0e0d8a63ba3d0e0b1a30b77e8386d3)), almost all of it storage rent. The relayer's maximum is 2 XLM per action.
+Note: that number (about 8.1 XLM) is the maximum the simulation asks for with the USDC issuer account as the payer, and it is much higher than what the real stamps paid (0.30 to 0.38 XLM in the first measurements on testnet). What a whole visit really pays, and why the same visit changes price with the network's storage rent, is measured in [costs.md](costs.md#why-the-same-visit-changes-price). On 17 Dec 2026 a real stamp of 5 USDC from a passkey account was charged 1.0408 XLM ([df5eb14d…](https://stellar.expert/explorer/testnet/tx/df5eb14d6cadaed789be6f65d138dcb09c0e0d8a63ba3d0e0b1a30b77e8386d3)), almost all of it storage rent. The relayer's maximum is 2 XLM per action.
 
 ## What was built
 

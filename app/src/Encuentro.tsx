@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { pedirAyuda } from "./ayuda-demo";
 import { esperarCuenta } from "./cuenta-en-camino";
 import { corta, OBRA_PORTADA } from "./comun";
-import { FIRMADA, SALA_DEMO } from "./config";
+import { FIRMADA, FONDO_DE_SALA_VISIBLE, SALA_DEMO } from "./config";
 import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
 import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
@@ -267,11 +267,11 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
           <p className="estado publicada">Ya tenés tu moneda: <a href={`/sello/${estado}`}>Estuve ahí #{estado}</a>.</p>
           {sala === SALA_DEMO ? (
             <>
-              <p className="sub">Ahora mirá una obra de la muestra y dejale tu huella.</p>
+              <p className="sub">Ahora mirá una obra de la exposición y dejale tu huella.</p>
               <p><a className="btn lleno encuentro-paso" href={`/obra/${OBRA_PORTADA}`}>Ver la obra</a></p>
             </>
           ) : (
-            <p className="sub">Ahora recorré la muestra. Escaneá el código que está al lado de una obra para dejar tu huella.</p>
+            <p className="sub">Ahora recorré la exposición. Escaneá el código que está al lado de una obra para dejar tu huella.</p>
           )}
         </>
       )}
@@ -425,7 +425,7 @@ export function Puerta({ sesion, sala }: { sesion: Sesion; sala: string }) {
             <div className="encuentro-qr chico" role="img" aria-label="Código QR para que quien llega abra su código" dangerouslySetInnerHTML={{ __html: qrSala }} />
           </aside>
         </div>
-        <FondoDeSala sala={sala} museo={museo} />
+        {FONDO_DE_SALA_VISIBLE && <FondoDeSala sala={sala} museo={museo} />}
         </>
       )}
     </section>

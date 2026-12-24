@@ -21,7 +21,7 @@ export const ABIERTOS: Abierto[] = [
   {
     tema: "camara",
     horario: "de 18 a 24 hs (6 horas)",
-    fueron: 120,
+    fueron: 200,
     lugar: "Museo de Medios",
     titulo: "Cámaras y radio",
     trato: "Cámaras antiguas y radios a válvula. La gente trae fotos de familia y charla sobre cómo se guardaba la memoria.",
@@ -164,7 +164,7 @@ function Tarjeta({ a }: { a: Abierto }) {
         <span className="expo-titulo">{a.titulo}</span>
         <span className="expo-cuantas">
           {a.fueron ? `Así se vería con ${a.fueron.toLocaleString("es-AR")} personas · ` : ""}
-          {a.fotos ? "Fotos reales del encuentro" : cuantas(a.obras)}
+          {a.fotos ? "Fotos reales de la exposición" : cuantas(a.obras)}
         </span>
       </a>
     </li>
@@ -259,7 +259,7 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
             idTitulo={`${anclaDe(elegida.tema)}-titulo`}
             bajada={`${elegida.fecha ? `${elegida.fecha} · ` : ""}${elegida.horario}`}
           >
-            <span className="pf-dato">{elegida.fotos ? "Fotos reales del encuentro" : cuantas(elegida.obras)}</span>
+            <span className="pf-dato">{elegida.fotos ? "Fotos reales de la exposición" : cuantas(elegida.obras)}</span>
           </PortadaFoto>
         )}
       <section className="salas" aria-label={elegida.titulo}>
@@ -304,3 +304,6 @@ export function SalasAbiertas({ ver }: { ver?: string }) {
 export function abiertoDe(id: string): Abierto | undefined {
   return ABIERTOS.find((a) => a.obras.some((o) => o.id === id));
 }
+
+/** The place as a work's page and its label write it: a sample exhibition says it is an example. */
+export const lugarEnFicha = (a: Abierto) => (a.fotos ? a.lugar : `Ejemplo · ${a.lugar}`);

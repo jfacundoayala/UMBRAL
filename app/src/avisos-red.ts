@@ -14,7 +14,7 @@ const corta = (c: string) => (c.length > 12 ? `${c.slice(0, 4)}…${c.slice(-4)}
 
 /** One sentence per change: what changes, in which contract, and from when it can be applied. */
 export function textoCambio(c: CambioPendiente, ahora = Date.now() / 1000): string {
-  const donde = c.contrato === "umbral" ? "del registro de huellas" : "del contrato de las monedas";
+  const donde = c.contrato === "umbral" ? "del registro de huellas" : "del registro de las monedas";
   const que =
     c.tipo === "Admin"
       ? `pasar la administración ${donde} a la cuenta ${corta(c.valor)}`
