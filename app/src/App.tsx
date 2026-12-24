@@ -264,7 +264,7 @@ export default function App() {
         </Suspense>
       </main>
       <footer className="pie">
-        <span>UMBRAL · Resistencia, Chaco</span>
+        <span>UMBRAL</span>
         <a href="/que-es">Qué es UMBRAL</a>
         <a href="/recorrido">Recorrido en 2 minutos</a>
         <a href="/obras">Todas las obras</a>

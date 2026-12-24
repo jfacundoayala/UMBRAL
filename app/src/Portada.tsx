@@ -48,7 +48,7 @@ export default function Portada() {
       <div className="cat-franja" aria-hidden="true">
         <span>Exposiciones · 2026</span>
         <span>Un museo vivo donde cada visita le paga al artista</span>
-        <span>Resistencia, Chaco</span>
+        <span>Argentina</span>
       </div>
       <p className="cat-marca" aria-hidden="true">UMBRAL</p>
 
