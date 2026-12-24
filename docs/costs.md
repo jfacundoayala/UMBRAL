@@ -18,6 +18,8 @@ In each one a visitor who never held XLM opened an account with a passkey, was r
 
 Every row is converted at the rate of 23 Dec 2026, 0.1146 USDC per XLM. The account of the first visit was opened the day before. In these visits the arrival was paid by the account of the demo room, which UMBRAL runs. It is counted because at a museum's door [UMBRAL pays that fee](transactions.md#contrato-9-16-dec-2026) too. Withdrawing what a stamp paid costs about 0.001 XLM more.
 
+The plan estimated about 4 US cents per stamp. Measured in these visits, the stamp alone cost between 2 and 12 cents, with the estimate inside that range. What moves it is testnet's storage rent, which went up and came back down within these days, as [explained below](#why-the-same-visit-changes-price). Mainnet is at the minimum price, the one testnet returned to right after the last visit.
+
 ## An exhibition with 100 visitors
 
 If each visitor leaves one stamp of 5 USDC, with the 35/35/30 split.

@@ -43,7 +43,7 @@ On your phone, in Chrome or Safari, open [umbralmuseo.vercel.app/demo](https://u
 
 | # | What to check | Open | What you should see |
 |---|---|---|---|
-| 1 | The whole visit runs in CI | [CI on the main branch](https://github.com/jfacundoayala/umbral/actions/workflows/ci.yml?query=branch%3Amain) | The latest run in green, with the job "Browser walkthroughs (desktop and phone)" |
+| 1 | The whole visit runs in CI | [CI on the main branch](https://github.com/jfacundoayala/umbral/actions/workflows/ci.yml?query=branch%3Amain) | The latest run in green, with the job "Browser walkthroughs (desktop and phone)". In CI the test answers what the visit sends, while the reads and the relayer rules are the real ones, and the real visits on testnet are the receipts in [transactions.md](transactions.md#openzeppelin-relayer-on-the-public-demo-23-dec-2026) |
 | 2 | What a visit costs | [costs.md](costs.md) | Five whole visits with their receipts, and an exhibition with 100 visitors |
 | 3 | Others can reuse it | [builder-guide.md](builder-guide.md) | The split contract and the sign-in with a fingerprint, step by step |
 | 4 | A withdrawal through an anchor | [anchor.md](anchor.md) | SEP-10, SEP-45 and SEP-24, with the receipt of the 5 USDC |

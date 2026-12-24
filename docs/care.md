@@ -1,6 +1,6 @@
 # How we look after memories
 
-Test version, 28 Nov 2026. A lawyer reviews it before we operate with real money. It completes the [terms of use](terms.md) and the [privacy policy](privacy.md).
+Test version, 24 Dec 2026. A lawyer reviews it before we operate with real money. It completes the [terms of use](terms.md) and the [privacy policy](privacy.md).
 
 ## Who is responsible
 
@@ -72,7 +72,7 @@ An admin can hide a stamp. A public record remains that they did so.
 
 ## About the money
 
-- In this version everything runs on testnet: the seals have no real value.
+- In this version everything runs on testnet. The money that moves is test money and has no real value. The "I was there" seal is a free keepsake.
 - UMBRAL does not hold your money. What is yours is credited to your name in a public contract and you withdraw it yourself with your account. We cannot move it.
 - UMBRAL is not an investment and it does not promise gains. Whoever leaves a stamp or supports a work pays to take part and does not receive money. Each person pays for their own stamp. What the artist receives is the support of the people who leave them a stamp or support them, and it can be zero.
 

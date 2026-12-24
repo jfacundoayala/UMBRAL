@@ -9,7 +9,7 @@ They are the ones the app uses. Both were created on 3 Dec 2026 and on 5 Dec 202
 **UMBRAL contract:** `CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72` · [See on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72)
 Works, stamps, exhibitions, splits and balances of artists and institutions.
 
-**"I was there" seal contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [Ver en Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
+**"I was there" seal contract:** `CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB` · [See on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB)
 One unique seal per person and per UMBRAL ABIERTO, which is not transferred.
 
 ### How they were built
@@ -89,7 +89,7 @@ Six works in these exhibitions have no room in the contract and keep the web spl
 
 ### The previous contract stops charging (5 Dec 2026)
 
-The previous main contract (`CBKBVDVM…`) no longer accepts USDC or XLM for new payments (`quitar_moneda`): [7074d2ac…](https://stellar.expert/explorer/testnet/tx/7074d2ac5105e59221c2b6dc0ad6b48a2422d1a64cd5ae905ef203c3cb3fc454) y [64fa42bb…](https://stellar.expert/explorer/testnet/tx/64fa42bbe7876e2357628e989eb69be27e4aec15a8923f9112cdad7d3ff968ff). Its balances can still be withdrawn.
+The previous main contract (`CBKBVDVM…`) no longer accepts USDC or XLM for new payments (`quitar_moneda`): [7074d2ac…](https://stellar.expert/explorer/testnet/tx/7074d2ac5105e59221c2b6dc0ad6b48a2422d1a64cd5ae905ef203c3cb3fc454) and [64fa42bb…](https://stellar.expert/explorer/testnet/tx/64fa42bbe7876e2357628e989eb69be27e4aec15a8923f9112cdad7d3ff968ff). Its balances can still be withdrawn.
 
 ### Verifiable code and the 65% split (5 Dec 2026)
 
@@ -157,6 +157,11 @@ A whole visit with a phone account, from the web to the network through [UMBRAL'
 | The visitor removes their stamp | `retirar` | [adf470ee…](https://stellar.expert/explorer/testnet/tx/adf470ee2a68768aa90a60f4b2ef695f2e89cc4216db9f14a7352e3680f4b2b2) |
 
 Five visitors were also sent through at the same moment. The five accounts were created in the same second and the five seals went out one after another.
+
+| What | Function | Receipts |
+|---|---|---|
+| Five phone accounts are created, all in ledger 6362929 | `create contract` | [d67e7b9e…](https://stellar.expert/explorer/testnet/tx/d67e7b9e1587bb205c411cb0ee67d971c574617cac79c382e72d34ab9869effe), [ef5a76a6…](https://stellar.expert/explorer/testnet/tx/ef5a76a616d200de602a06e71ef805aa61f73542d0a495847d06316978e23de0), [a958ea6b…](https://stellar.expert/explorer/testnet/tx/a958ea6b8045cc68fa2bdadf4aba1e1fa821f244c2c7f7779c0bdb7ae522d5fd), [9b35827b…](https://stellar.expert/explorer/testnet/tx/9b35827b4a7ac1502fdb093d9dfec3859502152f3f7fc8feb0b43a7a67c1f268), [68212d88…](https://stellar.expert/explorer/testnet/tx/68212d888b168bb59b5217b37ad93dd05378099c99321cec7e77951aee1467dc) |
+| The five visitors receive their seals, between 07:32:36 and 07:33:16 UTC | `recibir` | [2df4b05b…](https://stellar.expert/explorer/testnet/tx/2df4b05b8f162c5bae91f999aaaff7a7977adea4cabeaa097f6dc567a208cc2f), [52bb2137…](https://stellar.expert/explorer/testnet/tx/52bb2137029ff3ed5ecc057a1a5a9812942b2dda6da7f07c3141e1c2a722bec1), [811647d1…](https://stellar.expert/explorer/testnet/tx/811647d1560d207f01ae25d24fa37c9b36db4c1db0b5c3ee86226e42315d0d9d), [4bd2ce44…](https://stellar.expert/explorer/testnet/tx/4bd2ce442e81c3322925fc3a29b3ba2e569eeb5331592a86d4cc6a2dd81bd3f7), [b51645f5…](https://stellar.expert/explorer/testnet/tx/b51645f581127833283b58406a6152d34212f4371440ef27f90accf1070cc165) |
 
 ### Contrato-10 (18 Dec 2026)
 

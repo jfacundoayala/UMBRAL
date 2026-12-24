@@ -9,7 +9,7 @@
 | UMBRAL contract | [`CDYPDVAV…HK72`](https://stellar.expert/explorer/testnet/contract/CDYPDVAVSNZ7EQDBN44YN23H26WJP4FIUM5O5KW6RRTKLSPLIS7NHK72) (Soroban, testnet) |
 | "I was there" seal contract | [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB) (Soroban, testnet) |
 | Code | [github.com/jfacundoayala/umbral](https://github.com/jfacundoayala/umbral), MIT license |
-| Hackathon | Sin Coordenada · FLAT 2026 (BAF × Stellar) · Axis I, Art, crossed with memory and territory |
+| Origin | Built in Resistencia, Chaco, Argentina, for FLAT 2026, the art and technology hackathon by BAF and Stellar. Selected for the Instawards (BAF × Stellar Argentina, December 2026). |
 
 ---
 
@@ -68,16 +68,21 @@ A link-by-link guide is in [stellar-expert.md](stellar-expert.md) and every tran
 ```mermaid
 flowchart LR
   P["Person<br/>(phone or computer)"] --> W["UMBRAL web<br/>React + Vite + TypeScript"]
-  W -- "sign-in and signature" --> K["Stellar Wallets Kit<br/>(Albedo, xBull, Lobstr…)"]
+  W -- "fingerprint or face" --> A["Passkey account<br/>(Smart Account Kit and<br/>OpenZeppelin Smart Account)"]
+  W -- "wallet" --> K["Stellar Wallets Kit<br/>(Albedo, xBull, Lobstr…)"]
   W -- "simulate and send" --> R["Stellar RPC"]
   R --> U["UMBRAL contract<br/>(Soroban)"]
   R --> S["Seal contract<br/>'I was there' (Soroban)"]
   U -- "charges and splits" --> T["USDC and XLM<br/>(Stellar asset contract)"]
   S -- "checks who arrived" --> U
   W -- "texts, photos and audio" --> B[("Database<br/>Supabase")]
-  F["Server functions<br/>publicar · retirar · patrocinar · favoritos · limpiar"] -- "check on the network" --> R
+  F["Server functions<br/>publicar · retirar · patrocinar · relayer-passkeys · favoritos · limpiar"] -- "check on the network" --> R
   F --> B
   W --> F
+  F -- "actions signed with a passkey" --> O["OpenZeppelin Relayer<br/>with Stellar Channels"]
+  O -- "pays the fee and sends" --> R
+  M["Admin account<br/>2-of-3 multisig"] -- "signs sensitive changes" --> U
+  M --> S
 ```
 
 | Piece | Where it is | What it does |
@@ -86,7 +91,9 @@ flowchart LR
 | Seal contract | [`contrato/contracts/sellos/`](../contrato/contracts/sellos/) | Issues the "I was there" seal of each event, one per person, non-transferable |
 | Web | [`app/`](../app/) | Home, exhibitions, works, each work's page with its thread of stamps, exhibit, leave a stamp, support, withdraw, Mi colección and the event screen |
 | Database | [`supabase/esquema.sql`](../supabase/esquema.sql) | Texts, photos, audio and favorites. The browser cannot publish, change or delete anything on its own |
-| Server functions | [`supabase/functions/`](../supabase/functions/) | `publicar` shows a stamp only if its payment is on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of the public's actions with a UMBRAL account; `favoritos` checks the signature; `limpiar` tidies drafts and only answers the database itself |
+| Server functions | [`supabase/functions/`](../supabase/functions/) | `publicar` shows a stamp only if its payment is on the network. `retirar` reflects a withdrawal made on the network. `patrocinar` pays the network fee of people who sign with a wallet (sponsored transaction). `relayer-passkeys` checks and sends the actions of accounts opened with a phone, and pays their fee. `dolares-prueba` gives test USDC and `puerta-demo` registers arrivals in the demo room, both on testnet only. `favoritos` checks the signature. `limpiar` tidies drafts and only answers the database itself |
+| Relayer | [`relayer/`](../relayer/) | OpenZeppelin Relayer with Stellar Channels. Sends the actions of phone accounts and pays the fee from a UMBRAL account |
+| Admin account | [multisig.md](multisig.md) | A 2-of-3 multisig account runs both contracts. No single key can change a rule, a price or the code |
 
 ### What happens when someone leaves a stamp
 
@@ -96,12 +103,14 @@ sequenceDiagram
   participant Web
   participant Base as Database
   participant Contrato as UMBRAL contract
+  participant Relayer as relayer-passkeys and OpenZeppelin Relayer
   participant Publicar as publicar function
-  Person->>Web: writes their stamp and picks their wallet
+  Person->>Web: signs in with their fingerprint or face and writes their stamp
   Web->>Base: saves an invisible draft
   Web->>Contrato: simulates the action and shows the price
-  Person->>Web: signs with their wallet
-  Web->>Contrato: comentar(author, code, work, precio_max)
+  Person->>Web: signs with their fingerprint or face
+  Web->>Relayer: sends the signed action
+  Relayer->>Contrato: checks it, pays the network fee and sends comentar(author, code, work, precio_max)
   Contrato->>Contrato: charges 5 USDC and splits (artist, museum, UMBRAL)
   Web->>Publicar: sends the receipt
   Publicar->>Contrato: reads the stamp on the network
@@ -111,12 +120,14 @@ sequenceDiagram
 
 Nobody trusts the browser: the `publicar` function reads the contract and compares the content code with the one that stayed on the network. Without a payment, no stamp is published.
 
+UMBRAL pays the network fee either way. An action signed with a fingerprint or a face goes to `relayer-passkeys`, which checks it and passes it to OpenZeppelin Relayer with Stellar Channels. Whoever already has a wallet signs with it, and `patrocinar` wraps the action in a sponsored transaction.
+
 ### What happens at an in-person event
 
 1. The museum opens its room in the main contract (`abrir_sala`).
 2. UMBRAL enables the event in the seal contract (`habilitar`), with its name and its design.
 3. Whoever arrives shows a QR with their account on their phone.
-4. The room scans it from the event screen and signs their registration (`registrar_llegada`) and their seal (`emitir`).
+4. The room scans it from the event screen and signs their registration (`registrar_llegada`). Two phones can work the same door at once. Whoever opened their account with a phone then receives the seal with their own signature (`recibir`). For a wallet account, the museum signs the seal too (`emitir`).
 5. The seal contract checks in the main contract that the room registered that person and that they do not already have a seal for that event.
 6. The seal appears in Mi colección and the person's name stays next to the works in the exhibition.
 
@@ -126,7 +137,7 @@ More detail in [architecture.md](architecture.md).
 
 | Function | Who signs | What it does |
 |---|---|---|
-| `dejar_huella` | The artist (or the room's fund where they arrived) | Exhibits a work. It costs 10 USDC on the web; in an in-person UMBRAL ABIERTO it is free for the museum and for the artists who signed their show (see `expone_gratis`) |
+| `dejar_huella` | The artist | Exhibits a work. It costs 10 USDC on the web; in an in-person UMBRAL ABIERTO it is free for the museum and for the artists who signed their show (see `expone_gratis`) |
 | `comentar` | Whoever leaves the stamp | Leaves a stamp on a work and splits the payment in the same transaction |
 | `apoyar` | Whoever supports | A contribution of any amount, split like a stamp |
 | `cobrar` | The artist | Withdraws their whole balance in one currency |
@@ -155,9 +166,15 @@ The full list of functions, events and storage is in [contract.md](contract.md).
 |---|---|
 | Soroban (soroban-sdk 30) | The two contracts |
 | Stellar asset contract (USDC, XLM) | The payments |
-| Stellar Wallets Kit | Sign-in and signing |
+| Contract accounts with passkeys (Smart Account Kit and OpenZeppelin Smart Account) | Accounts opened with a fingerprint or a face, with no wallet and no XLM ([design](passkeys-model.md)) |
+| OpenZeppelin Relayer with Stellar Channels | Sends the actions of those accounts and pays their fee from a UMBRAL account |
+| Stellar Wallets Kit | Sign-in and signing with a wallet |
+| Sponsored transactions (fee bump) | UMBRAL pays the network fee of wallet accounts |
+| Multisig accounts | The 2-of-3 admin account of both contracts ([multisig.md](multisig.md)) |
 | Stellar JavaScript SDK | Build, simulate and send each action |
 | Stellar CLI | Compile, generate the clients and deploy |
+| SEP-50 non-fungible token | The "I was there" seal contract, with its standard `mint` event |
+| SEP-48 contract interface, and SEP-46 and SEP-47 metadata | Both contracts publish how to call them. The seal contract also declares the standard it follows |
 | SEP-53 | Sign messages at no cost: favorites and each work's label |
 | SEP-58 | Verifiable compilation of the contracts |
 | Stellar Expert | The public receipt of each action |
@@ -210,7 +227,7 @@ Stage 1 is the only one with committed deliverables. The others are our long-ter
 
 ## 10. Team
 
-**Facundo Ayala** (engineering) and **Lucía Paz** (design and art), from Resistencia, Chaco, Argentina. Lucía drew the identity and each seal.
+**Facundo Ayala** (engineering and sales) and **Lucía Paz** (design, art and sales), from Resistencia, Chaco, Argentina. Lucía drew the identity and each seal.
 
 ## 11. More material
 

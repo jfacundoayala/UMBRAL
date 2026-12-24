@@ -1,6 +1,6 @@
 # UMBRAL privacy policy
 
-Test version, 22 Dec 2026.
+Test version, 24 Dec 2026.
 
 The app shows visitors the Spanish text of this policy, in `app/src/legal/privacidad.md`. This file is the English text of that same version.
 
@@ -15,11 +15,11 @@ Facundo Ayala and Lucía Paz, the UMBRAL team.
 | Your public Stellar account, the one you create with your fingerprint or face or the one of your wallet | To know who exhibited each work, who left a stamp or a contribution on it, and who is owed a withdrawal |
 | The name you choose to show | To show it next to your stamp. It also appears next to your "I was there" seals and in your collection |
 | The texts, photos and audio you publish | To show them on UMBRAL |
-| Your favorites, if you sign in with your wallet | To show them to you when you sign in again |
+| Your favorites, if you sign in with your wallet | To show them to you when you sign in again. They are public, like the rest of your account's activity |
 | If you create your account with your fingerprint or face, a code of your phone's key and the receipt of when it was created | So you can sign in again from another phone. Your fingerprint and your face never leave your phone |
 | If a museum or a gallery fills in "Abrí tu exposición", what it writes there (the place, what kind of place it is, the city, the email or phone and, if it wants, when it would like to open and a message) | To answer it |
-| An encrypted code of the address from which you create your account, load test funds or take the demo visit, never the address itself | To cap requests and stop abuse. It is deleted on its own after a week |
-| An encrypted code of the address from which you save a draft, never the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
+| A code derived from the internet address from which you create your account, load test funds or take the demo visit, not the address itself | To cap requests and stop abuse. It is deleted on its own after a week |
+| A code derived from the internet address from which you save a draft, not the address itself | To stop someone filling the draft database in another person's name. It is deleted as soon as the work is published or withdrawn |
 | Your opinion, if you fill in "Contanos qué te pareció" (what you are, how it went, what you would change and, if you want, a nickname) | To improve UMBRAL. Only if you tick the box, to quote you in the Instaward submission. Your account is not stored |
 
 To look around, take your seal or leave your stamp we do not ask for email, phone, an identity document or a password. We do not use your data for advertising and we do not sell it.
@@ -30,7 +30,7 @@ Every payment and every stamp leaves a public record on the Stellar network: you
 
 ## The "I was there" seal and your collection
 
-- If you go to an in-person event and the museum gives you the seal, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
+- If you go to an in-person exhibition and the museum gives you the seal, the network keeps your account, the room, the museum that issued it and the time. It does not store your name or any other data about you.
 - The seal is public and cannot be deleted, not by us and not by the museum. It is not sold and it is not transferred.
 - Anyone can see the seals of an account in its collection, at the address umbralmuseo.vercel.app/coleccion/ followed by the account. The works that account left a stamp on are shown there too.
 - The name shown next to an account comes from how you signed your published stamps, the last name you used. If you never signed with a name, the shortened account is shown. If you withdraw those stamps, the name stops appearing, but the seal stays on the network.
@@ -38,7 +38,7 @@ Every payment and every stamp leaves a public record on the Stellar network: you
 
 ## Where it is stored
 
-On Supabase servers, in São Paulo, Brazil. By using UMBRAL you accept that your data is stored there.
+On Supabase servers, in São Paulo, Brazil. By using UMBRAL you accept that your data is stored there. The web is served from Vercel, which receives the internet address you connect from in order to show you the page.
 
 ## How long
 
