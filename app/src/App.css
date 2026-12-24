@@ -754,6 +754,13 @@ nav a { font-size: 14px; letter-spacing: .18em; color: var(--tenue); }
 .encuentro-quienes a { display: inline-block; padding: 4px 10px; border: 1px solid var(--mineral); font-size: 13px; color: var(--tinta); text-decoration: none; }
 .encuentro-quienes a b { color: var(--petroleo); font-weight: 600; }
 .encuentro-quienes a:hover { border-color: var(--petroleo); }
+.encuentro-sin-nombre { margin-top: 8px; font-size: 14.5px; color: var(--tenue); }
+.encuentro-sin-nombre summary { cursor: pointer; display: inline-block; padding: 6px 0; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+.encuentro-sin-nombre[open] summary { margin-bottom: 6px; }
+@media (max-width: 760px) { .encuentro-sin-nombre summary { min-height: 44px; display: inline-flex; align-items: center; } }
+.encuentro-nombre { max-width: 26em; margin: 14px 0 6px; }
+.encuentro-nombre small { display: block; margin-top: 4px; font-size: 14.5px; color: var(--tenue); }
+.sello-de-quien { margin: 0 0 14px; font-size: 18px; }
 .encuentro-recaudado { margin: 0; padding: 10px 12px; border-left: 2px solid var(--petroleo); background: rgba(212, 245, 27, .05); font-size: 14px; color: var(--tenue); }
 .encuentro-recaudado b { color: var(--tinta); }
 @media (max-width: 760px) {

@@ -14,6 +14,7 @@ The [Statement of Work](instaward-sow.md) defines three deliverables. Since the 
 | **README images that match the live site,** with the visit in 30 seconds | What a reviewer sees in the repository is what they find in the product | 9 and 16 Dec | [cce6356](https://github.com/jfacundoayala/umbral/commit/cce6356) |
 | **The site looks right on phones in dark mode** | Some mobile browsers repaint every page when the phone is in dark mode. UMBRAL keeps its ivory palette, and its title stays readable where the browser repaints anyway | 17 Dec | [ddb25b1](https://github.com/jfacundoayala/umbral/commit/ddb25b129fece554f4721ef099d8697152c43cfc) · [bd68e91](https://github.com/jfacundoayala/umbral/commit/bd68e91ef6233a30e1b679908b324da09b5f54f4) |
 | **A shorter link preview** | When someone shares the link, the first line already says what UMBRAL is: go to the museum, the artist gets paid | 17 Dec | [c6ecf0d](https://github.com/jfacundoayala/umbral/commit/c6ecf0d49f006d8ebe8d467758e2b912a4ffd7fd) |
+| **Who went, by name:** the visitor says their name once, when they receive their seal, and each exhibition lists the people who went | A museum sees a community around its exhibition, with names, not a list of accounts. The name is optional and becomes public with the stamp the person signs | 24 Dec | [f9f7c0e](https://github.com/jfacundoayala/umbral/commit/f9f7c0eaff7eb36227e1e4dba8eabec0a6785d4a) |
 
 ## What runs underneath
 

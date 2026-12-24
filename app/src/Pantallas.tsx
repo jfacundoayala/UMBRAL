@@ -16,6 +16,7 @@ import "./Formularios.css";
 import "./Obra.css";
 import { nuevaSal, PagoSinConfirmar } from "./sin-red";
 import { esDelCelular } from "./passkey-disponible";
+import { guardarMiNombre, LARGO_NOMBRE, leerMiNombre } from "./mi-nombre";
 import type { Derechos, Documento, Firmar } from "./umbral";
 import { Movible } from "./Movible";
 import { SelloVivo } from "./SelloVivo";
@@ -698,7 +699,16 @@ function useDocumento(clave: string, armar: () => Omit<Documento, "sal" | "cread
 
 function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: Huella; sesion: Sesion; alPublicar: (id: string, enlace: string) => void }) {
   const [texto, setTexto] = useState("");
-  const [nombre, setNombre] = useState("");
+  // The name they gave when they received their seal, or on an earlier stamp from this device.
+  // Until they type, the field shows the saved one, also for someone who signs in on this very page.
+  // What they type belongs to the account that typed it: another account on this same page gets its own name.
+  const [escrito, setEscrito] = useState<{ de: string | null; n: string } | null>(null);
+  const guardado = useMemo(() => (sesion.cuenta ? leerMiNombre(sesion.cuenta) : ""), [sesion.cuenta]);
+  const nombre = escrito && (escrito.de === null || escrito.de === sesion.cuenta) ? escrito.n : guardado;
+  const setNombre = (n: string) => {
+    setEscrito({ de: sesion.cuenta, n });
+    if (sesion.cuenta) guardarMiNombre(sesion.cuenta, n);
+  };
   const [permiso, setPermiso] = useState(false);
   const { precios, conocidos, enUsdc, error: sinPrecio } = usePrecios(sesion.moneda.id);
   const reparto = useRepartoDeObra(obra);
@@ -725,6 +735,8 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
         e.preventDefault();
         if (!sesion.cuenta || precio === undefined || elegido === undefined) return;
         const cuenta = sesion.cuenta;
+        // Also the name typed before signing in stays for the next stamp.
+        guardarMiNombre(cuenta, nombre);
         a.correr(async (avance) => {
           const r = await (await acciones()).continuarHuella(cuenta, obra, padre.id, doc(), precio, sesion.moneda.id, avance, elegido);
           setTexto("");
@@ -744,7 +756,7 @@ function Continuar({ obra, padre, sesion, alPublicar }: { obra: Huella; padre: H
       </label>
       <label className="campo">
         <span>Tu nombre o seudónimo</span>
-        <input value={nombre} maxLength={80} onChange={(e) => setNombre(e.target.value)} />
+        <input value={nombre} maxLength={LARGO_NOMBRE} autoComplete="nickname" onChange={(e) => setNombre(e.target.value)} />
       </label>
       <label className="check">
         <input type="checkbox" checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />

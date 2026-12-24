@@ -10,6 +10,7 @@ import { FIRMADA, FONDO_DE_SALA_VISIBLE, SALA_DEMO } from "./config";
 import { cuentaDeCodigo, enlaceMiCodigo, pausaDeEspera, registrarLlegada, type Llegada } from "./codigo-encuentro";
 import { crearLector, hayCamara } from "./leer-qr";
 import { esDelCelular, PASSKEYS_ACTIVAS } from "./passkey-disponible";
+import { guardarMiNombre, LARGO_NOMBRE, leerMiNombre } from "./mi-nombre";
 import type { Sesion } from "./Pantallas";
 import type { Firmar } from "./umbral";
 import "./Formularios.css";
@@ -143,6 +144,12 @@ function PuertaDemo({ cuenta, alPedir }: { cuenta: string; alPedir: () => void }
 function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: string; children: ReactNode }) {
   const [estado, setEstado] = useState<"espera" | "lista" | number>("espera");
   const { ocupado, error, correr, setError } = useAccion();
+  // The name stays on this phone and is offered again when they leave a stamp: it is typed once.
+  const [nombre, setNombre] = useState(() => leerMiNombre(cuenta));
+  const alNombrar = (n: string) => {
+    setNombre(n);
+    guardarMiNombre(cuenta, n);
+  };
   // The phone already signed: from here on the wait is UMBRAL's, and with many people at once it can take a while.
   const [firmada, setFirmada] = useState(false);
   useEffect(() => {
@@ -257,6 +264,13 @@ function RecibirMoneda({ cuenta, sala, children }: { cuenta: string; sala: strin
       ) : estado === "lista" ? (
         <>
           <p className="estado publicada">La sala ya te registró. Solo falta que recibas tu moneda.</p>
+          <div className="encuentro-nombre">
+            <label className="campo">
+              <span>Tu nombre o seudónimo (opcional)</span>
+              <input value={nombre} maxLength={LARGO_NOMBRE} autoComplete="nickname" aria-describedby="ayuda-nombre" disabled={ocupado} onChange={(e) => alNombrar(e.target.value)} />
+            </label>
+            <small id="ayuda-nombre">Así vas a figurar en la web cuando dejes tu huella. Hasta entonces queda guardado solo en este celular.</small>
+          </div>
           <p>
             <button className="btn lleno encuentro-paso" disabled={ocupado} onClick={recibir}>{!ocupado ? "Recibir mi moneda" : firmada ? "Entregando tu moneda…" : "Confirmá con tu dedo o tu cara…"}</button>
           </p>

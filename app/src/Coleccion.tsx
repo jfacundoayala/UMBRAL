@@ -149,6 +149,42 @@ export function Coleccion({ sesion, cuenta: deOtra }: { sesion: Sesion; cuenta?:
 
 /** The name written on the network ("Ejemplo pensado para el Museo de Medios: Cámaras y radio"),
  *  without the "Ejemplo pensado para…" or the colon: on the site only the title goes. */
+/** Who went: the people who gave a name, each with their seal, and the rest as a count that opens their seals. */
+function QuienesFueron({ emitidos, nombres }: { emitidos: { id: number; cuenta: string }[]; nombres: Record<string, string> }) {
+  const conNombre = emitidos.filter((s) => nombres[s.cuenta]);
+  const sinNombre = emitidos.filter((s) => !nombres[s.cuenta]);
+  const cuantas = (n: number) => (n === 1 ? "1 persona" : `${n} personas`);
+  return (
+    <>
+      {conNombre.length > 0 && (
+        <ul>
+          {conNombre.map((s) => (
+            <li key={s.id}>
+              <a href={`/sello/${s.id}`}>
+                <b>#{s.id}</b> {nombres[s.cuenta]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {sinNombre.length > 0 && (
+        <details className="encuentro-sin-nombre">
+          <summary>{conNombre.length > 0 ? `y ${cuantas(sinNombre.length)} más` : cuantas(sinNombre.length)}</summary>
+          <ul>
+            {sinNombre.map((s) => (
+              <li key={s.id}>
+                <a href={`/sello/${s.id}`} aria-label={`Moneda #${s.id}`}>
+                  <b>#{s.id}</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}
+
 /** The works a sample exhibition shows on the site, so this page lists the same ones as the exhibitions page. */
 const curadasDe = (e: { nombre: string; tema: string }) =>
   /^Ejemplo pensado para /i.test(e.nombre) ? (ABIERTOS.find((a) => a.tema === e.tema && !a.fotos)?.obras.map((o) => o.id) ?? []) : [];
@@ -175,7 +211,8 @@ export function Encuentros() {
   const lista = useEncuentros();
   const [sellos, setSellos] = useState<(SelloNft & { cuenta: string })[] | null>(null);
   const [obras, setObras] = useState<Record<string, Huella[]>>({});
-  const [nombres, setNombres] = useState<Record<string, string>>({});
+  // null while the names are on their way, so nobody shows up as nameless for a moment.
+  const [nombres, setNombres] = useState<Record<string, string> | null>(null);
   const [dichos, setDichos] = useState<Record<string, Huella[]>>({});
   const precios = usePreciosVivos();
   const porHuella = Number.parseFloat(precios.huella) || 0;
@@ -188,7 +225,7 @@ export function Encuentros() {
       .then((l) => {
         if (!vivo) return;
         setSellos(l);
-        nombresDe(l.map((s) => s.cuenta)).then((n) => vivo && setNombres(n)).catch(() => {});
+        nombresDe(l.map((s) => s.cuenta)).then((n) => vivo && setNombres(n)).catch(() => vivo && setNombres({}));
       })
       .catch(() => vivo && setSellos([]));
     return () => {
@@ -248,15 +285,7 @@ export function Encuentros() {
                 {emitidos.length > 0 && (
                   <div className="encuentro-quienes">
                     <p className="encuentro-dato-titulo">Quiénes fueron y su moneda</p>
-                    <ul>
-                      {emitidos.map((s) => (
-                        <li key={s.id}>
-                          <a href={`/sello/${s.id}`}>
-                            <b>#{s.id}</b> {nombres[s.cuenta] ?? "Alguien que fue"}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                    {nombres && <QuienesFueron emitidos={emitidos} nombres={nombres} />}
                   </div>
                 )}
                 {expuestas.length > 0 && (() => {
@@ -323,6 +352,7 @@ export function Encuentros() {
 export function SelloPagina({ id }: { id: number }) {
   const [s, setS] = useState<(SelloNft & { cuenta: string }) | null | undefined>(undefined);
   const [e, setE] = useState<DatosEncuentro | null>(null);
+  const [quien, setQuien] = useState<string | null>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -332,6 +362,7 @@ export function SelloPagina({ id }: { id: number }) {
         if (!vivo) return;
         setS(r);
         if (r) {
+          nombresDe([r.cuenta]).then((n) => vivo && setQuien(n[r.cuenta] ?? null)).catch(() => {});
           const datos = await u.encuentro(r.sala);
           if (vivo) setE(datos);
         }
@@ -364,6 +395,7 @@ export function SelloPagina({ id }: { id: number }) {
         )}
         {e && <> Fueron {e.asistentes} {e.asistentes === 1 ? "persona" : "personas"}.</>}
       </p>
+      {quien && <p className="sello-de-quien">La recibió <b>{quien}</b>.</p>}
       <p className="sello-botones">
         <a className="btn" href={`${RED.explorador}/contract/${SELLOS_ID}`} target="_blank" rel="noopener noreferrer">
           Ver el comprobante público ↗

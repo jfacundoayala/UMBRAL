@@ -32,6 +32,7 @@ Cada pago y cada huella dejan un registro público en la red de Stellar: tu cuen
 - La moneda es pública y no se puede borrar, ni por nosotros ni por el museo. Tampoco se vende ni se transfiere.
 - Cualquiera puede ver las monedas de una cuenta en su colección, en la dirección umbralmuseo.vercel.app/coleccion/ seguida de la cuenta. Ahí también se ven las obras a las que esa cuenta les dejó su huella.
 - El nombre que aparece junto a una cuenta sale de cómo firmaste tus huellas publicadas, el último que usaste. Si nunca firmaste con nombre, se ve la cuenta abreviada. Si retirás esas huellas, el nombre deja de aparecer, pero la moneda sigue en la red.
+- El nombre que escribís al recibir la moneda o al dejar tu huella queda guardado en ese celular o computadora. Se publica recién cuando dejás tu huella. Si borrás el campo, se borra.
 - Para que el museo te registre, mostrás un QR con tu cuenta pública. No pide ni guarda otros datos.
 
 ## Dónde se guardan

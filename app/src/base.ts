@@ -74,13 +74,19 @@ export async function obras(orden: Orden): Promise<Huella[]> {
 
 /** The name each account signed with at some point (if it signed with a name). To show who went to an event. */
 export async function nombresDe(cuentas: string[]): Promise<Record<string, string>> {
-  const validas = [...new Set(cuentas)].filter((c) => /^[GC][A-Z2-7]{55}$/.test(c)).slice(0, 100);
-  if (validas.length === 0) return {};
-  const filas = await leer<{ autor: string; nombre: string | null }[]>(
-    `huellas_publicas?select=autor,nombre&autor=in.(${validas.join(",")})&nombre=not.is.null&order=recibido.desc&limit=500`,
+  const validas = [...new Set(cuentas)].filter((c) => /^[GC][A-Z2-7]{55}$/.test(c));
+  // In groups of 100, so the address stays short however many people went.
+  const grupos: string[][] = [];
+  for (let i = 0; i < validas.length; i += 100) grupos.push(validas.slice(i, i + 100));
+  const tandas = await Promise.all(
+    grupos.map((g) =>
+      leer<{ autor: string; nombre: string | null }[]>(
+        `huellas_publicas?select=autor,nombre&autor=in.(${g.join(",")})&nombre=not.is.null&order=recibido.desc&limit=500`,
+      ),
+    ),
   );
   const r: Record<string, string> = {};
-  for (const f of filas) if (f.nombre && f.nombre !== "—" && !r[f.autor]) r[f.autor] = f.nombre;
+  for (const f of tandas.flat()) if (f.nombre && f.nombre !== "—" && !r[f.autor]) r[f.autor] = f.nombre;
   return r;
 }
 

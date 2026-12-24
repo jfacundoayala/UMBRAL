@@ -36,6 +36,8 @@ test("from the door to the stamp, with no wallet and no XLM", async ({ page }) =
   // The next step is in view without scrolling, and the code, which is no longer needed, is gone.
   await expect(page.getByRole("button", { name: "Recibir mi moneda" })).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".encuentro-qr")).toHaveCount(0);
+  // They say who they are once, here. It is optional and stays on the phone.
+  await page.getByLabel(/Tu nombre o seud.nimo \(opcional\)/).fill("Marta");
   await page.getByRole("button", { name: "Recibir mi moneda" }).click();
   await expect(page.getByText("Ya tenés tu moneda")).toBeVisible();
   expect(red.enviadas).toHaveLength(1);
@@ -47,7 +49,10 @@ test("from the door to the stamp, with no wallet and no XLM", async ({ page }) =
   await expect(page.locator("header .cuenta code")).toHaveAttribute("title", red.cuenta);
   await page.getByRole("button", { name: "Cargar saldo gratis" }).click();
   await expect(page.getByText("ya tenés saldo para dejar tu huella")).toBeVisible();
-  await escribir(page, "Me recordó al patio de mi abuela.");
+  // The stamp starts with the name given at the door.
+  await expect(page.getByLabel("Tu nombre o seudónimo")).toHaveValue("Marta");
+  await page.getByLabel("Lo que sentiste").fill("Me recordó al patio de mi abuela.");
+  await page.getByLabel(/Doy permiso/).check();
   await page.getByRole("button", { name: /Firmar y pagar/ }).click();
   await expect(page.getByText(/tu huella ya está/).first()).toBeVisible();
 
@@ -60,7 +65,7 @@ test("from the door to the stamp, with no wallet and no XLM", async ({ page }) =
   expect(red.enviadas[1].funcion).toMatch(/^comentar/);
   expect(red.enviadas[1].args[0]).toBe(red.cuenta);
   expect(red.borradores).toHaveLength(1);
-  expect(red.borradores[0]).toMatchObject({ autor: red.cuenta, texto: "Me recordó al patio de mi abuela." });
+  expect(red.borradores[0]).toMatchObject({ autor: red.cuenta, texto: "Me recordó al patio de mi abuela.", nombre: "Marta" });
   expect(red.publicadas.map((p) => p.id)).toEqual([red.borradores[0].id]);
 });
 

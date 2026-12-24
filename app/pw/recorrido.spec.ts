@@ -241,7 +241,11 @@ test("UMBRAL ABIERTO shows the seals, and a seal leads to the collection of whoe
   await expect(page.locator(".encuentro-dichos q").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".encuentro-recaudado").first()).toContainText("juntados");
   expect(await page.locator(".encuentro-ficha").count(), "sample exhibitions are missing").toBeGreaterThanOrEqual(7);
-  await page.locator(".encuentro-quienes a").first().click();
+  // Nobody is listed as "someone": whoever gave no name is counted, and the count opens their seals.
+  await expect(page.locator(".encuentro-sin-nombre summary").first()).toHaveText(/^(y )?\d+ personas?( más)?$/);
+  for (const t of await page.locator(".encuentro-quienes > ul a").allInnerTexts()) expect(t).toMatch(/#\d+\s+\S/);
+  await page.locator(".encuentro-sin-nombre summary").first().click();
+  await page.locator(".encuentro-sin-nombre a").first().click();
   await expect(page).toHaveURL(/\/sello\/\d+$/);
   await page.getByRole("link", { name: "Ver su colección" }).click();
   await expect(page).toHaveURL(/\/coleccion\/G[A-Z2-7]{55}$/);
