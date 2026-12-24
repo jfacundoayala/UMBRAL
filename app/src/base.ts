@@ -230,6 +230,11 @@ export async function guardarBorrador(
   const e = (await r.json().catch(() => ({}))) as { code?: string };
   if (e.code === "23505") return; // already there
   if (e.code === "42501") {
+    // What they were replying to may be gone since the page was opened: then no change to the text would help.
+    if (fila.padre) {
+      const sigue = await leer<{ id: string }[]>(`huellas_publicas?select=id&id=eq.${fila.padre}&estado=eq.publicada`).catch(() => null);
+      if (sigue && sigue.length === 0) throw new Error("Esa huella ya no está disponible. Volvé a cargar la página.");
+    }
     throw new Error(
       fila.padre
         ? "No pudimos guardar tu texto. Puede tener una palabra que no admitimos, o dejaste muchos borradores sin pagar en la última hora. Cambiá el texto o esperá un rato."
@@ -301,8 +306,10 @@ export async function cambiarFavorito(datos: { cuenta: string; huella_id: string
 /** After withdrawing on the contract: the server checks it on the network and deletes the content and the files. */
 export async function borrarRetirada(id: string): Promise<void> {
   let ultimo = "No se pudo borrar el contenido.";
+  let estado = 0;
   for (let intento = 0; intento < 4; intento++) {
-    if (intento) await new Promise((r) => setTimeout(r, 2500 * intento));
+    // If the server asked to wait (too many requests in a row), it waits longer: the limit is per minute.
+    if (intento) await new Promise((r) => setTimeout(r, estado === 429 ? 20_000 : 2500 * intento));
     const r = await fetch(`${SUPABASE_URL}/functions/v1/retirar`, {
       method: "POST",
       headers: { ...CABECERAS, "Content-Type": "application/json" },
@@ -311,6 +318,7 @@ export async function borrarRetirada(id: string): Promise<void> {
     const c = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (r.ok && c.ok) return;
     ultimo = c.error ?? ultimo;
+    estado = r.status;
     // 409: the network still sees it as active; it may be a delay, so it retries.
     if (r.status === 400 || r.status === 404) break;
   }
