@@ -232,7 +232,7 @@ Some examples from that contract.
 Contrato: `CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4`
 [See the contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCBMAJDXWRI56O2L744KQ74XQ4F5IVWZPO4T5Q3NVZFJXA5QU7DRI3H4)
 
-It is the second contract. It issues one unique seal per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-nft-contract).
+It is the second contract. It issues one unique seal per person and per UMBRAL ABIERTO, which is not transferred. It reads from the main contract who the museum of each room is and who it registered. How it works is in [contract.md](contract.md#the-i-was-there-seal-contract).
 
 - Installed code (sha256): `fa2d22bdc75c9d6e3a994b4ca2147f530c26c939d0517e333054db9dfd3c817a`
 

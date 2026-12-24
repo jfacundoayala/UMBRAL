@@ -19,7 +19,7 @@ What each UMBRAL word means. The app speaks Spanish, so each entry gives the wor
 | **Work page** | Ficha de obra | `Ficha` | The page of a work in UMBRAL: its photo, its artist, its stamps and its split. The label's QR leads here. |
 | **Receipt** | Comprobante | Transaction hash | The public proof of a payment on Stellar, which anyone can open. |
 
-**Stamp and seal.** A **stamp** is what a visitor leaves on a work. It is paid, it carries their words and the contract splits its payment. A **seal** is what a visitor takes home after attending, the "I was there" keepsake. It is free, it has no price and it is an NFT (SEP-50) that can never be sold or transferred. The app draws it as a coin and calls it "moneda". The approved [Instaward plan](instaward-sow.md) was written before these names and calls the seal a "coin" and the stamp a "huella". They are the same things.
+**Stamp and seal.** A **stamp** is what a visitor leaves on a work. It is paid, it carries their words and the contract splits its payment. A **seal** is what a visitor takes home after attending, the "I was there" keepsake. It is free, it has no price and it can never be sold or transferred. The app draws it as a coin and calls it "moneda". The approved [Instaward plan](instaward-sow.md) was written before these names and calls the seal a "coin" and the stamp a "huella". They are the same things.
 
 ## The two contracts
 

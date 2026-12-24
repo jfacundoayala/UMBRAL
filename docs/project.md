@@ -34,7 +34,7 @@ UMBRAL is offered to institutions: museums, galleries and the Biennial. The inst
 
 **The stamp.** A few words (text, photo or audio) and a payment of 5 USDC or more. The contract splits the payment in the same transaction and records it in each party's name. The content stays in the database; only its code goes to the network, and that code proves that nobody changed it.
 
-**The "I was there" seal.** A free NFT, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own seal, drawn for that place.
+**The "I was there" seal.** A free keepsake, one per person and per exhibition, which is not sold and is not transferred. Only the room hands it out, face to face, at the event. Each exhibition has its own seal, drawn for that place.
 
 ## 3. How it works, step by step
 
