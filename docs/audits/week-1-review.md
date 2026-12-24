@@ -5,7 +5,7 @@
 **What was reviewed:** the branch `semana-1/contratos` at commit `4b3df23` (PR #4, merged on 15 Dec 2026):
 
 - `contrato/contracts/umbral/src/lib.rs` (1,973 lines): the stamp record, the payments and splits, the rooms, the funds and the two-step changes.
-- `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" seals (non-transferable NFT, SEP-50).
+- `contrato/contracts/sellos/src/lib.rs` (695 lines): the "I was there" seals (non-transferable, SEP-50).
 
 **How to read it:** the findings describe the code at that commit, before the fixes, and the line numbers belong to it.
 

@@ -57,11 +57,13 @@ The server uses `HuellaDejada` to confirm that a receipt is the one for that sta
 
 177 automated tests (`cd contrato && cargo test`), 144 of the main contract and 33 of the seal contract. The main contract's tests cover who can sign each action, splits, the artist's floor, shows and signatures, invitations and funds, charges (including a token that rejects the payment), absurd amounts, prices that rise, units that are not lost, updates and lifetime. The seal contract's tests run against the real main contract and cover that a seal is issued only at enabled events and on the date, only the museum signs it, only to whoever the room registered, one per person and event, that it is not transferred and not approved to third parties, and that a change of admin or of code waits for the notice period.
 
-## The "I was there" NFT contract
+<a id="the-i-was-there-nft-contract"></a>
+
+## The "I was there" seal contract
 
 A second Soroban contract, in `contrato/contracts/sellos/src/lib.rs`. Deployed on testnet: [`CBHTT5RS…ZIGB`](https://stellar.expert/explorer/testnet/contract/CBHTT5RSWIPNSWBLVXO6B5EGX3JIE42WMPTTCSPM3XHVBXBDSC5EZIGB). Name "UMBRAL Estuve ahí", symbol `ESTUVE`.
 
-It issues one unique seal per person and per in-person event. It proves that the person was there, which is why it is not transferred. It does not store rooms or registrations of its own: it reads them from the main contract.
+It issues one unique seal per person and per in-person event. It proves that the person was there, which is why it is not transferred. In technical terms, it is a non-transferable token that follows SEP-50, Stellar's NFT standard, so wallets and explorers can read it. It does not store rooms or registrations of its own: it reads them from the main contract.
 
 | Function | Who signs | What it does |
 |---|---|---|

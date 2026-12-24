@@ -5,7 +5,7 @@
 | Piece | Where it is | What it does | Status |
 |---|---|---|---|
 | Main contract | `contrato/contracts/umbral/` | Charges, splits and records each stamp. Records each museum's rooms and who arrived at its events | Done, deployed on testnet |
-| "I was there" NFT contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 177 tests |
+| "I was there" seal contract | `contrato/contracts/sellos/` | Issues the seal of each in-person event, one per person. It is not sold and it is not transferred | Done, deployed on testnet. Between the two, 177 tests |
 | App | `app/` | The real screens: home, Obras, Exposiciones, each work's page, exhibit, leave and continue stamps, support, Mi colección, withdraw and the event screen | Done, 340 tests and 56 browser walkthroughs, published |
 | Database | `supabase/esquema.sql` | Stores texts, photos, audio and favorites. Only a code goes on the network | Done and tested |
 | Server | `supabase/functions/` | `publicar` checks the payment on the network; `retirar` reflects a withdrawal made on the network; `patrocinar` pays the network fee of people who sign with a wallet (sponsored transaction); `relayer-passkeys` checks and sends the actions of accounts opened with a phone, and pays their fee; `dolares-prueba` gives test USDC and `puerta-demo` registers arrivals in the demo room, both on testnet only; `favoritos` checks the signature; `limpiar` deletes unpaid drafts and only the database itself can call it | Done and tested |
@@ -16,7 +16,7 @@
 
 - **The museum or the gallery is the host.** It opens its room, builds the exhibition and holds the in-person, open event. At the event it registers who arrived and gives them the seal.
 - **Artists and the public use the interface.** The artist exhibits their work and withdraws their share of each stamp: 35% in a museum exhibition and 65% outside one. The public looks for free, leaves their stamp, goes to the event and keeps their seals in Mi colección.
-- **UMBRAL** enables each event in the NFT contract, so nobody issues seals on their own.
+- **UMBRAL** enables each event in the seal contract, so nobody issues seals on their own.
 
 ## Folders
 
@@ -24,7 +24,7 @@
 README.md          Project presentation.
 contrato/          Contracts in Rust (Soroban) and their tests.
   contracts/umbral/  The main contract: stamps, splits, rooms, registrations and funds.
-  contracts/sellos/  The "I was there" NFT contract.
+  contracts/sellos/  The "I was there" seal contract.
 app/               App in React + Vite + TypeScript.
   src/config.ts      Network, contracts and currency. Nothing secret.
   src/billetera.ts   Sign-in with Stellar Wallets Kit.
@@ -57,10 +57,10 @@ docs/              Specification, transactions, care for people, architecture an
 ## What happens at an in-person event
 
 1. The museum opens its room in the main contract (`abrir_sala`).
-2. UMBRAL enables that room's event in the NFT contract (`habilitar`), with its name and the seal's theme.
+2. UMBRAL enables that room's event in the seal contract (`habilitar`), with its name and the seal's theme.
 3. At the event, whoever arrives shows the QR with their account on their phone.
 4. The museum scans it from the event screen and signs that person's registration (`registrar_llegada`). Two phones can work the same door at once. Whoever opened their account with a phone then receives the seal with their own signature (`recibir`). For a wallet account, the museum signs the seal too (`emitir`).
-5. The NFT contract checks in the main contract that the room registered that person, and that they do not already have a seal for that event.
+5. The seal contract checks in the main contract that the room registered that person, and that they do not already have a seal for that event.
 6. The seal appears in Mi colección and their name stays next to the works in the exhibition.
 
 **The door and the gallery share their pieces.** The door screen (`app/src/Encuentro.tsx`) and the work page where a stamp is left (`app/src/Pantallas.tsx`) are built on the same interface components in `app/src/piezas.tsx`. Both ask the visitor to sign in with the same piece, and both run what the visitor signs with the same state, which shows what is happening, the error or the public receipt. They also share the loading piece, the form styles and the same account, opened with a fingerprint or with a wallet.
