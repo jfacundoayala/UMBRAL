@@ -8,6 +8,7 @@
 // The paying account's key is created by this function the first time and stored in the
 // database (privado.ajustes; only the server sees it). On the test network it is funded on its own.
 // GET returns the paying account and its balance, so it can be checked.
+import { origenValido } from "../_shared/origen.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Address, BASE_FEE, Keypair, rpc, Transaction, TransactionBuilder } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
@@ -32,8 +33,7 @@ const TARIFA_MAX = 100n * BigInt(BASE_FEE);
 const REGLAS = { contratos: { [CONTRATO]: ACCIONES_UMBRAL, [SELLOS]: ACCIONES_SELLOS }, tope: TOPE };
 
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
-const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
-const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
+const origenPermitido = (o: string) => origenValido(o, ORIGENES);
 const CORS = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

@@ -1,6 +1,7 @@
 // Publishes a stamp ONLY if the payment is on the Stellar network.
 // The browser leaves an invisible draft and, after signing, calls here with the
 // receipt. This function does not trust the browser: it reads the contract and compares.
+import { origenValido } from "../_shared/origen.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { Account, BASE_FEE, Contract, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "npm:@stellar/stellar-sdk@17.5.0";
 import { Buffer } from "node:buffer";
@@ -13,12 +14,11 @@ const CONTRATOS = (Deno.env.get("UMBRAL_CONTRATOS_PUBLICAR") ?? "CDYPDVAVSNZ7EQD
 // Any account that exists on the network: it is only used to query, it signs nothing.
 const CUENTA_LECTURA = "GBLYQUHKR4SOX2UGG5GLH4Y5ECRZTO3GV5PKLEGSHLEFPTGVB6NBPH6B";
 
-// Only the UMBRAL web (and its previews and localhost) can call from a browser.
+// Only the UMBRAL web (and localhost) can call from a browser: see _shared/origen.ts.
 // UMBRAL_ORIGENES, if set, is the exact list (comma-separated). With no Origin header
 // (the database, the limpiar function) it is served anyway: that is not a browser.
 const ORIGENES = Deno.env.get("UMBRAL_ORIGENES");
-const ORIGEN_OK = /^(https:\/\/umbral[a-z0-9-]*\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
-const origenPermitido = (o: string) => (ORIGENES ? ORIGENES.split(",").includes(o) : ORIGEN_OK.test(o));
+const origenPermitido = (o: string) => origenValido(o, ORIGENES);
 const CORS = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
